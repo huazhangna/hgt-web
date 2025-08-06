@@ -1,0 +1,30 @@
+@use "sass:map";
+
+// 定义断点变量
+$breakpoints: (
+  xsmall: 576px,
+  small: 768px,
+  medium: 992px,
+  large: 1200px,
+  xlarge: 1400px
+);
+
+// 响应式向上适配（min-width）
+@mixin respond-to($breakpoint) {
+  @if map.has-key($breakpoints, $breakpoint) {
+    @media (min-width: map.get($breakpoints, $breakpoint)) {
+      @content;
+    }
+  } @else {
+    @warn "Undefined breakpoint: #{$breakpoint}";
+  }
+}
+
+// 响应式向下适配（max-width）
+@mixin respond-to-down($breakpoint) {
+  @if map.has-key($breakpoints, $breakpoint) {
+    @media (max-width: (map.get($breakpoints, $breakpoint) - 1px)) {
+      @content;
+    }
+  }
+}
