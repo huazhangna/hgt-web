@@ -3,7 +3,7 @@
     <div class="nav-bar w">
       <div class="left-nav">
         <div class="logo-container">
-          <img src="./assets/images/logo@2x.png" alt="和光通" class="logo">
+          <img src="./assets/images/logo@2x.png" @click="$router.push('/')" alt="和光通" class="logo">
         </div>
         <div class="nav-links">
           <RouterLink to="/">首页</RouterLink>
@@ -15,17 +15,20 @@
       </div>
       <div class="right-actions">
         <span>我要招聘</span>
-        <a class="gold-outline-button">登录/注册</a>
+        <a class="gold-outline-button" @click="modelRef = true">登录/注册</a>
       </div>
     </div>
   </div>
   <div class="content">
     <RouterView></RouterView>
   </div>
+  <LoginModel v-model="modelRef"></LoginModel>
 </template>
 
 <script setup>
-
+import { ref } from 'vue';
+import LoginModel from './components/loginModel.vue';
+const modelRef = ref(false)
 </script>
 
 <style lang="scss" scoped>

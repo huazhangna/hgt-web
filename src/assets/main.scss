@@ -1,12 +1,19 @@
-
 * {
   margin: 0;
   padding: 0;
 }
 
 .w {
-  width: 90%;
+  width: 1300px;
   margin: 0 auto;
+
+  @include respond-to-down(large) {
+    width: 1000px;
+  }
+
+  @include respond-to-down(small) {
+    width: 500px;
+  }
 }
 
 h1,

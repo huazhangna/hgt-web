@@ -33,10 +33,11 @@
                 </div>
             </div>
             <div class="introduce-list-mask">
-                <div class="introduce-list">
+                <div class="introduce-list" ref="infoListContainer">
                     <div class="item">
                         <div class="title">
-                            <img src="@/assets/images/引导icon@2x.png">
+                            <img src="@/assets/images/引导icon@2x.png" draggable="false" @dragstart.prevent
+                                @mousedown.prevent>
                             职位应聘
                         </div>
                         <span>
@@ -282,7 +283,7 @@
 </template>
 
 <script setup>
-import { nextTick, ref } from 'vue'
+import { nextTick, ref, onMounted, onUnmounted } from 'vue'
 import userpic from '@/assets/images/人物1@2x.png'
 const selectItem = ref(0)
 const userListContainer = ref(null)
@@ -336,14 +337,9 @@ const scrollToSelected = () => {
         if (selectedElement) {
             const containerWidth = container.offsetWidth
             const itemLeft = selectedElement.offsetLeft
-            // 计算要使元素靠左需要的滚动位置
-            let scrollTo = itemLeft - 20 // 20px的左边距
-
-            // 边界检查（不能小于0，不能超过最大滚动距离）
+            let scrollTo = itemLeft - 20
             const maxScroll = container.scrollWidth - containerWidth
             scrollTo = Math.max(0, Math.min(scrollTo, maxScroll))
-
-            // 执行滚动
             container.scrollTo({
                 left: scrollTo,
                 behavior: 'smooth'
@@ -351,6 +347,48 @@ const scrollToSelected = () => {
         }
     })
 }
+
+const infoListContainer = ref(null)
+let isDragging = false
+let startX = 0
+let scrollLeft = 0
+
+const startDrag = (e) => {
+    isDragging = true
+    startX = e.pageX - infoListContainer.value.offsetLeft
+    scrollLeft = infoListContainer.value.scrollLeft
+    infoListContainer.value.style.cursor = 'grabbing'
+    infoListContainer.value.style.userSelect = 'none'
+}
+
+const duringDrag = (e) => {
+    if (!isDragging) return
+    e.preventDefault()
+    const x = e.pageX - infoListContainer.value.offsetLeft
+    const walk = (x - startX) * 2 // 乘以2增加拖动灵敏度
+    infoListContainer.value.scrollLeft = scrollLeft - walk
+}
+
+const endDrag = () => {
+    isDragging = false
+    infoListContainer.value.style.cursor = 'grab'
+}
+
+onMounted(() => {
+    const container = infoListContainer.value
+    container.addEventListener('mousedown', startDrag)
+    container.addEventListener('mousemove', duringDrag)
+    container.addEventListener('mouseup', endDrag)
+    container.addEventListener('mouseleave', endDrag)
+})
+
+onUnmounted(() => {
+    const container = infoListContainer.value
+    container.removeEventListener('mousedown', startDrag)
+    container.removeEventListener('mousemove', duringDrag)
+    container.removeEventListener('mouseup', endDrag)
+    container.removeEventListener('mouseleave', endDrag)
+})
 </script>
 
 <style lang="scss" scoped>
@@ -371,11 +409,11 @@ const scrollToSelected = () => {
 .banner {
     position: relative;
     width: 100%;
-    height: 856px;
+    height: 686px;
     background-image: url('@/assets/images/banner@2x.png');
     background-size: cover;
     background-color: #f6f6f6;
-    background-position: right;
+    background-position: bottom right;
     background-repeat: no-repeat;
 
     .moreIcon {
@@ -389,7 +427,7 @@ const scrollToSelected = () => {
     .titleBar {
         position: absolute;
         left: 108px;
-        top: 290px;
+        top: 200px;
 
         @include respond-to-down(small) {
             left: 50%;
@@ -412,6 +450,11 @@ const scrollToSelected = () => {
                 @include respond-to-down(large) {
                     font-size: 58px;
                 }
+
+                @include respond-to-down(small) {
+                    text-align: center;
+                    font-size: 37px;
+                }
             }
 
 
@@ -423,6 +466,11 @@ const scrollToSelected = () => {
                 color: transparent;
                 font-size: 28px;
                 opacity: .7;
+
+                @include respond-to-down(small) {
+                    text-align: center;
+                    font-size: 25px;
+                }
             }
         }
 
@@ -437,6 +485,10 @@ const scrollToSelected = () => {
 
             @include respond-to-down(large) {
                 width: 550px;
+            }
+
+            @include respond-to-down(small) {
+                width: 90%;
             }
 
             .search-content {
@@ -490,11 +542,9 @@ const scrollToSelected = () => {
 }
 
 .dis {
-    margin-right: 0;
-
     .navText {
         height: 279px;
-        margin-right: 10%;
+        padding-right: 10%;
 
         .introduce {
             height: 100%;
@@ -546,6 +596,7 @@ const scrollToSelected = () => {
 
 
     .introduce-list {
+        width: 105%;
         user-select: none;
         display: flex;
         overflow: auto;
@@ -554,6 +605,11 @@ const scrollToSelected = () => {
         scroll-behavior: smooth;
         -webkit-overflow-scrolling: touch;
         padding-bottom: 20px;
+        -webkit-user-drag: none;
+
+        * {
+            -webkit-user-drag: none;
+        }
 
         &::-webkit-scrollbar {
             height: 6px;
@@ -570,11 +626,11 @@ const scrollToSelected = () => {
         }
 
         .item {
-            scroll-snap-align: start; // 对齐滚动位置
+            scroll-snap-align: start;
             flex-shrink: 0;
             position: relative;
             padding: 64px 28px;
-            width: 290px;
+            width: 300px;
             height: 472px;
             border-radius: 40px;
             background-image: linear-gradient(180deg, #ffffff, #f5f5f5 100%);
@@ -593,14 +649,16 @@ const scrollToSelected = () => {
                 align-items: center;
 
                 img {
+                    -webkit-user-drag: none;
+                    pointer-events: none;
                     width: 48px;
                 }
             }
 
             span {
-                font-size: 18px;
+                font-size: 19px;
                 display: block;
-                width: 200px;
+                width: 220px;
             }
 
             img.pic {
@@ -614,6 +672,7 @@ const scrollToSelected = () => {
     }
 
     .introduce-list-mask {
+        width: 105%;
         position: relative;
         overflow: hidden;
 
@@ -632,8 +691,10 @@ const scrollToSelected = () => {
     }
 
     .advantage {
-        margin-right: 12%;
         display: flex;
+        width: 1200px;
+        margin: 0 auto;
+        max-width: 90%;
         gap: 29px;
         flex-wrap: wrap;
 
@@ -644,6 +705,10 @@ const scrollToSelected = () => {
             flex: 1;
             min-width: calc(33% - 29px);
             background-image: var(--background-gray);
+
+            @include respond-to-down(small) {
+                min-width: 80%;
+            }
 
             img {
                 display: block;
@@ -668,6 +733,7 @@ const scrollToSelected = () => {
     }
 
     .introduce-user-list {
+        width: 105%;
         user-select: none;
         display: flex;
         overflow: auto;
@@ -772,6 +838,7 @@ const scrollToSelected = () => {
     }
 
     .introduce-user-list-mask {
+        width: 105%;
         position: relative;
         overflow: hidden;
 
@@ -930,17 +997,32 @@ const scrollToSelected = () => {
         width: 1200px;
         overflow: hidden;
 
+        @include respond-to-down(large) {
+            width: 1000px;
+        }
+
+        @include respond-to-down(small) {
+            width: 500px;
+        }
+
         .top {
             padding: 40px 0;
             border-bottom: 1px solid #e0e0e0;
-            ;
             display: flex;
             justify-content: space-between;
             height: 228px;
 
+            @include respond-to-down(small) {
+                padding: 20px 0;
+            }
+
             .left {
                 display: flex;
                 gap: 100px;
+
+                @include respond-to-down(small) {
+                    gap: 10px;
+                }
 
                 li {
                     color: #333333;

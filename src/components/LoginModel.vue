@@ -1,0 +1,402 @@
+<!-- Modal.vue -->
+<template>
+  <div v-if="modelValue" class="modal-overlay">
+    <div class="modal-container">
+      <svg class="close-btn" @click="closeModal" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <div class="modal-content">
+        <div class="loginBox">
+          <div class="top">
+            <div class="left">
+              <h3>微信扫码&nbsp;快捷登录</h3>
+              <img src="../assets/images/二维码@2x.png" alt="微信二维码">
+              <span>首次验证通过即注册和光通35账号</span>
+            </div>
+            <div class="right">
+              <h3>验证登录/注册</h3>
+              <div class="loginType">
+                <div class="slider" :style="sliderStyle"></div>
+                <div :class="{ active: activeTab === 0 }" @click="activeTab = 0">我要找工作</div>
+                <div :class="{ active: activeTab === 1 }" @click="activeTab = 1">我要招人</div>
+
+              </div>
+              <div class="phone">
+                <input v-model="phone" type="text" placeholder="请输入手机号">
+                <svg v-if="phone" @click="phone = ''" class="clear-icon" viewBox="0 0 24 24" fill="none"
+                  xmlns="http://www.w3.org/2000/svg">
+                  <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="code">
+                <input v-model="code" type="text" placeholder="请输入验证码">
+                <button class="get-code" @click="getCode" :disabled="!canGetCode">{{ codeText }}</button>
+              </div>
+              <div class="readme">
+                <input type="checkbox" v-model="agreed" id="agreeCheck">
+                <label for="agreeCheck">已阅读并同意《隐私政策》《服务协议》</label>
+              </div>
+              <button class="login-btn" :disabled="!canLogin">登录/注册</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modelFooter">
+        <div class="item">
+          <img src="@/assets/images/精准匹配@2x.png" alt="">
+          <div class="text">
+            <div class="title">精确匹配</div>
+            <span>为35+人群提供优质机会</span>
+          </div>
+        </div>
+        <div class="item">
+          <img src="@/assets/images/极致灵活@2x.png" alt="">
+          <div class="text">
+            <div class="title">极致灵活</div>
+            <span>全职到碎片化的工作机会</span>
+          </div>
+        </div>
+        <div class="item">
+          <img src="@/assets/images/生态社区@2x.png" alt="">
+          <div class="text">
+            <div class="title">生态社区</div>
+            <span>个体找到一起前进的力量</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, defineProps, defineEmits } from 'vue'
+
+const props = defineProps({
+  modelValue: {
+    type: Boolean,
+    required: true
+  }
+})
+
+const emit = defineEmits(['update:modelValue'])
+
+// 关闭模态框
+const closeModal = () => {
+  emit('update:modelValue', false)
+}
+
+// 登录类型切换
+const activeTab = ref(0)
+const sliderStyle = computed(() => ({
+  transform: `translateX(${activeTab.value * 100}%)`
+}))
+
+// 表单数据
+const phone = ref('')
+const code = ref('')
+const agreed = ref(false)
+const codeText = ref('获取验证码')
+const canGetCode = ref(true)
+
+// 计算属性
+const canLogin = computed(() => {
+  return phone.value && code.value && agreed.value
+})
+
+// 获取验证码
+const getCode = () => {
+  if (!phone.value || !canGetCode.value) return
+
+  canGetCode.value = false
+  let countdown = 60
+  codeText.value = `${countdown}s后重新获取`
+
+  const timer = setInterval(() => {
+    countdown--
+    codeText.value = `${countdown}s后重新获取`
+    if (countdown <= 0) {
+      clearInterval(timer)
+      codeText.value = '获取验证码'
+      canGetCode.value = true
+    }
+  }, 1000)
+}
+</script>
+
+<style scoped>
+/* 遮罩层样式 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* 模态框容器 */
+.modal-container {
+  position: relative;
+  background-color: white;
+  border-radius: 16px;
+  width: 840px;
+  max-width: 90%;
+  /* max-height: 90vh; */
+  overflow-y: auto;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* 关闭按钮 */
+.close-btn {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #999;
+  transition: color 0.2s;
+}
+
+.close-btn:hover {
+  color: #333;
+}
+
+/* 内容区域 */
+.modal-content {
+  padding: 50px;
+}
+
+.loginBox {
+  width: 100%;
+}
+
+.top {
+  display: flex;
+  gap: 40px;
+}
+
+.left {
+  flex: 0.8;
+}
+
+.right {
+  flex: 1;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+  text-align: center;
+  padding: 20px;
+  border-right: 1px solid #f2f2f2;
+}
+
+.left h3 {
+  font-size: 22px;
+  color: #333;
+  font-weight: 400;
+  margin-bottom: 40px;
+}
+
+.left img {
+  width: 200px;
+  height: 200px;
+  margin-bottom: 20px;
+}
+
+.left span {
+  font-size: 14px;
+  color: #999;
+}
+
+.right {
+  padding: 20px;
+}
+
+.right h3 {
+  font-size: 22px;
+  color: #333;
+  text-align: center;
+  font-weight: 400;
+  margin-bottom: 20px;
+}
+
+.loginType {
+  display: flex;
+  background-color: #f2f2f2;
+  position: relative;
+  margin-bottom: 10px;
+  border-radius: 5px;
+  border-bottom: 1px solid #eee;
+}
+
+.loginType div {
+  flex: 1;
+  text-align: center;
+  padding: 10px 0;
+  cursor: pointer;
+  color: #252525;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.loginType div.active {
+  background: var(--background-golden);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: bold;
+}
+
+div.slider {
+  position: absolute;
+  bottom: 3px;
+  left: 5px;
+  width: 48%;
+  height: 35px;
+  z-index: 0;
+  border-radius: 5px;
+  background-color: #fff;
+  transition: transform 0.3s;
+}
+
+.phone,
+.code {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.phone input,
+.code input {
+  width: 100%;
+  max-width: 310px;
+  padding: 12px 15px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.phone input:focus,
+.code input:focus {
+  border-color: #1890ff;
+}
+
+.clear-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  color: #ccc;
+}
+
+.clear-icon:hover {
+  color: #999;
+}
+
+.code {
+  display: flex;
+  gap: 10px;
+}
+
+.code input {
+  flex: 1;
+}
+
+.get-code {
+  padding: 0 15px;
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  color: #666;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.get-code:disabled {
+  background: #f5f5f5;
+  color: #ccc;
+  cursor: not-allowed;
+}
+
+.readme {
+  display: flex;
+  align-items: center;
+  margin: 20px 0;
+  font-size: 12px;
+  color: #666;
+}
+
+.readme input {
+  margin-right: 8px;
+}
+
+.readme label {
+  cursor: pointer;
+}
+
+.login-btn {
+  width: 100%;
+  padding: 12px;
+  background: var(--background-golden);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.login-btn:hover {
+  opacity: .9;
+}
+
+.login-btn:disabled {
+  background: #d9d9d9;
+  cursor: not-allowed;
+}
+
+.modelFooter {
+  user-select: none;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+  align-items: center;
+  height: 90px;
+  background-color: #f2f2f2;
+  -webkit-user-drag: none;
+}
+
+.modelFooter * {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.modelFooter .item {
+  display: flex;
+  height: 45px;
+  gap: 8px;
+  color: #666666;
+}
+
+
+
+.modelFooter .item .text .title {
+  font-size: 16px;
+}
+
+.modelFooter .item .text span {
+  font-size: 12px;
+}
+</style>
