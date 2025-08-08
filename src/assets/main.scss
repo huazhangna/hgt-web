@@ -4,16 +4,20 @@
 }
 
 .w {
-  width: 1300px;
+  width: 1424px;
   margin: 0 auto;
 
-  @include respond-to-down(large) {
-    width: 1000px;
-  }
+  // @include respond-to-down(large) {
+  //   width: 1000px;
+  // }
 
-  @include respond-to-down(small) {
-    width: 500px;
-  }
+  // @include respond-to-down(small) {
+  //   width: 500px;
+  // }
+}
+
+body{
+  font-size: 18px;
 }
 
 h1,

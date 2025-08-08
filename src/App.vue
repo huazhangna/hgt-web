@@ -27,7 +27,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import LoginModel from './components/loginModel.vue';
+import LoginModel from './components/LoginModel.vue';
 const modelRef = ref(false)
 </script>
 

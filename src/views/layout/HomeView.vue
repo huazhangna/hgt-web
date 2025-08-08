@@ -2,22 +2,24 @@
     <div>
         <div class="banner">
             <div class="titleBar">
-                <div class="text">
-                    <h2>让经验发光&nbsp;&nbsp;让价值被看见</h2>
-                    <span>专为35+职场人打造的专属求职社区。</span>
-                </div>
-                <div class="searchBar">
-                    <div class="search-content">
-                        <div class="text">
-                            <img class="logo" src="@/assets/images/搜索icon@2x.png" alt="">
-                            <input type="text" placeholder="搜索职位、公司、技能">
-                        </div>
-                        <div class="text">
-                            <img class="logo" src="@/assets/images/定位 icon@2x.png" alt="">
-                            西安
-                        </div>
+                <div class="w">
+                    <div class="text">
+                        <h2>让经验发光&nbsp;&nbsp;让价值被看见</h2>
+                        <span>专为35+职场人打造的专属求职社区。</span>
                     </div>
-                    <div class="search-btn">搜索</div>
+                    <div class="searchBar">
+                        <div class="search-content">
+                            <div class="text">
+                                <img class="logo" src="@/assets/images/搜索icon@2x.png" alt="">
+                                <input type="text" placeholder="搜索职位、公司、技能">
+                            </div>
+                            <div class="text">
+                                <img class="logo" src="@/assets/images/定位 icon@2x.png" alt="">
+                                西安
+                            </div>
+                        </div>
+                        <div class="search-btn">搜索</div>
+                    </div>
                 </div>
             </div>
             <img src="@/assets/images/下拉提示 icon@2x.png" class="moreIcon">
@@ -85,7 +87,7 @@
                         </span>
                         <img src="@/assets/images/职位应聘icon@2x.png" class="pic">
                     </div>
-                    <div class="item" style="opacity: 0;width: 70px;">
+                    <div class="item" style="opacity: 0;">
                     </div>
                 </div>
             </div>
@@ -224,15 +226,17 @@
         </div>
         <div class="mark">
             <div class="tallBox">
-                <img class="pic" src="@/assets/images/背景 icon@2x.png" alt="">
-                <div class="top">
-                    <img src="@/assets//images/logo@2x.png">
-                    <h3>让经验发光&nbsp;&nbsp;让价值被看见</h3>
-                    <span>专为35+职场人服务的一个有温度、有效率、有社区的生命助力平台</span>
-                </div>
-                <div class="down">
-                    <a>找工作</a>
-                    <a>我要招聘</a>
+                <div class="w">
+                    <img class="pic" src="@/assets/images/背景 icon@2x.png" alt="">
+                    <div class="top">
+                        <img src="@/assets//images/logo@2x.png">
+                        <h3>让经验发光&nbsp;&nbsp;让价值被看见</h3>
+                        <span>专为35+职场人服务的一个有温度、有效率、有社区的生命助力平台</span>
+                    </div>
+                    <div class="down">
+                        <a>找工作</a>
+                        <a>我要招聘</a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -286,6 +290,7 @@
 import { nextTick, ref, onMounted, onUnmounted } from 'vue'
 import userpic from '@/assets/images/人物1@2x.png'
 const selectItem = ref(0)
+const proAdvIndex = ref(0)
 const userListContainer = ref(null)
 const userList = ref([
     {
@@ -409,7 +414,7 @@ onUnmounted(() => {
 .banner {
     position: relative;
     width: 100%;
-    height: 686px;
+    height: calc(920px - 64px);
     background-image: url('@/assets/images/banner@2x.png');
     background-size: cover;
     background-color: #f6f6f6;
@@ -425,14 +430,12 @@ onUnmounted(() => {
     }
 
     .titleBar {
-        position: absolute;
-        left: 108px;
-        top: 200px;
-
-        @include respond-to-down(small) {
-            left: 50%;
-            transform: translateX(-50%);
-        }
+        height: 100%;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
 
         .text {
             margin-bottom: 40px;
@@ -442,19 +445,18 @@ onUnmounted(() => {
                 -webkit-background-clip: text;
                 background-clip: text;
                 color: transparent;
-                letter-spacing: -4px;
-                font-size: 68px;
+                font-size: 80px;
                 font-weight: bold;
                 margin-bottom: 10px;
 
-                @include respond-to-down(large) {
-                    font-size: 58px;
-                }
+                // @include respond-to-down(large) {
+                //     font-size: 58px;
+                // }
 
-                @include respond-to-down(small) {
-                    text-align: center;
-                    font-size: 37px;
-                }
+                // @include respond-to-down(small) {
+                //     text-align: center;
+                //     font-size: 37px;
+                // }
             }
 
 
@@ -464,32 +466,32 @@ onUnmounted(() => {
                 -webkit-background-clip: text;
                 background-clip: text;
                 color: transparent;
-                font-size: 28px;
+                font-size: 30px;
                 opacity: .7;
 
-                @include respond-to-down(small) {
-                    text-align: center;
-                    font-size: 25px;
-                }
+                // @include respond-to-down(small) {
+                //     text-align: center;
+                //     font-size: 25px;
+                // }
             }
         }
 
         .searchBar {
             display: flex;
             justify-content: space-between;
-            width: 660px;
+            width: 821px;
             height: 64px;
             border-radius: 17px;
             overflow: hidden;
             background-color: antiquewhite;
 
-            @include respond-to-down(large) {
-                width: 550px;
-            }
+            // @include respond-to-down(large) {
+            //     width: 550px;
+            // }
 
-            @include respond-to-down(small) {
-                width: 90%;
-            }
+            // @include respond-to-down(small) {
+            //     width: 90%;
+            // }
 
             .search-content {
                 flex: 1;
@@ -532,9 +534,9 @@ onUnmounted(() => {
                 width: 200px;
                 background: var(--background-golden);
 
-                @include respond-to-down(large) {
-                    width: 150px;
-                }
+                // @include respond-to-down(large) {
+                //     width: 150px;
+                // }
             }
         }
 
@@ -596,7 +598,7 @@ onUnmounted(() => {
 
 
     .introduce-list {
-        width: 105%;
+        width: 110%;
         user-select: none;
         display: flex;
         overflow: auto;
@@ -604,7 +606,7 @@ onUnmounted(() => {
         scroll-snap-type: x mandatory;
         scroll-behavior: smooth;
         -webkit-overflow-scrolling: touch;
-        padding-bottom: 20px;
+        padding: 20px 0;
         -webkit-user-drag: none;
 
         * {
@@ -625,7 +627,13 @@ onUnmounted(() => {
             border-radius: 3px;
         }
 
+        // 增加阴影
+        .item:hover {
+            box-shadow: 4px 2px 15.9px 0px rgba(0, 0, 0, 0.229);
+        }
+
         .item {
+            transition: all .5s;
             scroll-snap-align: start;
             flex-shrink: 0;
             position: relative;
@@ -672,7 +680,7 @@ onUnmounted(() => {
     }
 
     .introduce-list-mask {
-        width: 105%;
+        width: 110%;
         position: relative;
         overflow: hidden;
 
@@ -706,9 +714,9 @@ onUnmounted(() => {
             min-width: calc(33% - 29px);
             background-image: var(--background-gray);
 
-            @include respond-to-down(small) {
-                min-width: 80%;
-            }
+            // @include respond-to-down(small) {
+            //     min-width: 80%;
+            // }
 
             img {
                 display: block;
@@ -733,7 +741,7 @@ onUnmounted(() => {
     }
 
     .introduce-user-list {
-        width: 105%;
+        width: 110%;
         user-select: none;
         display: flex;
         overflow: auto;
@@ -829,6 +837,7 @@ onUnmounted(() => {
                     display: block;
                     padding: 20px;
                     height: 110px;
+                    font-size: 18px;
                     background-color: #fff;
                     border-radius: 20px;
                     box-shadow: 4px 2px 15.9px 0px rgba(0, 0, 0, 0.05);
@@ -838,7 +847,7 @@ onUnmounted(() => {
     }
 
     .introduce-user-list-mask {
-        width: 105%;
+        width: 110%;
         position: relative;
         overflow: hidden;
 
@@ -862,6 +871,7 @@ onUnmounted(() => {
 
 .ask-why {
     width: 90%;
+    height: 799px;
     max-width: 1600px;
     margin: 60px auto;
     overflow: hidden;
@@ -895,13 +905,13 @@ onUnmounted(() => {
         gap: 24px;
         margin-bottom: 80px;
 
-        @include respond-to-down(large) {
-            grid-template-columns: repeat(2, 1fr);
-        }
+        // @include respond-to-down(large) {
+        //     grid-template-columns: repeat(2, 1fr);
+        // }
 
-        @include respond-to-down(small) {
-            grid-template-columns: 1fr;
-        }
+        // @include respond-to-down(small) {
+        //     grid-template-columns: 1fr;
+        // }
 
         .item {
             position: relative;
@@ -916,12 +926,12 @@ onUnmounted(() => {
             background-color: rgba(255, 255, 255, 0.90);
 
             h3 {
-                font-size: 30px;
+                font-size: 32px;
                 margin: 10px 0;
             }
 
             span {
-                font-size: 16px;
+                font-size: 18px;
             }
 
             img.icon {
@@ -938,57 +948,63 @@ onUnmounted(() => {
 .tallBox {
     position: relative;
     width: 100%;
-    height: 583px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    height: 783px;
+
     background-image: var(--background-golden);
-    padding: 70px 120px;
+    padding: 120px 0;
 
-    .top {
-        img {
-            width: 50%;
-            max-width: 301px;
-        }
-
-        h3 {
-            font-size: 65px;
-            color: #fff;
-            font-weight: 400;
-            margin-bottom: 8px;
-        }
-
-        span {
-            font-size: 20px;
-        }
-    }
-
-    .down {
+    .w {
+        height: 100%;
         display: flex;
-        gap: 25px;
+        flex-direction: column;
+        justify-content: space-between;
 
-        a {
-            font-size: 24px;
-            border-radius: 51px;
-            color: #fff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 217px;
-            height: 78px;
-            background-color: rgba(0, 0, 0, 0.80);
+        .top {
+            img {
+                width: 402px;
+                height: 153px;
+            }
 
-            &:last-child {
-                background-color: rgba(255, 255, 255, 0.50);
+            h3 {
+                font-size: 72px;
+                color: #fff;
+                font-weight: 400;
+                margin-bottom: 8px;
+            }
+
+            span {
+                font-size: 20px;
             }
         }
-    }
 
-    img.pic {
-        position: absolute;
-        width: 33%;
-        bottom: 0;
-        right: 10%;
+        .down {
+            display: flex;
+            gap: 25px;
+
+            a {
+                font-size: 24px;
+                border-radius: 51px;
+                color: #fff;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 217px;
+                height: 78px;
+                background-color: rgba(0, 0, 0, 0.80);
+
+                &:last-child {
+                    background-color: rgba(255, 255, 255, 0.50);
+                }
+            }
+        }
+
+        img.pic {
+            position: absolute;
+            width: 515px;
+            height: 408px;
+            bottom: 0;
+            right: 10%;
+        }
     }
 }
 
@@ -997,13 +1013,13 @@ onUnmounted(() => {
         width: 1200px;
         overflow: hidden;
 
-        @include respond-to-down(large) {
-            width: 1000px;
-        }
+        // @include respond-to-down(large) {
+        //     width: 1000px;
+        // }
 
-        @include respond-to-down(small) {
-            width: 500px;
-        }
+        // @include respond-to-down(small) {
+        //     width: 500px;
+        // }
 
         .top {
             padding: 40px 0;
@@ -1012,17 +1028,17 @@ onUnmounted(() => {
             justify-content: space-between;
             height: 228px;
 
-            @include respond-to-down(small) {
-                padding: 20px 0;
-            }
+            // @include respond-to-down(small) {
+            //     padding: 20px 0;
+            // }
 
             .left {
                 display: flex;
                 gap: 100px;
 
-                @include respond-to-down(small) {
-                    gap: 10px;
-                }
+                // @include respond-to-down(small) {
+                //     gap: 10px;
+                // }
 
                 li {
                     color: #333333;
