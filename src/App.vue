@@ -3,32 +3,68 @@
     <div class="nav-bar w">
       <div class="left-nav">
         <div class="logo-container">
-          <img src="./assets/images/和光通35@2x.png" @click="$router.push('/')" alt="和光通" class="logo">
+          <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/')" alt="和光通" class="logo">
         </div>
         <div class="nav-links">
           <RouterLink to="/home">首页</RouterLink>
-          <RouterLink to="/position">职位</RouterLink>
+          <RouterLink to="/position" :class="{ 'router-link-exact-active': $route.path.startsWith('/position') }">职位
+          </RouterLink>
           <RouterLink to="/talent">人才</RouterLink>
           <RouterLink to="/together">共创</RouterLink>
           <RouterLink to="/square">广场</RouterLink>
         </div>
       </div>
       <div class="right-actions">
-        <span>我要招聘</span>
-        <a class="gold-outline-button" @click="modelRef = true">登录/注册</a>
+        <template v-if="!userStore.userInfo">
+          <span>我要招聘</span>
+          <a class="gold-outline-button" @click="modelRef = true">登录/注册</a>
+        </template>
+        <template v-else>
+          <span class="msg">
+            消息
+            <a href="JavaScript:;" class="num">99+</a>
+          </span>
+          <div class="user" @click="logoutModel = true">
+            <span>赵飞翔</span>
+            <img src="@/assets/images/头像7_1@2x.png" alt="" class="pic">
+          </div>
+        </template>
       </div>
     </div>
   </div>
   <div class="router-content">
     <RouterView></RouterView>
   </div>
+  <GeneralModel v-model="logoutModel">
+    <template #default>
+      <div style="text-align: center;">
+        <button @click="logout" style="height: 30px;width: 100px;">测试登出按钮</button>
+      </div>
+    </template>
+  </GeneralModel>
   <LoginModel v-model="modelRef"></LoginModel>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { provide, ref } from 'vue';
 import LoginModel from './components/LoginModel.vue';
+import { useUserStore } from './stores/user';
+import GeneralModel from './components/GeneralModel.vue';
 const modelRef = ref(false)
+
+const logoutModel = ref(false)
+
+const userStore = useUserStore()
+const logout = () => {
+  userStore.clearInfo()
+  logoutModel.value = false
+}
+
+provide('loginCtx', {
+  modelRef, openLogin: () => {
+    modelRef.value = true
+  }
+})
 </script>
 
 <style lang="scss">
@@ -99,11 +135,37 @@ const modelRef = ref(false)
     .right-actions {
       display: flex;
       align-items: center;
+      justify-content: center;
       font-size: 20px;
-      font-family: "PingFang SC", "PingFang SC-400";
       font-weight: 400;
       text-align: left;
       color: #666666;
+      gap: 40px;
+
+      span.msg {
+        a {
+          font-size: 18px;
+          display: inline-block;
+          color: #fff;
+          padding: 1px 8px;
+          background: #ed5959;
+          border-radius: 34px;
+        }
+      }
+
+      .user {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+
+        img.pic {
+          border-radius: 50%;
+          width: 40px;
+          height: 40px;
+        }
+      }
+
     }
 
     .gold-outline-button {
@@ -111,7 +173,6 @@ const modelRef = ref(false)
       justify-content: center;
       align-items: center;
       font-size: 18px;
-      margin-left: 40px;
       color: #fff;
       width: 120px;
       height: 45px;

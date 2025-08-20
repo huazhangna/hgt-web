@@ -36,7 +36,7 @@
                 <input type="checkbox" v-model="agreed" id="agreeCheck">
                 <label for="agreeCheck">已阅读并同意《隐私政策》《服务协议》</label>
               </div>
-              <button class="login-btn" :disabled="!canLogin">登录/注册</button>
+              <button class="login-btn" @click="subLogin" :disabled="!canLogin">登录/注册</button>
             </div>
           </div>
         </div>
@@ -69,7 +69,9 @@
 </template>
 
 <script setup>
+import { useUserStore } from '@/stores/user'
 import { ref, computed, defineProps, defineEmits } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 const props = defineProps({
   modelValue: {
@@ -120,6 +122,29 @@ const getCode = () => {
       canGetCode.value = true
     }
   }, 1000)
+}
+
+const userSotre = useUserStore()
+const router = useRouter()
+const route = useRoute()
+const subLogin = () => {
+  userSotre.setInfo({ token: '', username: '233' })
+  emit('update:modelValue', false)
+  
+  // 刷新路由
+  router.replace({
+    path: route.fullPath,
+    query: {
+      ...route.query,
+      refresh: Math.random().toString(36).substring(7)
+    }
+  }).then(() => {
+    if (route.query.refresh) {
+      const query = { ...route.query };
+      delete query.refresh;
+      router.replace({ ...route, query });
+    }
+  });
 }
 </script>
 

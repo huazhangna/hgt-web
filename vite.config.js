@@ -1,12 +1,21 @@
 import { fileURLToPath, URL } from 'node:url'
 import postcssPxToViewport from 'postcss-px-to-viewport'
+import AutoImport from 'unplugin-auto-import/vite'
+import Components from 'unplugin-vue-components/vite'
+import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 
 export default defineConfig({
   plugins: [
-    vue()
+    vue(),
+    AutoImport({
+      resolvers: [ElementPlusResolver()],
+    }),
+    Components({
+      resolvers: [ElementPlusResolver()],
+    })
   ],
   base: './',
   build: {
@@ -18,8 +27,8 @@ export default defineConfig({
         // 优化资源输出路径
         assetFileNames: (assetInfo) => {
           if (/\.(woff2|ttf|otf?)$/.test(assetInfo.name)) {
-          return 'assets/fonts/[name]-[hash][extname]'
-        }
+            return 'assets/fonts/[name]-[hash][extname]'
+          }
           if (/\.(png|jpe?g|gif|svg|webp)$/.test(assetInfo.name)) {
             return 'assets/images/[name]-[hash][extname]'
           }

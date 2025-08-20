@@ -1,15 +1,15 @@
 <!-- Modal.vue -->
 <template>
-  <div v-if="modelValue" class="modal-overlay" >
+  <div v-if="modelValue" class="modal-overlay">
     <div class="modal-container">
       <button class="close-btn" @click="closeModal">
         <slot name="close-icon">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
           </svg>
         </slot>
       </button>
-      
+
 
       <div class="modal-content">
         <slot></slot>

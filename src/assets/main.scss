@@ -3,10 +3,6 @@
   padding: 0;
 }
 
-
-
-
-
 .w {
   width: 1424px;
   margin: 0 auto;
@@ -26,6 +22,7 @@ ul,
 li,
 div {
   box-sizing: border-box;
+  cursor: default;
 }
 
 li {
@@ -66,6 +63,40 @@ a {
   .right-actions {
     span {
       color: var(--themeBlack-textcolor) !important;
+    }
+  }
+}
+
+.box-card {
+  background-color: #FFF;
+  padding: 32px;
+  margin-bottom: 24px;
+  border-radius: 30px;
+}
+
+// 圆角抽屉导航
+.roundedDrawer {
+  border-radius: 30px 0 0 30px;
+}
+
+
+// 面包屑样式自定义
+.breadcrumbBox {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  background-color: #fff;
+
+  .el-breadcrumb__item {
+
+    .el-breadcrumb__inner {
+      font-size: 16px;
+      color: #666;
+
+      &.is-link {
+        font-size: 16px;
+        color: #666;
+      }
     }
   }
 }

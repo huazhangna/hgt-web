@@ -1,36 +1,229 @@
 <template>
-    <div class="flexd-navBar">
-        <div class="w">
-            <div class="title">
-                <h3>推荐</h3>
-                <span class="change">切换行业</span>
-                <div class="hunting">
-                    <img src="@/assets/images/添加期望@2x.png" alt="">
-                    <span>添加求职期望</span>
-                </div>
-            </div>
-            <div class="searchBar">
-                <div class="search-content">
-                    <div class="text">
-                        <img class="logo" src="@/assets/images/搜索icon@2x.png" alt="">
-                        <input type="text" placeholder="搜索职位、公司、技能...">
-                    </div>
-                    <div class="text">
-                        <img class="logo" src="@/assets/images/定位 icon@2x.png" alt="">
-                        西安
+    <div class="base-content">
+        <div class="flexd-navBar">
+            <div class="w">
+                <div class="title">
+                    <h3>推荐</h3>
+                    <span class="change">切换行业</span>
+                    <div class="hunting" @click="openHunting">
+                        <img src="@/assets/images/添加期望@2x.png" alt="">
+                        <span>添加求职期望</span>
                     </div>
                 </div>
-                <div class="search-btn">搜索</div>
+                <div class="searchBar">
+                    <div class="search-content">
+                        <div class="text">
+                            <img class="logo" src="@/assets/images/搜索icon@2x.png" alt="">
+                            <input type="text" placeholder="搜索职位、公司、技能...">
+                        </div>
+                        <div class="text">
+                            <img class="logo" src="@/assets/images/定位 icon@2x.png" alt="">
+                            西安
+                        </div>
+                    </div>
+                    <div class="search-btn">搜索</div>
+                </div>
             </div>
         </div>
+        <div class="content">
+            <div class="w">
+                <div class="selectBar">
+                    <div class="select-box">
+                        <div class="select-item">
+                            <select class="search-select">
+                                <option value="西安">西安</option>
+                                <option value="西安">吉林</option>
+                                <option value="西安">北京</option>
+                                <option value="西安">广州</option>
+                                <option value="西安">内蒙古</option>
+                            </select>
+                        </div>
+                        <div class="select-item">
+                            <select class="search-select">
+                                <option value="西安">雁塔区</option>
+                            </select>
+                        </div>
+                        <div class="select-item">
+                            <select class="search-select">
+                                <option value="西安">职位类型</option>
+                            </select>
+                        </div>
+                        <div class="select-item">
+                            <select class="search-select">
+                                <option value="西安">6k-7k</option>
+                            </select>
+                        </div>
+                        <div class="select-item">
+                            <select class="search-select">
+                                <option value="西安">发布日期</option>
+                            </select>
+                        </div>
+                        <div class="select-item">
+                            <select class="search-select">
+                                <option value="西安">工作经验</option>
+                            </select>
+                        </div>
+                        <div class="select-item">
+                            <select class="search-select">
+                                <option value="西安">容易入职</option>
+                            </select>
+                        </div>
+                        <div class="sx">
+                            <span>筛选</span>
+                            <img src="@/assets/images/筛选 icon@2x.png" alt="">
+                        </div>
+                    </div>
+                    <span class="clear">清空</span>
+                </div>
+                <div class="infoList-box">
+                    <div class="left">
+                        <template v-if="userStore.userInfo">
+                            <JobTagItem v-for="(item, index) in 6" :key="index" :select="select_index === index"
+                                @click="select_index = index"></JobTagItem>
+                        </template>
+                        <template v-else>
+                            <JobTagItem v-for="(item, index) in 3" :key="index" :select="select_index === index"
+                                @click="select_index = index"></JobTagItem>
+                            <TouristLogin></TouristLogin>
+                            <div class="blurBox">
+                                <JobTagItem v-for="(item, index) in 3" :key="index" @click="select_index = index">
+                                </JobTagItem>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="right">
+                        <TouristCode v-if="!userStore.userInfo"></TouristCode>
+                        <JobDetail></JobDetail>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <el-drawer size="50.1%" class="roundedDrawer" v-model="huntingModel"></el-drawer>
+        <FooterView></FooterView>
     </div>
+
 </template>
 
 <script setup>
+import { ref } from 'vue';
+import JobDetail from './components/JobDetail.vue';
+import JobTagItem from './components/JobTagItem.vue';
+import TouristCode from './components/TouristCode.vue';
+import { useUserStore } from '@/stores/user';
+import TouristLogin from './components/TouristLogin.vue';
+import FooterView from '@/components/FooterView.vue';
 
+
+const select_index = ref(-1)
+const userStore = useUserStore()
+
+
+const huntingModel = ref(false)
+const openHunting = () => {
+    huntingModel.value = true
+}
 </script>
 
 <style lang="scss" scoped>
+.base-content {
+    background-color: #f1f3f8;
+    overflow: auto;
+    height: 100%;
+    width: 100%;
+}
+
+.base-content::-webkit-scrollbar {
+    display: none;
+}
+
+.content {
+    padding-bottom: 40px;
+
+    .selectBar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 20px 0;
+        height: 41px;
+
+        .select-box {
+            width: 998px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            .select-item {
+                display: inline-block;
+                border-radius: 8px;
+                background-color: #f4f4f4;
+                padding-right: 11px;
+                height: 41px;
+                font-size: 18px;
+
+                .search-select {
+                    display: inline-block;
+                    padding-left: 16px;
+                    padding-right: 5px;
+                    font-size: 18px;
+                    border-radius: 8px;
+                    background-color: inherit;
+                    outline: 0;
+                    border: 0;
+                    height: 100%;
+                }
+            }
+
+            .sx {
+                cursor: default;
+                border-radius: 8px;
+                display: flex;
+                font-size: 18px;
+                align-items: center;
+                background-color: #f4f4f4;
+                padding: 0 16px;
+                height: 41px;
+
+                img {
+                    width: 22px;
+                    margin-left: 4px;
+                }
+
+                span {
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+            }
+        }
+
+        .clear {
+            cursor: default;
+        }
+
+    }
+
+    .infoList-box {
+        display: flex;
+        flex-direction: row;
+        gap: 24px;
+
+        .left {
+            flex: 1;
+
+            .blurBox {
+                background: rgba(255, 255, 255, 0.50);
+                border-radius: 30px;
+                filter: blur(11.4px);
+            }
+        }
+
+        .right {
+            flex: 2;
+        }
+    }
+}
+
+
 .flexd-navBar {
     width: 100%;
     height: 72px;
@@ -99,7 +292,7 @@
                 .text {
                     height: 100%;
                     display: flex;
-                    color: #666666;
+                    color: #000;
                     justify-content: center;
                     align-items: center;
                     text-overflow: ellipsis;
