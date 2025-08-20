@@ -20,7 +20,6 @@
                 <div class="slider" :style="sliderStyle"></div>
                 <div :class="{ active: activeTab === 0 }" @click="activeTab = 0">我要找工作</div>
                 <div :class="{ active: activeTab === 1 }" @click="activeTab = 1">我要招人</div>
-
               </div>
               <div class="phone">
                 <input v-model="phone" type="text" placeholder="请输入手机号">
@@ -202,7 +201,7 @@ const getCode = () => {
 .left h3 {
   font-size: 22px;
   color: #333;
-  font-weight: 400;
+  font-weight: 800;
   margin-bottom: 40px;
 }
 
@@ -225,7 +224,7 @@ const getCode = () => {
   font-size: 22px;
   color: #333;
   text-align: center;
-  font-weight: 400;
+  font-weight: 800;
   margin-bottom: 20px;
 }
 
@@ -233,7 +232,7 @@ const getCode = () => {
   display: flex;
   background-color: #f2f2f2;
   position: relative;
-  margin-bottom: 10px;
+  margin-bottom: 15px;
   border-radius: 5px;
   border-bottom: 1px solid #eee;
 }
@@ -246,6 +245,10 @@ const getCode = () => {
   color: #252525;
   transition: all 0.3s;
   position: relative;
+}
+
+.loginType .slider~div {
+  font-weight: 800;
 }
 
 .loginType div.active {
@@ -271,17 +274,18 @@ div.slider {
 .phone,
 .code {
   position: relative;
-  margin-bottom: 20px;
+  margin-bottom: 15px;
 }
 
 .phone input,
 .code input {
   width: 100%;
   max-width: 310px;
-  padding: 12px 15px;
-  border: 1px solid #ddd;
+  padding: 12px 17px;
+  border: none;
   border-radius: 4px;
-  font-size: 14px;
+  background-color: #f2f2f2;
+  font-size: 16px;
   outline: none;
   transition: border-color 0.3s;
 }
@@ -316,11 +320,19 @@ div.slider {
 }
 
 .get-code {
-  padding: 0 15px;
-  background: #f5f5f5;
-  border: 1px solid #ddd;
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 130px;
+  font-size: 16px;
+  height: 100%;
+  background: #f2f2f2;
+  border: none;
   border-radius: 4px;
-  color: #666;
+  color: #000000;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -363,7 +375,7 @@ div.slider {
 }
 
 .login-btn:disabled {
-  background: #d9d9d9;
+  background: #666666;
   cursor: not-allowed;
 }
 
@@ -390,7 +402,36 @@ div.slider {
   color: #666666;
 }
 
+.readme input[type="checkbox"] {
+  appearance: none;
+  /* 隐藏默认样式 */
+  -webkit-appearance: none;
+  background-position: center center;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ccc;
+  /* border-radius: 4px; */
+  cursor: pointer;
+  transition: all 0.2s;
 
+}
+
+.readme input[type="checkbox"]:checked {
+  border-color: transparent;
+  background-image: url(@/assets/images/单选-选择@2x.png);
+  background-position: center center;
+  background-size: 150% 150%;
+  background-repeat: no-repeat;
+}
+
+.readme input[type="checkbox"]:checked::after {
+  content: "✓";
+  color: white;
+  position: absolute;
+  left: 4px;
+  top: 0;
+  font-size: 14px;
+}
 
 .modelFooter .item .text .title {
   font-size: 16px;

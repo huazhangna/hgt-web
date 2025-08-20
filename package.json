@@ -16,12 +16,14 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.3",
+    "@vueuse/head": "^2.0.0",
     "postcss-px-to-viewport": "^1.1.1",
     "sass": "^1.90.0",
     "sass-loader": "^10.5.2",
     "vite": "^6.2.4",
     "vite-plugin-px2rem": "^1.0.5",
     "vite-plugin-singlefile": "^2.3.0",
-    "vite-plugin-vue-devtools": "^7.7.2"
+    "vite-plugin-vue-devtools": "^7.7.2",
+    "vite-plugin-webfont-dl": "^3.11.1"
   }
 }

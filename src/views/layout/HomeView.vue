@@ -4,7 +4,7 @@
             <div class="titleBar">
                 <div class="w">
                     <div class="text">
-                        <h2>让经验发光&nbsp;&nbsp;让价值被看见</h2>
+                        <h2>让经验发光&nbsp;让价值被看见</h2>
                         <span>专为35+职场人打造的专属求职社区。</span>
                     </div>
                     <div class="searchBar">
@@ -380,6 +380,7 @@ const endDrag = () => {
 }
 
 onMounted(() => {
+    if (!infoListContainer?.value) return
     const container = infoListContainer.value
     container.addEventListener('mousedown', startDrag)
     container.addEventListener('mousemove', duringDrag)
@@ -388,6 +389,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+    if (!infoListContainer?.value) return
     const container = infoListContainer.value
     container.removeEventListener('mousedown', startDrag)
     container.removeEventListener('mousemove', duringDrag)
@@ -448,15 +450,6 @@ onUnmounted(() => {
                 font-size: 80px;
                 font-weight: bold;
                 margin-bottom: 10px;
-
-                // @include respond-to-down(large) {
-                //     font-size: 58px;
-                // }
-
-                // @include respond-to-down(small) {
-                //     text-align: center;
-                //     font-size: 37px;
-                // }
             }
 
 
@@ -468,11 +461,6 @@ onUnmounted(() => {
                 color: transparent;
                 font-size: 30px;
                 opacity: .7;
-
-                // @include respond-to-down(small) {
-                //     text-align: center;
-                //     font-size: 25px;
-                // }
             }
         }
 
@@ -484,14 +472,6 @@ onUnmounted(() => {
             border-radius: 17px;
             overflow: hidden;
             background-color: antiquewhite;
-
-            // @include respond-to-down(large) {
-            //     width: 550px;
-            // }
-
-            // @include respond-to-down(small) {
-            //     width: 90%;
-            // }
 
             .search-content {
                 flex: 1;
@@ -512,7 +492,7 @@ onUnmounted(() => {
                     input {
                         outline: 0;
                         border: 0;
-                        font-size: 16px;
+                        font-size: 20px;
                         padding: 0 10px;
                     }
 
@@ -533,10 +513,6 @@ onUnmounted(() => {
                 font-size: 20px;
                 width: 200px;
                 background: var(--background-golden);
-
-                // @include respond-to-down(large) {
-                //     width: 150px;
-                // }
             }
         }
 

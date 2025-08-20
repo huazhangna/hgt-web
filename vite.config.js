@@ -2,19 +2,37 @@ import { fileURLToPath, URL } from 'node:url'
 import postcssPxToViewport from 'postcss-px-to-viewport'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-// import vueDevTools from 'vite-plugin-vue-devtools'
-import { viteSingleFile } from "vite-plugin-singlefile"
-// https://vite.dev/config/
+
+
 export default defineConfig({
   plugins: [
-    vue(),
-    viteSingleFile()
-    // vueDevTools()
+    vue()
   ],
-  base: './', // 确保使用相对路径
+  base: './',
   build: {
-    assetsInlineLimit: 4096 * 1024, // 内联所有资源（4MB以下）
-    cssCodeSplit: false // 禁用CSS代码分割
+    // 大幅降低内联阈值 (从 4MB 降到 4KB)
+    assetsInlineLimit: 4096, // 4KB
+    cssCodeSplit: true, // 启用 CSS 代码分割
+    rollupOptions: {
+      output: {
+        // 优化资源输出路径
+        assetFileNames: (assetInfo) => {
+          if (/\.(woff2|ttf|otf?)$/.test(assetInfo.name)) {
+          return 'assets/fonts/[name]-[hash][extname]'
+        }
+          if (/\.(png|jpe?g|gif|svg|webp)$/.test(assetInfo.name)) {
+            return 'assets/images/[name]-[hash][extname]'
+          }
+          return 'assets/[name]-[hash][extname]'
+        },
+        // 启用代码分割
+        manualChunks: (id) => {
+          if (id.includes('node_modules')) {
+            return 'vendor'
+          }
+        }
+      }
+    }
   },
   resolve: {
     alias: {
@@ -26,19 +44,20 @@ export default defineConfig({
       scss: {
         additionalData: `
           @use "@/assets/responsive" as *;
+          @use "@/assets/fonts/fonts" as *;
         `
       }
     },
     postcss: {
       plugins: [
         postcssPxToViewport({
-          viewportWidth: 1920, // 设计稿宽度
-          unitToConvert: 'px', // 要转换的单位
-          viewportUnit: 'vw', // 转换后的单位
-          fontViewportUnit: 'vw', // 字体使用的单位
-          selectorBlackList: ['.ignore-'], // 忽略的类名
-          minPixelValue: 1, // 最小转换值
-          mediaQuery: false // 媒体查询内的px是否转换
+          viewportWidth: 1920,
+          unitToConvert: 'px',
+          viewportUnit: 'vw',
+          fontViewportUnit: 'vw',
+          selectorBlackList: ['.ignore-'],
+          minPixelValue: 1,
+          mediaQuery: false
         })
       ]
     }

@@ -1,16 +1,16 @@
 <template>
-  <div class="nav-title">
+  <div class="nav-title" :class="{ 'nav-theme-black': $route.meta.theme === 'black' }">
     <div class="nav-bar w">
       <div class="left-nav">
         <div class="logo-container">
-          <img src="./assets/images/logo@2x.png" @click="$router.push('/')" alt="和光通" class="logo">
+          <img src="./assets/images/和光通35@2x.png" @click="$router.push('/')" alt="和光通" class="logo">
         </div>
         <div class="nav-links">
-          <RouterLink to="/">首页</RouterLink>
-          <RouterLink to="/user">职位</RouterLink>
-          <RouterLink to="/user">人才</RouterLink>
-          <RouterLink to="/user">共创</RouterLink>
-          <RouterLink to="/user">广场</RouterLink>
+          <RouterLink to="/home">首页</RouterLink>
+          <RouterLink to="/position">职位</RouterLink>
+          <RouterLink to="/talent">人才</RouterLink>
+          <RouterLink to="/together">共创</RouterLink>
+          <RouterLink to="/square">广场</RouterLink>
         </div>
       </div>
       <div class="right-actions">
@@ -19,7 +19,7 @@
       </div>
     </div>
   </div>
-  <div class="content">
+  <div class="router-content">
     <RouterView></RouterView>
   </div>
   <LoginModel v-model="modelRef"></LoginModel>
@@ -31,7 +31,7 @@ import LoginModel from './components/LoginModel.vue';
 const modelRef = ref(false)
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .nav-title {
   user-select: none;
   width: 100vw;
@@ -50,12 +50,13 @@ const modelRef = ref(false)
       height: 100%;
 
       .logo-container {
-        height: 100%;
-        width: 216px;
+        height: 42px;
+        width: 124px;
+        margin-right: 90px;
 
         img {
-          margin-top: 8px;
-          height: 90%;
+          width: 100%;
+          height: 100%;
         }
       }
     }
@@ -66,12 +67,12 @@ const modelRef = ref(false)
         padding: 0 5px;
         line-height: 64px;
         height: 64px;
-        font-size: 16px;
+        font-size: 20px;
         font-family: "PingFang SC", "PingFang SC-400";
         font-weight: 400;
         text-align: left;
         color: #666666;
-        margin: 0 15px;
+        margin: 0 20px;
 
         &.router-link-exact-active {
           position: relative;
@@ -98,7 +99,7 @@ const modelRef = ref(false)
     .right-actions {
       display: flex;
       align-items: center;
-      font-size: 16px;
+      font-size: 20px;
       font-family: "PingFang SC", "PingFang SC-400";
       font-weight: 400;
       text-align: left;
@@ -109,7 +110,7 @@ const modelRef = ref(false)
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 16px;
+      font-size: 18px;
       margin-left: 40px;
       color: #fff;
       width: 120px;
@@ -120,13 +121,14 @@ const modelRef = ref(false)
   }
 }
 
-.content {
+.router-content {
+  box-sizing: border-box;
   width: 100vw;
   overflow: auto;
   height: calc(100vh - 64px);
 }
 
-.content::-webkit-scrollbar {
+.router-content::-webkit-scrollbar {
   display: none;
 }
 </style>
