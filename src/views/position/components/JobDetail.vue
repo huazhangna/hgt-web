@@ -435,7 +435,7 @@ const gotoDetail = () => {
             div.ctx {
                 border-radius: 20px;
                 height: 100%;
-                background-color: #66ccff;
+                background-color: #e0e0e0;
             }
         }
     }
