@@ -90,11 +90,71 @@
                     <div class="tip bold">610131100002269</div>
                 </el-col>
             </el-row>
+            <div v-show="showComInfoMore">
+                <el-row :gutter="2">
+                    <el-col :span="3">
+                        <div class="tip center">企业类型</div>
+                    </el-col>
+                    <el-col :span="7">
+                        <div class="tip bold center">有限责任公司（法人独资）</div>
+                    </el-col>
+                    <el-col :span="3">
+                        <div class="tip center">注册地址</div>
+                    </el-col>
+                    <el-col :span="11">
+                        <div class="tip bold center">陕西西安市雁塔区科技二路科旺大厦3A1201</div>
+                    </el-col>
+                </el-row>
+                <el-row :gutter="2">
+                    <el-col :span="4">
+                        <div class="tip center">所属地区</div>
+                    </el-col>
+                    <el-col :span="4">
+                        <div class="tip bold center">西安市</div>
+                    </el-col>
+                    <el-col :span="4">
+                        <div class="tip center">核准日期</div>
+                    </el-col>
+                    <el-col :span="4">
+                        <div class="tip bold center">2012-3-26</div>
+                    </el-col>
+                    <el-col :span="4">
+                        <div class="tip center">营业期限</div>
+                    </el-col>
+                    <el-col :span="4">
+                        <div class="tip bold center">2012-3-26至</div>
+                    </el-col>
+                </el-row>
+                <el-row :gutter="2">
+                    <el-col :span="4">
+                        <div class="tip center">曾用名</div>
+                    </el-col>
+                    <el-col :span="8">
+                        <div class="tip bold center">北京字节跳动科技有限公司</div>
+                    </el-col>
+                    <el-col :span="4">
+                        <div class="tip center">登记机关</div>
+                    </el-col>
+                    <el-col :span="8">
+                        <div class="tip bold center">北京市海淀区市场监督管理局</div>
+                    </el-col>
+                </el-row>
+                <el-row :gutter="2">
+                    <el-col :span="4">
+                        <div class="tip center extend">经营范围</div>
+                    </el-col>
+                    <el-col :span="20">
+                        <div class="tip bold center extend">
+                            许可项目：第二类增值电信业务；第一类增值电信业务；广播电视节目制作经营；网络文化经营；出版物零售；演出经纪。（依法须经批准的项目，经相关部门批准后方可开展经营活动，具体经营项目以相关部门批准文件或许可证件为准）一般项目：社会经济咨询服务；技术服务、技术开发、技术咨询、技术交流、技术转让、技术推广；计算机系统服务；数据处理服务；软件开发；软件销售；广告设计、代理；广告制作；广告发布；人力资源服务（不含职业中介活动、劳务派遣服务）。（除依法须经批准的项目外，凭营业执照依法自主开展经营活动）（不得从事国家和本市产业政策禁止和限制类项目的经营活动。）
+                        </div>
+                    </el-col>
+                </el-row>
+            </div>
             <el-row :gutter="2">
                 <el-col :span="24">
-                    <div class="tip openMore">
-                        <span>{{ showTextMore ? '关闭查看' : '查看全部' }}</span>
-                        <img :class="{ moreIcon: true, close: false }" src="@/assets/images/下拉更多 icon@2x.png">
+                    <div class="tip openMore" @click="showComInfoMore = !showComInfoMore">
+                        <span>{{ showComInfoMore ? '关闭查看' : '查看全部' }}</span>
+                        <img :class="{ moreIcon: true, close: showComInfoMore }" src="@/assets/images/下拉更多 icon@2x.png">
                     </div>
                 </el-col>
             </el-row>
@@ -121,7 +181,7 @@ import { ref } from 'vue';
 
 const imgList = ref([companyPic_1, companyPic_2, companyPic_3])
 const showTextMore = ref(false)
-
+const showComInfoMore = ref(false)
 </script>
 
 <style lang="scss" scoped>
@@ -248,6 +308,21 @@ const showTextMore = ref(false)
 
             &.bold {
                 font-weight: 800;
+            }
+
+            &.center {
+                padding-left: 0px;
+                align-items: center;
+                justify-content: center;
+            }
+
+            &.extend {
+                flex-direction: column;
+                justify-content: start;
+                width: 100%;
+                padding: 16px;
+                height: 100%;
+                overflow: hidden;
             }
 
             &.openMore {
