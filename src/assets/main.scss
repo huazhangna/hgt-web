@@ -40,6 +40,13 @@ a {
   --themeBlack-textcolor: #fff;
 }
 
+.goldenText {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  background-image: var(--background-golden);
+}
+
 
 // 白色主题
 .nav-title.nav-theme-white {

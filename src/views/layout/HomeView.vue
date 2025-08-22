@@ -250,7 +250,6 @@ import userpic from '@/assets/images/人物1@2x.png'
 import FooterView from '@/components/FooterView.vue'
 
 const selectItem = ref(0)
-const proAdvIndex = ref(0)
 const userListContainer = ref(null)
 const userList = ref([
     {
@@ -268,6 +267,18 @@ const userList = ref([
     {
         name: '李晓飞',
         job: '海淘网HR',
+        pic: userpic,
+        info: '“投128份简历才换1个面试，35岁后连简历都被AI过滤！和光通直聘专推‘经验优先’岗位，终于有企业认可我15年项目把控能力，薪资比上份工作还涨20%，达到年薪56万。”'
+    },
+    {
+        name: '王鑫飞',
+        job: '创业青年/CEO',
+        pic: userpic,
+        info: '“投128份简历才换1个面试，35岁后连简历都被AI过滤！和光通直聘专推‘经验优先’岗位，终于有企业认可我15年项目把控能力，薪资比上份工作还涨20%，达到年薪56万。”'
+    },
+    {
+        name: '王鑫飞',
+        job: '创业青年/CEO',
         pic: userpic,
         info: '“投128份简历才换1个面试，35岁后连简历都被AI过滤！和光通直聘专推‘经验优先’岗位，终于有企业认可我15年项目把控能力，薪资比上份工作还涨20%，达到年薪56万。”'
     },

@@ -77,14 +77,13 @@
 <script setup>
 import { useRoute } from 'vue-router';
 import FooterView from '@/components/FooterView.vue';
-import { CaretRight } from '@element-plus/icons-vue'
 import { ref, watch } from 'vue';
 import JobInfo from './components/JobInfo.vue';
 import JobRecommend from './components/JobRecommend.vue';
 import PositionDes from './components/PositionDes.vue';
 import CompanyDes from './components/CompanyDes.vue';
 import SimilarPositions from './components/SimilarPositions.vue';
-import AdverView from './components/adverView.vue';
+import AdverView from '@/components/adverView.vue';
 import Breadcrumb from '@/components/Breadcrumb.vue';
 
 const route = useRoute()

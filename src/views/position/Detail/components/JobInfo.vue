@@ -245,6 +245,7 @@ const showComInfoMore = ref(false)
             -webkit-line-clamp: 3;
             -moz-line-clamp: 3;
             line-clamp: 3;
+            line-height: 40px;
             -webkit-box-orient: vertical;
             -moz-box-orient: vertical;
             overflow: hidden;
