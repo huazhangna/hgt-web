@@ -1,6 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import HomeView from '../views/layout/HomeView.vue'
-import PositionView from '../views/position/PositionView.vue'
+import PositionView from '@/views/position/JobList/PositionView.vue'
 import PositionDetail from '@/views/position/Detail/PositionDetail.vue'
 import PositionHome from '@/views/position/index.vue'
 

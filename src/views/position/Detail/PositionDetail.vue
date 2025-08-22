@@ -46,13 +46,7 @@
     <!-- 面包屑导航 -->
     <div class="breadcrumbBox">
         <div class="w">
-            <el-breadcrumb separator="/" :separator-icon="CaretRight">
-                <el-breadcrumb-item v-for="(item, index) in breadcrumbList" :key="item.path"
-                    :to="index < breadcrumbList.length - 1 ? item.path : undefined">
-                    <img v-show="index == 0" class="homeIcon" src="@/assets/images/面包屑 首页icon@2x.png" />
-                    {{ item.meta?.title || item.name }}
-                </el-breadcrumb-item>
-            </el-breadcrumb>
+            <Breadcrumb :routerList="breadcrumbList" />
         </div>
     </div>
     <div class="contentBox">
@@ -91,6 +85,7 @@ import PositionDes from './components/PositionDes.vue';
 import CompanyDes from './components/CompanyDes.vue';
 import SimilarPositions from './components/SimilarPositions.vue';
 import AdverView from './components/adverView.vue';
+import Breadcrumb from '@/components/Breadcrumb.vue';
 
 const route = useRoute()
 console.log(route.params.id);
@@ -103,6 +98,7 @@ const generateBreadcrumb = () => {
     matched = matched.map((item) => {
         if (item.meta.title == '职位列表') {
             item.meta.title = '西安招聘·客服经理招聘'
+            item.path += '?keyword=西安招聘·客服经理招聘'
         }
         if (item.meta.title == '职位详情') {
             item.meta.title = '教育客服经理'
@@ -247,14 +243,6 @@ watch(() => route.path, generateBreadcrumb, { immediate: true })
                 background: var(--background-golden);
             }
         }
-    }
-}
-
-.breadcrumbBox {
-    .homeIcon {
-        width: 18px;
-        vertical-align: top;
-        margin-right: -2px;
     }
 }
 
