@@ -89,7 +89,7 @@ import Breadcrumb from '@/components/Breadcrumb.vue';
 
 const route = useRoute()
 console.log(route.params.id);
-
+ 
 // 面包屑自动生成导航
 const breadcrumbList = ref([])
 const generateBreadcrumb = () => {
