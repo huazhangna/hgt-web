@@ -40,6 +40,14 @@ a {
   --themeBlack-textcolor: #fff;
 }
 
+.uselink {
+  transition: all .2s;
+}
+
+.uselink:hover {
+  text-decoration: underline;
+}
+
 .goldenText {
   background-clip: text;
   -webkit-background-clip: text;

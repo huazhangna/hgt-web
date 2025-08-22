@@ -14,7 +14,7 @@
                     <div class="search-content">
                         <div class="text">
                             <img class="logo" src="@/assets/images/搜索icon@2x.png" alt="">
-                            <input type="text" placeholder="搜索职位、公司、技能...">
+                            <input type="text" placeholder="搜索职位、公司、技能..." v-model="searchQuery">
                         </div>
                         <div class="text">
                             <img class="logo" src="@/assets/images/定位 icon@2x.png" alt="">
@@ -105,18 +105,24 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import JobDetail from './components/JobDetail.vue';
 import JobTagItem from './components/JobTagItem.vue';
 import TouristCode from './components/TouristCode.vue';
 import { useUserStore } from '@/stores/user';
 import TouristLogin from './components/TouristLogin.vue';
 import FooterView from '@/components/FooterView.vue';
+import { useRoute } from 'vue-router';
 
 
 const select_index = ref(-1)
 const userStore = useUserStore()
 
+const route = useRoute()
+const searchQuery = ref('')
+onMounted(() => {
+    searchQuery.value = route.query.keyword || ''
+})
 
 const huntingModel = ref(false)
 const openHunting = () => {

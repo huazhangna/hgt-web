@@ -33,8 +33,8 @@
                         <span>已实名</span>
                         <span>企业认证</span>
                     </div>
-                    <div class="bottom">
-                        亿鑫汇硕科技 · CEO
+                    <div class="bottom" @click="gotoComp">
+                       <span class="uselink">亿鑫汇硕科技</span>  · CEO
                     </div>
                 </div>
             </div>
@@ -49,9 +49,16 @@
 <script setup>
 import AdvantageTags from '@/components/AdvantageTags.vue';
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 const tagsList = ref(['8-10年工作经验', '本科', '全职', '英语口语较好', '正常工作制', '五险一金', '周末双休'])
 
+// 新窗口打开公司信息
+const router = useRouter()
+const gotoComp = () => {
+    const route = router.resolve({ path: `/comany/${1}` });
+    window.open(route.href, '_blank')
+}
 </script>
 
 <style lang="scss" scoped>

@@ -11,14 +11,14 @@
                         <div class="search-content">
                             <div class="text">
                                 <img class="logo" src="@/assets/images/搜索icon@2x.png" alt="">
-                                <input type="text" placeholder="搜索职位、公司、技能">
+                                <input type="text" placeholder="搜索职位、公司、技能" v-model="searchQuery">
                             </div>
                             <div class="text">
                                 <img class="logo" src="@/assets/images/定位 icon@2x.png" alt="">
                                 西安
                             </div>
                         </div>
-                        <div class="search-btn">搜索</div>
+                        <div @click="gotoSearch" class="search-btn">搜索</div>
                     </div>
                 </div>
             </div>
@@ -248,9 +248,22 @@
 import { nextTick, ref, onMounted, onUnmounted } from 'vue'
 import userpic from '@/assets/images/人物1@2x.png'
 import FooterView from '@/components/FooterView.vue'
+import { useRouter } from 'vue-router'
 
 const selectItem = ref(0)
 const userListContainer = ref(null)
+
+const router = useRouter()
+const searchQuery = ref('')
+const gotoSearch = () => {
+    router.push({
+        path: '/position',
+        query: {
+            keyword: searchQuery.value.trim()
+        }
+    })
+}
+
 const userList = ref([
     {
         name: '赵飞祥',

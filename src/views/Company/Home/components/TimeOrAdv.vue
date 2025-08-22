@@ -1,6 +1,36 @@
 <template>
     <div class="box-card">
-        工作时间及优势
+        <div class="title">
+            <h3>工作时间及优势</h3>
+        </div>
+        <div class="advBox">
+            <div class="item">
+                <img src="@/assets/images/时间 icon@2x.png" alt="" class="advIcon">
+                <span>上午10:00 - 下午07:00</span>
+            </div>
+            <div class="item">
+                <img src="@/assets/images/休息状态 icon@2x.png" alt="" class="advIcon">
+                <span>双休、不加班</span>
+            </div>
+        </div>
+        <div class="tagsBox">
+            <span class="tag">年终奖</span>
+            <span class="tag">意外险</span> 
+            <span class="tag">节日礼品</span>
+            <span class="tag">年度体检</span>
+            <span class="tag">交通补助</span>
+            <span class="tag">节日福利</span>
+            <span class="tag">住房补贴</span>
+            <span class="tag">团建聚餐</span>
+            <span class="tag">零食下午茶</span>
+            <span class="tag">带薪年假</span>
+            <span class="tag">加班补助</span>
+            <span class="tag">绩效奖金</span>
+            <span class="tag">定期体检</span>
+            <span class="tag">五险一金</span>
+            <span class="tag">家庭关爱假</span>
+            <span class="tag">弹性工作制</span>
+        </div>
     </div>
 </template>
 
@@ -8,4 +38,66 @@
 
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.box-card {
+    .title {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+
+        h3 {
+            font-size: 24px;
+        }
+
+        .moreBox {
+            span {
+                font-size: 16px;
+                color: #666666;
+            }
+
+            img.more {
+                width: 16px;
+                height: 16px;
+                vertical-align: middle;
+                margin-left: 4px;
+            }
+        }
+    }
+
+    .advBox {
+        display: flex;
+        flex-direction: column;
+        margin-top: 24px;
+        gap: 16px;
+
+        .item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            img.advIcon {
+                width: 24px;
+                height: 24px;
+            }
+        }
+    }
+
+    .tagsBox {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        margin-top: 24px;
+        gap: 24px;
+
+        .tag {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #666666;
+            font-size: 18px;
+            height: 41px;
+            background: #f0f0f0;
+            border-radius: 4px;
+        }
+    }
+}
+</style>

@@ -80,7 +80,7 @@
                             <span>企业认证</span>
                         </div>
                         <div class="bottom">
-                            亿鑫汇硕科技 · CEO
+                            <span class="uselink" @click="gotoComp">亿鑫汇硕科技</span> · CEO
                         </div>
                     </div>
                 </div>
@@ -103,7 +103,7 @@
             </div>
         </div>
         <div class="moreDetail">
-            <a href="JavaScript:;" @click="gotoDetail" class="moreBtn">查看岗位详情</a>
+            <a href="JavaScript:;" @click="gotoDetail" class="moreBtn uselink">查看岗位详情</a>
         </div>
     </div>
 </template>
@@ -117,6 +117,11 @@ const router = useRouter()
 const gotoDetail = () => {
     const route = router.resolve({ path: `/position/detail/1` });
     window.open(route.href, '_blank');
+}
+// 新窗口打开公司信息
+const gotoComp = () => {
+    const route = router.resolve({ path: `/comany/${1}` });
+    window.open(route.href, '_blank')
 }
 </script>
 
