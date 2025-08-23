@@ -24,17 +24,6 @@ const route = useRoute()
 const breadcrumbList = ref([])
 const generateBreadcrumb = () => {
     let matched = route.matched.filter(item => item.meta && item.meta.title)
-    // 二次校验替换
-    matched = matched.map((item) => {
-        if (item.meta.title == '职位列表') {
-            item.meta.title = '西安招聘·客服经理招聘'
-            item.path += '?keyword=西安招聘·客服经理招聘'
-        }
-        if (item.meta.title == '职位详情') {
-            item.meta.title = '教育客服经理'
-        }
-        return item
-    })
     const home = { path: '/', meta: { title: '首页' } }
     breadcrumbList.value = [home, ...matched]
 }

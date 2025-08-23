@@ -1,9 +1,10 @@
 import axios from 'axios'
 import router from '@/router'
+import { useUserStore } from '@/stores/user'
 
 // 创建axios实例
 const httpInstance = axios.create({
-    baseURL: '',
+    baseURL: 'http://39.104.58.220:8080/api/v1/',
     timeout: 10000,
     headers: {
         'Content-Type': 'application/json;charset=UTF-8'
@@ -13,7 +14,9 @@ const httpInstance = axios.create({
 // 请求拦截器
 httpInstance.interceptors.request.use(
     (config) => {
-        const token =  ''
+       
+        const userStore = useUserStore()
+         const token =  userStore.getToken()
         if (token) {
             config.headers.Authorization = `Bearer ${token}`
         }
