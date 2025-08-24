@@ -8,7 +8,7 @@
                 </div>
                 <div class="right">
                     <div class="more goldenBorder">
-                        <img src="@/assets/images/更多 icon_2@2x.png">
+                        <img src="@/assets/images/更多 icon@2x.png">
                     </div>
                     <div class="collect goldenBorder">
                         <img src="@/assets/images/未收藏 icon@2x.png">

@@ -38,6 +38,7 @@ a {
   --background-gray: linear-gradient(180deg, #ffffff, #f5f5f5 100%);
   --themeBlack-backagecolor: rgba(0, 0, 0, 0.80);
   --themeBlack-textcolor: #fff;
+  --themeBlack-enterprise-backagecolor: #212528
 }
 
 .uselink {
@@ -67,7 +68,7 @@ a {
 
 // 黑色主题
 .nav-title.nav-theme-black {
-  background-color: var(--themeBlack-backagecolor);
+  background-color: var(--themeBlack-backagecolor) !important;
 
   .nav-links {
     a {
@@ -81,6 +82,34 @@ a {
     }
   }
 }
+
+
+/** 企业端 - 白色 */
+.nav-enterprise-title.nav-theme-white {
+  background-color: #fff;
+
+  .nav-links a {
+    color: #666666;
+  }
+}
+
+/** 企业端 - 黑色 */
+.nav-enterprise-title.nav-theme-black {
+  background-color: var(--themeBlack-enterprise-backagecolor) !important;
+
+  .nav-links {
+    a {
+      color: var(--themeBlack-textcolor) !important;
+    }
+  }
+
+  .right-actions {
+    span {
+      color: var(--themeBlack-textcolor) !important;
+    }
+  }
+}
+
 
 .box-card {
   background-color: #FFF;

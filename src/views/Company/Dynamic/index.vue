@@ -8,6 +8,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
+// 实现企业id获取
 const route = useRoute()
 const companyId = computed(() => {
     if (route.params.id) {

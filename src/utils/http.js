@@ -14,9 +14,9 @@ const httpInstance = axios.create({
 // 请求拦截器
 httpInstance.interceptors.request.use(
     (config) => {
-       
+
         const userStore = useUserStore()
-         const token =  userStore.getToken()
+        const token = userStore.getToken()
         if (token) {
             config.headers.Authorization = `Bearer ${token}`
         }
@@ -39,19 +39,19 @@ httpInstance.interceptors.response.use(
             switch (error.response.status) {
                 case 401:
                     // token过期或无效
-                    
+
                     break
                 case 403:
                     // 无权限
-                    
+
                     break
                 case 404:
                     // 资源不存在
-                    
+
                     break
                 case 500:
                     // 服务器错误
-                    
+
                     break
                 default:
                     break

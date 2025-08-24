@@ -30,7 +30,7 @@
                 </div>
                 <div class="operation">
                     <div class="more">
-                        <img src="@/assets/images/更多 icon_2@2x.png">
+                        <img src="@/assets/images/更多 icon@2x.png">
                     </div>
                     <div class="collect">
                         <img src="@/assets/images/未收藏 icon@2x.png">

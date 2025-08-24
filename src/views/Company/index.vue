@@ -55,7 +55,7 @@ const route = useRoute()
 
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .navBar-box {
 
     .companyInfo-box {
