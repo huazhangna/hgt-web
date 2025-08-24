@@ -31,7 +31,7 @@
             </div>
         </div>
     </div>
-    <div class="router-content">
+    <div class="router-content" ref="content">
         <RouterView></RouterView>
     </div>
     <GeneralModel v-model="logoutModel">
@@ -46,11 +46,11 @@
 </template>
 
 <script setup>
-import { provide, ref } from 'vue';
+import { nextTick, provide, ref } from 'vue';
 import LoginModel from '@/components/LoginModel.vue';
 import { useUserStore } from '@/stores/user';
 import GeneralModel from '@/components/GeneralModel.vue';
-import { useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRouter } from 'vue-router';
 const modelRef = ref(false)
 const router = useRouter()
 const logoutModel = ref(false)
@@ -73,6 +73,14 @@ provide('loginCtx', {
     modelRef, openLogin: () => {
         modelRef.value = true
     }
+})
+
+// 路由切换更新回调
+const content = ref(null)
+onBeforeRouteUpdate(async (to) => {
+    nextTick(() => {
+        content.value.scrollTo(0, 0)
+    })
 })
 </script>
 

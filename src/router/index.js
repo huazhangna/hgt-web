@@ -1,4 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
+import { useUserStore } from '@/stores/user'
+
 import UniversalView from '@/views/Universal/index.vue'
 import HomeView from '@/views/layout/HomeView.vue'
 import PositionView from '@/views/Position/JobList/PositionView.vue'
@@ -13,8 +15,7 @@ import SquareView from '@/views/Square/index.vue'
 import TalentView from '@/views/Talent/index.vue'
 import TogetherView from '@/views/Together/index.vue'
 
-import { useUserStore } from '@/stores/user'
-
+import EnterpriseView from '@/views/Enterprise_System/index.vue'
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   routes: [
@@ -109,10 +110,10 @@ const router = createRouter({
     },
     {
       path: '/compsystem',
-      component: import('../views/Enterprise_System/index.vue'),
+      component: () => import('../views/Enterprise_System/index.vue'),
       meta: { theme: 'black', title: '企业管理端', visit: 'enterprise' }
     }
-  ],
+  ]
 })
 
 // 路由全局守卫
@@ -126,6 +127,6 @@ router.beforeEach((to, from, next) => {
   } else {
     next()
   }
-
 })
+
 export default router

@@ -50,7 +50,7 @@
 
     .nav-enterprise-title {
         user-select: none;
-        height: 100%;
+        height: 100vh;
         width: 160px;
 
         .nav-bar {

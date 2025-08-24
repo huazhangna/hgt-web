@@ -1,6 +1,6 @@
 <template>
   <div class="base-content">
-    <RouterView class="base-router"></RouterView>
+    <RouterView></RouterView>
   </div>
 </template>
 
