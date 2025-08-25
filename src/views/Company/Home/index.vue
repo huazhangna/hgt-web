@@ -18,7 +18,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import CompInfo from './components/CompInfo.vue'
 import CurrentJob from './components/CurrentJob.vue'
-import TimeOrAdv from './components/TimeOrAdv.vue'
+import TimeOrAdv from '@/components/TimeOrAdv.vue'
 import HotJob from './components/HotJob.vue'
 
 const route = useRoute()

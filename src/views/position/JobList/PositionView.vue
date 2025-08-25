@@ -106,8 +106,8 @@
 
 <script setup>
 import { onMounted, ref } from 'vue';
-import JobDetail from './components/JobDetail.vue';
-import JobTagItem from './components/JobTagItem.vue';
+import JobDetail from '@/components/JobDetail.vue';
+import JobTagItem from '@/components/JobTagItem.vue';
 import TouristCode from './components/TouristCode.vue';
 import { useUserStore } from '@/stores/user';
 import TouristLogin from './components/TouristLogin.vue';
