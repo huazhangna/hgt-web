@@ -6,7 +6,20 @@
         </div>
         <div class="bottom">
             <div class="left">
-                <JobTagItem v-for="(item, index) in 8" :class="{ select: index == selectJobItem }" @click="selectJobItem = index"></JobTagItem>
+                <!-- 登录/非登录模拟展示 -->
+                <template v-if="userStore.userInfo">
+                    <JobTagItem v-for="(item, index) in 6" :key="index" :select="select_index === index"
+                        @click="select_index = index"></JobTagItem>
+                </template>
+                <template v-else>
+                    <JobTagItem v-for="(item, index) in 3" :key="index" :select="select_index === index"
+                        @click="select_index = index"></JobTagItem>
+                    <TouristLogin></TouristLogin>
+                    <div class="blurBox">
+                        <JobTagItem v-for="(item, index) in 3" :key="index" @click="select_index = index">
+                        </JobTagItem>
+                    </div>
+                </template>
             </div>
             <div class="right"></div>
             <JobDetail></JobDetail>
@@ -20,6 +33,9 @@ import { useRoute } from 'vue-router'
 import FilterCtx from './compontents/FilterCtx.vue'
 import JobTagItem from '@/components/JobTagItem.vue'
 import JobDetail from '@/components/JobDetail.vue'
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
 
 // 实现企业id获取
 const route = useRoute()
@@ -56,7 +72,7 @@ const tagsList = computed(() => {
 
 // 请求参数 - 待定
 const jobType = ref('')
-const selectJobItem = ref(0)
+const select_index = ref(0)
 const selectQuery = ref({
     city: '',
     type: '',
@@ -88,12 +104,18 @@ const submitFn = () => {
         display: flex;
         flex-direction: row;
         align-items: start;
-        
+
         width: 100%;
         gap: 24px;
 
         .left {
             flex: 1;
+
+            .blurBox {
+                background: rgba(255, 255, 255, 0.50);
+                border-radius: 30px;
+                filter: blur(11.4px);
+            }
         }
 
         .right {

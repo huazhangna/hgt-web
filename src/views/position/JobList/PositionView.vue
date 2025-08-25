@@ -110,7 +110,7 @@ import JobDetail from '@/components/JobDetail.vue';
 import JobTagItem from '@/components/JobTagItem.vue';
 import TouristCode from './components/TouristCode.vue';
 import { useUserStore } from '@/stores/user';
-import TouristLogin from './components/TouristLogin.vue';
+import TouristLogin from '@/components/TouristLogin.vue';
 import FooterView from '@/components/FooterView.vue';
 import { useRoute } from 'vue-router';
 

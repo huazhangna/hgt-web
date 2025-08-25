@@ -1,14 +1,14 @@
 <template>
     <div class="box-card">
-        <ReviewItem></ReviewItem>
-        <ReviewItem></ReviewItem>
+        <ReviewItem v-for="(item, index) in commentList" :key="index" :commentItem="item"></ReviewItem>
     </div>
 </template>
 
 <script setup>
 import ReviewItem from './ReviewItem.vue';
-
-
+const props = defineProps({
+    commentList: { type: Array, default: [] }
+})
 </script>
 
 <style lang="scss" scoped>

@@ -2,7 +2,7 @@
     <div :class="{ 'introduce-list-mask': showMask }">
         <div class="introduce-list" ref="infoListContainer">
             <div class="item" v-for="(item, index) in imgList" :key="index"
-                :style="{ backgroundImage: `url(${item})` }">
+                :style="{ backgroundImage: `url(${item})`, width: `${width}px`, height: `${height}px` }">
             </div>
         </div>
     </div>
@@ -12,7 +12,9 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 const props = defineProps({
     imgList: { type: Array, default: [] },
-    showMask: { type: Boolean, default: false }
+    showMask: { type: Boolean, default: false },
+    width: { type: Number, default: 298 },
+    height: { type: Number, default: 168 },
 })
 const infoListContainer = ref(null)
 let isDragging = false
@@ -100,8 +102,6 @@ onUnmounted(() => {
         scroll-snap-align: start;
         flex-shrink: 0;
         position: relative;
-        width: 373px;
-        height: 210px;
         border-radius: 20px;
         background-color: rgb(222, 222, 222);
         background-repeat: no-repeat;
