@@ -14,7 +14,9 @@ export default defineConfig({
       resolvers: [ElementPlusResolver()],
     }),
     Components({
-      resolvers: [ElementPlusResolver()],
+      resolvers: [ElementPlusResolver({
+        importStyle: 'sass'
+      })],
     })
   ],
   base: './',
@@ -54,6 +56,7 @@ export default defineConfig({
         additionalData: `
           @use "@/assets/responsive" as *;
           @use "@/assets/fonts/fonts" as *;
+          @use "@/styles/element/index.scss" as *;
         `
       }
     },

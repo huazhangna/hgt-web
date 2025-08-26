@@ -35,6 +35,7 @@ a {
 
 :root {
   --background-golden: linear-gradient(90deg, #b58542, #dfbd81 100%);
+  --background-lightGolden2: linear-gradient(90deg, #efebe7, #f3f0ee 100%);
   --background-lightGolden: linear-gradient(90deg, #fdfdfc, #fcf8f2 100%);
   --background-gray: linear-gradient(180deg, #ffffff, #f5f5f5 100%);
   --themeBlack-backagecolor: rgba(0, 0, 0, 0.80);
@@ -122,7 +123,62 @@ a {
 // 圆角抽屉导航
 .roundedDrawer {
   border-radius: 30px 0 0 30px;
+
+  .el-drawer__header {
+    display: flex;
+    position: relative;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0;
+    margin-bottom: 0;
+    height: 68px;
+
+    .el-drawer__close-btn {
+      position: absolute;
+      right: 32px;
+      top: 50%;
+      transform: translateY(-50%);
+
+      i {
+        color: #000;
+      }
+    }
+  }
+
+  .el-drawer__body {
+    padding: 0;
+  }
 }
+
+// 下拉菜单选择器样式
+.el-select {
+  .el-tooltip__trigger {
+    background-color: #f2f2f2 !important;
+    border-radius: 8px !important;
+    border: none !important;
+    height: 52px;
+    font-size: 18px;
+  }
+
+  .el-select__wrapper {
+    border: none !important;
+  }
+
+  .el-select__placeholder {
+    color: #000;
+  }
+
+  .el-select__suffix {
+    transform: translateX(-10px);
+  }
+
+  .el-tag--default.el-tag--light {
+    background-color: #e0e0e0;
+    color: #000;
+    margin-left: 5px;
+  }
+}
+
 
 
 // 面包屑样式自定义
@@ -144,4 +200,27 @@ a {
       }
     }
   }
+}
+
+// 金色边框
+.goldenBorder {
+  z-index: 1;
+  position: relative;
+}
+
+.goldenBorder::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  bottom: -1px;
+  background: linear-gradient(90deg, #b58542, #dfbd81);
+  border-radius: 8px;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  padding: 1px;
 }

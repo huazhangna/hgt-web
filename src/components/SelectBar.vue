@@ -1,6 +1,6 @@
 <template>
-    <div class="select-item">
-        <select class="search-select" v-model="selectItem">
+    <div class="select-item" :style="{ background: `${background}` }">
+        <select class="search-select" :style="{ background: `${background}` }" v-model="selectItem">
             <option v-for="item in selectList" :value="item.value" :disabled="item.disabled">{{ item.label }}</option>
         </select>
     </div>
@@ -9,6 +9,7 @@
 <script setup>
 const props = defineProps({
     selectList: { type: Array, default: [] },
+    background: { type: String, default: '#f4f4f4' }
 })
 const selectItem = defineModel()
 </script>
@@ -17,7 +18,6 @@ const selectItem = defineModel()
 .select-item {
     display: inline-block;
     border-radius: 8px;
-    background-color: #f4f4f4;
     padding-right: 11px;
     height: 41px;
     font-size: 18px;
@@ -26,7 +26,7 @@ const selectItem = defineModel()
         display: inline-block;
         padding-left: 16px;
         padding-right: 5px;
-        font-size: 18px;
+        font-size: 16px;
         border-radius: 8px;
         background-color: inherit;
         outline: 0;
@@ -41,7 +41,6 @@ const selectItem = defineModel()
     display: flex;
     font-size: 18px;
     align-items: center;
-    background-color: #f4f4f4;
     padding: 0 16px;
     height: 41px;
 

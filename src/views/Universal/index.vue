@@ -7,7 +7,7 @@
                 </div>
                 <div class="nav-links">
                     <RouterLink to="/home">首页</RouterLink>
-                    <RouterLink to="/position">职位</RouterLink>
+                    <RouterLink to="/position" >职位</RouterLink>
                     <RouterLink to="/talent">人才</RouterLink>
                     <RouterLink to="/together">共创</RouterLink>
                     <RouterLink to="/square">广场</RouterLink>
@@ -127,7 +127,7 @@ onBeforeRouteUpdate(async (to) => {
                 color: #666666;
                 margin: 0 20px;
 
-                &.router-link-exact-active {
+                &.router-link-active {
                     position: relative;
                     background: var(--background-golden);
                     -webkit-background-clip: text;

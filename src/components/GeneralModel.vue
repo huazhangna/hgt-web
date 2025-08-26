@@ -9,8 +9,6 @@
           </svg>
         </slot>
       </button>
-
-
       <div class="modal-content">
         <slot></slot>
       </div>
@@ -19,8 +17,6 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits } from 'vue'
-
 const props = defineProps({
   modelValue: {
     type: Boolean,
@@ -54,8 +50,8 @@ const closeModal = () => {
 /* 模态框容器 */
 .modal-container {
   position: relative;
-  background-color: white;
-  border-radius: 8px;
+  background-image: linear-gradient(180deg,#f3e6d1 0%, #ffffff 35%);
+  border-radius: 20px;
   padding: 24px;
   min-width: 300px;
   max-width: 80%;

@@ -15,7 +15,20 @@ import SquareView from '@/views/Square/index.vue'
 import TalentView from '@/views/Talent/index.vue'
 import TogetherView from '@/views/Together/index.vue'
 
-import EnterpriseView from '@/views/Enterprise_System/index.vue'
+// 企业端路由
+import EnterpriseHome from '@/views/Enterprise_System/Home/index.vue'
+import EnterprisePosition from '@/views/Enterprise_System/Position/index.vue'
+import EnterpriseExpert from '@/views/Enterprise_System/Expert/index.vue'
+import EnterpriseDialogue from '@/views/Enterprise_System/Dialogue/index.vue'
+import EnterpriseTogether from '@/views/Enterprise_System/Together/index.vue'
+import EnterpriseSquare from '@/views/Enterprise_System/Square/index.vue'
+import EnterpriseManagement from '@/views/Enterprise_System/Management/index.vue'
+
+// 企业端子路由
+import EnterprisePosition_list from '@/views/Enterprise_System/Position/List/index.vue'
+import EnterprisePosition_create from '@/views/Enterprise_System/Position/Create/index.vue'
+import EnterprisePosition_record from '@/views/Enterprise_System/Position/Record/index.vue'
+
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   routes: [
@@ -111,7 +124,71 @@ const router = createRouter({
     {
       path: '/compsystem',
       component: () => import('../views/Enterprise_System/index.vue'),
-      meta: { theme: 'black', title: '企业管理端', visit: 'enterprise' }
+      meta: { theme: 'black', title: '企业管理端', visit: 'enterprise' },
+      children: [
+        {
+          path: '',
+          name: 'enterprise_home',
+          meta: { theme: 'black', title: '管理首页' },
+          component: EnterpriseHome
+        },
+        {
+          path: 'position',
+          name: 'enterprise_position',
+          meta: { theme: 'black', title: '职位管理' },
+          component: EnterprisePosition,
+          children: [
+            {
+              path: '',
+              name: 'enterprise_list',
+              meta: { theme: 'black', title: '我的职位' },
+              component: EnterprisePosition_list
+            },
+            {
+              path: 'create',
+              name: 'enterprise_create',
+              meta: { theme: 'black', title: '发布职位' },
+              component: EnterprisePosition_create
+            },
+            {
+              path: 'record/:id',
+              name: 'enterprise_record',
+              meta: { theme: 'black', title: '职位记录' },
+              component: EnterprisePosition_record
+            }
+          ]
+        },
+        {
+          path: 'expert',
+          name: 'enterprise_expert',
+          meta: { theme: 'black', title: '搜索牛人' },
+          component: EnterpriseExpert
+        },
+        {
+          path: 'dialogue',
+          name: 'enterprise_dialogue',
+          meta: { theme: 'black', title: '正在沟通' },
+          component: EnterpriseDialogue
+        },
+        {
+          path: 'together',
+          name: 'enterprise_together',
+          meta: { theme: 'black', title: '共创合作' },
+          component: EnterpriseTogether
+        },
+        {
+          path: 'square',
+          name: 'enterprise_square',
+          meta: { theme: 'black', title: '经验广场' },
+          component: EnterpriseSquare
+        },
+        {
+          path: 'management',
+          name: 'enterprise_management',
+          meta: { theme: 'black', title: '公司管理' },
+          component: EnterpriseManagement
+        }
+      ]
     }
   ]
 })

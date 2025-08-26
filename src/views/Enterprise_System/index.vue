@@ -7,40 +7,74 @@
                     <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/')" alt="和光通" class="logo">
                 </div>
                 <div class="nav-links">
-                    <RouterLink class="item" to="/home">
+                    <RouterLink class="item" to="/compsystem">
                         <span>首页</span>
                     </RouterLink>
-                    <RouterLink class="item" to="/position">
+                    <RouterLink class="item" to="/compsystem/position">
                         <span>职位管理</span>
                     </RouterLink>
-                    <RouterLink class="item router-link-exact-active" to="/talent">
+                    <RouterLink class="item" to="/compsystem/expert">
                         <span>搜索牛人</span>
                     </RouterLink>
-                    <RouterLink class="item" to="/together">
+                    <RouterLink class="item" to="/compsystem/dialogue">
                         <span>正在沟通</span>
                     </RouterLink>
-                    <RouterLink class="item" to="/square">
+                    <RouterLink class="item" to="/compsystem/together">
                         <span>共创合作</span>
                     </RouterLink>
-                    <RouterLink class="item" to="/square">
+                    <RouterLink class="item" to="/compsystem/square">
                         <span>经验广场</span>
                     </RouterLink>
-                    <RouterLink class="item" to="/square">
+                    <RouterLink class="item" to="/compsystem/management">
                         <span>公司管理</span>
                     </RouterLink>
                 </div>
             </div>
         </div>
         <div class="content">
-           <div class="nav-enterprise-bar">
-
-           </div>
+            <div class="nav-enterprise-bar">
+                <div class="now_path">
+                    {{ routeName }}
+                </div>
+                <div class="control">
+                    <div class="message">
+                        <span>消息</span>
+                        <span class="num">99+</span>
+                    </div>
+                    <div class="interview">
+                        <span>面试</span>
+                    </div>
+                    <div class="myCustomer">
+                        我的客服
+                    </div>
+                    <div class="userBox">
+                        <span>赵飞翔</span>
+                        <div class="pic">
+                            <img src="@/assets/images/头像7_1@2x.png" alt="" class="picImg">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="router-content">
+                <RouterView></RouterView>
+            </div>
         </div>
     </div>
 </template>
 
 <script setup>
+import { onMounted, ref } from 'vue';
+import { onBeforeRouteUpdate, useRoute } from 'vue-router';
+const route = useRoute()
+const routeName = ref('')
 
+// 获取路由名
+onMounted(() => {
+    routeName.value = route.meta.title || ''
+})
+onBeforeRouteUpdate(async (to) => {
+    routeName.value = to.meta.title || ''
+})
 </script>
 
 <style lang="scss" scoped>
@@ -111,13 +145,63 @@
 
     .content {
         flex: 1;
-        height: 100%;
+        height: 100vh;
         background-color: #f5f6fa;
-      .nav-enterprise-bar{
-        width: 100%;
-        height: 64px;
-        background-color: #ffffff;
-      }
+
+        .nav-enterprise-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            width: 100%;
+            height: 64px;
+            background-color: #ffffff;
+            font-size: 18px;
+
+            .control {
+                display: flex;
+                gap: 36px;
+                align-items: center;
+
+                .message {
+                    display: flex;
+                    column-gap: 2px;
+                    align-items: center;
+
+                    span.num {
+                        padding: 1px 8px;
+                        border-radius: 34px;
+                        background: #ff5f57;
+                        color: #fff;
+                    }
+                }
+
+                .userBox {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+
+                    .pic {
+                        border-radius: 50%;
+                        overflow: hidden;
+                        width: 40px;
+                        height: 40px;
+                        background: #666666;
+
+                        img.picImg {
+                            width: 100%;
+                            height: 100%;
+                        }
+                    }
+                }
+            }
+        }
+
+        .router-content {
+            height: calc(100% - 64px);
+            padding: 32px 40px;
+            overflow: auto;
+        }
     }
 }
 </style>

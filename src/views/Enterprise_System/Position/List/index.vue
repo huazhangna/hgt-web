@@ -1,0 +1,333 @@
+<template>
+    <div class="enterprise-content-box">
+        <div class="controlBar">
+            <div class="addBtn" @click="$router.push('/compsystem/position/create')">
+                <span>发布职位</span>
+            </div>
+            <div class="search-box">
+                <SelectBar :select-list="select_allJobList" v-model="selectQuery.type" :background="'#fff'"></SelectBar>
+                <div class="serachBar">
+                    <div class="search-content">
+                        <img src="@/assets/images/搜索icon@2x.png" alt="" class="searchIcon">
+                        <input type="text" v-model="selectQuery.job" placeholder="搜索职位">
+                    </div>
+                    <div class="search-btn">
+                        搜索
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tagsBox">
+            <p :class="{ tag: true, select: item.value == selectQuery.type }" v-for="(item, index) in allJobList"
+                :key="index" @click="selectQuery.type = item.value">
+                <span>{{ item.label }}</span>
+            </p>
+        </div>
+        <div class="positionList-box">
+            <StatusItem v-for="(item, index) in filterStatisList" :key="index" :positionItem="item"
+                @open-edit="openEdit" @open-detail="openDetail" @start-del="startDel"></StatusItem>
+        </div>
+    </div>
+    <PromptModel v-model="openPrompt">
+        <template #title>
+            <h3 class="tip">温馨提示</h3>
+        </template>
+        <template #default>
+            <div class="delbox">
+                <span class="msg">删除职位信息后不可恢复，确认删除吗？</span>
+                <div class="btnBox">
+                    <div class="btn goldenBorder close" @click="openPrompt = false">
+                        <span>取消</span>
+                    </div>
+                    <div class="btn suss" @click="delItem">
+                        <span>确认</span>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </PromptModel>
+    <el-drawer size="55%" class="roundedDrawer" v-model="drawerModel">
+        <template #title>
+            <div class="drawerTitle">编辑</div>
+        </template>
+        <template #default>
+            <EditItem />
+        </template>
+    </el-drawer>
+</template>
+
+<script setup>
+import SelectBar from '@/components/SelectBar.vue';
+import { computed, ref } from 'vue';
+import StatusItem from './components/StatusItem.vue';
+import PromptModel from '@/components/PromptModel.vue';
+import { ElMessage } from 'element-plus';
+import EditItem from '../components/EditItem.vue';
+
+
+const allJobList = ref([
+    { label: '全部职位', value: -1 },
+    { label: '开放中', value: 1 },
+    { label: '待开放', value: 0 },
+    { label: '审核失败', value: 2 },
+    { label: '已关闭', value: 3 }
+])
+const select_allJobList = computed(() => {
+    return [{ label: '全部职位类型', value: '', disabled: true }, ...allJobList.value]
+})
+
+// 查询参数
+const selectQuery = ref({
+    type: -1,
+    job: ''
+})
+const drawerModel = ref(false)
+
+// 打开编辑页
+const openEdit = (id) => {
+    drawerModel.value = true
+}
+// 打开详情页
+const openDetail = (id) => {
+    drawerModel.value = true
+}
+
+// 弹出删除提示框
+const openPrompt = ref(false)
+const currentDel_id = ref(null) // 记录当前待删除 id
+const startDel = (id) => {
+    currentDel_id.value = id
+    openPrompt.value = true
+}
+// 确认删除
+const delItem = () => {
+    openPrompt.value = false
+    ElMessage({
+        message: '删除成功',
+        type: 'success',
+        plain: true,
+    })
+}
+
+// 模拟职位数据 假设状态 status  0=待开放 1=开放 2=审核失败 3=已关闭 4=已失效
+const positionStatusList = ref([
+    {
+        title: '教育客服经理',
+        sub: '全职 | 西安 | 8-10年 | 本科 | 8-13K',
+        seeMe: 66,
+        dialog: 29,
+        wait: 3,
+        status: 1
+    },
+    {
+        title: 'AI人工智能工程师',
+        sub: '兼职 | 西安 | 8-10年 | 大专 | 2K/天',
+        seeMe: 32,
+        dialog: 18,
+        wait: 1,
+        status: 0
+    },
+    {
+        title: '前端开发工程师',
+        sub: '全职 | 西安 | 8-10年 | 本科 | 8-13K',
+        seeMe: 112,
+        dialog: 48,
+        wait: 15,
+        status: 2
+    },
+    {
+        title: 'JAVA开发工程师',
+        sub: '全职 | 西安 | 10-15年 | 本科 | 20-30K',
+        seeMe: 205,
+        dialog: 92,
+        wait: 31,
+        status: 4
+    },
+    {
+        title: '后期制作助理',
+        sub: '兼职 | 西安 | 10-15年 | 大专 | 20-30K',
+        seeMe: 112,
+        dialog: 48,
+        wait: 15,
+        status: 3
+    },
+])
+
+// 过滤状态的数据
+const filterStatisList = computed(() => {
+    if (selectQuery.value.type === -1) return positionStatusList.value
+    return positionStatusList.value.filter((item) => item.status == selectQuery.value.type)
+})
+</script>
+
+<style lang="scss" scoped>
+.roundedDrawer {
+    .drawerTitle {
+        font-size: 24px;
+        font-weight: 800;
+        padding: 17px 32px;
+        border-bottom: 1px solid #ccc;
+    }
+}
+
+.tip {
+    font-size: 24px;
+}
+
+.delbox {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 24px;
+
+    span.msg {
+        font-size: 18px;
+    }
+
+    .btnBox {
+        margin-top: 32px;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        gap: 16px;
+
+        .btn {
+            font-weight: 800;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            width: 112px;
+            height: 46px;
+
+            &.close {
+                background-color: #fff;
+
+                span {
+                    color: transparent;
+                    background-clip: text;
+                    -webkit-background-clip: text;
+                    background-image: var(--background-golden);
+                }
+            }
+
+            &.suss {
+                background-image: var(--background-golden);
+                color: #fff;
+            }
+        }
+    }
+}
+
+.enterprise-content-box {
+    .controlBar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 40px;
+
+        .addBtn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-size: 14px;
+            width: 132px;
+            height: 40px;
+            border-radius: 4px;
+            background-image: var(--background-golden);
+
+            &::before {
+                content: '+';
+                font-size: 18px;
+                margin: 0 4px 2px 0;
+            }
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            gap: 24px;
+
+            .serachBar {
+                display: flex;
+                align-items: center;
+                width: 300px;
+                height: 100%;
+                background-color: #fff;
+                border-radius: 8px;
+                overflow: hidden;
+
+                .search-content {
+                    height: 100%;
+                    position: relative;
+
+                    img.searchIcon {
+                        position: absolute;
+                        top: 50%;
+                        left: 24px;
+                        transform: translateY(-50%);
+                        width: 16px;
+                        height: 16px;
+                    }
+
+                    input[type="text"] {
+                        width: calc(100% - 48px);
+                        height: 100%;
+                        font-size: 16px;
+                        padding: 0 0 0 48px;
+                        border: none;
+                        outline: none;
+                        background-color: transparent;
+                    }
+                }
+
+                .search-btn {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    width: 102px;
+                    height: 100%;
+                    background: #e0e0e0;
+                }
+            }
+        }
+    }
+
+    .tagsBox {
+        margin-top: 32px;
+        display: flex;
+        gap: 8px;
+
+        .tag {
+            padding: 8px 16px;
+            background: #ffffff;
+            border-radius: 8px;
+
+            span {
+                font-size: 16px;
+            }
+
+            &.select {
+                background: var(--background-lightGolden2);
+
+                span {
+                    font-weight: 800;
+                    color: transparent;
+                    background-clip: text;
+                    -webkit-background-clip: text;
+                    background-image: var(--background-golden);
+                }
+            }
+        }
+    }
+
+    .positionList-box {
+        display: flex;
+        margin-top: 16px;
+        flex-direction: column;
+        gap: 16px;
+    }
+}
+</style>
