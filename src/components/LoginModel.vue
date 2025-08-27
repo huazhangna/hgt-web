@@ -70,7 +70,7 @@
 
 <script setup>
 import { useUserStore } from '@/stores/user'
-import { ref, computed, defineProps, defineEmits } from 'vue'
+import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const props = defineProps({

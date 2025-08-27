@@ -5,7 +5,7 @@
         <h3>教育客服经理</h3>
         <span>全职 | 西安 | 8-10年 | 本科 | 8-13K</span>
       </div>
-      <div class="btn">
+      <div class="btn" @click="gotoJobDetail">
         <span>查看职位</span>
       </div>
     </div>
@@ -24,11 +24,71 @@
             更多
             <img src="@/assets/images/筛选 icon@2x.png">
           </div>
-          <div class="item">重置</div>
+          <div @click="resetQuery" class="item">重置</div>
         </div>
       </div>
       <div class="box-card">
-
+        <table class="record-content">
+          <thead>
+            <tr>
+              <th>
+                <div class="item">
+                  <input type="checkbox">
+                </div>
+              </th>
+              <th>姓名</th>
+              <th>基本信息</th>
+              <th>最近工作经历</th>
+              <th>联系方式</th>
+              <th>附件简历</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(item, index) in recordLsit" :key="index">
+              <td>
+                <div class="item">
+                  <input type="checkbox">
+                </div>
+              </td>
+              <td>
+                <div class="item">
+                  <div class="pic">
+                    <img :src="item.pic">
+                    <span class="gender" :class="{ man: item.gender == '男', woman: item.gender == '女' }"></span>
+                  </div>
+                  <span>{{ item.name }}</span>
+                  <span class="salary">{{ item.salary }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="item">{{ item.info }}</div>
+              </td>
+              <td>
+                <div class="item">{{ item.exp }}</div>
+              </td>
+              <td>
+                <div class="item iconBox">
+                  <div class="icon"></div>
+                  <div class="icon"></div>
+                </div>
+              </td>
+              <td>
+                <div class="item iconBox">
+                  <div class="icon"></div>
+                </div>
+              </td>
+              <td>
+                <div class="item operation">
+                  <span class="uselink">继续沟通</span>
+                  <span class="uselink">约面试</span>
+                  <span class="uselink">看简历</span>
+                  <span class="uselink">···</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -37,7 +97,12 @@
 <script setup>
 import SelectBar from '@/components/SelectBar.vue';
 import { onMounted, reactive, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import Avatar1 from '@/assets/images/头像@2x.png'
+import Avatar2 from '@/assets/images/头像2@2x.png'
+import Avatar3 from '@/assets/images/头像3@2x.png'
+import Avatar4 from '@/assets/images/头像4@2x.png'
+
 const academicList = ref([
   { label: '学历', value: '', disabled: true },
   { label: '不限', value: '' },
@@ -62,12 +127,94 @@ const jobHuntingList = ref([
 ])
 const route = useRoute()
 
+// 请求参数
 const query = reactive({
   type: route.query.qt || 'seeme',
   academic: '',
   exp: '',
   jobHunting: ''
 })
+
+const resetQuery = () => {
+  Object.keys(query).forEach((item) => {
+    query[item] = ''
+  })
+}
+
+// 新窗口打开 职位详情页
+const router = useRouter()
+const gotoJobDetail = () => {
+  const _route = router.resolve({ path: `/position/detail/${route.params.id}` })
+  window.open(_route.href, '_blank')
+}
+
+// 模拟请求数据
+const recordLsit = ref([
+  {
+    pic: Avatar1,
+    name: '钱小多',
+    salary: '8-12K',
+    info: '10年以上 |  大专 | 离职-随时到岗',
+    exp: '产品经理   西安迅程园林绿化',
+    gender: '男'
+  },
+  {
+    pic: Avatar2,
+    name: '李二妮',
+    salary: '8-12K',
+    info: '10年以上 |  大专 | 离职-随时到岗',
+    exp: '大客户经理   西安亿鑫汇硕科技',
+    gender: '女'
+  },
+  {
+    pic: Avatar3,
+    name: '赵飞翔',
+    salary: '8-12K',
+    info: '10年以上 |  大专 | 离职-随时到岗',
+    exp: '前端工程师   西安迅程园林绿化',
+    gender: '男'
+  },
+  {
+    pic: Avatar4,
+    name: '周晓明',
+    salary: '9-15K',
+    info: '10年以上 |  大专 | 离职-随时到岗',
+    exp: '大客户经理   西安亿鑫汇硕科技',
+    gender: '男'
+  },
+  {
+    pic: Avatar1,
+    name: '钱小多',
+    salary: '8-12K',
+    info: '10年以上 |  大专 | 离职-随时到岗',
+    exp: '产品经理   西安迅程园林绿化',
+    gender: '男'
+  },
+  {
+    pic: Avatar2,
+    name: '李二妮',
+    salary: '8-12K',
+    info: '10年以上 |  大专 | 离职-随时到岗',
+    exp: '大客户经理   西安亿鑫汇硕科技',
+    gender: '女'
+  },
+  {
+    pic: Avatar3,
+    name: '赵飞翔',
+    salary: '8-12K',
+    info: '10年以上 |  大专 | 离职-随时到岗',
+    exp: '前端工程师   西安迅程园林绿化',
+    gender: '男'
+  },
+  {
+    pic: Avatar4,
+    name: '周晓明',
+    salary: '9-15K',
+    info: '10年以上 |  大专 | 离职-随时到岗',
+    exp: '大客户经理   西安亿鑫汇硕科技',
+    gender: '男'
+  }
+])
 </script>
 
 <style lang="scss" scoped>
@@ -166,6 +313,126 @@ const query = reactive({
 
     .box-card {
       margin: 24px 0;
+    }
+  }
+
+  .box-card {
+    padding: 0;
+
+    table.record-content {
+      font-size: 16px;
+      width: 100%;
+      border-collapse: collapse;
+
+      th:first-child,
+      td:first-child {
+        width: 80px;
+
+        &>div.item {
+          justify-content: end;
+        }
+      }
+
+      th {
+        border-radius: 20px 20px 0 0;
+        background: #fafafa;
+        text-align: center;
+        height: 41px;
+      }
+
+
+      td {
+        height: 90px;
+      }
+
+      td>div.item,
+      th>div.item {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+
+        &.iconBox {
+          gap: 11px;
+        }
+
+        &.operation {
+          gap: 24px;
+        }
+
+        .salary {
+          margin-left: 4px;
+          padding: 4px 12px;
+          background: #f2f2f2;
+          border-radius: 55px;
+          font-size: 18px;
+          color: #FF5F57;
+          font-weight: 800;
+        }
+
+        .icon {
+          width: 36px;
+          height: 36px;
+          background: #f2f2f2;
+          border-radius: 36px;
+          overflow: hidden;
+
+          img {
+            width: 100%;
+            height: 100%;
+          }
+        }
+
+        .pic {
+          position: relative;
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          margin-right: 8px;
+
+          span {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            top: -10px;
+            right: -10px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 14px;
+            color: #fff;
+            font-weight: 800;
+
+            &.man {
+              background-color: #00c0e8;
+
+              &::before {
+                content: '♂';
+              }
+            }
+
+            &.woman {
+              background-color: #f999be;
+
+              &::before {
+                content: '♀';
+              }
+            }
+          }
+
+          img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+          }
+        }
+      }
+
+      th:nth-child(1),
+      td:nth-child(1) {
+        text-align: center;
+      }
     }
   }
 }
