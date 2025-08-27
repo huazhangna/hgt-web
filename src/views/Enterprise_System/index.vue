@@ -10,7 +10,8 @@
                     <RouterLink class="item" to="/compsystem">
                         <span>首页</span>
                     </RouterLink>
-                    <RouterLink class="item" to="/compsystem/position">
+                    <RouterLink class="item" to="/compsystem/position"
+                        :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('position') }">
                         <span>职位管理</span>
                     </RouterLink>
                     <RouterLink class="item" to="/compsystem/expert">
@@ -33,8 +34,9 @@
         </div>
         <div class="content">
             <div class="nav-enterprise-bar">
-                <div class="now_path">
-                    {{ routeName }}
+                <div class="now_path" @click="() => $route.path.split('/').length > 3 ? $router.back() : null">
+                    <img v-show="$route.path.split('/').length > 3" src="@/assets/images/前 icon@2x.png" class="left"> {{
+                    routeName }}
                 </div>
                 <div class="control">
                     <div class="message">
@@ -158,6 +160,15 @@ onBeforeRouteUpdate(async (to) => {
             background-color: #ffffff;
             font-size: 18px;
 
+            .now_path {
+                display: flex;
+                align-items: center;
+
+                img.left {
+                    width: 20px;
+                }
+            }
+
             .control {
                 display: flex;
                 gap: 36px;
@@ -199,7 +210,6 @@ onBeforeRouteUpdate(async (to) => {
 
         .router-content {
             height: calc(100% - 64px);
-            padding: 32px 40px;
             overflow: auto;
         }
     }

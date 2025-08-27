@@ -43,12 +43,26 @@ a {
   --themeBlack-enterprise-backagecolor: #212528
 }
 
+// 字体反馈效果
 .uselink {
   transition: all .2s;
 }
 
 .uselink:hover {
   text-decoration: underline;
+}
+
+// 按钮反馈效果
+.useBtn {
+  transform: all .2s;
+
+  &:active {
+    opacity: .8;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .goldenText {

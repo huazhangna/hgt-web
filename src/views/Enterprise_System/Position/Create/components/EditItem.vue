@@ -53,9 +53,13 @@
                     </div>
                     <div class="textBox">
                         <div class="tip">
-                            <span>{{ form.detail.length }}</span><span class="max">{{ maxLen }}</span>
+                            <div class="len">
+                                <span>{{ form.detail.length }}</span><span class="max">{{ maxLen }}</span>
+                            </div>
+                            <div class="useAi uselink">Ai帮填</div>
                         </div>
-                        <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容" v-model="form.detail" class="textCtx"></textarea>
+                        <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
+                            v-model="form.detail" class="textCtx"></textarea>
                     </div>
                 </div>
             </div>
@@ -106,15 +110,18 @@
             </div>
         </div>
         <div class="subBtn">
+            <div class="btn submit useBtn">确认发布</div>
             <span>发布信息即表示遵守《和光通35职位信息发布规则》，如果违反规则则可能导致您的账号异常</span>
-            <div class="btn del">删除</div>
-            <div class="btn submit">确认发布</div>
         </div>
     </div>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue';
+
+const props = defineProps({
+    id: { type: Number, default: null }
+})
 
 
 const jobNameList = ref([
@@ -183,7 +190,7 @@ watch(() => form.value.detail, (newVal) => {
 
 .drawer-content {
     padding: 0 32px;
-    padding-bottom: 10px;
+    padding-bottom: 48px;
 
     .top {
         margin: 24px 0;
@@ -268,12 +275,27 @@ watch(() => form.value.detail, (newVal) => {
 
         .tip {
             position: absolute;
-            bottom: 10px;
-            right: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            bottom: 20px;
+            right: 16px;
             font-size: 18px;
 
             span.max::before {
                 content: '/';
+            }
+
+            .useAi {
+                font-size: 14px;
+                color: #fff;
+                padding: 4px 16px;
+                background: #febc2f;
+                border-radius: 21px;
+
+                &:hover {
+                    background: #fac148;
+                }
             }
         }
 
@@ -293,7 +315,8 @@ watch(() => form.value.detail, (newVal) => {
             &::-webkit-scrollbar {
                 display: none !important;
             }
-            &::placeholder{
+
+            &::placeholder {
                 font-size: 18px;
                 color: #a8abb2;
             }
@@ -303,7 +326,7 @@ watch(() => form.value.detail, (newVal) => {
     .subBtn {
         margin-top: 28px;
         display: flex;
-        justify-content: end;
+        justify-content: start;
         align-items: end;
         gap: 16px;
 

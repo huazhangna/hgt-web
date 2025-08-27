@@ -48,10 +48,12 @@
     </PromptModel>
     <el-drawer size="55%" class="roundedDrawer" v-model="drawerModel">
         <template #title>
-            <div class="drawerTitle">编辑</div>
+            <div class="drawerTitle" v-if="drawerType == 'edit'">编辑</div>
+            <div class="drawerTitle" v-if="drawerType == 'detail'">预览</div>
         </template>
         <template #default>
-            <EditItem />
+            <EditItem v-if="drawerType == 'edit'" />
+            <DetailItem v-if="drawerType == 'detail'" />
         </template>
     </el-drawer>
 </template>
@@ -62,7 +64,8 @@ import { computed, ref } from 'vue';
 import StatusItem from './components/StatusItem.vue';
 import PromptModel from '@/components/PromptModel.vue';
 import { ElMessage } from 'element-plus';
-import EditItem from '../components/EditItem.vue';
+import EditItem from './components/EditItem.vue';
+import DetailItem from './components/DetailItem.vue';
 
 
 const allJobList = ref([
@@ -82,13 +85,15 @@ const selectQuery = ref({
     job: ''
 })
 const drawerModel = ref(false)
-
-// 打开编辑页
+const drawerType = ref('')
+// 打开编辑页&详情页
 const openEdit = (id) => {
+    drawerType.value = 'edit'
     drawerModel.value = true
 }
 // 打开详情页
 const openDetail = (id) => {
+    drawerType.value = 'detail'
     drawerModel.value = true
 }
 
@@ -220,6 +225,8 @@ const filterStatisList = computed(() => {
 }
 
 .enterprise-content-box {
+    margin: 32px 40px;
+
     .controlBar {
         display: flex;
         justify-content: space-between;

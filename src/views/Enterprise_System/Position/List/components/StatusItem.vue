@@ -7,15 +7,15 @@
             </div>
         </div>
         <div class="record">
-            <div>
+            <div @click="$router.push('/compsystem/position/record/2?qt=seeme')">
                 <h3>{{ positionItem.seeMe }}</h3>
                 <span class="uselink">看过我</span>
             </div>
-            <div>
+            <div @click="$router.push('/compsystem/position/record/2?qt=dialog')">
                 <h3>{{ positionItem.dialog }}</h3>
                 <span class="uselink">沟通过</span>
             </div>
-            <div>
+            <div @click="$router.push('/compsystem/position/record/2?qt=wait')">
                 <h3>{{ positionItem.wait }}</h3>
                 <span class="uselink">感兴趣</span>
             </div>
@@ -50,7 +50,7 @@
 const props = defineProps({
     positionItem: { default: {}, type: Object }
 })
-const emit = defineEmits(['open-edit', 'open-detail','start-del'])
+const emit = defineEmits(['open-edit', 'open-detail', 'start-del'])
 
 const openEdit = () => {
     emit('open-edit', 1)
