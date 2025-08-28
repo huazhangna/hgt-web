@@ -7,7 +7,7 @@
                 </div>
                 <div class="nav-links">
                     <RouterLink to="/home">首页</RouterLink>
-                    <RouterLink to="/position" >职位</RouterLink>
+                    <RouterLink to="/position">职位</RouterLink>
                     <RouterLink to="/talent">人才</RouterLink>
                     <RouterLink to="/together">共创</RouterLink>
                     <RouterLink to="/square">广场</RouterLink>
@@ -43,6 +43,7 @@
         </template>
     </GeneralModel>
     <LoginModel v-model="modelRef"></LoginModel>
+
 </template>
 
 <script setup>
@@ -51,6 +52,7 @@ import LoginModel from '@/components/LoginModel.vue';
 import { useUserStore } from '@/stores/user';
 import GeneralModel from '@/components/GeneralModel.vue';
 import { onBeforeRouteUpdate, useRouter } from 'vue-router';
+import ReaumeDrawer from '../Resume/ReaumeDrawer.vue';
 const modelRef = ref(false)
 const router = useRouter()
 const logoutModel = ref(false)

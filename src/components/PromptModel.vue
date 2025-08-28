@@ -14,7 +14,7 @@
                     </slot>
                 </div>
             </div>
-            <div class="modal-content">
+            <div class="model-content">
                 <slot></slot>
             </div>
         </div>
@@ -90,7 +90,7 @@ const closeModal = () => {
 }
 
 /* 内容区域 */
-.modal-content {
+.model-content {
     margin-top: 16px;
 }
 </style>

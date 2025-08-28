@@ -5,7 +5,7 @@
                 <div class="title">
                     <h3>推荐</h3>
                     <span class="change">切换行业</span>
-                    <div class="hunting" @click="openHunting">
+                    <div class="hunting" @click="openDrawer('job-want')">
                         <img src="@/assets/images/添加期望@2x.png" alt="">
                         <span>添加求职期望</span>
                     </div>
@@ -98,7 +98,18 @@
                 </div>
             </div>
         </div>
-        <el-drawer size="50.1%" class="roundedDrawer" v-model="huntingModel"></el-drawer>
+        <el-drawer size="60%" class="roundedDrawer removeTitle" v-model="huntingModel">
+            <template #default>
+                <span class="colse" @click="huntingModel = false">
+                    <img src="../../../assets/images/close_5@2x.png" alt="">
+                </span>
+                <div class="drawer-content">
+                    <ResumeCatalog v-if="drawerCtx == 'job-want'"></ResumeCatalog>
+                </div>
+            </template>
+        </el-drawer>
+        <MakeResMsgModel v-model="showMakeReaume" @success="openReaume = true"></MakeResMsgModel>
+        <ReaumeDrawer v-model="openReaume"></ReaumeDrawer>
         <FooterView></FooterView>
     </div>
 
@@ -113,7 +124,9 @@ import { useUserStore } from '@/stores/user';
 import TouristLogin from '@/components/TouristLogin.vue';
 import FooterView from '@/components/FooterView.vue';
 import { useRoute } from 'vue-router';
-
+import ResumeCatalog from './components/ResumeCatalog.vue';
+import ReaumeDrawer from '@/views/Resume/ReaumeDrawer.vue';
+import MakeResMsgModel from '@/components/MakeResMsgModel.vue';
 
 const select_index = ref(-1)
 const userStore = useUserStore()
@@ -124,13 +137,41 @@ onMounted(() => {
     searchQuery.value = route.query.keyword || ''
 })
 
+const openReaume = ref(false)
+const showMakeReaume = ref(true)
+
+// 抽屉导航展示的组件标识
+const drawerCtx = ref('')
 const huntingModel = ref(false)
-const openHunting = () => {
+const openDrawer = (str) => {
+    drawerCtx.value = str
     huntingModel.value = true
 }
 </script>
 
 <style lang="scss" scoped>
+.roundedDrawer {
+    position: relative;
+
+    .drawer-content {
+        margin-top: 68px;
+    }
+
+    .colse {
+        position: absolute;
+        width: 25px;
+        height: 25px;
+        right: 45px;
+        top: 13px;
+        font-size: 30px;
+
+        img {
+            width: 100%;
+            height: 100%;
+        }
+    }
+}
+
 .base-content {
     background-color: #f1f3f8;
     overflow: auto;

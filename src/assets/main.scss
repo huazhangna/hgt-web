@@ -138,6 +138,12 @@ a {
 .roundedDrawer {
   border-radius: 30px 0 0 30px;
 
+  &.removeTitle {
+    .el-drawer__header {
+      display: none;
+    }
+  }
+
   .el-drawer__header {
     display: flex;
     position: relative;
@@ -166,6 +172,12 @@ a {
 
 // 下拉菜单选择器样式
 .el-select {
+  &.dark {
+    .el-tooltip__trigger {
+      background-color: #e0e0e0 !important;
+    }
+  }
+
   .el-tooltip__trigger {
     background-color: #f2f2f2 !important;
     border-radius: 8px !important;
@@ -193,7 +205,22 @@ a {
   }
 }
 
+// 输入框样式
+.el-input {
+  &.dark {
+    .el-input__wrapper {
+      background-color: #e0e0e0 !important;
+    }
+  }
 
+  .el-input__wrapper {
+    background-color: #f2f2f2 !important;
+    border-radius: 8px !important;
+    border: none !important;
+    height: 52px;
+    font-size: 18px;
+  }
+}
 
 // 面包屑样式自定义
 .breadcrumbBox {
@@ -237,4 +264,15 @@ a {
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   padding: 1px;
+}
+
+// 文件上传框
+.upload-box.ai-update {
+  .el-upload-dragger {
+    width: 496px !important;
+    height: 339px !important;
+    background: #f2f2f2;
+    border-radius: 30px;
+    border: none;
+  }
 }
