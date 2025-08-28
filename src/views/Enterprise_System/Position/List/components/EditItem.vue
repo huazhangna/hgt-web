@@ -63,6 +63,23 @@
                     </div>
                 </div>
             </div>
+            <div class="ctxBox one">
+                <div>
+                    <div class="menuText">
+                        任职详情
+                    </div>
+                    <div class="textBox">
+                        <div class="tip">
+                            <div class="len">
+                                <span>{{ form.detail.length }}</span><span class="max">{{ maxLen }}</span>
+                            </div>
+                            <div class="useAi uselink">Ai帮填</div>
+                        </div>
+                        <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
+                            v-model="form.detail" class="textCtx"></textarea>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="top">
             <div class="num">2</div>
@@ -171,7 +188,7 @@ const form = ref({
     tags: []
 })
 
-const maxLen = ref(5000)
+const maxLen = ref(2500)
 watch(() => form.value.detail, (newVal) => {
     if (newVal.length > maxLen.value) {
         form.value.detail = newVal.slice(0, maxLen.value)

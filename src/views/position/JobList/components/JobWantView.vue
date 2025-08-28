@@ -21,9 +21,9 @@
                 <div class="item">
                     <span class="title">薪资要求</span>
                     <div class="content" style="gap: 16px;">
-                        <el-select v-model="form.min" placeholder="最小"></el-select>
+                        <el-select v-model="form.min" placeholder="选择薪资范围"></el-select>
                         <span>至</span>
-                        <el-select v-model="form.max" placeholder="最大"></el-select>
+                        <el-select v-model="form.max" placeholder="选择薪资范围"></el-select>
                     </div>
                 </div>
                 <div class="item">

@@ -7,14 +7,29 @@
                     <span style="width: 100%"></span>
                 </div>
             </div>
-            <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
-
-                
-            </el-form>
-            <div class="submit-box">
-                    <div class="btn" @click="step = 6">上一步</div>
-                    <div class="btn next" @click="submit">完成</div>
+            <div class="column-box">
+                <el-upload @before-upload="beforeAvatarUpload" @change="handleAvatarChange"
+                    class="upload-box avatar-update" :limit="1" drag action="#" :accept="acceptTypes"
+                    :show-file-list="false" :auto-upload="false" ref="uploadRef">
+                    <template #default>
+                        <div class="picBox">
+                            <span v-if="!form.avatar" class="none-tip">上传头像</span>
+                            <img v-else :src="form.avatar">
+                        </div>
+                    </template>
+                </el-upload>
+                <span class="tip">点击上传头像，从电脑相册中选择一张求职头像或者从下方选择默认头像</span>
+                <div class="defaultAvatar-box">
+                    <div class="item"></div>
+                    <div class="item"></div>
+                    <div class="item"></div>
+                    <div class="item"></div>
                 </div>
+            </div>
+            <div class="submit-box">
+                <div class="btn" @click="step = 6">上一步</div>
+                <div class="btn next" @click="submit">完成</div>
+            </div>
         </div>
     </div>
 </template>
@@ -25,9 +40,53 @@ import { ref, reactive, watch } from 'vue'
 const form = defineModel()
 const step = defineModel('step')
 const emit = defineEmits(['sumit'])
+const uploadRef = ref(null)
+
+// 接受的文件类型
+const acceptTypes = ref('image/jpeg,image/png,image/gif,image/webp')
+
+// 处理文件选择变化
+const handleAvatarChange = (file) => {
+    if (file.raw) {
+        // 将文件转换为 Data URL 用于预览
+        const reader = new FileReader()
+        reader.onload = (e) => {
+            console.log(e.target.result);
+            form.value.avatar = e.target.result
+        }
+        reader.readAsDataURL(file.raw)
+        setTimeout(() => {
+            if (uploadRef.value) {
+                uploadRef.value.clearFiles()
+            }
+        }, 100)
+    }
+}
+
+// 上传前的验证
+const beforeAvatarUpload = (file) => {
+    const isImage = file.type.startsWith('image/')
+    const isLt2M = file.size / 1024 / 1024 < 2
+
+    if (!isImage) {
+        ElMessage.error('只能上传图片文件!')
+        return false
+    }
+    if (!isLt2M) {
+        ElMessage.error('图片大小不能超过 2MB!')
+        return false
+    }
+    return true
+}
 
 const submit = async () => {
-    emit('sumit')
+    // 创建 FormData 并添加文件
+    const formData = new FormData()
+
+    // 如果你需要上传文件，可以从 el-upload 组件获取文件
+    // 这里假设你已经通过其他方式获取了文件
+
+    emit('sumit', formData)
 }
 </script>
 
@@ -72,109 +131,52 @@ const submit = async () => {
         .column-box {
             display: flex;
             flex-direction: column;
+            box-sizing: border-box;
+            align-items: center;
+            padding-top: 80px;
             min-height: 580px;
-            gap: 24px;
+            gap: 32px;
 
-            .column-item {
+            .picBox {
                 display: flex;
-                flex-direction: column;
-                gap: 8px;
+                justify-content: center;
+                align-items: center;
 
-                .title {
-                    font-size: 18px;
-                    color: #666666;
+                border-radius: 50%;
+                width: 200px;
+                height: 180px;
+                transform: scale(1.1);
+
+                span.none-tip {
+                    color: #fff;
+                    font-size: 20px;
                 }
 
-                .option-item {
-                    display: flex;
-                    flex-direction: row;
-                    gap: 24px;
+                img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+            }
 
-                    .item {
-                        flex: 1;
-                        min-height: 52px;
+            span.tip {
+                text-align: center;
+                padding: 0 14%;
+                color: #666666;
+            }
 
-                        .textBox {
-                            position: relative;
-                            background: #e0e0e0;
-                            border-radius: 8px;
-                            height: 590px;
+            .defaultAvatar-box {
+                display: flex;
+                width: 100%;
+                margin-top: 56px;
+                gap: 24px;
+                justify-content: center;
 
-                            .tip {
-                                position: absolute;
-                                display: flex;
-                                align-items: center;
-                                gap: 8px;
-                                bottom: 20px;
-                                right: 16px;
-                                font-size: 18px;
-
-                                span.max::before {
-                                    content: '/';
-                                }
-
-                                .useAi {
-                                    font-size: 14px;
-                                    color: #fff;
-                                    padding: 4px 16px;
-                                    background: #febc2f;
-                                    border-radius: 21px;
-
-                                    &:hover {
-                                        background: #fac148;
-                                    }
-                                }
-                            }
-
-                            .textCtx {
-                                box-sizing: border-box;
-                                font-size: 20px;
-                                padding: 24px;
-                                margin: 0;
-                                border: none;
-                                outline: none;
-                                background-color: transparent;
-                                width: 100%;
-                                height: 100%;
-                                resize: none;
-                                font-family: 'PingFang SC', 'PingFang SC-400';
-
-                                &::-webkit-scrollbar {
-                                    display: none !important;
-                                }
-
-                                &::placeholder {
-                                    font-size: 18px;
-                                    color: #a8abb2;
-                                }
-                            }
-                        }
-
-                        .btn {
-                            display: flex;
-                            justify-content: center;
-                            align-items: center;
-                            height: 100%;
-                            font-size: 18px;
-                            background-color: #e0e0e0;
-                            border-radius: 8px;
-                            cursor: pointer;
-                            transition: all 0.3s ease;
-
-                            &:hover {
-                                background-color: #d0d0d0;
-                            }
-
-                            &.select {
-                                color: #fff;
-                                background-image: var(--background-golden);
-
-                                &:hover {
-                                    opacity: 0.9;
-                                }
-                            }
-                        }
-                    }
+                .item {
+                    width: 94px;
+                    height: 94px;
+                    border-radius: 50%;
+                    background-color: #666666;
                 }
             }
         }

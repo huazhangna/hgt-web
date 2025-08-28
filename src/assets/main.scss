@@ -276,3 +276,17 @@ a {
     border: none;
   }
 }
+
+.upload-box.avatar-update {
+  .el-upload-dragger {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 200px !important;
+    height: 200px !important;
+    background-color: #666666;
+    border-radius: 50%;
+    border: none;
+    
+  }
+}

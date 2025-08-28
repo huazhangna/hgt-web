@@ -1,11 +1,14 @@
 <template>
   <div class="base-content">
-    <RouterView></RouterView>
+    <el-config-provider :locale="zhCn">
+      <RouterView></RouterView>
+    </el-config-provider>
   </div>
 </template>
 
 <script setup>
-
+import { ElConfigProvider } from 'element-plus';
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
 </script>
 
 <style lang="scss" scoped>
