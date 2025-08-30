@@ -3,8 +3,9 @@
         <div class="title">
             <div class="top">
                 <div class="left">
-                    <h3>教育客服经理</h3>
-                    <h3 class="salary">8-13K</h3>
+                    <h3>{{ positionItem.title }}</h3>
+                    <h3 class="salary">{{ salaryFormat(positionItem.salaryUp) }}-{{
+                        salaryFormat(positionItem.salaryDown) }}</h3>
                 </div>
                 <div class="right">
                     <div class="more goldenBorder">
@@ -21,16 +22,16 @@
             </div>
             <div class="bottom">
                 <div class="address">
-                    西安·雁塔区·科技二路
+                    {{ positionItem.city }}·{{ positionItem.location }}
                 </div>
                 <div class="jobTime">
-                    8-10年
+                    {{ positionItem.workExperience }}
                 </div>
                 <div class="academic">
-                    本科
+                    {{ positionItem.eduBack }}
                 </div>
                 <div class="createTime">
-                    今日发布
+                    {{ getDateDistanceInfoSimple(positionItem.releaseDate) }}
                 </div>
             </div>
         </div>
@@ -43,44 +44,31 @@
                 </div>
             </div>
             <div class="tagbox">
-                <span class="tag">
-                    8-10年
+                <span v-if="positionItem.workExperience"  class="tag">
+                    {{ positionItem.workExperience }}
                 </span>
-                <span class="tag">
-                    本科
+                <span v-if="positionItem.eduBack" class="tag">
+                    {{ positionItem.eduBack }}
                 </span>
-                <span class="tag">
-                    全职
-                </span>
-                <span class="tag">
-                    五险一金
-                </span>
-                <span class="tag">
-                    周末双休
+                <span v-if="positionItem.type" class="tag">
+                    {{ positionItem.type }}
                 </span>
             </div>
             <div class="introduction">
-                1.负责物业客户的日常沟通与服务管理；<br />
-                2.处理客户咨询，解决客户在物业管理服务中遇到的问题；<br />
-                3.监督服务质量，确保客户满意度；<br />
-                4.协调内部资源，提高服务效率。<br /><br /><br />
-                任职要求：<br />
-                1.具备良好的沟通能力和服务意识；<br />
-                2.能够处理客户投诉和问题；<br />
-                3.具有团队合作精神，能与团队成员有效沟通；4.具备基本的物业管理和服务知识。
+                {{ positionItem.requirement || '无描述' }}
             </div>
             <div class="sourceBox">
                 <div class="user">
                     <img class="pic" src="@/assets/images/头像7_1@2x.png">
                     <div class="info">
                         <div class="top">
-                            <h3>王先生</h3>
+                            <h3>{{ positionItem.hrName }}</h3>
                             <span class="time">三分钟前在线</span>
                             <span>已实名</span>
                             <span>企业认证</span>
                         </div>
                         <div class="bottom">
-                            <span class="uselink" @click="gotoComp">亿鑫汇硕科技</span> · CEO
+                            <span class="uselink" @click="gotoComp">{{ positionItem.companyName }}</span> · CEO
                         </div>
                     </div>
                 </div>
@@ -110,18 +98,63 @@
 
 <script setup>
 import { useRouter } from 'vue-router';
-const props = defineProps({})
+const props = defineProps({
+    positionItem: { default: {}, type: Object }
+})
 
 // 新窗口打开详情页
 const router = useRouter()
 const gotoDetail = () => {
-    const route = router.resolve({ path: `/position/detail/1` });
+    const route = router.resolve({ path: `/position/detail/${props.positionItem.id}` });
     window.open(route.href, '_blank');
 }
 // 新窗口打开公司信息
 const gotoComp = () => {
-    const route = router.resolve({ path: `/comany/${1}` });
+    const route = router.resolve({ path: `/comany/${props.positionItem.companyId}` });
     window.open(route.href, '_blank')
+}
+
+// 薪水格式化
+const salaryFormat = (num) => {
+    if (isNaN(num)) return num
+    return num > 9999 ? (num / 1000) + 'k' : num
+}
+
+
+// 获取日期距离
+function isToday(targetDate, now) {
+    return (
+        targetDate.getDate() === now.getDate() &&
+        targetDate.getMonth() === now.getMonth() &&
+        targetDate.getFullYear() === now.getFullYear()
+    )
+}
+function getDateDistanceInfoSimple(dateString) {
+    if (!dateString) return '未知'
+    const targetDate = new Date(dateString.replace(/-/g, '/'))
+    const now = new Date()
+    const timeDiff = now - targetDate
+
+    if (timeDiff < 0) return '未来时间'
+    if (isNaN(targetDate.getTime())) return '无效日期'
+
+    const seconds = Math.floor(timeDiff / 1000)
+    const minutes = Math.floor(seconds / 60)
+    const hours = Math.floor(minutes / 60)
+    const days = Math.floor(hours / 24)
+    const months = Math.floor(days / 30)
+    const years = Math.floor(months / 12)
+
+    if (seconds < 60) return '刚刚'
+    if (minutes < 60) return `${minutes}分钟前`
+    if (hours < 24) return `${hours}小时前`
+    if (isToday(targetDate, now)) return '今日内'
+    if (days === 1) return '1天前'
+    if (days < 30) return `${days}天前`
+    if (months === 1) return '1月前'
+    if (months < 12) return `${months}月前`
+    if (years === 1) return '1年前'
+    return `${years}年前`
 }
 </script>
 

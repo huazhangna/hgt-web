@@ -78,22 +78,22 @@
                 <div class="infoList-box">
                     <div class="left">
                         <template v-if="userStore.userInfo">
-                            <JobTagItem v-for="(item, index) in 6" :key="index" :select="select_index === index"
-                                @click="select_index = index"></JobTagItem>
+                            <JobTagItem v-for="(item, index) in positionList" :key="index" :positionItem="item"
+                                :select="select_index === item.id" @click="select_index = item.id"></JobTagItem>
                         </template>
                         <template v-else>
-                            <JobTagItem v-for="(item, index) in 3" :key="index" :select="select_index === index"
-                                @click="select_index = index"></JobTagItem>
+                            <JobTagItem v-for="(item, index) in positionList.slice(0, 3)" :key="index"
+                                :positionItem="item" :select="select_index === item.id" @click="select_index = item.id">
+                            </JobTagItem>
                             <TouristLogin></TouristLogin>
                             <div class="blurBox">
-                                <JobTagItem v-for="(item, index) in 3" :key="index" @click="select_index = index">
-                                </JobTagItem>
+                                <JobTagItemTemplate v-for="(item, index) in 3" :key="index"></JobTagItemTemplate>
                             </div>
                         </template>
                     </div>
                     <div class="right">
                         <TouristCode v-if="!userStore.userInfo"></TouristCode>
-                        <JobDetail></JobDetail>
+                        <JobDetail v-if="select_positonItem?.id" :positionItem="select_positonItem"></JobDetail>
                     </div>
                 </div>
             </div>
@@ -116,7 +116,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, computed } from 'vue';
 import JobDetail from '@/components/JobDetail.vue';
 import JobTagItem from '@/components/JobTagItem.vue';
 import TouristCode from './components/TouristCode.vue';
@@ -127,8 +127,9 @@ import { useRoute } from 'vue-router';
 import ResumeCatalog from './components/ResumeCatalog.vue';
 import ReaumeDrawer from '@/views/Resume/ReaumeDrawer.vue';
 import MakeResMsgModel from '@/components/MakeResMsgModel.vue';
+import { getPositionListAPI } from '@/apis/position';
+import JobTagItemTemplate from '@/components/JobTagItemTemplate.vue';
 
-const select_index = ref(-1)
 const userStore = useUserStore()
 
 const route = useRoute()
@@ -138,7 +139,17 @@ onMounted(() => {
 })
 
 const openReaume = ref(false)
-const showMakeReaume = ref(true)
+const showMakeReaume = ref(false)
+
+// 是否需要弹出简历撰写提示
+const checkOpenResumePromptFn = () => {
+    if (userStore.userInfo) {
+        showMakeReaume.value = true
+    }
+}
+onMounted(() => {
+    checkOpenResumePromptFn()
+})
 
 // 抽屉导航展示的组件标识
 const drawerCtx = ref('')
@@ -147,6 +158,42 @@ const openDrawer = (str) => {
     drawerCtx.value = str
     huntingModel.value = true
 }
+
+// 职位列表
+const query = ref({
+    title: undefined,
+    city: undefined,
+    salaryUp: undefined,
+    salaryDown: undefined,
+    experience: undefined,
+    education: undefined,
+    type: undefined,
+    industry: undefined,
+    page: undefined,
+    count: undefined
+})
+// 选中职位信息下标
+const select_index = ref(-1)
+// 职位信息列表
+const positionList = ref([])
+// 选中职位信息
+const select_positonItem = computed(() => {
+    if (select_index.value == -1) return {}
+    return positionList.value.find((item) => item.id == select_index.value) || {}
+})
+// 获取职位信息列表
+const getPositionListData = () => {
+    getPositionListAPI(query.value).then((res) => {
+        positionList.value = res.items
+        select_index.value = positionList.value[0]?.id || -1
+        console.log(select_index.value);
+
+    })
+}
+
+onMounted(() => {
+    getPositionListData()
+})
 </script>
 
 <style lang="scss" scoped>
@@ -256,6 +303,14 @@ const openDrawer = (str) => {
 
         .left {
             flex: 1;
+            padding: 1px 1px;
+            overflow: auto;
+            max-height: 1240px;
+            padding-bottom: 820px;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
 
             .blurBox {
                 background: rgba(255, 255, 255, 0.50);

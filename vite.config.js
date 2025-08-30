@@ -19,7 +19,7 @@ export default defineConfig({
       })],
     })
   ],
-  base: './',
+  base: '/',
   build: {
     // 大幅降低内联阈值 (从 4MB 降到 4KB)
     assetsInlineLimit: 4096, // 4KB
@@ -77,6 +77,13 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
-    cors: true
+    cors: true,
+    proxy: {
+      '/api': {
+        target: 'http://39.104.58.220:8080',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, '/api/v1')
+      }
+    }
   }
 })

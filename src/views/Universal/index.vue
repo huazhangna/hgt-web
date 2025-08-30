@@ -24,7 +24,7 @@
                         <a href="JavaScript:;" class="num">99+</a>
                     </span>
                     <div class="user" @click="logoutModel = true">
-                        <span>赵飞翔</span>
+                        <span>{{ userStore.userInfo.nickname || '用户' }}</span>
                         <img src="@/assets/images/头像7_1@2x.png" alt="" class="pic">
                     </div>
                 </template>

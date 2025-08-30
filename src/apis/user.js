@@ -1,0 +1,18 @@
+import http from "@/utils/http";
+
+/** 登录模块 - 发送验证码 */
+export const SetPhoneCodeAPI = ({ phone = '', }) => {
+    return http.post('/system/auth/send-sms-code', { phone, type: "login" }
+    )
+}
+
+/** 登录模块 - 手机验证码登录 */
+export const LoginByPhoneCodeAPI = ({ phone = '', code = '' }) => {
+    return http.post('/system/auth/login-by-sms', { phone, code, userType: "jobseeker" }
+    )
+}
+
+/** 获取用户信息 */
+export const GetUserDetailAPI = () => {
+    return http.get('/system/auth/profile')
+}

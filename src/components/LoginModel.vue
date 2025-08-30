@@ -18,8 +18,8 @@
               <h3>验证登录/注册</h3>
               <div class="loginType">
                 <div class="slider" :style="sliderStyle"></div>
-                <div :class="{ active: activeTab === 0 }" @click="activeTab = 0">我要找工作</div>
-                <div :class="{ active: activeTab === 1 }" @click="activeTab = 1">我要招人</div>
+                <div :class="{ active: activeTab === 'jobseeker' }" @click="activeTab = 'jobseeker'">我要找工作</div>
+                <div :class="{ active: activeTab === 'recruiter' }" @click="activeTab = 'recruiter'">我要招人</div>
               </div>
               <div class="phone">
                 <input v-model="phone" type="text" placeholder="请输入手机号">
@@ -69,8 +69,9 @@
 </template>
 
 <script setup>
+import { GetUserDetailAPI, LoginByPhoneCodeAPI, SetPhoneCodeAPI } from '@/apis/user'
 import { useUserStore } from '@/stores/user'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const props = defineProps({
@@ -88,9 +89,9 @@ const closeModal = () => {
 }
 
 // 登录类型切换
-const activeTab = ref(0)
+const activeTab = ref('jobseeker')
 const sliderStyle = computed(() => ({
-  transform: `translateX(${activeTab.value * 100}%)`
+  transform: `translateX(${activeTab.value == 'jobseeker' ? 0 : 1 * 100}%)`
 }))
 
 // 表单数据
@@ -100,6 +101,19 @@ const agreed = ref(false)
 const codeText = ref('获取验证码')
 const canGetCode = ref(true)
 
+
+// 基础校验
+watch(phone, (newVal, oldVal) => {
+  if (isNaN(newVal)) {
+    phone.value = oldVal
+  }
+})
+watch(code, (newVal, oldVal) => {
+  if (isNaN(newVal)) {
+    code.value = oldVal
+  }
+})
+
 // 计算属性
 const canLogin = computed(() => {
   return phone.value && code.value && agreed.value
@@ -108,43 +122,69 @@ const canLogin = computed(() => {
 // 获取验证码
 const getCode = () => {
   if (!phone.value || !canGetCode.value) return
-
-  canGetCode.value = false
-  let countdown = 60
-  codeText.value = `${countdown}s后重新获取`
-
-  const timer = setInterval(() => {
-    countdown--
+  if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phone.value)) {
+    ElMessage.error({ message: '手机号格式有误' })
+    return
+  }
+  SetPhoneCodeAPI({ phone: phone.value }).then(res => {
+    ElMessage.success({ message: res.message })
+    canGetCode.value = false
+    let countdown = res.data?.countdown || 30
     codeText.value = `${countdown}s后重新获取`
-    if (countdown <= 0) {
-      clearInterval(timer)
-      codeText.value = '获取验证码'
-      canGetCode.value = true
-    }
-  }, 1000)
+
+    const timer = setInterval(() => {
+      countdown--
+      codeText.value = `${countdown}s后重新获取`
+      if (countdown <= 0) {
+        clearInterval(timer)
+        codeText.value = '获取验证码'
+        canGetCode.value = true
+      }
+    }, 1000)
+  })
 }
 
 const userSotre = useUserStore()
+console.log(userSotre.getToken());
+
 const router = useRouter()
 const route = useRoute()
 const subLogin = () => {
-  userSotre.setInfo({ token: '', username: '233' })
-  emit('update:modelValue', false)
-  
-  // 刷新路由
-  router.replace({
-    path: route.fullPath,
-    query: {
-      ...route.query,
-      refresh: Math.random().toString(36).substring(7)
-    }
-  }).then(() => {
-    if (route.query.refresh) {
-      const query = { ...route.query };
-      delete query.refresh;
-      router.replace({ ...route, query });
-    }
-  });
+  if (!phone.value || !code.value) return
+  if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phone.value)) {
+    ElMessage.error({ message: '手机号格式有误' })
+    return
+  }
+
+  // 手机验证码登录用户
+  LoginByPhoneCodeAPI({ phone: phone.value, code: code.value }).then((res) => {
+    ElMessage.success({ message: res.message })
+    userSotre.setInfo({ token: res.data?.access_token })
+
+    // 获取用户信息详情
+    GetUserDetailAPI().then((res) => {
+      console.log(res);
+      // 合并信息数据
+      userSotre.setInfo({ ...userSotre.userInfo, ...res.data })
+      phone.value = ''
+      code.value = ''
+      emit('update:modelValue', false)
+      // 刷新路由
+      router.replace({
+        path: route.fullPath,
+        query: {
+          ...route.query,
+          refresh: Math.random().toString(36).substring(7)
+        }
+      }).then(() => {
+        if (route.query.refresh) {
+          const query = { ...route.query };
+          delete query.refresh;
+          router.replace({ ...route, query });
+        }
+      });
+    })
+  })
 }
 </script>
 

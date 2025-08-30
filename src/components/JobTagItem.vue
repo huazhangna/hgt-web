@@ -2,24 +2,19 @@
     <div class="job-item" :class="{ select: select }">
         <div class="job-item-top">
             <div class="title">
-                <h3 :class="{ select: select }">电商客服经理</h3>
-                <h3 class="salary">7k-12k</h3>
+                <h3 :class="{ select: select }">{{ positionItem.title }} </h3>
+                <h3 class="salary">{{ salaryFormat(positionItem.salaryUp) }}-{{ salaryFormat(positionItem.salaryDown) }}
+                </h3>
             </div>
             <div class="tagbox">
-                <span class="tag">
-                    8-10年
+                <span v-if="positionItem.workExperience" class="tag">
+                    {{ positionItem.workExperience }}
                 </span>
-                <span class="tag">
-                    本科
+                <span v-if="positionItem.eduBack" class="tag">
+                    {{ positionItem.eduBack }}
                 </span>
-                <span class="tag">
-                    全职
-                </span>
-                <span class="tag">
-                    五险一金
-                </span>
-                <span class="tag">
-                    周末双休
+                <span v-if="positionItem.type" class="tag">
+                    {{ positionItem.type }}
                 </span>
             </div>
         </div>
@@ -39,9 +34,15 @@
 import { useRouter } from 'vue-router';
 
 const props = defineProps({
-    select: { default: false, type: Boolean }
+    select: { default: false, type: Boolean },
+    positionItem: { default: {}, type: Object }
 })
 
+// 薪水格式化
+const salaryFormat = (num) => {
+    if (isNaN(num)) return num
+    return num > 9999 ? (num / 1000) + 'k' : num
+}
 
 </script>
 

@@ -36,58 +36,16 @@
             </div>
             <div class="introduce-list-mask">
                 <div class="introduce-list" ref="infoListContainer">
-                    <div class="item">
+                    <div class="item" v-for="(item, index) in funAdvantList" :key="index">
                         <div class="title">
                             <img src="@/assets/images/引导icon@2x.png" draggable="false" @dragstart.prevent
                                 @mousedown.prevent>
-                            职位应聘
+                            {{ item.title }}
                         </div>
                         <span>
-                            AI基于经验和技能，精准为35+人群提供优质职业机会
+                            {{ item.description }}
                         </span>
                         <img src="@/assets/images/职位应聘icon@2x.png" class="pic">
-                    </div>
-                    <div class="item">
-                        <div class="title">
-                            <img src="@/assets/images/引导icon@2x.png">
-                            经验广场
-                        </div>
-                        <span>
-                            实名认证社区，分享行业洞察，交流职场智慧，价值共创共享
-                        </span>
-                        <img src="@/assets/images/经验广场 icon@2x.png" class="pic">
-                    </div>
-                    <div class="item">
-                        <div class="title">
-                            <img src="@/assets/images/引导icon@2x.png">
-                            创业合作
-                        </div>
-                        <span>
-                            连接创业者、投资人、技术专家，探索商业合作机会
-                        </span>
-                        <img src="@/assets/images/创业合作 icon@2x.png" class="pic">
-                    </div>
-                    <div class="item">
-                        <div class="title">
-                            <img src="@/assets/images/引导icon@2x.png">
-                            牛人搭子
-                        </div>
-                        <span>
-                            在广场中找到适合你的牛人搭子，一起做点有趣的事情
-                        </span>
-                        <img src="@/assets/images/牛人搭子@2x.png" class="pic">
-                    </div>
-                    <div class="item">
-                        <div class="title">
-                            <img src="@/assets/images/引导icon@2x.png">
-                            全方位支持
-                        </div>
-                        <span>
-                            在广场中找到适合你的牛人搭子，一起做点有趣的事情
-                        </span>
-                        <img src="@/assets/images/职位应聘icon@2x.png" class="pic">
-                    </div>
-                    <div class="item" style="opacity: 0;">
                     </div>
                 </div>
             </div>
@@ -101,37 +59,11 @@
                 </div>
             </div>
             <div class="advantage">
-                <div class="item">
+                <div class="item" v-for="(item, index) in enterpriseAdvantages" :key="index">
                     <img src="@/assets/images/降本又增效@2x.png" alt="">
-                    <h3>降本又增效</h3>
+                    <h3>{{ item.title }}</h3>
                     <span>
-                        降低重复招聘&培训成本,发现稳定性强、忠诚度高的35+人才
-                    </span>
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/降本又增效@2x.png" alt="">
-                    <h3>AI高效匹配</h3>
-                    <span>
-                        通过AI获取即时战力人才，缩短关键岗位填补周期，优化团队结构
-                    </span>
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/降本又增效@2x.png" alt="">
-                    <h3>提升企业形象</h3>
-                    <span>
-                        认证“年龄友好雇主”，低成本提升公益曝光度、撬动国家政策红利
-                    </span>
-                </div>
-                <div class="item">
-                    <h3>即战型人才库</h3>
-                    <span>
-                        可信认证(身份+技能)+ 职业动机评估，节省调查成本
-                    </span>
-                </div>
-                <div class="item">
-                    <h3>项目制合作</h3>
-                    <span>
-                        根据项目雇佣人才，无需长期雇佣，降低人力成本
+                        {{ item.description }}
                     </span>
                 </div>
             </div>
@@ -145,46 +77,11 @@
                 </span>
             </div>
             <div class="content">
-                <div class="item">
+                <div class="item" v-for="(item, index) in jobseekerAdvantages" :key="index">
                     <img src="@/assets/images/极致灵活@2x.png" class="icon">
-                    <h3>品控严格</h3>
+                    <h3>{{ item.title }}</h3>
                     <span>
-                        从隐私保护到企业认证，全流程实名认证，专业背景验证，确保平台质量
-                    </span>
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/精准匹配@2x.png" class="icon">
-                    <h3>精准匹配</h3>
-                    <span>
-                        智能AI基于经验、技能提取个人职场DNA精准推荐工作机会
-                    </span>
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/极致灵活@2x.png" class="icon">
-                    <h3>价值重塑</h3>
-                    <span>
-                        服务35+人群，将“经验”从简历上的模糊词变为可量化、交易、增值的“硬资产”
-                    </span>
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/生态社区@2x.png" class="icon">
-                    <h3>生态社区</h3>
-                    <span>
-                        让分散的个体在社区中找到归属、资源与一起前进的力量。
-                    </span>
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/极致灵活@2x.png" class="icon">
-                    <h3>极致灵活</h3>
-                    <span>
-                        尊重用户对“时间主权”的掌控，提供从全职到碎片化的全频谱工作选择
-                    </span>
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/极致灵活@2x.png" class="icon">
-                    <h3>高效便捷</h3>
-                    <span>
-                        丰富的工作岗位库，提供一站式应聘服务，快速响应，提升效率
+                        {{ item.description }}
                     </span>
                 </div>
             </div>
@@ -198,7 +95,8 @@
                             <div :class="{ up: true, over: selectItem == 0 }" @click="preOne">
                                 <img src="@/assets/images/前 icon@2x.png" alt="">
                             </div>
-                            <div :class="{ down: true, over: selectItem == userList.length - 1 }" @click="nextOne">
+                            <div :class="{ down: true, over: selectItem == userWitnessList.length - 1 }"
+                                @click="nextOne">
                                 <img src="@/assets/images/后@2x.png">
                             </div>
                         </div>
@@ -206,18 +104,18 @@
                 </div>
             </div>
             <div class="introduce-user-list-mask">
-                <div class="introduce-user-list" ref="userListContainer">
-                    <div :class="{ item: true, select: selectItem == index }" v-for="(item, index) in userList"
+                <div class="introduce-user-list" ref="userWitnessListContainer">
+                    <div :class="{ item: true, select: selectItem == index }" v-for="(item, index) in userWitnessList"
                         :key="index" :data-index="index">
                         <div class="title">
                             <div class="userInfo">
                                 <h3>{{ item.name }}</h3>
-                                <span>{{ item.job }}</span>
+                                <span>{{ item.position }}</span>
                             </div>
-                            <img :src="item.pic" alt="">
+                            <img :src="userpic">
                         </div>
                         <span class="info">
-                            {{ item.info }}
+                            {{ item.testimonial }}
                         </span>
                     </div>
                     <div class="item" style="opacity: 0;"></div>
@@ -249,10 +147,42 @@ import { nextTick, ref, onMounted, onUnmounted } from 'vue'
 import userpic from '@/assets/images/人物1@2x.png'
 import FooterView from '@/components/FooterView.vue'
 import { useRouter } from 'vue-router'
+import { getFunAdvantageAPI, getProductByEnterpriseAPI, getProductByUserAPI } from '@/apis/home'
 
-const selectItem = ref(0)
-const userListContainer = ref(null)
+const funAdvantList = ref([])
+const enterpriseAdvantages = ref([])
+const jobseekerAdvantages = ref([])
+const userWitnessList = ref([])
 
+// 获取功能区域数据
+const getFunAdvantageData = () => {
+    getFunAdvantageAPI().then(res => {
+        funAdvantList.value = res.data.modules
+    })
+}
+// 获取产品企业优势数据
+const getProductByEnterpriseData = () => {
+    getProductByEnterpriseAPI().then(res => {
+        console.log(res);
+        enterpriseAdvantages.value = res.data.enabledCompanyAdvantages
+        jobseekerAdvantages.value = res.data.enabledJobseekerAdvantages
+    })
+}
+
+// 获取产品用户示例数据
+const getProductByUserData = () => {
+    getProductByUserAPI().then(res => {
+        userWitnessList.value = res.data.successCases
+    })
+}
+
+onMounted(() => {
+    getFunAdvantageData()
+    getProductByEnterpriseData()
+    getProductByUserData()
+})
+
+// 搜索页跳转
 const router = useRouter()
 const searchQuery = ref('')
 const gotoSearch = () => {
@@ -264,45 +194,6 @@ const gotoSearch = () => {
     })
 }
 
-const userList = ref([
-    {
-        name: '赵飞祥',
-        job: 'PHP后端工程师',
-        pic: userpic,
-        info: '“投128份简历才换1个面试，35岁后连简历都被AI过滤！和光通直聘专推‘经验优先’岗位，终于有企业认可我15年项目把控能力，薪资比上份工作还涨20%，达到年薪56万。”'
-    },
-    {
-        name: '李熙月',
-        job: '全职宝妈',
-        pic: userpic,
-        info: '“投128份简历才换1个面试，35岁后连简历都被AI过滤！和光通直聘专推‘经验优先’岗位，终于有企业认可我15年项目把控能力，薪资比上份工作还涨20%，达到年薪56万。”'
-    },
-    {
-        name: '李晓飞',
-        job: '海淘网HR',
-        pic: userpic,
-        info: '“投128份简历才换1个面试，35岁后连简历都被AI过滤！和光通直聘专推‘经验优先’岗位，终于有企业认可我15年项目把控能力，薪资比上份工作还涨20%，达到年薪56万。”'
-    },
-    {
-        name: '王鑫飞',
-        job: '创业青年/CEO',
-        pic: userpic,
-        info: '“投128份简历才换1个面试，35岁后连简历都被AI过滤！和光通直聘专推‘经验优先’岗位，终于有企业认可我15年项目把控能力，薪资比上份工作还涨20%，达到年薪56万。”'
-    },
-    {
-        name: '王鑫飞',
-        job: '创业青年/CEO',
-        pic: userpic,
-        info: '“投128份简历才换1个面试，35岁后连简历都被AI过滤！和光通直聘专推‘经验优先’岗位，终于有企业认可我15年项目把控能力，薪资比上份工作还涨20%，达到年薪56万。”'
-    },
-    {
-        name: '王鑫飞',
-        job: '创业青年/CEO',
-        pic: userpic,
-        info: '“投128份简历才换1个面试，35岁后连简历都被AI过滤！和光通直聘专推‘经验优先’岗位，终于有企业认可我15年项目把控能力，薪资比上份工作还涨20%，达到年薪56万。”'
-    }
-])
-
 const preOne = () => {
     if (selectItem.value > 0) {
         selectItem.value--
@@ -311,7 +202,7 @@ const preOne = () => {
 }
 
 const nextOne = () => {
-    if (selectItem.value < userList.value.length - 1) {
+    if (selectItem.value < userWitnessList.value.length - 1) {
         selectItem.value++
         scrollToSelected()
     }
@@ -320,8 +211,8 @@ const nextOne = () => {
 // 精准偏移量滚动方案
 const scrollToSelected = () => {
     nextTick(() => {
-        if (!userListContainer.value) return
-        const container = userListContainer.value
+        if (!userWitnessListContainer.value) return
+        const container = userWitnessListContainer.value
         const selectedElement = container.querySelector(`.item[data-index="${selectItem.value}"]`)
         if (selectedElement) {
             const containerWidth = container.offsetWidth
@@ -338,6 +229,8 @@ const scrollToSelected = () => {
 }
 
 const infoListContainer = ref(null)
+const userWitnessListContainer = ref(null)
+const selectItem = ref(0)
 let isDragging = false
 let startX = 0
 let scrollLeft = 0
