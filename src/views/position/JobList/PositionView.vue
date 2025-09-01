@@ -110,6 +110,7 @@
         </el-drawer>
         <MakeResMsgModel v-model="showMakeReaume" @success="openReaume = true"></MakeResMsgModel>
         <ReaumeDrawer v-model="openReaume"></ReaumeDrawer>
+        <RealnameDrawer v-model="openRealname"></RealnameDrawer>
         <FooterView></FooterView>
     </div>
 
@@ -125,10 +126,11 @@ import TouristLogin from '@/components/TouristLogin.vue';
 import FooterView from '@/components/FooterView.vue';
 import { useRoute } from 'vue-router';
 import ResumeCatalog from './components/ResumeCatalog.vue';
-import ReaumeDrawer from '@/views/Resume/ReaumeDrawer.vue';
+import ReaumeDrawer from '@/views/Other/Resume/ReaumeDrawer.vue';
 import MakeResMsgModel from '@/components/MakeResMsgModel.vue';
 import { getPositionListAPI } from '@/apis/position';
 import JobTagItemTemplate from '@/components/JobTagItemTemplate.vue';
+import RealnameDrawer from '@/views/Other/Realname/RealnameDrawer.vue';
 
 const userStore = useUserStore()
 
@@ -139,6 +141,7 @@ onMounted(() => {
 })
 
 const openReaume = ref(false)
+const openRealname = ref(false)
 const showMakeReaume = ref(false)
 
 // 是否需要弹出简历撰写提示
@@ -147,7 +150,14 @@ const checkOpenResumePromptFn = () => {
         showMakeReaume.value = true
     }
 }
+// 是否需要弹出实名认证提示
+const checkOpenRealnameDrawerFn = () => {
+    if (userStore.userInfo) {
+        openRealname.value = true
+    }
+}
 onMounted(() => {
+    checkOpenRealnameDrawerFn()
     checkOpenResumePromptFn()
 })
 

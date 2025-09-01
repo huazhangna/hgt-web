@@ -220,6 +220,12 @@ a {
     height: 52px;
     font-size: 18px;
   }
+
+  &.idcard {
+    .el-input__inner {
+      padding-left: 25%;
+    }
+  }
 }
 
 // 面包屑样式自定义
@@ -277,6 +283,7 @@ a {
   }
 }
 
+// 头像上传样式
 .upload-box.avatar-update {
   .el-upload-dragger {
     display: flex;
@@ -287,6 +294,20 @@ a {
     background-color: #666666;
     border-radius: 50%;
     border: none;
-    
+
+  }
+}
+
+// 身份证上传样式
+.upload-box.idcard-update {
+  .el-upload-dragger {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 230px !important;
+    height: 128px !important;
+    background-color: #fff;
+    border: 1px dashed #666666;
+
   }
 }

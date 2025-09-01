@@ -32,7 +32,7 @@ httpInstance.interceptors.request.use(
 // 响应拦截器
 httpInstance.interceptors.response.use(
     (response) => {
-        if (response.data?.code === 200) {
+        if (response.status === 200) {
             return response.data
         } else {
             let errorMessage = '网络错误，请稍后重试'

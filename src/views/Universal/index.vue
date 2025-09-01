@@ -52,7 +52,6 @@ import LoginModel from '@/components/LoginModel.vue';
 import { useUserStore } from '@/stores/user';
 import GeneralModel from '@/components/GeneralModel.vue';
 import { onBeforeRouteUpdate, useRouter } from 'vue-router';
-import ReaumeDrawer from '../Resume/ReaumeDrawer.vue';
 const modelRef = ref(false)
 const router = useRouter()
 const logoutModel = ref(false)
