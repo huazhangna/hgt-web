@@ -8,32 +8,34 @@
             <div class="left">
                 <!-- 登录/非登录模拟展示 -->
                 <template v-if="userStore.userInfo">
-                    <JobTagItem v-for="(item, index) in 6" :key="index" :select="select_index === index"
-                        @click="select_index = index"></JobTagItem>
+                    <JobTagItem v-for="(item, index) in positionList" :key="index" :positionItem="item"
+                        :select="select_index === item.id" @click="select_index = item.id"></JobTagItem>
                 </template>
                 <template v-else>
-                    <JobTagItem v-for="(item, index) in 3" :key="index" :select="select_index === index"
-                        @click="select_index = index"></JobTagItem>
+                    <JobTagItem v-for="(item, index) in positionList.slice(0, 3)" :key="index" :positionItem="item"
+                        :select="select_index === item.id" @click="select_index = item.id">
+                    </JobTagItem>
                     <TouristLogin></TouristLogin>
                     <div class="blurBox">
-                        <JobTagItem v-for="(item, index) in 3" :key="index" @click="select_index = index">
-                        </JobTagItem>
+                        <JobTagItemTemplate v-for="(item, index) in 3" :key="index"></JobTagItemTemplate>
                     </div>
                 </template>
             </div>
             <div class="right"></div>
-            <JobDetail></JobDetail>
+            <JobDetail :position-item="select_positonItem"></JobDetail>
         </div>
     </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import FilterCtx from './compontents/FilterCtx.vue'
 import JobTagItem from '@/components/JobTagItem.vue'
 import JobDetail from '@/components/JobDetail.vue'
 import { useUserStore } from '@/stores/user'
+import { getPositionListAPI } from '@/apis/position';
+import JobTagItemTemplate from '@/components/JobTagItemTemplate.vue'
 
 const userStore = useUserStore()
 
@@ -81,6 +83,22 @@ const selectQuery = ref({
     keyword: ''
 })
 
+// 实际请求类型
+const query = ref({
+    title: undefined,
+    city: undefined,
+    salaryUp: undefined,
+    salaryDown: undefined,
+    experience: undefined,
+    education: undefined,
+    type: undefined,
+    industry: undefined,
+    page: undefined,
+    count: undefined
+})
+
+const positionList = ref([])
+
 // 切换职位类型 - 会再次发请求渲染界面
 const chuangeJobType = (item) => {
     jobType.value = item.name
@@ -91,6 +109,24 @@ const chuangeJobType = (item) => {
         selectQuery.value[item] = ''
     })
 }
+
+// 选中职位信息
+const select_positonItem = computed(() => {
+    if (select_index.value == -1) return {}
+    return positionList.value.find((item) => item.id == select_index.value) || {}
+})
+// 获取职位信息列表
+const getPositionListData = () => {
+    getPositionListAPI(query.value).then((res) => {
+        positionList.value = res.items
+        select_index.value = positionList.value[0]?.id || -1
+        console.log(select_index.value);
+    })
+}
+
+onMounted(() => {
+    getPositionListData()
+})
 // 发起搜索请求
 const submitFn = () => {
     console.log(jobType.value);

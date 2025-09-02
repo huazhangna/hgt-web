@@ -39,6 +39,7 @@
             <div style="text-align: center;display: flex;flex-direction: column;align-items: center;gap: 20px;">
                 <button @click="logout" style="height: 30px;width: 100px;">测试登出按钮</button>
                 <button @click="gotoEnterprise" style="height: 30px;width: 100px;">前往企业端</button>
+                <button @click="gotoUser" style="height: 30px;width: 100px;">前往个人信息</button>
             </div>
         </template>
     </GeneralModel>
@@ -66,6 +67,11 @@ const logout = () => {
 // 新窗口打开企业端页面
 const gotoEnterprise = () => {
     const _route = router.resolve({ path: '/compsystem' })
+    window.open(_route.href, '_blank')
+}
+
+const gotoUser = () => {
+    const _route = router.resolve({ path: '/user' })
     window.open(_route.href, '_blank')
 }
 

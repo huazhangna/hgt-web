@@ -18,7 +18,9 @@
             <div v-if="dynamic.title" class="title">
                 <h3>{{ dynamic.title }}</h3>
             </div>
-            <div class="content" v-html="dynamic.content"></div>
+            <div class="content">
+                {{ dynamic.content }}
+            </div>
         </div>
         <div class="imgBox">
             <ImgListView class="imgCtx" :width="180" :height="100" :img-list="dynamic.imgList"></ImgListView>
@@ -30,7 +32,7 @@
 import ImgListView from '@/components/ImgListView.vue';
 
 const props = defineProps({
-    dynamic: { type: Array, default: {} }
+    dynamic: { type:Object, default: {} }
 })
 
 </script>
