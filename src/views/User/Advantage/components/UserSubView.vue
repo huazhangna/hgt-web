@@ -11,7 +11,7 @@
         <div class="infoTag-box">
             <div class="item">
                 <img src="@/assets/images/工作经验 icon@2x.png">
-                <span>10年以上经验</span>
+                <span>{{ getYearsFromNow(form.startJobTime) }}</span>
             </div>
             <div class="item">
                 <img src="@/assets/images/学历 icon@2x.png">
@@ -27,7 +27,7 @@
             </div>
             <div class="item">
                 <img src="@/assets/images/电话 icon@2x.png">
-                <span>{{ form.phone }}</span>
+                <span>{{ hidePhoneNumber(form.phone) }}</span>
             </div>
             <div class="item">
                 <img src="@/assets/images/邮箱 icon@2x.png">
@@ -116,6 +116,61 @@ const submit = () => {
     emit('update', form.value)
     startEdit.value = false
 }
+
+/**
+ * 隐藏手机号码中间内容
+ * @param {string} phone 手机号码
+ * @param {number} start 开始隐藏的位置，默认第3位
+ * @param {number} end 结束隐藏的位置，默认第7位
+ * @param {string} maskChar 隐藏字符，默认'*'
+ * @returns {string} 隐藏后的手机号码
+ */
+function hidePhoneNumber(phone, start = 3, end = 7, maskChar = '*') {
+    if (!phone || typeof phone !== 'string') return phone;
+    const cleanPhone = phone.replace(/\D/g, '');
+    if (cleanPhone.length !== 11) return phone;
+    const maskLength = end - start;
+    const maskPattern = new RegExp(`(\\d{${start}})\\d{${maskLength}}(\\d{${11 - end}})`);
+    return cleanPhone.replace(maskPattern, `$1${maskChar.repeat(maskLength)}$2`);
+}
+
+/**
+ * 计算日期距离当前年份的年数
+ * @param {string} dateStr 日期字符串，格式：YYYY-MM-DD
+ * @returns {number} 距离现在的年数（向下取整）
+ */
+function getYearsFromNow(dateStr) {
+    if (!dateStr || typeof dateStr !== 'string') return '未知';
+    try {
+        const inputDate = new Date(dateStr);
+        const currentDate = new Date();
+
+        // 验证日期有效性
+        if (isNaN(inputDate.getTime())) {
+            return '未知';
+        }
+        // 计算年份差异
+        let yearsDiff = currentDate.getFullYear() - inputDate.getFullYear();
+
+        // 调整月份和日期的差异
+        const currentMonth = currentDate.getMonth();
+        const inputMonth = inputDate.getMonth();
+
+        if (currentMonth < inputMonth ||
+            (currentMonth === inputMonth && currentDate.getDate() < inputDate.getDate())) {
+            yearsDiff--;
+        }
+        const year = Math.max(0, yearsDiff)
+        if (year >= 10) {
+            return '10年以上经验'
+        }
+        return year > 0 ? `${year}年以上经验` : '不足一年';
+    } catch (error) {
+        console.error('日期计算错误:', error);
+        return '未知';
+    }
+}
+
 </script>
 
 <style lang="scss" scoped>
@@ -161,6 +216,7 @@ const submit = () => {
             display: flex;
             justify-content: center;
             align-items: center;
+            gap: 3px;
 
             img {
                 width: 16px;

@@ -15,18 +15,8 @@
             <UserJobExperienceView v-model="jobExperience"></UserJobExperienceView>
             <UserProjectExperienceView v-model="projectExperience"></UserProjectExperienceView>
             <UserEducationalView v-model="educationalList"></UserEducationalView>
-            <div class="column-box">
-                <div class="nav-title">资格证书</div>
-                <div class="item">
-                    123
-                </div>
-            </div>
-            <div class="column-box">
-                <div class="nav-title">我的作品</div>
-                <div class="item">
-                    123
-                </div>
-            </div>
+            <UserCertificateView v-model="certificateList"></UserCertificateView>
+            <UserCustomView v-model="userCustomData"></UserCustomView>
         </div>
     </div>
 </template>
@@ -39,6 +29,13 @@ import UserWantJobView from './components/UserWantJobView.vue';
 import UserJobExperienceView from './components/UserJobExperienceView.vue';
 import UserProjectExperienceView from './components/UserProjectExperienceView.vue';
 import UserEducationalView from './components/UserEducationalView.vue';
+import UserCertificateView from './components/UserCertificateView.vue';
+
+// 图片素材
+import work_1 from '@/assets/images/作品图1@2x.png'
+import work_2 from '@/assets/images/作品图2@2x.png'
+import work_3 from '@/assets/images/作品图3@2x.png'
+import UserCustomView from './components/userCustomView.vue';
 
 const userInfo = ref({
     name: '赵飞详',
@@ -46,9 +43,9 @@ const userInfo = ref({
     gender: '男',
     identity: '职场人',
     startJobTime: '2015-01-28',
-    phone: '138******78',
-    vx: '316****57',
-    email: '72*****88@163.com',
+    phone: '13833412378',
+    vx: '316213357',
+    email: '72123488@163.com',
     education: '本科'
 })
 
@@ -131,6 +128,12 @@ const certificateList = ref([
     { id: 3, name: '多媒体应用设计师' },
     { id: 4, name: '计算机辅助设计师' }
 ])
+
+const userCustomData = ref({
+    title: '我的作品',
+    content: '作品分为两种类型，游戏u(多种风格的游戏界面，字体设计，图标绘制)和平面类(海报，H5，插画)',
+    imgList: [work_1, work_2, work_3, work_1, work_2, work_3]
+})
 </script>
 
 <style lang="scss" scoped>

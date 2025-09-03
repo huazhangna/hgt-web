@@ -2,20 +2,21 @@
     <div class="user-column-box" v-show="!startEdit">
         <div class="nav-title">
             <h3>资格证书</h3>
-            <div class="edit" @click="addCertificate">
+            <div class="edit">
+                <img src="@/assets/images/添加 icon@2x.png"
+                    style="height: 12px;vertical-align: middle;margin-right: 2px;">
                 <span>添加</span>
             </div>
         </div>
         <div class="item">
             <div class="tag" v-for="(item, index) in form">
-                <span>{{ item.name }}</span>
-                <div class="edit">
-                    <div class="btn" @click="changeCertificate(item)">
-                        <span>修改</span>
-                    </div>
-                    <div class="btn" @click="delCertificate(item)">
-                        <span>删除</span>
-                    </div>
+                {{ item.name }}
+            </div>
+            <div class="edit">
+                <div class="btn">
+                    <img src="@/assets/images/编辑 icon@2x.png"
+                        style="height: 12px;vertical-align: middle;margin-right: 2px;">
+                    <span>编辑</span>
                 </div>
             </div>
         </div>
@@ -26,7 +27,7 @@
             <div class="column-item">
                 <div class="title">资格证书</div>
                 <div class="item">
-                    <el-input v-model="currentForm.job" placeholder="选择资格证书" />
+
                 </div>
             </div>
         </div>
@@ -104,7 +105,7 @@ const submit = () => {
         align-items: center;
         position: relative;
         font-weight: 800;
-        margin-bottom: 24px;
+        margin-bottom: 16px;
         padding: 0 16px;
         gap: 4px;
         font-size: 22px;
@@ -116,19 +117,16 @@ const submit = () => {
         .edit {
             position: absolute;
             top: 50%;
-            right: 32px;
+            right: 16px;
             transform: translateY(-50%);
             opacity: 0;
             font-size: 14px;
             padding: 4px 16px;
-            background-image: var(--background-lightGolden2);
             border-radius: 28px;
+            background: #f2f2f2;
 
             span {
-                background-image: var(--background-golden);
-                color: transparent;
-                background-clip: text;
-                -webkit-background-clip: text;
+                color: #000000;
             }
 
         }
@@ -145,53 +143,52 @@ const submit = () => {
 
     .item {
         display: flex;
-        flex-direction: column;
-        gap: 0px;
+        flex-direction: row;
+        padding: 16px 16px;
+        position: relative;
+        gap: 24px;
         font-size: 16px;
+        border-radius: 6px;
         white-space: pre-wrap;
         word-wrap: break-word;
 
+        &:hover {
+            background-color: #f2f2f2;
+
+            .edit {
+                opacity: 1;
+            }
+        }
+
+        .edit {
+            position: absolute;
+            display: flex;
+            gap: 16px;
+            top: 50%;
+            right: 16px;
+            transform: translateY(-50%);
+            opacity: 0;
+
+            .btn {
+                font-size: 14px;
+                padding: 4px 16px;
+                border-radius: 28px;
+
+                span {
+                    color: #000000;
+                }
+            }
+        }
 
 
         .tag {
+            font-size: 16px;
             position: relative;
             display: flex;
-            padding: 0 16px;
+            padding: 4px 8px;
             align-items: center;
-            border-radius: 6px;
-            height: 54px;
-
-            &:hover {
-                background-color: #f2f2f2;
-
-                .edit {
-                    opacity: 1;
-                }
-            }
-
-            .edit {
-                position: absolute;
-                display: flex;
-                gap: 16px;
-                top: 50%;
-                right: 32px;
-                transform: translateY(-50%);
-                opacity: 0;
-
-                .btn {
-                    font-size: 14px;
-                    padding: 4px 16px;
-                    background-image: var(--background-lightGolden2);
-                    border-radius: 28px;
-
-                    span {
-                        background-image: var(--background-golden);
-                        color: transparent;
-                        background-clip: text;
-                        -webkit-background-clip: text;
-                    }
-                }
-            }
+            background: #e0e0e0;
+            border-radius: 4px;
         }
     }
 }
@@ -228,7 +225,6 @@ const submit = () => {
                     align-items: center;
                     flex: 1;
                     height: 52px;
-                    background: #f2f2f2;
                     border: 1px solid #e0e0e0;
                     border-radius: 8px;
 

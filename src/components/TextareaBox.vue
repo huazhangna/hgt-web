@@ -40,6 +40,7 @@ const useAi = () => {
         bottom: 20px;
         right: 16px;
         font-size: 18px;
+        background-color: inherit;
 
         span.max::before {
             content: '/';

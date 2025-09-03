@@ -96,7 +96,6 @@
 import TextareaBox from '@/components/TextareaBox.vue'
 import { ref, computed } from 'vue'
 const form = defineModel()
-const form_temp = ref(JSON.parse(JSON.stringify(form.value)))
 const startEdit = ref(false)
 
 const currentForm = ref({
@@ -128,9 +127,7 @@ const addProjectExperience = () => {
     startEdit.value = true
 }
 const changeProjectExperience = (item) => {
-    console.log(1);
-
-    currentForm.value = item
+    currentForm.value = JSON.parse(JSON.stringify(item))
     startEdit.value = true
 }
 const delProjectExperience = (item) => {
@@ -143,7 +140,7 @@ const cancel = () => {
 }
 const submit = () => {
     if (currentForm.value.id) {
-        const index = form.value.findIndex(item => item.id == currentForm.id)
+        const index = form.value.findIndex(item => item.id == currentForm.value.id)
         if (index == -1) return startEdit.value = false
         form.value[index] = currentForm.value
     } else {

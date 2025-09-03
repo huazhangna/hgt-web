@@ -3,7 +3,8 @@
         <div class="nav-title">
             <h3>工作经历</h3>
             <div class="edit" @click="addJobExperience">
-                <img src="@/assets/images/添加 icon@2x.png" style="height: 12px;vertical-align: middle;margin-right: 2px;">
+                <img src="@/assets/images/添加 icon@2x.png"
+                    style="height: 12px;vertical-align: middle;margin-right: 2px;">
                 <span>添加</span>
             </div>
         </div>
@@ -99,7 +100,6 @@
 import TextareaBox from '@/components/TextareaBox.vue'
 import { ref, computed } from 'vue'
 const form = defineModel()
-const form_temp = ref(JSON.parse(JSON.stringify(form.value)))
 const startEdit = ref(false)
 
 const currentForm = ref({
@@ -131,9 +131,7 @@ const addJobExperience = () => {
     startEdit.value = true
 }
 const changeJobExperience = (item) => {
-    console.log(1);
-
-    currentForm.value = item
+    currentForm.value = JSON.parse(JSON.stringify(item))
     startEdit.value = true
 }
 const delJobExperience = (item) => {
@@ -146,7 +144,7 @@ const cancel = () => {
 }
 const submit = () => {
     if (currentForm.value.id) {
-        const index = form.value.findIndex(item => item.id == currentForm.id)
+        const index = form.value.findIndex(item => item.id == currentForm.value.id)
         if (index == -1) return startEdit.value = false
         form.value[index] = currentForm.value
     } else {

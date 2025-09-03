@@ -119,6 +119,7 @@ onUnmounted(() => {
 <style lang="scss" scoped>
 .expand-box {
     width: 100%;
+    box-sizing: border-box;
     position: relative;
 
     &:hover .up {
