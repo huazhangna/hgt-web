@@ -126,6 +126,37 @@ a {
   }
 }
 
+// 金色主题勾选框
+input[type="checkbox"].golden {
+  appearance: none;
+  /* 隐藏默认样式 */
+  -webkit-appearance: none;
+  background-position: center center;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ccc;
+  /* border-radius: 4px; */
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:checked {
+    border-color: transparent;
+    background-image: url(@/assets/images/单选-选择@2x.png);
+    background-position: center center;
+    background-size: 150% 150%;
+    background-repeat: no-repeat;
+  }
+
+  &:checked::after {
+    content: "✓";
+    color: white;
+    position: absolute;
+    left: 4px;
+    top: 0;
+    font-size: 14px;
+  }
+}
+
 
 .box-card {
   background-color: #FFF;
@@ -178,6 +209,12 @@ a {
     }
   }
 
+  &.white {
+    .el-tooltip__trigger {
+      background-color: #ffffff !important;
+    }
+  }
+
   .el-tooltip__trigger {
     background-color: #f2f2f2 !important;
     border-radius: 8px !important;
@@ -210,6 +247,12 @@ a {
   &.dark {
     .el-input__wrapper {
       background-color: #e0e0e0 !important;
+    }
+  }
+
+  &.white {
+    .el-input__wrapper {
+      background-color: #ffffff !important;
     }
   }
 

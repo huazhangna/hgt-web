@@ -1,0 +1,272 @@
+<template>
+    <div class="user-column-box" v-show="!startEdit">
+        <div class="nav-title">
+            <h3>资格证书</h3>
+            <div class="edit" @click="addCertificate">
+                <span>添加</span>
+            </div>
+        </div>
+        <div class="item">
+            <div class="tag" v-for="(item, index) in form">
+                <span>{{ item.name }}</span>
+                <div class="edit">
+                    <div class="btn" @click="changeCertificate(item)">
+                        <span>修改</span>
+                    </div>
+                    <div class="btn" @click="delCertificate(item)">
+                        <span>删除</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div v-show="startEdit" class="editBox">
+        <h3>添加资格证书</h3>
+        <div class="column-box">
+            <div class="column-item">
+                <div class="title">资格证书</div>
+                <div class="item">
+                    <el-input v-model="currentForm.job" placeholder="选择资格证书" />
+                </div>
+            </div>
+        </div>
+        <div class="sub-box">
+            <div class="btn" @click="cancel">取消</div>
+            <div class="btn sub" @click="submit">保存</div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+const form = defineModel()
+const form_temp = ref(JSON.parse(JSON.stringify(form.value)))
+const startEdit = ref(false)
+
+const currentForm = ref({
+    id: undefined,
+    name: ''
+})
+const clear = () => {
+    currentForm.value = {
+        id: undefined,
+        name: ''
+    }
+}
+
+const emit = defineEmits(['update'])
+const addCertificate = () => {
+    clear()
+    startEdit.value = true
+}
+const changeCertificate = (item) => {
+    currentForm.value = item
+    startEdit.value = true
+}
+const delCertificate = (item) => {
+    form.value = form.value.filter((i) => i.id !== item.id)
+}
+
+const cancel = () => {
+    clear()
+    startEdit.value = false
+}
+const submit = () => {
+    if (currentForm.value.id) {
+        const index = form.value.findIndex(item => item.id == currentForm.id)
+        if (index == -1) return startEdit.value = false
+        form.value[index] = currentForm.value
+    } else {
+        const ids = form.value.map((item) => item.id)
+        const maxid = Math.max(...ids)
+        currentForm.value.id = maxid + 1
+        form.value.push(currentForm.value)
+    }
+    startEdit.value = false
+}
+
+</script>
+
+<style lang="scss" scoped>
+.user-column-box {
+    border-radius: 6px;
+
+    &:hover {
+        .nav-title {
+            .edit {
+                opacity: 1;
+            }
+        }
+    }
+
+    .nav-title {
+        display: flex;
+        align-items: center;
+        position: relative;
+        font-weight: 800;
+        margin-bottom: 24px;
+        padding: 0 16px;
+        gap: 4px;
+        font-size: 22px;
+
+        h3 {
+            font-size: 22px;
+        }
+
+        .edit {
+            position: absolute;
+            top: 50%;
+            right: 32px;
+            transform: translateY(-50%);
+            opacity: 0;
+            font-size: 14px;
+            padding: 4px 16px;
+            background-image: var(--background-lightGolden2);
+            border-radius: 28px;
+
+            span {
+                background-image: var(--background-golden);
+                color: transparent;
+                background-clip: text;
+                -webkit-background-clip: text;
+            }
+
+        }
+
+        &::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 20px;
+            background-image: var(--background-golden);
+        }
+    }
+
+
+    .item {
+        display: flex;
+        flex-direction: column;
+        gap: 0px;
+        font-size: 16px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+
+
+
+        .tag {
+            position: relative;
+            display: flex;
+            padding: 0 16px;
+            align-items: center;
+            border-radius: 6px;
+            height: 54px;
+
+            &:hover {
+                background-color: #f2f2f2;
+
+                .edit {
+                    opacity: 1;
+                }
+            }
+
+            .edit {
+                position: absolute;
+                display: flex;
+                gap: 16px;
+                top: 50%;
+                right: 32px;
+                transform: translateY(-50%);
+                opacity: 0;
+
+                .btn {
+                    font-size: 14px;
+                    padding: 4px 16px;
+                    background-image: var(--background-lightGolden2);
+                    border-radius: 28px;
+
+                    span {
+                        background-image: var(--background-golden);
+                        color: transparent;
+                        background-clip: text;
+                        -webkit-background-clip: text;
+                    }
+                }
+            }
+        }
+    }
+}
+
+.editBox {
+    border-radius: 20px;
+    padding: 16px;
+    background-color: #f8f8f8;
+
+    .column-box {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 23px;
+        padding: 24px 0;
+
+        .column-item {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+
+            .title {
+                font-size: 14px;
+            }
+
+            .item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 24px;
+
+                .btn {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    flex: 1;
+                    height: 52px;
+                    background: #f2f2f2;
+                    border: 1px solid #e0e0e0;
+                    border-radius: 8px;
+
+                    &.select {
+                        background-image: var(--background-lightGolden2);
+
+                        span {
+                            color: transparent;
+                            background-image: var(--background-golden);
+                            background-clip: text;
+                            -webkit-background-clip: text;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    .sub-box {
+        display: flex;
+        justify-content: end;
+        gap: 24px;
+
+        .btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 132px;
+            height: 41px;
+            border: 1px solid #000000;
+            border-radius: 8px;
+
+            &.sub {
+                background-image: var(--background-golden);
+                border: none;
+                color: #fff;
+            }
+        }
+    }
+}
+</style>

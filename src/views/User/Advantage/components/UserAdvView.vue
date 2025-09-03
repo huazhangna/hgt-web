@@ -48,7 +48,7 @@ const startEdit = ref(false)
 
 <style lang="scss" scoped>
 .user-column-box {
-    padding: 16px 32px;
+    padding: 16px 16px;
     border-radius: 6px;
 
     &:hover {

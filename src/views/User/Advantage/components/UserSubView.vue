@@ -2,7 +2,11 @@
     <div class="user-sub" v-show="!startEdit">
         <div class="username">
             <h3>{{ form.name }}</h3>
-            <div class="edit" @click="startEdit = true">编辑</div>
+            <div class="edit" @click="startEdit = true">
+                <img src="@/assets/images/编辑 icon@2x.png"
+                    style="height: 12px;vertical-align: middle;margin-right: 2px;">
+                编辑
+            </div>
         </div>
         <div class="infoTag-box">
             <div class="item">
@@ -37,13 +41,13 @@
             <div class="column-item">
                 <div class="title">姓名</div>
                 <div class="item">
-                    <el-input v-model="form.name" disabled></el-input>
+                    <el-input class="white" v-model="form.name" disabled></el-input>
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">当前求职状态</div>
                 <div class="item">
-                    <el-select v-model="form.jobStatus"></el-select>
+                    <el-select class="white" v-model="form.jobStatus"></el-select>
                 </div>
             </div>
             <div class="column-item">
@@ -60,32 +64,32 @@
             <div class="column-item">
                 <div class="title">我的人才身份</div>
                 <div class="item">
-                    <el-select v-model="form_temp.identity"></el-select>
+                    <el-select class="white" v-model="form_temp.identity"></el-select>
                 </div>
             </div>
             <div class="column-item">
-                <div class="title">我的人才身份</div>
+                <div class="title">参加工作时间</div>
                 <div class="item">
-                    <el-date-picker v-model="form_temp.startJobTime" style="width: 100%;height: 52px;" type="date"
-                        placeholder="请选择出生年月日" />
+                    <el-date-picker class="white" v-model="form_temp.startJobTime" style="width: 100%;height: 52px;"
+                        type="date" placeholder="请选择出生年月日" />
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">电话</div>
                 <div class="item">
-                    <el-input v-model="form_temp.phone"></el-input>
+                    <el-input class="white" v-model="form_temp.phone"></el-input>
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">微信号(选填)</div>
                 <div class="item">
-                    <el-input v-model="form_temp.vx"></el-input>
+                    <el-input class="white" v-model="form_temp.vx"></el-input>
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">邮箱(选填)</div>
                 <div class="item">
-                    <el-input v-model="form_temp.email"></el-input>
+                    <el-input class="white" v-model="form_temp.email"></el-input>
                 </div>
             </div>
         </div>
@@ -116,7 +120,6 @@ const submit = () => {
 
 <style lang="scss" scoped>
 .user-sub {
-    padding: 0 16px;
     display: flex;
     flex-direction: column;
     gap: 13px;
@@ -192,12 +195,14 @@ const submit = () => {
                 gap: 24px;
 
                 .btn {
+                    z-index: 1;
+                    position: relative;
                     display: flex;
                     justify-content: center;
                     align-items: center;
                     flex: 1;
                     height: 52px;
-                    background: #f2f2f2;
+                    background: #fff;
                     border: 1px solid #e0e0e0;
                     border-radius: 8px;
 
@@ -209,6 +214,23 @@ const submit = () => {
                             background-image: var(--background-golden);
                             background-clip: text;
                             -webkit-background-clip: text;
+                        }
+
+                        &::before {
+                            content: '';
+                            position: absolute;
+                            z-index: -1;
+                            top: -1px;
+                            left: -1px;
+                            right: -1px;
+                            bottom: -1px;
+                            background: linear-gradient(90deg, #b58542, #dfbd81);
+                            border-radius: 8px;
+                            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                            mask-composite: exclude;
+                            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                            -webkit-mask-composite: xor;
+                            padding: 1px;
                         }
                     }
                 }

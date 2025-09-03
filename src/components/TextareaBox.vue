@@ -1,5 +1,5 @@
 <template>
-    <div class="textBox" :style="{ height: height }">
+    <div class="textBox">
         <div class="tip">
             <div class="len">
                 <span>{{ text?.length || 0 }}</span><span class="max">{{ maxLen }}</span>
@@ -16,7 +16,6 @@ const text = defineModel()
 const props = defineProps({
     maxLen: { type: Number, default: 500 },
     placeholder: { type: String, default: '' },
-    height: { type: String, default: '200px' },
     showAi:{ type: Boolean, default: false },
 })
 const emit = defineEmits(['useAi'])
@@ -31,7 +30,7 @@ const useAi = () => {
     position: relative;
     background: #fff;
     border-radius: 8px;
-    height: 100%;
+    height: 200px;
 
     .tip {
         position: absolute;
@@ -61,7 +60,7 @@ const useAi = () => {
 
     .textCtx {
         box-sizing: border-box;
-        font-size: 20px;
+        font-size: 18px;
         padding: 24px;
         margin: 0;
         border: none;

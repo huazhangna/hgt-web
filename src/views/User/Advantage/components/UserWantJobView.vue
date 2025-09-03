@@ -8,7 +8,7 @@
         </div>
         <div class="item">
             <div class="tag" v-for="(item, index) in form">
-                <span>{{ item.type }} | {{ item.job }} | {{ item.salary }}</span>
+                <span>{{ item.type }} | {{ item.job }} | {{ item.salaryDown }}-{{ item.salaryUp }}</span>
                 <div class="edit">
                     <div class="btn" @click="changeWantJob(item)">
                         <span>修改</span>
@@ -34,6 +34,32 @@
                     </div>
                 </div>
             </div>
+            <div class="column-item">
+                <div class="title">期望岗位</div>
+                <div class="item">
+                    <el-input class="white" v-model="currentForm.job" placeholder="选择期望职业" />
+                </div>
+            </div>
+            <div class="column-item">
+                <div class="title">薪资要求</div>
+                <div class="item">
+                    <el-select class="white" v-model="currentForm.salaryDown" placeholder="选择薪资范围">
+                        <el-option></el-option>
+                    </el-select>
+                    <span>至</span>
+                    <el-select class="white" v-model="currentForm.salaryUp" placeholder="选择薪资范围">
+                        <el-option></el-option>
+                    </el-select>
+                </div>
+            </div>
+            <div class="column-item">
+                <div class="title">工作城市</div>
+                <div class="item">
+                    <el-select class="white" v-model="currentForm.city" placeholder="选择工作城市">
+                        <el-option></el-option>
+                    </el-select>
+                </div>
+            </div>
         </div>
         <div class="sub-box">
             <div class="btn" @click="cancel">取消</div>
@@ -52,14 +78,18 @@ const currentForm = ref({
     id: undefined,
     type: '全职',
     job: '',
-    salary: ''
+    salaryUp: '',
+    salaryDown: '',
+    city: ''
 })
 const clear = () => {
     currentForm.value = {
         id: undefined,
         type: '全职',
         job: '',
-        salary: ''
+        salaryUp: '',
+        salaryDown: '',
+        city: ''
     }
 }
 
@@ -98,7 +128,6 @@ const submit = () => {
 
 <style lang="scss" scoped>
 .user-column-box {
-    padding: 16px 0;
     border-radius: 6px;
 
     &:hover {
@@ -115,7 +144,7 @@ const submit = () => {
         position: relative;
         font-weight: 800;
         margin-bottom: 24px;
-        padding: 0 32px;
+        padding: 0 16px;
         gap: 4px;
         font-size: 22px;
 
@@ -166,7 +195,7 @@ const submit = () => {
         .tag {
             position: relative;
             display: flex;
-            padding: 0 32px;
+            padding: 0 16px;
             align-items: center;
             border-radius: 6px;
             height: 54px;
@@ -229,17 +258,22 @@ const submit = () => {
             .item {
                 display: flex;
                 justify-content: space-between;
+                align-items: center;
                 gap: 24px;
 
                 .btn {
                     display: flex;
+                    position: relative;
                     justify-content: center;
                     align-items: center;
                     flex: 1;
+                    z-index: 1;
                     height: 52px;
-                    background: #f2f2f2;
+                    background: #fff;
                     border: 1px solid #e0e0e0;
                     border-radius: 8px;
+
+
 
                     &.select {
                         background-image: var(--background-lightGolden2);
@@ -249,6 +283,23 @@ const submit = () => {
                             background-image: var(--background-golden);
                             background-clip: text;
                             -webkit-background-clip: text;
+                        }
+
+                        &::before {
+                            content: '';
+                            position: absolute;
+                            z-index: -1;
+                            top: -1px;
+                            left: -1px;
+                            right: -1px;
+                            bottom: -1px;
+                            background: linear-gradient(90deg, #b58542, #dfbd81);
+                            border-radius: 8px;
+                            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                            mask-composite: exclude;
+                            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                            -webkit-mask-composite: xor;
+                            padding: 1px;
                         }
                     }
                 }
