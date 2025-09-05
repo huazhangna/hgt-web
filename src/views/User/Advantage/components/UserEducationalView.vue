@@ -86,14 +86,20 @@
             </div>
         </div>
     </div>
+    <!-- 二次确认弹窗 -->
+    <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
 </template>
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
 import { ref, computed } from 'vue'
+import deepEqual from './general/deepequal'
+import SecondConfirm from './SecondConfirm.vue'
 const form = defineModel()
 const startEdit = ref(false)
+const confirmModel = ref(false)
 
+const beforForm = ref({})
 const currentForm = ref({
     id: undefined,
     school: '',
@@ -113,6 +119,15 @@ const clear = () => {
         startTime: '',
         experience: ''
     }
+    beforForm.value = {
+        id: undefined,
+        school: '',
+        academic: '',
+        major: '',
+        lastTime: '',
+        startTime: '',
+        experience: ''
+    }
 }
 
 const emit = defineEmits(['update'])
@@ -121,6 +136,7 @@ const addEducational = () => {
     startEdit.value = true
 }
 const changeEducational = (item) => {
+    beforForm.value = item
     currentForm.value = JSON.parse(JSON.stringify(item))
     startEdit.value = true
 }
@@ -129,6 +145,11 @@ const delEducational = (item) => {
 }
 
 const cancel = () => {
+    // 是否有未提交的数据
+    if (!deepEqual(beforForm.value, currentForm.value)) {
+        confirmModel.value = true
+        return
+    }
     clear()
     startEdit.value = false
 }
@@ -136,7 +157,7 @@ const submit = () => {
     if (currentForm.value.id) {
         const index = form.value.findIndex(item => item.id == currentForm.value.id)
         console.log(index);
-        
+
         if (index == -1) return startEdit.value = false
         form.value[index] = currentForm.value
     } else {
@@ -145,6 +166,7 @@ const submit = () => {
         currentForm.value.id = maxid + 1
         form.value.push(currentForm.value)
     }
+    clear()
     startEdit.value = false
 }
 

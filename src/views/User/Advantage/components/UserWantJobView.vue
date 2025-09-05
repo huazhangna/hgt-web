@@ -66,13 +66,19 @@
             <div class="btn sub" @click="submit">保存</div>
         </div>
     </div>
+    <!-- 二次确认弹窗 -->
+    <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
+import SecondConfirm from './SecondConfirm.vue'
+import deepEqual from './general/deepequal'
 const form = defineModel()
 const startEdit = ref(false)
+const confirmModel = ref(false)
 
+const beforForm = ref({})
 const currentForm = ref({
     id: undefined,
     type: '全职',
@@ -90,6 +96,14 @@ const clear = () => {
         salaryDown: '',
         city: ''
     }
+    beforForm.value = {
+        id: undefined,
+        type: '全职',
+        job: '',
+        salaryUp: '',
+        salaryDown: '',
+        city: ''
+    }
 }
 
 const emit = defineEmits(['update'])
@@ -98,6 +112,7 @@ const addWantJob = () => {
     startEdit.value = true
 }
 const changeWantJob = (item) => {
+    beforForm.value = item
     currentForm.value = JSON.parse(JSON.stringify(item))
     startEdit.value = true
 }
@@ -106,6 +121,11 @@ const delWantJob = (item) => {
 }
 
 const cancel = () => {
+    // 是否有未提交的数据
+    if (!deepEqual(beforForm.value, currentForm.value)) {
+        confirmModel.value = true
+        return
+    }
     clear()
     startEdit.value = false
 }

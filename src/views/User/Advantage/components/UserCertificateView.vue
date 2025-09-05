@@ -1,8 +1,8 @@
 <template>
-    <div class="user-column-box" v-show="!startEdit">
+    <div class="user-column-box">
         <div class="nav-title">
             <h3>资格证书</h3>
-            <div class="edit">
+            <div class="edit" @click="startEdit = true">
                 <img src="@/assets/images/添加 icon@2x.png"
                     style="height: 12px;vertical-align: middle;margin-right: 2px;">
                 <span>添加</span>
@@ -13,7 +13,7 @@
                 {{ item.name }}
             </div>
             <div class="edit">
-                <div class="btn">
+                <div class="btn" @click="startEdit = true">
                     <img src="@/assets/images/编辑 icon@2x.png"
                         style="height: 12px;vertical-align: middle;margin-right: 2px;">
                     <span>编辑</span>
@@ -21,25 +21,12 @@
             </div>
         </div>
     </div>
-    <div v-show="startEdit" class="editBox">
-        <h3>添加资格证书</h3>
-        <div class="column-box">
-            <div class="column-item">
-                <div class="title">资格证书</div>
-                <div class="item">
-
-                </div>
-            </div>
-        </div>
-        <div class="sub-box">
-            <div class="btn" @click="cancel">取消</div>
-            <div class="btn sub" @click="submit">保存</div>
-        </div>
-    </div>
+    <CertificateModel v-model:show="startEdit"></CertificateModel>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
+import CertificateModel from './CertificateModel.vue'
 const form = defineModel()
 const form_temp = ref(JSON.parse(JSON.stringify(form.value)))
 const startEdit = ref(false)

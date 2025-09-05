@@ -25,16 +25,25 @@
             <div class="btn sub" @click="submit">保存</div>
         </div>
     </div>
+    <!-- 二次确认弹窗 -->
+    <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
 </template>
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue';
 import { ref, computed } from 'vue'
+import SecondConfirm from './SecondConfirm.vue';
+import deepEqual from './general/deepequal';
 const form = defineModel()
 const form_temp = ref(JSON.parse(JSON.stringify(form.value)))
 
 const emit = defineEmits(['update'])
 const cancel = () => {
+    // 是否有未提交的数据
+    if (!deepEqual(form.value, form_temp.value)) {
+        confirmModel.value = true
+        return
+    }
     form_temp.value = JSON.parse(JSON.stringify(form.value))
     startEdit.value = false
 }
@@ -44,6 +53,7 @@ const submit = () => {
     startEdit.value = false
 }
 const startEdit = ref(false)
+const confirmModel = ref(false)
 </script>
 
 <style lang="scss" scoped>

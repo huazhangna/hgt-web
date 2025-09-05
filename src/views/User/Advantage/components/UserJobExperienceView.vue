@@ -94,13 +94,19 @@
             </div>
         </div>
     </div>
+     <!-- 二次确认弹窗 -->
+    <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
 </template>
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
 import { ref, computed } from 'vue'
+import deepEqual from './general/deepequal'
+import SecondConfirm from './SecondConfirm.vue'
 const form = defineModel()
 const startEdit = ref(false)
+const confirmModel =ref(false)
+const beforForm = ref({})
 
 const currentForm = ref({
     id: undefined,
@@ -123,6 +129,16 @@ const clear = () => {
         content: '',
         performance: ''
     }
+    beforForm.value = {
+        id: undefined,
+        company: '',
+        job: '',
+        startTime: '',
+        lastTime: '',
+        department: '',
+        content: '',
+        performance: ''
+    }
 }
 
 const emit = defineEmits(['update'])
@@ -131,6 +147,7 @@ const addJobExperience = () => {
     startEdit.value = true
 }
 const changeJobExperience = (item) => {
+    beforForm.value = item
     currentForm.value = JSON.parse(JSON.stringify(item))
     startEdit.value = true
 }
@@ -139,6 +156,11 @@ const delJobExperience = (item) => {
 }
 
 const cancel = () => {
+    // 是否有未提交的数据
+    if (!deepEqual(beforForm.value, currentForm.value)) {
+        confirmModel.value = true
+        return
+    }
     clear()
     startEdit.value = false
 }

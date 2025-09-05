@@ -1,6 +1,6 @@
 <template>
     <div v-if="modelValue" class="modal-overlay">
-        <div class="modal-container">
+        <div class="modal-container" :class="{ notPadding: notPadding }">
             <div class="title">
                 <slot name="title">
                     <div></div>
@@ -25,7 +25,11 @@
 const props = defineProps({
     modelValue: {
         type: Boolean,
-        required: true
+        default: false
+    },
+    notPadding: {
+        type: Boolean,
+        default: false
     }
 })
 
@@ -54,8 +58,11 @@ const closeModal = () => {
 
 /* 模态框容器 */
 .modal-container {
-    position: relative;
-    background-image: linear-gradient(180deg, #f4e6c1 0%, #ffffff 40%);
+    position: absolute;
+    background-image: linear-gradient(180deg, #f4e6c1 0%, #ffffff 100px);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     border-radius: 20px;
     padding: 32px;
     min-width: 448px;
@@ -64,6 +71,11 @@ const closeModal = () => {
     max-height: 80vh;
     overflow-y: auto;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+}
+
+.modal-container.notPadding {
+    padding: 0;
 }
 
 .modal-container .title {

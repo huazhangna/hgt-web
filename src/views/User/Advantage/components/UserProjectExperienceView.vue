@@ -3,7 +3,8 @@
         <div class="nav-title">
             <h3>项目经历</h3>
             <div class="edit" @click="addProjectExperience">
-                <img src="@/assets/images/添加 icon@2x.png" style="height: 12px;vertical-align: middle;margin-right: 2px;">
+                <img src="@/assets/images/添加 icon@2x.png"
+                    style="height: 12px;vertical-align: middle;margin-right: 2px;">
                 <span>添加</span>
             </div>
         </div>
@@ -90,13 +91,20 @@
             </div>
         </div>
     </div>
+    <!-- 二次确认弹窗 -->
+    <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
 </template>
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
 import { ref, computed } from 'vue'
+import SecondConfirm from './SecondConfirm.vue'
+import deepEqual from './general/deepequal'
 const form = defineModel()
+const confirmModel = ref(false)
 const startEdit = ref(false)
+// 记录之前数据
+const beforForm = ref({})
 
 const currentForm = ref({
     id: undefined,
@@ -119,6 +127,16 @@ const clear = () => {
         content: '',
         performance: ''
     }
+    beforForm.value = {
+        id: undefined,
+        company: '',
+        role: '',
+        startTime: '',
+        lastTime: '',
+        department: '',
+        content: '',
+        performance: ''
+    }
 }
 
 const emit = defineEmits(['update'])
@@ -127,6 +145,7 @@ const addProjectExperience = () => {
     startEdit.value = true
 }
 const changeProjectExperience = (item) => {
+    beforForm.value = item
     currentForm.value = JSON.parse(JSON.stringify(item))
     startEdit.value = true
 }
@@ -135,6 +154,11 @@ const delProjectExperience = (item) => {
 }
 
 const cancel = () => {
+    // 是否有未提交的数据
+    if (!deepEqual(beforForm.value, currentForm.value)) {
+        confirmModel.value = true
+        return
+    }
     clear()
     startEdit.value = false
 }
@@ -149,6 +173,7 @@ const submit = () => {
         currentForm.value.id = maxid + 1
         form.value.push(currentForm.value)
     }
+    clear()
     startEdit.value = false
 }
 

@@ -129,11 +129,20 @@ const certificateList = ref([
     { id: 4, name: '计算机辅助设计师' }
 ])
 
-const userCustomData = ref({
-    title: '我的作品',
-    content: '作品分为两种类型，游戏u(多种风格的游戏界面，字体设计，图标绘制)和平面类(海报，H5，插画)',
-    imgList: [work_1, work_2, work_3, work_1, work_2, work_3]
-})
+const userCustomData = ref([
+    {
+        id: 1,
+        title: '我的作品',
+        content: '作品分为两种类型，游戏u(多种风格的游戏界面，字体设计，图标绘制)和平面类(海报，H5，插画)',
+        imgList: [
+            { id: 1, path: work_1 },
+            { id: 2, path: work_2 },
+            { id: 3, path: work_3 },
+            { id: 4, path: work_1 },
+            { id: 5, path: work_2 },
+        ]
+    }
+])
 </script>
 
 <style lang="scss" scoped>

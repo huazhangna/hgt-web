@@ -98,19 +98,33 @@
             <div class="btn sub" @click="submit">保存</div>
         </div>
     </div>
+    <!-- 二次确认弹窗 -->
+    <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import SecondConfirm from './SecondConfirm.vue'
+import deepEqual from './general/deepequal'
 const startEdit = ref(false)
 const form = defineModel()
 const form_temp = ref(JSON.parse(JSON.stringify(form.value)))
+const confirmModel = ref(false)
 
 const emit = defineEmits(['update'])
+
+// 取消
 const cancel = () => {
+    // 是否有未提交的数据
+    if (!deepEqual(form.value, form_temp.value)) {
+        confirmModel.value = true
+        return
+    }
     form_temp.value = JSON.parse(JSON.stringify(form.value))
     startEdit.value = false
 }
+
+// 提交
 const submit = () => {
     form.value = JSON.parse(JSON.stringify(form_temp.value))
     emit('update', form.value)
