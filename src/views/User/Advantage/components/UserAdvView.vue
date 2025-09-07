@@ -11,7 +11,7 @@
         </div>
     </div>
     <div v-show="startEdit" class="editBox">
-        <h3>编辑个人信息</h3>
+        <h3>编辑个人优势</h3>
         <div class="column-box">
             <div class="column-item">
                 <div class="title">求职类型</div>
