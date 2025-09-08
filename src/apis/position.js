@@ -13,7 +13,7 @@ import http from "@/utils/http"
  * @param count 每页数量
  */
 export const getPositionListAPI = ({
-    title = undefined,
+    keyword = undefined,
     city = undefined,
     salaryUp = undefined,
     salaryDown = undefined,
@@ -25,7 +25,7 @@ export const getPositionListAPI = ({
     count = undefined
 }) => {
     return http.get('/recruitment/position/public/list', {
-        title,
+        keyword,
         city,
         salaryUp,
         salaryDown,

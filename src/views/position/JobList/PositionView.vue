@@ -14,14 +14,14 @@
                     <div class="search-content">
                         <div class="text">
                             <img class="logo" src="@/assets/images/搜索icon@2x.png" alt="">
-                            <input type="text" placeholder="搜索职位、公司、技能..." v-model="searchQuery">
+                            <input type="text" placeholder="搜索职位、公司、技能..." v-model="query.keyword">
                         </div>
                         <div class="text">
                             <img class="logo" src="@/assets/images/定位 icon@2x.png" alt="">
                             西安
                         </div>
                     </div>
-                    <div class="search-btn">搜索</div>
+                    <div class="search-btn" @click="getPositionListData">搜索</div>
                 </div>
             </div>
         </div>
@@ -30,7 +30,8 @@
                 <div class="selectBar">
                     <div class="select-box">
                         <div class="select-item">
-                            <select class="search-select">
+                            <select class="search-select" v-model="query.city">
+                                <option value="">全国</option>
                                 <option value="西安">西安</option>
                                 <option value="西安">吉林</option>
                                 <option value="西安">北京</option>
@@ -44,8 +45,8 @@
                             </select>
                         </div>
                         <div class="select-item">
-                            <select class="search-select">
-                                <option value="西安">职位类型</option>
+                            <select class="search-select" v-model="query.type">
+                                <option value="">职位类型</option>
                             </select>
                         </div>
                         <div class="select-item">
@@ -135,9 +136,8 @@ import RealnameDrawer from '@/views/Other/Realname/RealnameDrawer.vue';
 const userStore = useUserStore()
 
 const route = useRoute()
-const searchQuery = ref('')
 onMounted(() => {
-    searchQuery.value = route.query.keyword || ''
+    query.value.keyword = route.query.keyword || ''
 })
 
 const openReaume = ref(false)
@@ -171,16 +171,16 @@ const openDrawer = (str) => {
 
 // 职位列表
 const query = ref({
-    title: undefined,
-    city: undefined,
-    salaryUp: undefined,
-    salaryDown: undefined,
-    experience: undefined,
-    education: undefined,
-    type: undefined,
-    industry: undefined,
-    page: undefined,
-    count: undefined
+    keyword: '',
+    city: '',
+    salaryUp: '',
+    salaryDown: '',
+    experience: '',
+    education:'',
+    type: '',
+    industry: '',
+    page: 1,
+    count: 10
 })
 // 选中职位信息下标
 const select_index = ref(-1)
@@ -196,8 +196,6 @@ const getPositionListData = () => {
     getPositionListAPI(query.value).then((res) => {
         positionList.value = res.items
         select_index.value = positionList.value[0]?.id || -1
-        console.log(select_index.value);
-
     })
 }
 
