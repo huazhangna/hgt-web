@@ -1,6 +1,6 @@
 <template>
     <div class="user-column-box" v-show="!startEdit">
-        <div class="nav-title">
+        <div class="nav-title" :id="id">
             <h3>工作经历</h3>
             <div class="edit" @click="addJobExperience">
                 <img src="@/assets/images/添加 icon@2x.png"
@@ -103,6 +103,8 @@ import TextareaBox from '@/components/TextareaBox.vue'
 import { ref, computed } from 'vue'
 import deepEqual from './general/deepequal'
 import SecondConfirm from './SecondConfirm.vue'
+
+const props = defineProps(['id'])
 const form = defineModel()
 const startEdit = ref(false)
 const confirmModel =ref(false)

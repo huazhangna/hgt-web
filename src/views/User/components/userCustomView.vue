@@ -1,5 +1,5 @@
 <template>
-    <div class="user-column-box" v-show="!startEdit">
+    <div class="user-column-box" v-show="!startEdit" :id="id">
         <div class="user-column" v-for="(form, index) in forms">
             <div class="nav-title">
                 <h3>{{ form.title }}</h3>
@@ -66,6 +66,8 @@ import { ref, computed } from 'vue'
 import UploadPicView from './UploadPicView.vue'
 import SecondConfirm from './SecondConfirm.vue'
 import deepEqual from './general/deepequal'
+
+const props = defineProps(['id'])
 const forms = defineModel({ default: [] })
 // 暂存进度
 const beforForm = ref({})

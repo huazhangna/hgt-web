@@ -138,6 +138,7 @@
 
 <script setup>
 import PromptModel from '@/components/PromptModel.vue';
+
 const showMakeResume = defineModel('show')
 const emit = defineEmits(['success'])
 

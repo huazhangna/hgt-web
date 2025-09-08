@@ -1,6 +1,6 @@
 <template>
     <div class="user-sub" v-show="!startEdit">
-        <div class="username">
+        <div class="username" :id="id">
             <h3>{{ form.name }}</h3>
             <div class="edit" @click="startEdit = true">
                 <img src="@/assets/images/编辑 icon@2x.png"
@@ -106,6 +106,8 @@
 import { ref } from 'vue'
 import SecondConfirm from './SecondConfirm.vue'
 import deepEqual from './general/deepequal'
+
+const props = defineProps(['id'])
 const startEdit = ref(false)
 const form = defineModel()
 const form_temp = ref(JSON.parse(JSON.stringify(form.value)))

@@ -1,6 +1,6 @@
 <template>
     <div>
-        g广场
+        g广场23
     </div>
 </template>
 

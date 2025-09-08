@@ -31,14 +31,7 @@ import EnterprisePosition_record from '@/views/Enterprise_System/Position/Record
 
 // 个人简历路由
 import UserHome from '@/views/User/index.vue'
-import UserInfo from '@/views/User/Info/index.vue'
-import UserAdvantage from '@/views/User/Advantage/index.vue'
-import UserWant from '@/views/User/Want/index.vue'
-import UserProject from '@/views/User/Project/index.vue'
-import UserJob from '@/views/User/Job/index.vue'
-import UserEducation from '@/views/User/Education/index.vue'
-import UserCertificate from '@/views/User/Certificate/index.vue'
-import UserAdd from '@/views/User/Add/index.vue'
+
 
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
@@ -114,57 +107,7 @@ const router = createRouter({
               path: 'user',
               name: 'user',
               component: UserHome,
-              meta: { theme: 'black', title: '我的信息' },
-              children: [
-                {
-                  path: '',
-                  name: 'userinfo',
-                  meta: { theme: 'black', title: '个人信息' },
-                  component: UserInfo
-                },
-                {
-                  path: 'advantage',
-                  name: 'userAdvantage',
-                  meta: { theme: 'black', title: '个人优势' },
-                  component: UserAdvantage
-                },
-                {
-                  path: 'want',
-                  name: 'userWant',
-                  meta: { theme: 'black', title: '期望职位' },
-                  component: UserWant
-                },
-                {
-                  path: 'job',
-                  name: 'userJob',
-                  meta: { theme: 'black', title: '工作经历' },
-                  component: UserJob
-                },
-                {
-                  path: 'project',
-                  name: 'userProject',
-                  meta: { theme: 'black', title: '项目经历' },
-                  component: UserProject
-                },
-                {
-                  path: 'education',
-                  name: 'userEducation',
-                  meta: { theme: 'black', title: '教育经历' },
-                  component: UserAdvantage
-                },
-                {
-                  path: 'certificate',
-                  name: 'userCertificate',
-                  meta: { theme: 'black', title: '资格证书' },
-                  component: UserCertificate
-                },
-                {
-                  path: 'add',
-                  name: 'userAdd',
-                  meta: { theme: 'black', title: '自定义添加' },
-                  component: UserAdd
-                }
-              ]
+              meta: { theme: 'black',title: '我的信息'  }
             },
             {
               path: 'talent',

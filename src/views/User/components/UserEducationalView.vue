@@ -1,33 +1,39 @@
 <template>
     <div class="user-column-box" v-show="!startEdit">
-        <div class="nav-title">
-            <h3>项目经历</h3>
-            <div class="edit" @click="addProjectExperience">
+        <div class="nav-title" :id="id">
+            <h3>教育经历</h3>
+            <div class="edit" @click="addEducational">
                 <img src="@/assets/images/添加 icon@2x.png"
                     style="height: 12px;vertical-align: middle;margin-right: 2px;">
                 <span>添加</span>
             </div>
         </div>
         <div class="item">
-            <div class="experience-item" v-for="(item, index) in form" :key="index">
-                <div class="title">
-                    <div class="project-name">
-                        <span>{{ item.company }}</span>·<span>{{ item.role }}</span>
+            <div class="school-item" v-for="(item, index) in form" :key="index">
+                <div class="school-info">
+                    <img src="@/assets/images/学校 logo@2x.png" class="avatar">
+                    <div class="info-box">
+                        <div class="top">
+                            <h3>{{ item.school }}</h3>
+                            <span>{{ item.startTime }}-{{ item.lastTime }}</span>
+                        </div>
+                        <div class="sub">
+                            <span>{{ item.major }}</span>
+                            <span>{{ item.academic }}</span>
+                        </div>
                     </div>
-                    <div class="time">{{ item.startTime }}至{{ item.lastTime }}</div>
                 </div>
-                <div class="detail">
-                    {{ item.content }}
+                <div class="experience-box">
+                    <h3>在校经历</h3>
+                    <span>{{ item.experience }}</span>
                 </div>
                 <div class="edit">
-                    <div class="btn" @click="changeProjectExperience(item)">
-                        <span>
-                            <img src="@/assets/images/编辑 icon@2x.png" style="height: 12px;vertical-align: middle;">
-                            编辑
-                        </span>
+                    <div class="btn" @click="changeEducational(item)">
+                        <img src="@/assets/images/编辑 icon@2x.png"
+                            style="height: 12px;vertical-align: middle;margin-right: 2px;">
+                        <span>编辑</span>
                     </div>
-                    <div class="btn" @click="delProjectExperience(item)">
-                        <img src="@/assets/images/删除 icon@2x.png" style="height: 12px;vertical-align: middle;">
+                    <div class="btn" @click="delEducational(item)">
                         <span>删除</span>
                     </div>
                 </div>
@@ -35,51 +41,40 @@
         </div>
     </div>
     <div v-show="startEdit" class="editBox">
-        <h3>添加项目经历</h3>
+        <h3>添加教育经历</h3>
         <div class="column-box">
             <div class="column-item">
-                <div class="title">项目名称</div>
+                <div class="title">学校名称</div>
                 <div class="item">
-                    <el-input class="white" v-model="currentForm.company" placeholder="您开发的项目名称"></el-input>
+                    <el-input class="white" v-model="currentForm.school" placeholder="例如: 清华大学"></el-input>
                 </div>
             </div>
             <div class="column-item">
-                <div class="title">项目角色</div>
+                <div class="title">学历</div>
                 <div class="item">
-                    <el-select class="white" v-model="currentForm.role" placeholder="您入职的项目角色"></el-select>
+                    <el-select class="white" v-model="currentForm.academic" placeholder="选择学历"></el-select>
                 </div>
             </div>
             <div class="column-item">
-                <div class="title">所属职位(选填)</div>
+                <div class="title">专业</div>
                 <div class="item">
-                    <el-input class="white" v-model="currentForm.department" placeholder="您所在的部门"></el-input>
+                    <el-select class="white" v-model="currentForm.major" placeholder="例如：数字媒体艺术"></el-select>
                 </div>
             </div>
             <div class="column-item">
-                <div class="title">项目开始时间</div>
+                <div class="title">时间段</div>
                 <div class="item">
-                    <el-select class="white" v-model="currentForm.startTime" placeholder="选择年月">
-                        <el-option></el-option>
-                    </el-select>
+                    <el-select class="white" v-model="currentForm.startTime" placeholder="选择年份"></el-select>
                     <span>至</span>
-                    <el-select class="white" v-model="currentForm.lastTime" placeholder="选择年月">
-                        <el-option></el-option>
-                    </el-select>
+                    <el-select class="white" v-model="currentForm.lastTime" placeholder="选择年份"></el-select>
                 </div>
             </div>
             <div class="column-item" style="grid-column: 3 / 1;">
-                <div class="title">项目描述</div>
+                <div class="title">在校经历(选填)</div>
                 <div class="item">
-                    <TextareaBox v-model="currentForm.content" :max-len="3000"
-                        :placeholder="'介绍该项目，向面试官展示您的项目经验\n例如：\n1.项目描述...\n2.人员分工...\n3.我的分工...'">
+                    <TextareaBox v-model="currentForm.experience" :max-len="3000"
+                        :placeholder="'1.在校获得的荣誉...\n2.所学的主要课程...\n3.在校担任的职位...'" :show-ai="true">
                     </TextareaBox>
-                </div>
-            </div>
-            <div class="column-item" style="grid-column: 3 / 1;">
-                <div class="title">工作业绩(选填)</div>
-                <div class="item">
-                    <TextareaBox v-model="currentForm.performance" :max-len="1000"
-                        :placeholder="'展现您工作中取得的成绩\n如：\n1.获得了多少用户\n2.帮助了企业获得进步'"></TextareaBox>
                 </div>
             </div>
         </div>
@@ -98,58 +93,56 @@
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
 import { ref, computed } from 'vue'
-import SecondConfirm from './SecondConfirm.vue'
 import deepEqual from './general/deepequal'
-const form = defineModel()
-const confirmModel = ref(false)
-const startEdit = ref(false)
-// 记录之前数据
-const beforForm = ref({})
+import SecondConfirm from './SecondConfirm.vue'
 
+const props = defineProps(['id'])
+const form = defineModel()
+const startEdit = ref(false)
+const confirmModel = ref(false)
+
+const beforForm = ref({})
 const currentForm = ref({
     id: undefined,
-    company: '',
-    role: '',
-    startTime: '',
+    school: '',
+    academic: '',
+    major: '',
     lastTime: '',
-    department: '',
-    content: '',
-    performance: ''
+    startTime: '',
+    experience: ''
 })
 const clear = () => {
     currentForm.value = {
         id: undefined,
-        company: '',
-        role: '',
-        startTime: '',
+        school: '',
+        academic: '',
+        major: '',
         lastTime: '',
-        department: '',
-        content: '',
-        performance: ''
+        startTime: '',
+        experience: ''
     }
     beforForm.value = {
         id: undefined,
-        company: '',
-        role: '',
-        startTime: '',
+        school: '',
+        academic: '',
+        major: '',
         lastTime: '',
-        department: '',
-        content: '',
-        performance: ''
+        startTime: '',
+        experience: ''
     }
 }
 
 const emit = defineEmits(['update'])
-const addProjectExperience = () => {
+const addEducational = () => {
     clear()
     startEdit.value = true
 }
-const changeProjectExperience = (item) => {
+const changeEducational = (item) => {
     beforForm.value = item
     currentForm.value = JSON.parse(JSON.stringify(item))
     startEdit.value = true
 }
-const delProjectExperience = (item) => {
+const delEducational = (item) => {
     form.value = form.value.filter((i) => i.id !== item.id)
 }
 
@@ -165,6 +158,8 @@ const cancel = () => {
 const submit = () => {
     if (currentForm.value.id) {
         const index = form.value.findIndex(item => item.id == currentForm.value.id)
+        console.log(index);
+
         if (index == -1) return startEdit.value = false
         form.value[index] = currentForm.value
     } else {
@@ -240,7 +235,7 @@ const submit = () => {
         white-space: pre-wrap;
         word-wrap: break-word;
 
-        .experience-item {
+        .school-item {
             position: relative;
             padding: 16px 16px;
             border-radius: 6px;
@@ -252,10 +247,6 @@ const submit = () => {
 
                 .edit {
                     opacity: 1;
-                }
-
-                .time {
-                    display: none;
                 }
             }
 
@@ -279,42 +270,57 @@ const submit = () => {
                 }
             }
 
-            .title {
-                position: relative;
+            .school-info {
                 display: flex;
-                padding-left: 10px;
-                margin-bottom: 8px;
-                justify-content: space-between;
-                align-items: center;
+                gap: 8px;
+                margin-bottom: 16px;
 
-                &::before {
-                    content: '';
-                    position: absolute;
-                    top: 50%;
-                    left: 0;
-                    width: 6px;
-                    height: 6px;
-                    border-radius: 50%;
-                    transform: translateY(-50%);
-                    background-image: var(--background-golden);
+                img.avatar {
+                    width: 68;
+                    height: 68px;
                 }
 
-                .project-name {
+                .info-box {
                     display: flex;
-                    font-weight: 800;
-                    font-size: 18px;
-                }
+                    flex-direction: column;
+                    gap: 8px;
 
-                .time {
-                    font-size: 16px;
-                    color: #666666;
+                    .top {
+                        display: flex;
+                        align-items: center;
+                        gap: 16px;
+
+                        h3 {
+                            font-size: 20px;
+                        }
+
+                        span {
+                            font-size: 16px;
+                            color: #666666;
+                        }
+                    }
+
+                    .sub {
+                        display: flex;
+                        font-size: 16px;
+                        color: #666666;
+                        gap: 16px;
+                    }
                 }
             }
 
-            .detail {
-                font-size: 16px;
-                color: #000000;
-                line-height: 32px;
+            .experience-box {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+
+                h3 {
+                    font-size: 18px;
+                }
+
+                span {
+                    font-size: 16px;
+                }
             }
         }
     }

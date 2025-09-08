@@ -1,6 +1,6 @@
 <template>
     <div class="user-column-box" v-show="!startEdit">
-        <div class="nav-title">
+        <div class="nav-title" :id="id">
             <h3>期望职位</h3>
             <div class="edit" @click="addWantJob">
                 <span>添加</span>
@@ -74,6 +74,8 @@
 import { ref, computed } from 'vue'
 import SecondConfirm from './SecondConfirm.vue'
 import deepEqual from './general/deepequal'
+
+const props = defineProps(['id'])
 const form = defineModel()
 const startEdit = ref(false)
 const confirmModel = ref(false)

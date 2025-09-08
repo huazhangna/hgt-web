@@ -1,6 +1,6 @@
 <template>
     <div class="user-column-box" v-show="!startEdit">
-        <div class="nav-title">
+        <div class="nav-title" :id="id">
             <h3>个人优势</h3>
             <div class="edit" @click="startEdit = true">
                 <span>编辑</span>
@@ -34,6 +34,8 @@ import TextareaBox from '@/components/TextareaBox.vue';
 import { ref, computed } from 'vue'
 import SecondConfirm from './SecondConfirm.vue';
 import deepEqual from './general/deepequal';
+
+const props = defineProps(['id'])
 const form = defineModel()
 const form_temp = ref(JSON.parse(JSON.stringify(form.value)))
 

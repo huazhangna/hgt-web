@@ -1,6 +1,6 @@
 <template>
     <div class="user-column-box">
-        <div class="nav-title">
+        <div class="nav-title" :id="id">
             <h3>资格证书</h3>
             <div class="edit" @click="startEdit = true">
                 <img src="@/assets/images/添加 icon@2x.png"
@@ -27,6 +27,8 @@
 <script setup>
 import { ref, computed } from 'vue'
 import CertificateModel from './CertificateModel.vue'
+
+const props = defineProps(['id'])
 const form = defineModel()
 const form_temp = ref(JSON.parse(JSON.stringify(form.value)))
 const startEdit = ref(false)
