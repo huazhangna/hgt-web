@@ -35,14 +35,15 @@ a {
 
 :root {
   --background-golden: linear-gradient(90deg, #b58542, #dfbd81 100%);
+  --background-select-golden: linear-gradient(90deg, #dba253, #fadfb2 100%);
   --background-lightGolden2: linear-gradient(90deg, #efebe7, #f3f0ee 100%);
   --background-lightGolden3: linear-gradient(90deg, #f4ede2, #f9f4eb 100%);
   --background-lightGolden4: linear-gradient(90deg, #dec5a16c, #dabe8e65 100%);
   --background-lightGolden: linear-gradient(90deg, #fdfdfc, #fcf8f2 100%);
   --background-gray: linear-gradient(180deg, #ffffff, #f5f5f5 100%);
   --themeBlack-backagecolor: rgba(0, 0, 0, 0.80);
+  --themeBlack-enterprise-backagecolor: #212528;
   --themeBlack-textcolor: #fff;
-  --themeBlack-enterprise-backagecolor: #212528
 }
 
 // 字体反馈效果

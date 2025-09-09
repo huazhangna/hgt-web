@@ -32,6 +32,10 @@ import EnterprisePosition_record from '@/views/Enterprise_System/Position/Record
 // 个人简历路由
 import UserHome from '@/views/User/index.vue'
 
+// 共创界面
+import CooperationView from '@/views/Together/Cooperation/index.vue'
+import ExcellentView from '@/views/Together/Excellent/index.vue'
+import BusinessView from '@/views/Together/Business/index.vue'
 
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
@@ -107,7 +111,7 @@ const router = createRouter({
               path: 'user',
               name: 'user',
               component: UserHome,
-              meta: { theme: 'black',title: '我的信息'  }
+              meta: { theme: 'black', title: '我的信息' }
             },
             {
               path: 'talent',
@@ -119,7 +123,27 @@ const router = createRouter({
               path: 'together',
               name: 'together',
               component: TogetherView,
-              meta: { theme: 'black' }
+              meta: { theme: 'black' },
+              children: [
+                {
+                  path: '',
+                  name: 'together-cooperation',
+                  meta: { theme: 'black', title: '项目合作' },
+                  component: CooperationView
+                },
+                {
+                  path: 'excellent',
+                  name: 'together-excellent',
+                  meta: { theme: 'black', title: '优秀企业' },
+                  component: ExcellentView
+                },
+                {
+                  path: 'business',
+                  name: 'together-business',
+                  meta: { theme: 'black', title: '创业项目' },
+                  component: BusinessView
+                }
+              ]
             },
             {
               path: 'square',

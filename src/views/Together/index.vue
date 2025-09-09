@@ -1,6 +1,49 @@
 <template>
-    <div>
-        g广场23
+    <div class="base-content-box">
+        <div class="banner-box">
+            <div class="w">
+                <div class="title-box">
+                    <h3>共创合作平台</h3>
+                    <span>连接个人专家、创业者、投资人、技术专家与服务机构，构建完整的创业生态系统</span>
+                </div>
+                <div class="btn goldenBorder">
+                    <span>了解详情</span>
+                </div>
+            </div>
+        </div>
+        <div class="nav-box">
+            <div class="w">
+                <div class="nav-bar-list">
+                    <router-link class="item" to="/together">
+                        <span>项目合作</span>
+                    </router-link>
+                    <router-link class="item" to="/together/excellent">
+                        <span>优秀企业</span>
+                    </router-link>
+                    <router-link class="item" to="/together/business">
+                        <span>创业项目</span>
+                    </router-link>
+                </div>
+                <div class="search-box">
+                    <div class="search-item">
+                        <div class="search-content">
+                            <img src="@/assets/images/搜索icon@2x.png" class="search-icon">
+                            <input type="text" placeholder="搜索技能、项目...">
+                        </div>
+                        <div class="btn">搜索</div>
+                    </div>
+                    <div class="excellent-btn" v-show="$route.path == '/together/excellent'">
+                        <span>成为优秀企业</span>
+                    </div>
+                    <div class="sub-need">发布需求</div>
+                </div>
+            </div>
+        </div>
+        <div class="together-router-box">
+            <div class="w">
+                <router-view></router-view>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -8,4 +51,223 @@
 
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.base-content-box {
+    width: 100%;
+
+    .banner-box {
+        height: 160px;
+        background-color: #303132;
+        background-image: url(../../assets/images/背景图@2x.png);
+        background-size: contain;
+        background-repeat: no-repeat;
+
+        .w {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+
+            .title-box {
+                display: flex;
+                align-items: end;
+                gap: 16px;
+
+                h3 {
+                    font-size: 42px;
+                    color: transparent;
+                    background-image: var(--background-golden);
+                    background-clip: text;
+                    -webkit-background-clip: text;
+                }
+
+                span {
+                    font-size: 18px;
+                    color: #fff;
+                    font-weight: 400;
+                    margin-bottom: 5px;
+                }
+            }
+
+            .btn {
+                display: flex;
+                padding: 10px 24px;
+                background-color: #ffffff1c;
+
+                span {
+                    font-size: 18px;
+                    color: transparent;
+                    font-weight: 800;
+                    background-image: var(--background-golden);
+                    background-clip: text;
+                    -webkit-background-clip: text;
+                }
+            }
+        }
+    }
+
+    .nav-box {
+        position: sticky;
+        z-index: 999;
+        top: 0px;
+        height: 77px;
+        background-color: #303132;
+        user-select: none;
+
+        .w {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            .nav-bar-list {
+                display: flex;
+                gap: 16px;
+
+                .item {
+                    position: relative;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    border-radius: 8px;
+                    width: 136px;
+                    height: 51px;
+
+                    span {
+                        font-size: 20px;
+                        color: #fff;
+                    }
+
+                    &.router-link-exact-active {
+                        background-color: #fff;
+
+                        span {
+                            color: transparent;
+                            background-image: var(--background-golden);
+                            background-clip: text;
+                            -webkit-background-clip: text;
+                        }
+
+                        &::after {
+                            position: absolute;
+                            content: '';
+                            width: 0;
+                            height: 0;
+                            left: 50%;
+                            bottom: -18px;
+                            transform: translateX(-50%);
+                            border: 10px solid transparent;
+                            border-top-color: #fff;
+                        }
+                    }
+                }
+            }
+
+            .search-box {
+                height: 100%;
+                display: flex;
+                align-items: center;
+                gap: 16px;
+
+                .search-item {
+                    display: flex;
+                    justify-content: space-between;
+                    width: 421px;
+                    height: 56px;
+                    background-color: #ffffffc8;
+                    border-radius: 10px;
+
+                    .search-content {
+                        flex: 1;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        padding-left: 25px;
+
+                        img.search-icon {
+                            width: 20px;
+                            height: 20px;
+                        }
+
+                        input[type="text"] {
+                            outline: 0;
+                            border: 0;
+                            height: 100%;
+                            background-color: transparent;
+                        }
+                    }
+
+                    .btn {
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        font-size: 20px;
+                        width: 164px;
+                        height: 100%;
+                        background-color: #fff;
+                        border-radius: 0 10px 10px 0;
+                    }
+                }
+
+                .sub-need {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    width: 207px;
+                    height: 56px;
+                    font-size: 20px;
+                    border-radius: 10px;
+                    background-image: var(--background-golden);
+                    transition: background .2s;
+
+                    &:hover {
+                        background-image: var(--background-select-golden);
+                    }
+                }
+
+                .excellent-btn {
+                    z-index: 1;
+                    display: flex;
+                    position: relative;
+                    justify-content: center;
+                    align-items: center;
+                    width: 205px;
+                    height: 54px;
+                    font-size: 20px;
+                    border-radius: 10px;
+                    background: inherit;
+
+                    &::before {
+                        content: '';
+                        position: absolute;
+                        z-index: -1;
+                        top: -1px;
+                        left: -1px;
+                        right: -1px;
+                        bottom: -1px;
+                        border-radius: 10px;
+                        mask-composite: exclude;
+                        background: linear-gradient(90deg, #b58542, #dfbd81);
+                        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                        -webkit-mask-composite: xor;
+                        padding: 1px;
+                    }
+
+                    span {
+                        color: transparent;
+                        background-image: var(--background-golden);
+                        background-clip: text;
+                        -webkit-background-clip: text;
+                    }
+                }
+            }
+        }
+    }
+
+    .together-router-box {
+        background-color: #f1f3f8;
+        min-height: calc(100vh - 300px);
+    }
+}
+</style>
