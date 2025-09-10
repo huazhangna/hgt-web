@@ -58,7 +58,7 @@
             <div class="nav-title">
                 <h3>公司服务</h3>
                 <div class="more">
-                    <span>扫码分享公司</span>
+                    <span>查看全部</span>
                     <img src="@/assets/images/更多 icon_1@2x.png">
                 </div>
             </div>
