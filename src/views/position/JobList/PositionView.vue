@@ -194,7 +194,7 @@ const select_positonItem = computed(() => {
 // 获取职位信息列表
 const getPositionListData = () => {
     getPositionListAPI(query.value).then((res) => {
-        positionList.value = res.items
+        positionList.value = res.data.items
         select_index.value = positionList.value[0]?.id || -1
     })
 }

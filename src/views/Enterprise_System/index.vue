@@ -62,13 +62,16 @@
             </div>
         </div>
     </div>
+    <CompanyProofDrawer v-model="proofDeawer"></CompanyProofDrawer>
 </template>
 
 <script setup>
 import { onMounted, ref } from 'vue';
 import { onBeforeRouteUpdate, useRoute } from 'vue-router';
+import CompanyProofDrawer from '../Other/CompanyProof/CompanyProofDrawer.vue';
 const route = useRoute()
 const routeName = ref('')
+const proofDeawer = ref(true)
 
 // 获取路由名
 onMounted(() => {

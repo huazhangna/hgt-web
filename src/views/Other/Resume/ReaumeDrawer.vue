@@ -1,5 +1,5 @@
 <template>
-    <el-drawer size="70%" class="roundedDrawer removeTitle" v-model="openDrawer">
+    <el-drawer :close-on-click-modal="false" size="70%" class="roundedDrawer removeTitle" v-model="openDrawer">
         <template #default>
             <div class="drawer-box">
                 <img @click="openDrawer = false" class="close" src="@/assets/images/close_2@2x.png">

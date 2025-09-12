@@ -28,13 +28,20 @@
                   <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
                 </svg>
               </div>
-              <div class="code">
+              <div class="code" v-show="!usePassword">
                 <input v-model="code" type="text" placeholder="请输入验证码">
                 <button class="get-code" @click="getCode" :disabled="!canGetCode">{{ codeText }}</button>
+              </div>
+              <div class="phone" v-show="usePassword">
+                <input v-model="password" type="text" placeholder="请输入密码">
               </div>
               <div class="readme">
                 <input type="checkbox" v-model="agreed" id="agreeCheck">
                 <label for="agreeCheck">已阅读并同意《隐私政策》《服务协议》</label>
+                <span class="uselink" v-show="!usePassword" @click="usePassword = true"
+                  style="font-size: 10px;margin-left: 12px;">切换为密码登录</span>
+                <span class="uselink" v-show="usePassword" @click="usePassword = false"
+                  style="font-size: 10px;margin-left: 2px;">切换为手机号登录</span>
               </div>
               <button class="login-btn" @click="subLogin" :disabled="!canLogin">登录/注册</button>
             </div>
@@ -69,7 +76,7 @@
 </template>
 
 <script setup>
-import { GetUserDetailAPI, LoginByPhoneCodeAPI, SetPhoneCodeAPI } from '@/apis/user'
+import { GetUserDetailAPI, LoginByPasswordCodeAPI, LoginByPhoneCodeAPI, SetPhoneCodeAPI } from '@/apis/user'
 import { useUserStore } from '@/stores/user'
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -80,6 +87,8 @@ const props = defineProps({
     required: true
   }
 })
+
+const usePassword = ref(false)
 
 const emit = defineEmits(['update:modelValue'])
 
@@ -97,6 +106,7 @@ const sliderStyle = computed(() => ({
 // 表单数据
 const phone = ref('')
 const code = ref('')
+const password = ref('')
 const agreed = ref(false)
 const codeText = ref('获取验证码')
 const canGetCode = ref(true)
@@ -116,7 +126,11 @@ watch(code, (newVal, oldVal) => {
 
 // 计算属性
 const canLogin = computed(() => {
-  return phone.value && code.value && agreed.value
+  if (usePassword) {
+    return phone.value && password.value && agreed.value
+  } else {
+    return phone.value && code.value && agreed.value
+  }
 })
 
 // 获取验证码
@@ -150,41 +164,77 @@ console.log(userSotre.getToken());
 const router = useRouter()
 const route = useRoute()
 const subLogin = () => {
-  if (!phone.value || !code.value) return
+  if (usePassword.value) {
+    if (!phone.value || !password.value) return
+  } else {
+    if (!phone.value || !code.value) return
+  }
+
   if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phone.value)) {
     ElMessage.error({ message: '手机号格式有误' })
     return
   }
 
-  // 手机验证码登录用户
-  LoginByPhoneCodeAPI({ phone: phone.value, code: code.value }).then((res) => {
-    ElMessage.success({ message: res.message })
-    userSotre.setInfo({ token: res.data?.access_token })
+  if (!usePassword.value) {
+    // 手机验证码登录用户
+    LoginByPhoneCodeAPI({ phone: phone.value, code: code.value }).then((res) => {
+      ElMessage.success({ message: res.message })
+      userSotre.setInfo({ token: res.data?.access_token })
 
-    // 获取用户信息详情
-    GetUserDetailAPI().then((res) => {
-      console.log(res);
-      // 合并信息数据
-      userSotre.setInfo({ ...userSotre.userInfo, ...res.data })
-      phone.value = ''
-      code.value = ''
-      emit('update:modelValue', false)
-      // 刷新路由
-      router.replace({
-        path: route.fullPath,
-        query: {
-          ...route.query,
-          refresh: Math.random().toString(36).substring(7)
-        }
-      }).then(() => {
-        if (route.query.refresh) {
-          const query = { ...route.query };
-          delete query.refresh;
-          router.replace({ ...route, query });
-        }
-      });
+      // 获取用户信息详情
+      GetUserDetailAPI().then((res) => {
+        console.log(res);
+        // 合并信息数据
+        userSotre.setInfo({ ...userSotre.userInfo, ...res.data })
+        phone.value = ''
+        code.value = ''
+        emit('update:modelValue', false)
+        // 刷新路由
+        router.replace({
+          path: route.fullPath,
+          query: {
+            ...route.query,
+            refresh: Math.random().toString(36).substring(7)
+          }
+        }).then(() => {
+          if (route.query.refresh) {
+            const query = { ...route.query };
+            delete query.refresh;
+            router.replace({ ...route, query });
+          }
+        });
+      })
     })
-  })
+  } else {
+    LoginByPasswordCodeAPI({ phone: phone.value, password: password.value }).then((res) => {
+      ElMessage.success({ message: res.message })
+      userSotre.setInfo({ token: res.data?.access_token })
+
+      // 获取用户信息详情
+      GetUserDetailAPI().then((res) => {
+        console.log(res);
+        // 合并信息数据
+        userSotre.setInfo({ ...userSotre.userInfo, ...res.data })
+        phone.value = ''
+        code.value = ''
+        emit('update:modelValue', false)
+        // 刷新路由
+        router.replace({
+          path: route.fullPath,
+          query: {
+            ...route.query,
+            refresh: Math.random().toString(36).substring(7)
+          }
+        }).then(() => {
+          if (route.query.refresh) {
+            const query = { ...route.query };
+            delete query.refresh;
+            router.replace({ ...route, query });
+          }
+        });
+      })
+    })
+  }
 }
 </script>
 

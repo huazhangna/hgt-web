@@ -355,7 +355,6 @@ input[type="checkbox"].golden {
     height: 128px !important;
     background-color: #fff;
     border: 1px dashed #666666;
-
   }
 }
 
@@ -364,7 +363,7 @@ input[type="checkbox"].golden {
   .el-upload {
     padding: 1px;
     display: flex;
-      z-index: 1;
+    z-index: 1;
 
     .el-upload-dragger {
       display: flex;
@@ -377,5 +376,16 @@ input[type="checkbox"].golden {
       background-image: var(--background-lightGolden2);
     }
   }
+}
 
+.upload-box.businessCard-update {
+  .el-upload-dragger {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 445px !important;
+    height: 258px !important;
+    background-color: #fff;
+    border: 1px dashed #666666;
+  }
 }
