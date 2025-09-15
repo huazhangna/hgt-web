@@ -17,9 +17,9 @@
                     <router-link class="item" to="/together">
                         <span>项目合作</span>
                     </router-link>
-                    <router-link class="item" to="/together/excellent">
+                    <!-- <router-link class="item" to="/together/excellent">
                         <span>优秀企业</span>
-                    </router-link>
+                    </router-link> -->
                     <router-link class="item" to="/together/business">
                         <span>创业项目</span>
                     </router-link>
@@ -32,8 +32,8 @@
                         </div>
                         <div class="btn">搜索</div>
                     </div>
-                    <div class="excellent-btn" v-show="$route.path == '/together/excellent'">
-                        <span>成为优秀企业</span>
+                    <div class="excellent-btn">
+                        <span>我的发布</span>
                     </div>
                     <div class="sub-need">发布需求</div>
                 </div>
@@ -231,7 +231,7 @@
                     position: relative;
                     justify-content: center;
                     align-items: center;
-                    width: 205px;
+                    width: 147px;
                     height: 54px;
                     font-size: 20px;
                     border-radius: 10px;

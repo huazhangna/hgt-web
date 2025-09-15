@@ -40,93 +40,32 @@
             <div class="projectCtx">
                 <ProjectListView :projectList="projectList"></ProjectListView>
             </div>
-            <div class="summary-box">
-                <div class="item">
-                    <img src="@/assets/images/合作方式 icon@2x.png" class="icon">
-                    <div class="sub">
-                        <span>品牌名称</span>
-                        <span class="b">六爷拌面</span>
-                    </div>
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/预计收入 icon@2x.png" class="icon">
-                    <div class="sub">
-                        <span>品牌发源地</span>
-                        <span class="b">西安</span>
-                    </div>
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/预计工期 icon@2x.png" class="icon">
-                    <div class="sub">
-                        <span>品牌类型</span>
-                        <span class="b">面馆</span>
-                    </div>
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/金额 icon@2x.png" class="icon">
-                    <div class="sub">
-                        <span>成立日期</span>
-                        <span class="b">2020年10月</span>
-                    </div>
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/金额 icon@2x.png" class="icon">
-                    <div class="sub">
-                        <span>项目投资金额</span>
-                        <span class="b">5-10万</span>
-                    </div>
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/合作方式 icon@2x.png" class="icon">
-                    <div class="sub">
-                        <span>投资回报</span>
-                        <span class="b">10-20万</span>
-                    </div>
-                </div>
-                <div class="item" style="grid-column:3 / 5;">
-                    <img src="@/assets/images/预计收入 icon@2x.png" class="icon">
-                    <div class="sub">
-                        <span>适合人群</span>
-                        <span class="b">自由创业、在岗投资、大学生创业</span>
-                    </div>
-                </div>
-                <div class="item" style="grid-column:1 / 5;">
-                    <img src="@/assets/images/金额 icon@2x.png" class="icon">
-                    <div class="sub">
-                        <span>项目优势</span>
-                        <span class="b">拌面种类丰富 · 口感独特 · 面条爽滑劲道 · 配菜营养丰富 · 酱汁特色；获得总部扶持、定制低风险投资方案</span>
-                    </div>
-                </div>
-            </div>
+
             <div class="nav-title">
-                <h3>项目介绍</h3>
+                <h3>项目详情</h3>
             </div>
             <div class="introduction">
                 {{ requirement || '无描述' }}
             </div>
-            <div class="nav-title">
-                <h3>合作流程</h3>
+            <div class="findTalent-box">
+                <div class="nav-title">
+                    <h3>寻找人才</h3>
+                </div>
+                <div class="tags">
+                    <div class="tag">餐饮合伙人</div>
+                    <div class="tag">市场合伙人</div>
+                    <div class="tag">运营负责人</div>
+                </div>
+                <div class="introduction">
+                    {{ findTalent || '无描述' }}
+                </div>
             </div>
-            <div class="process-box">
-                <div class="item">
-                    <div class="title-text">①发消息</div>
-                    <div class="sub">“发消息”了解合伙详情</div>
-                </div>
-                <img src="@/assets/images/下一步 icon@2x.png" class="next">
-                <div class="item">
-                    <div class="title-text">②考察交流</div>
-                    <div class="sub">总部实地考察、交流 </div>
-                </div>
-                <img src="@/assets/images/下一步 icon@2x.png" class="next">
-                <div class="item">
-                    <div class="title-text">③合伙人申请</div>
-                    <div class="sub">确定加盟后，填写申请表</div>
-                </div>
-                <img src="@/assets/images/下一步 icon@2x.png" class="next">
-                <div class="item">
-                    <div class="title-text">④选址开业</div>
-                    <div class="sub">选址、培训、择日开业</div>
-                </div>
+
+            <div class="nav-title">
+                <h3>项目优势</h3>
+            </div>
+            <div class="introduction">
+                {{ advantage || '无描述' }}
             </div>
             <div class="sourceBox">
                 <div class="user">
@@ -147,9 +86,19 @@
                     <span>扫码与合伙人随时沟通</span>
                 </div>
             </div>
-
+            <div class="mapBox">
+                <div class="nav-title">
+                    <h3>工作地址</h3>
+                </div>
+                <div class="address">
+                    <img class="icon" src="@/assets/images/定位icon@2x.png">
+                    <p>西安·雁塔区·科技二路科旺大厦3A1201</p>
+                </div>
+                <div class="mapCtx">
+                    <div class="ctx"></div>
+                </div>
+            </div>
         </div>
-
         <div class="moreDetail">
             <a href="JavaScript:;" @click="gotoDetail" class="moreBtn uselink">查看更多</a>
         </div>
@@ -174,7 +123,14 @@ const projectList = ref([
     { title: '连锁运营品牌', image: demo3 },
     { title: '特色面馆', image: demo1 }
 ])
-const requirement = ref("朋友们！~ 八爷拌面隶属于西安雁塔六爷餐饮发展有限公司，爷是一个吃主，爱吃面尤其是拌面，他走过秀美江南，冰天雪地，云贵巴蜀，西北，新疆寻找着那一道道来自不同地域的美味拌面。项目现找合伙人，有意者发消息给我们吧~\n\n面食在我们已有千百年的历史，随着社会的变迁，面食已成为全国大众都能大快朵颐的美食。面食与米饭同样成为了人们日常生活中非常普遍的美食。但大多数面馆都大同小异，没有自己的风格。八爷拌面总部拥有业内中央生产厨房，不断对产品进行分解、研究、试验，同时负责所有加盟店核心物料的生产和配送，时时深入市场调研，把握市场发展趋势，为消费者提供更多美味餐品。以精美的菜色、优雅的环境和用心的服务，带给您难忘的饕餮之旅。\n\n我的的优势:\n1、品牌优势——中国名牌，独特的企业文化，不断升值品牌价值。\n2、产品优势——提供获得的各项认证和取得的企业荣誉的产品，供加盟商营运宣传。\n3、技术优势——享受总部研发的特色产品以及新品的销售权。\n4、培训优势——全方位的培训指导，为加盟商量身订做市场推广营销方案。\n5、服务优势——完善的客服队伍能够快速及时的解决加盟商咨询、售后等等相关问题。")
+const requirement = ref("项目背景：“八爷拌面”以寻味全国特色拌面为品牌故事，切入传统面食市场。面食虽为国民刚需美食，但市场同质化严重，缺乏风格化品牌，八爷凭借地域融合特色和中央厨房供应链，形成差异化竞争力。\n\n目标用户：面向两类人群：一是追求多元风味、注重用餐体验的大众消费者；二是寻求成熟品牌赋能、降低创业风险的投资者（合伙人）\n\n解决痛点：1.打破同质化：提供独具地域特色的拌面产品，避免平庸竞争；2.标准化出品：通过中央厨房统一生产配送核心物料，保证口味稳定，减少对厨师的依赖；3.赋能单店：通过集约化供应链和持续研发，提升单店抗风险能力和竞争力。\n\n解决痛点：1.打破同质化：提供独具地域特色的拌面产品，避免平庸竞争；2.标准化出品：通过中央厨房统一生产配送核心物料，保证口味稳定，减少对厨师的依赖；3.赋能单店：通过集约化供应链和持续研发，提升单店抗风险能力和竞争力。")
+
+
+const advantage = ref('1.“差异化产品：以“寻味各地”为特色，打破传统面馆同质化，形成独特品牌记忆点；\n2.供应链壁垒：中央厨房统一生产配送，保障口味标准化与稳定性，降低门店操作难度；\n3.轻资产扩张模式：通过加盟快速拓店，总部聚焦供应链与品牌赋能，实现低风险规模化；\n4.持续研发能力：紧跟市场趋势迭代产品，持续为门店提供竞争力。')
+
+
+const findTalent = ref('1.加盟拓展专家：负责市场开拓与合伙人管理；2.供应链品控专员：保障中央厨房生产与物料标准化。；3.产品研发师：专注地域特色面品创新与转化；4.品牌运营官：擅长品牌IP故事营销与数字化推广。；5.运营培训师：落实门店SOP与加盟商培训体系。')
+
 // 薪水格式化 
 const salaryFormat = (num) => {
     if (isNaN(num)) return num
@@ -456,40 +412,6 @@ const salaryFormat = (num) => {
             margin-bottom: 12px;
         }
 
-        .summary-box {
-            padding: 0 32px;
-            padding-bottom: 32px;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 24px;
-
-            .item {
-                display: flex;
-                align-items: center;
-                background-color: #fff;
-                height: 72px;
-                gap: 8px;
-                padding: 0 0 0 16px;
-                border: 1px solid #e0e0e0;
-                border-radius: 12px;
-
-                img.icon {
-                    width: 40px;
-                    height: 40px;
-                }
-
-                .sub {
-                    display: flex;
-                    flex-direction: column;
-                    font-size: 16px;
-
-                    .b {
-                        font-weight: 800;
-                    }
-                }
-            }
-        }
-
         .tagbox {
             padding: 0 32px;
             margin: 16px 0;
@@ -516,6 +438,39 @@ const salaryFormat = (num) => {
             line-height: 36px;
         }
 
+        .findTalent-box {
+            margin: 16px;
+            margin-bottom: 32px;
+            padding: 24px;
+            background-color: #faf6f0;
+            border-radius: 20px;
+
+            .nav-title {
+                padding: 0;
+                font-size: 24px;
+            }
+
+            .tags {
+                display: flex;
+                justify-content: start;
+                align-items: center;
+                padding: 16px 0;
+                gap: 16px;
+
+                .tag {
+                    font-size: 16px;
+                    padding: 4px 10px;
+                    border-radius: 4px;
+                    background-image: var(--background-lightGolden4);
+                    border: 0.5px solid #efbe79;
+                }
+            }
+
+            .introduction {
+                padding: 0;
+            }
+        }
+
         .project-box {
             padding: 0 32px;
             margin-bottom: 32px;
@@ -532,43 +487,6 @@ const salaryFormat = (num) => {
             gap: 24px;
         }
 
-        .process-box {
-            display: grid;
-            align-items: center;
-            gap: 9px;
-            padding: 32px;
-            grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1fr;
-
-            .item {
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                padding-left: 16px;
-                height: 95px;
-                gap: 5px;
-                border-radius: 10px;
-                background-image: var(--background-lightGolden3);
-
-                .title-text {
-                    font-size: 18px;
-                    font-weight: 800;
-                    color: transparent;
-                    background-clip: text;
-                    -webkit-background-clip: text;
-                    background-image: var(--background-golden);
-                }
-
-                .sub {
-                    font-size: 14px;
-                    color: #666666;
-                }
-            }
-
-            img.next {
-                width: 24px;
-                height: 24px;
-            }
-        }
 
         .sourceBox {
             border-top: 1px solid #e0e0e0;
@@ -661,7 +579,63 @@ const salaryFormat = (num) => {
     }
 
 
+    .mapBox {
+        border-top: 1px solid #e0e0e0;
 
+        .nav-title {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 32px;
+
+            h3 {
+                font-size: 24px;
+            }
+
+            .get-code {
+                img.code {
+                    width: 14px;
+                    margin-right: 5px;
+                }
+
+                span {
+                    color: #666666;
+                    font-size: 16px;
+                }
+            }
+
+        }
+
+        .address {
+            padding: 0 32px;
+            display: flex;
+            justify-content: start;
+            align-items: center;
+
+            p {
+                font-size: 20px;
+                font-weight: 800;
+            }
+
+            img.icon {
+                width: 18px;
+                margin-right: 5px;
+            }
+        }
+
+        .mapCtx {
+            margin: 16px 0;
+            height: 176px;
+            padding: 0 32px;
+
+            div.ctx {
+                border-radius: 20px;
+                height: 100%;
+                background-color: #e0e0e0;
+            }
+        }
+    }
 
     .moreDetail {
         display: flex;

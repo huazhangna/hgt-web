@@ -131,12 +131,12 @@ const router = createRouter({
                   meta: { theme: 'black', title: '项目合作' },
                   component: CooperationView
                 },
-                {
-                  path: 'excellent',
-                  name: 'together-excellent',
-                  meta: { theme: 'black', title: '优秀企业' },
-                  component: ExcellentView
-                },
+                // {
+                //   path: 'excellent',
+                //   name: 'together-excellent',
+                //   meta: { theme: 'black', title: '优秀企业' },
+                //   component: ExcellentView
+                // },
                 {
                   path: 'business',
                   name: 'together-business',
