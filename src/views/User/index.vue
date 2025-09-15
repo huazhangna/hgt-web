@@ -134,15 +134,15 @@ onUnmounted(() => {
 })
 
 const userInfo = ref({
-    name: '赵飞详',
-    jobStatus: '离职-随时到岗',
-    gender: '男',
-    identity: '职场人',
-    startJobTime: '2015-01-28',
-    phone: '13833412378',
-    vx: '316213357',
-    email: '72123488@163.com',
-    education: '本科'
+    // name: '赵飞详',
+    // jobStatus: '离职-随时到岗',
+    // gender: '男',
+    // identity: '职场人',
+    // startJobTime: '2015-01-28',
+    // phone: '13833412378',
+    // vx: '316213357',
+    // email: '72123488@163.com',
+    // education: '本科'
 })
 
 const userAdv = ref({
