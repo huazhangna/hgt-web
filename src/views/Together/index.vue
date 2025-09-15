@@ -35,7 +35,7 @@
                     <div class="excellent-btn">
                         <span>我的发布</span>
                     </div>
-                    <div class="sub-need">发布需求</div>
+                    <div class="sub-need" @click="createProjectModel = true">发布需求</div>
                 </div>
             </div>
         </div>
@@ -45,9 +45,13 @@
             </div>
         </div>
     </div>
+    <TogetherProjectDrawer v-model="createProjectModel"></TogetherProjectDrawer>
 </template>
 
 <script setup>
+import { ref } from 'vue';
+import TogetherProjectDrawer from '../Other/TogetherProject/TogetherProjectDrawer.vue';
+const createProjectModel = ref(true)
 
 </script>
 
@@ -58,7 +62,7 @@
     .banner-box {
         height: 160px;
         background-color: #303132;
-        background-image: url(../../assets/images/背景图@2x.png);
+        background-image: url(@/assets/images/背景图@2x.png);
         background-size: contain;
         background-repeat: no-repeat;
 

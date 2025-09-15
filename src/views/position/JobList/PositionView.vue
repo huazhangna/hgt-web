@@ -30,18 +30,13 @@
                 <div class="selectBar">
                     <div class="select-box">
                         <div class="select-item">
-                            <select class="search-select" v-model="query.city">
-                                <option value="">全国</option>
-                                <option value="西安">西安</option>
-                                <option value="西安">吉林</option>
-                                <option value="西安">北京</option>
-                                <option value="西安">广州</option>
-                                <option value="西安">内蒙古</option>
+                            <select class="search-select" v-model="select_province">
+                                <option v-for="item in provinceList" :value="item.value">{{ item.label }}</option>
                             </select>
                         </div>
                         <div class="select-item">
-                            <select class="search-select">
-                                <option value="西安">雁塔区</option>
+                            <select class="search-select" v-model="query.urban">
+                                <option v-for="item in cityList" :value="item.value">{{ item.label }}</option>
                             </select>
                         </div>
                         <div class="select-item">
@@ -118,7 +113,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, computed } from 'vue';
+import { onMounted, ref, computed, watch } from 'vue';
 import JobDetail from '@/components/JobDetail.vue';
 import JobTagItem from '@/components/JobTagItem.vue';
 import TouristCode from './components/TouristCode.vue';
@@ -132,10 +127,14 @@ import MakeResMsgModel from '@/components/MakeResMsgModel.vue';
 import { getPositionListAPI } from '@/apis/position';
 import JobTagItemTemplate from '@/components/JobTagItemTemplate.vue';
 import RealnameDrawer from '@/views/Other/Realname/RealnameDrawer.vue';
+import useAddressMap from '@/utils/address';
+
+
 
 const userStore = useUserStore()
 
 const route = useRoute()
+
 onMounted(() => {
     query.value.keyword = route.query.keyword || ''
 })
@@ -173,15 +172,27 @@ const openDrawer = (str) => {
 const query = ref({
     keyword: '',
     city: '',
+    urban: '',
     salaryUp: '',
     salaryDown: '',
     experience: '',
-    education:'',
+    education: '',
     type: '',
     industry: '',
     page: 1,
     count: 10
 })
+
+
+//  地址列表 省/市/选中的省
+const { provinceList, cityList, select_province } = useAddressMap()
+
+// 切换省时候的动作
+watch(select_province, () => {
+    query.value.city = select_province.value
+    query.value.urban = ''
+})
+
 // 选中职位信息下标
 const select_index = ref(-1)
 // 职位信息列表
