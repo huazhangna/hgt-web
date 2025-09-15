@@ -1,0 +1,86 @@
+<template>
+    <div class="base-box">
+        <div class="content">
+            <div class="success-box">
+                <img src="@/assets/images/认证失败icon@2x.png" alt="">
+                <h3>认证失败，请重新填写资料进行认证</h3>
+            </div>
+        </div>
+        <div class="option-item">
+            <div :class="{ subBtn: true, isOver: true }" @click="clearFormAndAgain">重新认证</div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+
+const step = defineModel('step')
+const emit = defineEmits(['clear'])
+const clearFormAndAgain = () => {
+    emit('clear')
+}
+</script>
+
+<style lang="scss" scoped>
+.base-box {
+    padding: 56px 63px 0 64px;
+    height: 100%;
+
+    .option-item {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        .subBtn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #666666;
+            border-radius: 8px;
+            width: 100%;
+            height: 46px;
+            color: #fff;
+            cursor: not-allowed;
+            transition: all 0.3s ease;
+
+            &.isOver {
+                background-image: var(--background-golden);
+                cursor: pointer;
+
+                &:hover {
+                    opacity: 0.9;
+                    transform: translateY(-1px);
+                }
+
+                &:active {
+                    transform: translateY(0);
+                }
+            }
+        }
+    }
+
+    .content {
+        height: calc(425px - 56px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        .success-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            img {
+                width: 148px;
+                height: 148px;
+            }
+
+            h3 {
+                font-size: 20px;
+            }
+        }
+    }
+}
+</style>

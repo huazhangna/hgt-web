@@ -2,7 +2,7 @@
     <div class="base-box">
         <div class="content">
             <div class="progress-box">
-                <h3>填写真实身份信息 {{ step }}/3</h3>
+                <h3>上传营业执照 {{ step }}/3</h3>
                 <div class="progress-bar">
                     <div class="fill" :style="{ width: (step / 3) * 100 + '%' }"></div>
                 </div>
@@ -11,7 +11,7 @@
                 <el-upload class="upload-box businessCard-update" :limit="1" drag action="#"
                     @change="handleAvatarChange($event)" :show-file-list="false" :auto-upload="false">
                     <template #default>
-                        <div class="upBtn"><img src="@/assets/images/上传icon@2x.png">上传照片</div>
+                        <div v-show="!isActive" class="upBtn"><img src="@/assets/images/上传icon@2x.png">上传照片</div>
                         <img class="temp" :src="businessCardTemp">
                     </template>
                 </el-upload>
@@ -21,7 +21,7 @@
             <div class="goldenBorder beforBtn" @click="step = 1">
                 <span>上一步</span>
             </div>
-            <div :class="{ subBtn: true, isActive: isActive }" @click="handleSubmit">
+            <div :class="{ subBtn: true, isActive: isActive }" @click="next">
                 <span>下一步</span>
             </div>
         </div>
@@ -35,9 +35,11 @@ import { ElMessage } from 'element-plus'
 
 const form = defineModel()
 const step = defineModel('step')
-const isActive = ref(false)
-
 const businessCardTemp = ref(businessTemp)
+
+const isActive = computed(() => {
+    return businessCardTemp.value !== businessTemp
+})
 const handleAvatarChange = (file, index) => {
     if (file.raw) {
         const reader = new FileReader()
@@ -48,9 +50,14 @@ const handleAvatarChange = (file, index) => {
     }
 }
 
-const emit = defineEmits(['submit'])
+
 const next = async () => {
-    emit('submit')
+    if (!isActive.value) return
+    // 进行上传校验操作
+
+
+
+    step.value = 3
 }
 </script>
 

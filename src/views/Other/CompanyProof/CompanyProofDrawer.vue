@@ -15,6 +15,9 @@
                     <div class="detail-box">
                         <RealnameView v-show="step == 1" v-model="form" v-model:step="step" />
                         <BusinessLicenseView v-show="step == 2" v-model="form" v-model:step="step" />
+                        <CompanyInfoView v-show="step == 3" v-model="form" v-model:step="step" />
+                        <SuccessView @submit="submitFn" v-show="step == 4" v-model="openDrawer" v-model:step="step" />
+                        <FailureView v-show="step == -1" v-model="form" @clear="clearFn" />
                     </div>
                 </div>
             </div>
@@ -26,6 +29,9 @@
 import { reactive, ref } from 'vue';
 import RealnameView from './components/RealnameView.vue';
 import BusinessLicenseView from './components/BusinessLicenseView.vue';
+import CompanyInfoView from './components/CompanyInfoView.vue';
+import SuccessView from './components/SuccessView.vue';
+import FailureView from './components/FailureView.vue';
 
 const showTip = ref(true)
 const openDrawer = defineModel()
@@ -33,14 +39,38 @@ const openDrawer = defineModel()
 const step = ref(1)
 const form = reactive({
     name: '',
-    idcard: ''
+    idcard: '',
+    company_name: '',
+    company_id: '',
+    representative: '',
+    representative_idcard: ''
 })
 
+// 清除数据 重新开始步骤
+const clearFn = () => {
+    form.value = {
+        name: '',
+        idcard: '',
+        company_name: '',
+        company_id: '',
+        representative: '',
+        representative_idcard: ''
+    }
+    step.value = 1
+}
+
+// 关闭前提示
 const closeFn = () => {
     ElMessageBox.confirm('还没有提交完成,是否关闭?')
         .then(() => {
             openDrawer.value = false
         })
+}
+
+// 填写完成 准备提交信息
+const submitFn = () => {
+    // 成功 strp.value = 4 (失败 -1)
+    step.value = 4
 }
 </script>
 

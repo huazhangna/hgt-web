@@ -272,7 +272,14 @@ input[type="checkbox"].golden {
     .el-input__inner {
       padding-left: 25%;
     }
+
+    &.extend {
+      .el-input__inner {
+        padding-left: 35%;
+      }
+    }
   }
+
 }
 
 // 面包屑样式自定义
