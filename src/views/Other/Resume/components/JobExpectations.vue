@@ -29,13 +29,13 @@
                 <div class="column-item">
                     <div class="title">你的期望月薪是（选填）</div>
                     <div class="option-item" style="gap: 8px;">
-                        <el-form-item class="item" prop="">
-                            <el-input class="dark" type="number" v-model="form.recentlyCompany"
+                        <el-form-item class="item" prop="expectedSalaryMin">
+                            <el-input class="dark" type="number" v-model="form.expectedSalaryMin"
                                 placeholder="选择薪资范围"></el-input>
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
-                        <el-form-item class="item" prop="">
-                            <el-input class="dark" v-model="form.recentlyCompany" placeholder="选择薪资范围"></el-input>
+                        <el-form-item class="item" prop="expectedSalaryMax">
+                            <el-input class="dark" v-model="form.expectedSalaryMax" placeholder="选择薪资范围"></el-input>
                         </el-form-item>
                     </div>
                 </div>
@@ -66,7 +66,24 @@ onMounted(()=>{
     getExpectedWorkCity()
 })
 // 表单校验
-const rules = reactive({})
+const rules = reactive({
+    expectedSalaryMin: [
+        { required: true, message: '请选择最低薪资', trigger: 'blur' },
+        {
+            // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
+            // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
+            trigger: 'blur'
+        }
+    ],
+    expectedSalaryMax: [
+        { required: true, message: '请选择最高薪资', trigger: 'blur' },
+        {
+            // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
+            // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
+            trigger: 'blur'
+        }
+    ],
+})
 
 const validateForm = () => {
     return new Promise((resolve, reject) => {
