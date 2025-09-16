@@ -31,8 +31,8 @@
                 <div class="column-item">
                     <div class="title">出生年月(选填)</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="birthday">
-                            <el-date-picker v-model="form.birthday" class="dark" style="width: 100%;height: 52px;"
+                        <el-form-item class="item" prop="birthDate">
+                            <el-date-picker v-model="form.birthDate" class="dark" style="width: 100%;height: 52px;"
                                 type="date" placeholder="请选择出生年月日" />
                         </el-form-item>
                     </div>
@@ -94,7 +94,7 @@ const rules = reactive({
             trigger: 'blur'
         }
     ],
-    birthday: [
+    birthDate: [
         {
             validator: (rule, value, callback) => {
                 if (!value) {
