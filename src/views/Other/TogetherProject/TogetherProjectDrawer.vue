@@ -1,9 +1,13 @@
 <template>
-    <el-drawer :close-on-click-modal="false" size="70%" class="roundedDrawer removeTitle" v-model="openDrawer">
+    <el-drawer :close-on-click-modal="false" :size="viewInfo.size"
+        :class="{ roundedDrawer: true, removeTitle: viewInfo.showTitle }" v-model="openDrawer">
+        <template #title>
+            <h3 style="padding: 10px 32px;border-bottom: 1px solid #666666;">编辑</h3>
+        </template>
         <template #default>
             <div class="drawer-box">
-                <img @click="openDrawer = false" class="close" src="@/assets/images/close_2@2x.png">
-                <div class="pic">
+                <img v-show="viewInfo.showTitle" @click="openDrawer = false" class="close" src="@/assets/images/close_2@2x.png">
+                <div class="pic" v-show="viewInfo.showTitle">
                     <div class="logo">
                         <div class="logo-item">
                             <img src="@/assets/images/和光通35 logo@2x.png" />
@@ -11,11 +15,15 @@
                                 创业空间
                             </div>
                         </div>
-                        <span>写出你的创业项目概览</span>
+                        <span>{{ tipMsgList[step] }}</span>
                     </div>
                 </div>
                 <div class="content">
                     <ProjectOverview v-show="step == 1" v-model="form" v-model:step="step"></ProjectOverview>
+                    <TeamRecruitmentView v-show="step == 2" v-model="form" v-model:step="step"></TeamRecruitmentView>
+                    <AdvantageView v-show="step == 3" v-model="form" v-model:step="step"></AdvantageView>
+                    <UploadMoreView v-show="step == 4" v-model="form" v-model:step="step"></UploadMoreView>
+                    <PublishBrowseView v-show="step == 5" v-model="form" v-model:step="step"></PublishBrowseView>
                 </div>
             </div>
         </template>
@@ -23,13 +31,22 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { reactive, ref, computed } from 'vue';
 import ProjectOverview from './components/ProjectOverview.vue';
+import TeamRecruitmentView from './components/TeamRecruitmentView.vue';
+import AdvantageView from './components/AdvantageView.vue';
+import UploadMoreView from './components/UploadMoreView.vue';
+import PublishBrowseView from './components/PublishBrowseView.vue';
 
 
 const openDrawer = defineModel()
-
+const tipMsgList = ['', '写出你的创业项目概览', '填写下你的团队与招募', '介绍下项目优势和融资需求', '上传更多的项目资料图片']
 const step = ref(1)
+const viewInfo = computed(() => {
+    return { showTitle: step.value !== 5, size: step.value !== 5 ? '70%' : '50%' }
+})
+
+
 const form = reactive({
     project_name: '',
     project_type: '',
@@ -37,7 +54,7 @@ const form = reactive({
     detail: '',
     introduction: '',
     team: '',
-    want_role: [],
+    want_role: ['餐饮合伙人', '市场合伙人', '运营负责人'],
     want_role_detail: '',
     project_advantage: '',
     financing_needs: '',

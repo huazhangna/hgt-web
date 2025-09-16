@@ -11,35 +11,36 @@
                 <div class="column-item">
                     <div class="title">项目名称</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="recentlyJob">
-                            <el-input class="dark" v-model="form.project_name"
-                                placeholder="一句话介绍：例：“为35+职场人打造的专业提升平台”"></el-input>
+                        <el-form-item class="item" prop="project_name">
+                            <el-input v-model="form.project_name" placeholder="一句话介绍：例：“为35+职场人打造的专业提升平台”"></el-input>
                         </el-form-item>
                     </div>
                 </div>
                 <div class="column-item">
                     <div class="title">项目类型</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="recentlyJob">
-                            <el-select class="dark" v-model="form.project_type" placeholder="请选择项目类别"></el-select>
+                        <el-form-item class="item" prop="project_type">
+                            <el-select v-model="form.project_type" placeholder="请选择项目类别"></el-select>
                         </el-form-item>
                     </div>
                 </div>
                 <div class="column-item">
                     <div class="title">项目地点</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="recentlyJob">
-                            <el-select class="dark" v-model="form.address" placeholder="请选择项目地点"></el-select>
+                        <el-form-item class="item" prop="address">
+                            <el-select v-model="form.address" placeholder="请选择项目地点"></el-select>
                         </el-form-item>
                     </div>
                 </div>
                 <div class="column-item">
                     <div class="title">项目详情</div>
                     <div class="option-item">
-                        <div class="item">
-                            <TextareaBox style="height: 156px;" v-model="form.detail" :max-len="500"
-                                placeholder="请详细介绍您的项目，例如项目背景、目标用户、解决了什么市场痛痛点、商业模式等"></TextareaBox>
-                        </div>
+                        <el-form-item class="item" prop="detail" ref="detailItemRef">
+                            <TextareaBox style="height: 156px;background-color: #f2f2f2;" v-model="form.detail"
+                                :max-len="500" placeholder="请详细介绍您的项目，例如项目背景、目标用户、解决了什么市场痛痛点、商业模式等"
+                                :error="isDetailError">
+                            </TextareaBox>
+                        </el-form-item>
                     </div>
                 </div>
             </el-form>
@@ -52,22 +53,35 @@
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
-import { ref, reactive, watch } from 'vue'
+import { ref, reactive, watch, onMounted, computed } from 'vue'
 
 const form = defineModel()
 const step = defineModel('step')
 const formRef = ref()
 
-// 限制工作内容最大输入长度
-const maxLen = ref(5000)
-watch(() => form.value.introduction, (newVal) => {
-    if (newVal.length > maxLen.value) {
-        form.value.introduction = newVal.slice(0, maxLen.value)
-    }
+const detailItemRef = ref()
+const isDetailError = computed(() => {
+    if (!detailItemRef.value) return false
+    return detailItemRef.value.validateState === 'error'
 })
 
 // 表单校验
-const rules = reactive({})
+const rules = reactive({
+    project_name: [
+        { required: true, message: '项目名称不能为空', trigger: 'blur' },
+        { min: 3, message: '项目名称至少需要3个字符', trigger: 'blur' },
+        { max: 40, message: '项目名称不能超过40个字符', trigger: 'blur' }
+    ],
+    project_type: [
+        { required: true, message: '请选择项目类型', trigger: 'change' }
+    ],
+    address: [
+        { required: true, message: '请选择项目地点', trigger: 'change' }
+    ],
+    detail: [
+        { required: true, message: '项目详情不能为空', trigger: 'blur' }
+    ]
+})
 
 const validateForm = () => {
     return new Promise((resolve, reject) => {
@@ -75,7 +89,6 @@ const validateForm = () => {
             reject(new Error('表单引用未找到'))
             return
         }
-
         formRef.value.validate((valid) => {
             if (valid) {
                 resolve(true)
@@ -87,10 +100,22 @@ const validateForm = () => {
 }
 
 const next = async () => {
-    // await validateForm()
-    step.value = 5
+    try {
+        await validateForm()
+        step.value = 2
+    } catch (error) {
+        console.error('表单验证失败:', error.message)
+        ElMessage.error(error.message)
+    }
 }
+
+onMounted(() => {
+    if (formRef.value) {
+        formRef.value.clearValidate()
+    }
+})
 </script>
+
 
 <style lang="scss" scoped>
 .infomation-box {
@@ -133,7 +158,7 @@ const next = async () => {
         .column-box {
             display: flex;
             flex-direction: column;
-            min-height: 550px;
+            min-height: 580px;
             gap: 16px;
 
             .column-item {

@@ -1,26 +1,47 @@
 <template>
-    <div class="textBox">
+    <div class="textBox" :class="{ 'is-error': error }">
         <div class="tip">
             <div class="len">
                 <span>{{ text?.length || 0 }}</span><span class="max">{{ maxLen }}</span>
             </div>
             <div v-show="showAi" @click="useAi" class="useAi uselink">Ai帮填</div>
         </div>
-        <textarea :placeholder="placeholder" v-model="text" class="textCtx"></textarea>
+        <textarea :placeholder="placeholder" :value="text" @input="handleInput($event)" @blur="handleBlur"
+            class="textCtx"></textarea>
     </div>
 </template>
 
 <script setup>
-import { defineModel } from 'vue';
+import { ref, watch, defineModel } from 'vue';
+
 const text = defineModel()
 const props = defineProps({
     maxLen: { type: Number, default: 500 },
     placeholder: { type: String, default: '' },
-    showAi:{ type: Boolean, default: false },
+    showAi: { type: Boolean, default: false },
+    error: { type: Boolean, default: false }
 })
-const emit = defineEmits(['useAi'])
+
+const emit = defineEmits(['useAi', 'update:modelValue', 'blur'])
+
 const useAi = () => {
     emit('useAi', text.value || '')
+}
+
+const handleInput = (event) => {
+    let value = event.target.value
+    if (props.maxLen && value.length > props.maxLen) {
+        value = value.slice(0, props.maxLen)
+        event.target.value = value
+    }
+
+    // 更新 Vue 的响应式数据
+    text.value = value
+    emit('update:modelValue', value)
+}
+
+const handleBlur = () => {
+    emit('blur')
 }
 </script>
 
@@ -31,16 +52,23 @@ const useAi = () => {
     background: #fff;
     border-radius: 8px;
     height: 200px;
+    border: 1px solid #e0e0e0;
+    transition: border-color 0.3s ease;
+
+    &.is-error {
+        border-color: #ff4d4f;
+    }
 
     .tip {
         position: absolute;
         display: flex;
         align-items: center;
         gap: 8px;
-        bottom: 20px;
+        bottom: 10px;
         right: 16px;
         font-size: 18px;
         background-color: inherit;
+        z-index: 1;
 
         span.max::before {
             content: '/';
@@ -52,6 +80,7 @@ const useAi = () => {
             padding: 4px 16px;
             background: #febc2f;
             border-radius: 21px;
+            cursor: pointer;
 
             &:hover {
                 background: #fac148;
