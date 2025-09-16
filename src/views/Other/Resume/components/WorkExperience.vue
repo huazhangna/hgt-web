@@ -11,30 +11,30 @@
                 <div class="column-item">
                     <div class="title">你最近工作的职位是</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="recentlyJob">
-                            <el-input class="dark" v-model="form.recentlyJob" placeholder="请选择工作职位"></el-input>
+                        <el-form-item class="item" prop="position">
+                            <el-input class="dark" v-model="form.workExperiences[0].position" placeholder="请选择工作职位"></el-input>
                         </el-form-item>
                     </div>
                 </div>
                 <div class="column-item">
                     <div class="title">你最近就职的公司是</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="recentlyCompany">
-                            <el-input class="dark" v-model="form.recentlyCompany" placeholder="请输入公司名称"></el-input>
+                        <el-form-item class="item" prop="company">
+                            <el-input class="dark" v-model="form.workExperiences[0].company" placeholder="请输入公司名称"></el-input>
                         </el-form-item>
                     </div>
                 </div>
                 <div class="column-item">
                     <div class="title">在职时间</div>
                     <div class="option-item" style="gap: 8px;">
-                        <el-form-item class="item" prop="">
-                            <el-date-picker v-model="form.birthday" class="dark" style="width: 100%;height: 52px;"
-                                type="date" placeholder="请选择出生年月日" />
+                        <el-form-item class="item" prop="startDate">
+                            <el-date-picker v-model="form.workExperiences[0].startDate" class="dark" style="width: 100%;height: 52px;"
+                                type="date" placeholder="请选择入职日期" />
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
-                        <el-form-item class="item" prop="">
-                            <el-date-picker v-model="form.birthday" class="dark" style="width: 100%;height: 52px;"
-                                type="date" placeholder="请选择出生年月日" />
+                        <el-form-item class="item" prop="endDate">
+                            <el-date-picker v-model="form.workExperiences[0].endDate" class="dark" style="width: 100%;height: 52px;"
+                                type="date" placeholder="请选择离职日期" />
                         </el-form-item>
                     </div>
                 </div>
@@ -45,11 +45,11 @@
                             <div class="textBox">
                                 <div class="tip">
                                     <div class="len">
-                                        <span>{{ form.introduction.length }}</span><span class="max">{{ maxLen }}</span>
+                                        <span>{{ form.workExperiences[0].description.length }}</span><span class="max">{{ maxLen }}</span>
                                     </div>
                                     <div class="useAi uselink">Ai帮填</div>
                                 </div>
-                                <textarea placeholder="请描述你最近参加工作的工作内容..." v-model="form.introduction"
+                                <textarea placeholder="请描述你最近参加工作的工作内容..." v-model="form.description"
                                     class="textCtx"></textarea>
                             </div>
                         </div>
@@ -73,14 +73,47 @@ const formRef = ref()
 
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
-watch(() => form.value.introduction, (newVal) => {
+watch(() => form.value.description, (newVal) => {
     if (newVal.length > maxLen.value) {
-        form.value.introduction = newVal.slice(0, maxLen.value)
+        form.value.description = newVal.slice(0, maxLen.value)
     }
 })
 
 // 表单校验
-const rules = reactive({})
+const rules = reactive({
+    position: [
+        { required: true, message: '请输入工作职位', trigger: 'blur' },
+        {
+            // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
+            // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
+            trigger: 'blur'
+        }
+    ],
+    company: [
+        { required: true, message: '请输入公司名称', trigger: 'blur' },
+        {
+            // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
+            // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
+            trigger: 'blur'
+        }
+    ],
+    startDate: [
+        { required: true, message: '请选择入职日期', trigger: 'blur' },
+        {
+            // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
+            // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
+            trigger: 'blur'
+        }
+    ],
+    endDate: [
+        { required: true, message: '请选择离职日期', trigger: 'blur' },
+        {
+            // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
+            // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
+            trigger: 'blur'
+        }
+    ],
+})
 
 const validateForm = () => {
     return new Promise((resolve, reject) => {
