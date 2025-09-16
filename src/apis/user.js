@@ -21,3 +21,8 @@ export const LoginByPhoneCodeAPI = ({ phone = '', code = '' }) => {
 export const GetUserDetailAPI = () => {
     return http.get('/system/auth/profile')
 }
+
+/** 获取期望城市列表 */
+export const GetExpectedWorkCity = () => {
+    return http.get('/system/dict-admin/items/list?typeCode=CITY_MAJOR')
+}

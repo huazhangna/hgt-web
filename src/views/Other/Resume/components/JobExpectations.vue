@@ -12,7 +12,9 @@
                     <div class="title">你理想的工作城市是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="recentlyJob">
-                            <el-select class="dark" v-model="form.recentlyJob" placeholder="选择城市"></el-select>
+                            <el-select class="dark" v-model="form.recentlyJob" placeholder="选择城市">
+                                <el-option v-for="(item, index) in expectedWorkCityList" :key="index" :value="item.itemLabel">{{item.itemLabel}}</el-option>
+                            </el-select>
                         </el-form-item>
                     </div>
                 </div>
@@ -20,7 +22,7 @@
                     <div class="title">你的期望职位是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="recentlyCompany">
-                            <el-select class="dark" v-model="form.recentlyJob" placeholder="选择期望职位"></el-select>
+                            <el-select class="dark" v-model="form.expectedWorkCity" placeholder="选择期望职位"></el-select>
                         </el-form-item>
                     </div>
                 </div>
@@ -47,12 +49,12 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue'
-
+import { ref, reactive, watch, onMounted } from 'vue'
+import { GetExpectedWorkCity } from '@/apis/user'
 const form = defineModel()
 const step = defineModel('step')
 const formRef = ref()
-
+const expectedWorkCityList = ref([])
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
 watch(() => form.value.introduction, (newVal) => {
@@ -60,7 +62,9 @@ watch(() => form.value.introduction, (newVal) => {
         form.value.introduction = newVal.slice(0, maxLen.value)
     }
 })
-
+onMounted(()=>{
+    getExpectedWorkCity()
+})
 // 表单校验
 const rules = reactive({})
 
@@ -84,6 +88,14 @@ const validateForm = () => {
 const next = async () => {
     // await validateForm()
     step.value = 6
+}
+const getExpectedWorkCity = ()=>{
+    GetExpectedWorkCity().then((res)=>{
+        expectedWorkCityList.value = res
+        console.log("理想城市", res)
+    }).catch((err)=>{
+        
+    }) 
 }
 </script>
 

@@ -40,9 +40,10 @@ const openDrawer = defineModel()
 const step = ref(0)
 const form = reactive({
     name: '',
-    gender: '男',
+    sex: 'MALE',
     birthday: '',
     jobStatus: '离职-随时到岗',
+    jobStatusOptions:"immediately",
     email: '',
     recentlyJob: '',
     recentlyCompany: '',
@@ -55,12 +56,51 @@ const form = reactive({
     schoolContent: '',
     wantCity: '',
     wantJob: '',
+    expectedWorkCity:'',
     wantSalary: {
         min: '',
         max: ''
     },
     introduction: '',
-    avatar: ''
+    avatar: '',
+    expectedWorkCity:'',
+    "projectExperiences": [
+      {
+        "projectName": "",
+        "role": "",
+        "startDate": "",
+        "endDate": "",
+        "projectDescription": ""
+      }
+    ],
+    "workExperiences": [
+      {
+        "company": "",
+        "position": "",
+        "duration": "",
+        "description": "",
+        "industry": "",
+        "department": "",
+        "salary": "",
+        "achievements": "",
+        "skillsUsed": "",
+        "startDate": "",
+        "endDate": "",
+        "isCurrent": 0
+      }
+    ],
+    "educationInfoDTOs": [
+      {
+        "university": "",
+        "major": "",
+        "educationLevel": "",
+        "degree": "",
+        "enrollmentDate": "",
+        "graduationDate": "",
+        "campusExperience": "",
+        "graduationProject": ""
+      }
+    ]
 })
 </script>
 
