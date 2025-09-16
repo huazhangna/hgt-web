@@ -20,11 +20,11 @@
                     <div class="title">性别</div>
                     <div class="option-item">
                         <div class="item">
-                            <div class="btn" :class="{ select: form.gender === '男' }" @click="form.gender = '男'">男
+                            <div class="btn" :class="{ select: form.sex === 'MALE' }" @click="form.sex = 'MALE'">男
                             </div>
                         </div>
                         <div class="item">
-                            <div class="btn" :class="{ select: form.gender === '女' }" @click="form.gender = '女'">女</div>
+                            <div class="btn" :class="{ select: form.sex === 'FEMALE' }" @click="form.sex = 'FEMALE'">女</div>
                         </div>
                     </div>
                 </div>
@@ -41,22 +41,22 @@
                     <div class="title">求职状态</div>
                     <div class="option-item">
                         <div class="item">
-                            <div class="btn" :class="{ select: form.jobStatus === '离职-随时到岗' }"
-                                @click="form.jobStatus = '离职-随时到岗'">离职-随时到岗</div>
+                            <div class="btn" :class="{ select: form. jobStatusOptions === 'immediately' }"
+                                @click="form. jobStatusOptions = 'immediately'">离职-随时到岗</div>
                         </div>
                         <div class="item">
-                            <div class="btn" :class="{ select: form.jobStatus === '在职-月内到岗' }"
-                                @click="form.jobStatus = '在职-月内到岗'">在职-月内到岗</div>
+                            <div class="btn" :class="{ select: form. jobStatusOptions === 'one_month' }"
+                                @click="form. jobStatusOptions = 'one_month'">在职-月内到岗</div>
                         </div>
                     </div>
                     <div class="option-item">
                         <div class="item">
-                            <div class="btn" :class="{ select: form.jobStatus === '在职-考虑机会' }"
-                                @click="form.jobStatus = '在职-考虑机会'">在职-考虑机会</div>
+                            <div class="btn" :class="{ select: form. jobStatusOptions === 'open_to_opportunities' }"
+                                @click="form. jobStatusOptions = 'open_to_opportunities'">在职-考虑机会</div>
                         </div>
                         <div class="item">
-                            <div class="btn" :class="{ select: form.jobStatus === '在职-暂不考虑' }"
-                                @click="form.jobStatus = '在职-暂不考虑'">在职-暂不考虑</div>
+                            <div class="btn" :class="{ select: form. jobStatusOptions === 'not_looking' }"
+                                @click="form. jobStatusOptions = 'not_looking'">在职-暂不考虑</div>
                         </div>
                     </div>
                 </div>

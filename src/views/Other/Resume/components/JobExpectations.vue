@@ -11,8 +11,8 @@
                 <div class="column-item">
                     <div class="title">你理想的工作城市是</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="recentlyJob">
-                            <el-select class="dark" v-model="form.recentlyJob" placeholder="选择城市">
+                        <el-form-item class="item" prop="expectedWorkCity">
+                            <el-select class="dark" v-model="form.expectedWorkCity" placeholder="选择城市">
                                 <el-option v-for="(item, index) in expectedWorkCityList" :key="index" :value="item.itemLabel">{{item.itemLabel}}</el-option>
                             </el-select>
                         </el-form-item>
@@ -22,7 +22,7 @@
                     <div class="title">你的期望职位是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="recentlyCompany">
-                            <el-select class="dark" v-model="form.expectedWorkCity" placeholder="选择期望职位"></el-select>
+                            <el-select class="dark" v-model="form.recentlyJob" placeholder="选择期望职位"></el-select>
                         </el-form-item>
                     </div>
                 </div>
