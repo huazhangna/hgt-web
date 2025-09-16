@@ -44,6 +44,7 @@ const form = reactive({
     birthday: '',
     jobStatus: '离职-随时到岗',
     jobStatusOptions:"immediately",
+    personalAdvantage:'',
     email: '',
     recentlyJob: '',
     recentlyCompany: '',

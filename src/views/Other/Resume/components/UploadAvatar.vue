@@ -39,7 +39,7 @@
 
 <script setup>
 import { ref, reactive, watch } from 'vue'
-
+import { UploadAvater } from '@/apis/user'
 const form = defineModel()
 const step = defineModel('step')
 const emit = defineEmits(['sumit'])
@@ -51,11 +51,18 @@ const acceptTypes = ref('image/jpeg,image/png,image/gif,image/webp')
 
 // 处理文件选择变化
 const handleAvatarChange = (file) => {
+    console.log("ffile", file)
+   
     if (file.raw) {
         // 将文件转换为 Data URL 用于预览
         const reader = new FileReader()
         reader.onload = (e) => {
             form.value.avatar = e.target.result
+            UploadAvater(file.raw).then((res)=>{
+                console.log("头像上传", res)
+            }).catch((err)=>{
+                
+            })
         }
         reader.readAsDataURL(file.raw)
         setTimeout(() => {

@@ -26,3 +26,14 @@ export const GetUserDetailAPI = () => {
 export const GetExpectedWorkCity = () => {
     return http.get('/system/dict-admin/items/list?typeCode=CITY_MAJOR')
 }
+
+// 头像上传
+export const UploadAvater = (file) => {
+    const formData = new FormData();
+    formData.append('file', file); 
+    return http.post('/user/avatar/upload', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      })
+}
