@@ -12,6 +12,17 @@ body {
   font-size: 18px;
 }
 
+div {
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+  }
+}
+
 h1,
 h2,
 h3,

@@ -32,7 +32,7 @@
                         </div>
                         <div class="btn">搜索</div>
                     </div>
-                    <div class="excellent-btn">
+                    <div class="excellent-btn" @click="myProjectModel = true">
                         <span>我的发布</span>
                     </div>
                     <div class="sub-need" @click="createProjectModel = true">发布需求</div>
@@ -46,13 +46,15 @@
         </div>
     </div>
     <TogetherProjectDrawer v-model="createProjectModel"></TogetherProjectDrawer>
+    <TogetherMyDrawer v-model="myProjectModel"></TogetherMyDrawer>
 </template>
 
 <script setup>
 import { ref } from 'vue';
 import TogetherProjectDrawer from '../Other/TogetherProject/TogetherProjectDrawer.vue';
-const createProjectModel = ref(true)
-
+import TogetherMyDrawer from '../Other/TogetherMy/TogetherMyDrawer.vue';
+const createProjectModel = ref(false)
+const myProjectModel = ref(false)
 </script>
 
 <style lang="scss" scoped>

@@ -2,46 +2,54 @@
     <div class="infomation-box">
         <div class="content">
             <div class="step-box">
-                <h3>团队与招募 {{ step }}/4</h3>
+                <h3>项目概览 {{ step }}/4</h3>
                 <div class="line-box">
                     <span :style="{ width: (step / 4 * 100) + '%' }"></span>
                 </div>
             </div>
             <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
                 <div class="column-item">
-                    <div class="title">创始人介绍(选填)</div>
+                    <div class="title">项目名称</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="introduction">
-                            <TextareaBox style="height: 104px;background-color: #f2f2f2;" v-model="form.introduction"
-                                :max-len="500" placeholder="请简要介绍核心创始人的教育背景、工作履历、与项目相关的经验和优势。"></TextareaBox>
+                        <el-form-item class="item" prop="project_name">
+                            <el-input v-model="form.project_name" placeholder="一句话介绍：例：“为35+职场人打造的专业提升平台”"> </el-input>
                         </el-form-item>
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">现有团队(选填)</div>
+                    <div class="title">项目类型</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="team">
-                            <TextareaBox style="height: 104px;background-color: #f2f2f2;" v-model="form.team"
-                                :max-len="500" placeholder="简单介绍目前团队的配置和规模"></TextareaBox>
+                        <el-form-item class="item" prop="project_type">
+                            <el-select v-model="form.project_type" placeholder="请选择项目类别">
+                                <el-option label="全部" value="全部" />
+                            </el-select>
                         </el-form-item>
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">寻找角色</div>
-                    <div class="option-item" style="flex-direction: column;">
-                        <el-form-item class="item" prop="iwant_role">
-                            <el-select multiple v-model="form.want_role"></el-select>
+                    <div class="title">项目地点</div>
+                    <div class="option-item">
+                        <el-form-item class="item" prop="address">
+                            <el-select v-model="form.address" placeholder="请选择项目地点">
+                                <el-option label="全国" value="全国" />
+                            </el-select>
                         </el-form-item>
-                        <el-form-item class="item" prop="want_role_detail" ref="roleDetailRef">
-                            <TextareaBox style="height: 104px;background-color: #f2f2f2;" :error="isDetailError" @blur="validateForm"
-                                v-model="form.want_role_detail" :max-len="500" placeholder="简单描述您希望找到的伙伴具备什么样的能力或资源">
+                    </div>
+                </div>
+                <div class="column-item">
+                    <div class="title">项目详情</div>
+                    <div class="option-item">
+                        <el-form-item class="item" prop="detail" ref="detailItemRef">
+                            <TextareaBox style="height: 156px;background-color: #f2f2f2;" v-model="form.detail"
+                                :max-len="500" placeholder="请详细介绍您的项目，例如项目背景、目标用户、解决了什么市场痛痛点、商业模式等"
+                                :error="isDetailError">
                             </TextareaBox>
                         </el-form-item>
                     </div>
                 </div>
             </el-form>
             <div class="submit-box">
-                <div class="btn" @click="step = 1">上一步</div>
+                <div class="btn" @click="drawerConfig.type = 0">上一步</div>
                 <div class="btn next" @click="next">下一步</div>
             </div>
         </div>
@@ -50,21 +58,34 @@
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
-import { ref, reactive, watch, computed } from 'vue'
+import { ref, reactive, watch, onMounted, computed } from 'vue'
 
 const form = defineModel()
 const step = defineModel('step')
+const drawerConfig = defineModel('config')
 const formRef = ref()
-const roleDetailRef = ref()
+
+const detailItemRef = ref()
 const isDetailError = computed(() => {
-    if (!roleDetailRef.value) return false
-    return roleDetailRef.value.validateState === 'error'
+    if (!detailItemRef.value) return false
+    return detailItemRef.value.validateState === 'error'
 })
 
 // 表单校验
 const rules = reactive({
-    want_role_detail: [
-        { required: true, message: '角色描述不能为空', trigger: 'blur' }
+    project_name: [
+        { required: true, message: '项目名称不能为空', trigger: 'blur' },
+        { min: 3, message: '项目名称至少需要3个字符', trigger: 'blur' },
+        { max: 40, message: '项目名称不能超过40个字符', trigger: 'blur' }
+    ],
+    project_type: [
+        { required: true, message: '请选择项目类型', trigger: 'change' }
+    ],
+    address: [
+        { required: true, message: '请选择项目地点', trigger: 'change' }
+    ],
+    detail: [
+        { required: true, message: '项目详情不能为空', trigger: 'blur' }
     ]
 })
 
@@ -74,7 +95,6 @@ const validateForm = () => {
             reject(new Error('表单引用未找到'))
             return
         }
-
         formRef.value.validate((valid) => {
             if (valid) {
                 resolve(true)
@@ -88,12 +108,18 @@ const validateForm = () => {
 const next = async () => {
     try {
         await validateForm()
-        step.value = 3
+        step.value = 2
     } catch (error) {
         console.error('表单验证失败:', error.message)
         ElMessage.error(error.message)
     }
 }
+
+onMounted(() => {
+    if (formRef.value) {
+        formRef.value.clearValidate()
+    }
+})
 </script>
 
 
@@ -125,6 +151,7 @@ const next = async () => {
             .line-box {
                 height: 8px;
                 width: 100%;
+                background-color: #f6f6f6;
 
                 span {
                     display: flex;
@@ -139,7 +166,7 @@ const next = async () => {
             display: flex;
             flex-direction: column;
             min-height: 580px;
-            // gap: 5px;
+            gap: 16px;
 
             .column-item {
                 display: flex;
@@ -154,10 +181,11 @@ const next = async () => {
                 .option-item {
                     display: flex;
                     flex-direction: row;
-                    gap: 5px;
+                    gap: 24px;
 
                     .item {
                         flex: 1;
+                        min-height: 52px;
 
                         .textBox {
                             position: relative;

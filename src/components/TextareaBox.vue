@@ -12,7 +12,7 @@
 </template>
 
 <script setup>
-import { ref, watch, defineModel } from 'vue';
+import { ref, watch } from 'vue';
 
 const text = defineModel()
 const props = defineProps({

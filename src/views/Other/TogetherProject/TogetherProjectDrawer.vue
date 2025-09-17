@@ -1,66 +1,44 @@
 <template>
-    <el-drawer :close-on-click-modal="false" :size="viewInfo.size"
-        :class="{ roundedDrawer: true, removeTitle: viewInfo.showTitle }" v-model="openDrawer">
+    <el-drawer :close-on-click-modal="false" :size="drawerConfig.size"
+        :class="{ roundedDrawer: true, removeTitle: !drawerConfig.showTitle }" v-model="openDrawer"
+        @before-close="closeFn">
         <template #title>
             <h3 style="padding: 10px 32px;border-bottom: 1px solid #666666;">编辑</h3>
         </template>
         <template #default>
-            <div class="drawer-box">
-                <img v-show="viewInfo.showTitle" @click="openDrawer = false" class="close" src="@/assets/images/close_2@2x.png">
-                <div class="pic" v-show="viewInfo.showTitle">
-                    <div class="logo">
-                        <div class="logo-item">
-                            <img src="@/assets/images/和光通35 logo@2x.png" />
-                            <div class="sub">
-                                创业空间
-                            </div>
-                        </div>
-                        <span>{{ tipMsgList[step] }}</span>
-                    </div>
-                </div>
-                <div class="content">
-                    <ProjectOverview v-show="step == 1" v-model="form" v-model:step="step"></ProjectOverview>
-                    <TeamRecruitmentView v-show="step == 2" v-model="form" v-model:step="step"></TeamRecruitmentView>
-                    <AdvantageView v-show="step == 3" v-model="form" v-model:step="step"></AdvantageView>
-                    <UploadMoreView v-show="step == 4" v-model="form" v-model:step="step"></UploadMoreView>
-                    <PublishBrowseView v-show="step == 5" v-model="form" v-model:step="step"></PublishBrowseView>
-                </div>
-            </div>
+            <SelectTypeView v-if="drawerConfig.type == 0" v-model="openDrawer" v-model:config="drawerConfig" />
+            <SpaceView v-if="drawerConfig.type == 1" v-model="openDrawer" v-model:config="drawerConfig" />
+            <CooperationView v-if="drawerConfig.type == 2" v-model="openDrawer" v-model:config="drawerConfig" />
         </template>
     </el-drawer>
 </template>
 
 <script setup>
 import { reactive, ref, computed } from 'vue';
-import ProjectOverview from './components/ProjectOverview.vue';
-import TeamRecruitmentView from './components/TeamRecruitmentView.vue';
-import AdvantageView from './components/AdvantageView.vue';
-import UploadMoreView from './components/UploadMoreView.vue';
-import PublishBrowseView from './components/PublishBrowseView.vue';
-
-
+import SpaceView from './Space/SpaceView.vue';
+import SelectTypeView from './SelectTypeView.vue';
+import CooperationView from './Cooperation/CooperationView.vue';
 const openDrawer = defineModel()
-const tipMsgList = ['', '写出你的创业项目概览', '填写下你的团队与招募', '介绍下项目优势和融资需求', '上传更多的项目资料图片']
-const step = ref(1)
-const viewInfo = computed(() => {
-    return { showTitle: step.value !== 5, size: step.value !== 5 ? '70%' : '50%' }
+
+// 抽屉配置信息
+const drawerConfig = ref({
+    size: '70%',
+    showTitle: false,
+    type: 0 // 当前页面 0 欢迎页面 1 创业空间 2 创业项目
 })
 
-
-const form = reactive({
-    project_name: '',
-    project_type: '',
-    address: '',
-    detail: '',
-    introduction: '',
-    team: '',
-    want_role: ['餐饮合伙人', '市场合伙人', '运营负责人'],
-    want_role_detail: '',
-    project_advantage: '',
-    financing_needs: '',
-    files: [],
-    privacy: ''
-})
+// 关闭前提示
+const closeFn = () => {
+    ElMessageBox.confirm('还没有提交完成,是否关闭?')
+        .then(() => {
+            openDrawer.value = false
+            drawerConfig.value = {
+                size: '70%',
+                showTitle: false,
+                type: 0
+            }
+        })
+}
 </script>
 
 <style lang="scss" scoped>

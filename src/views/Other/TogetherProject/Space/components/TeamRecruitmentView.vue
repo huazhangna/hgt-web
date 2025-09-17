@@ -2,33 +2,47 @@
     <div class="infomation-box">
         <div class="content">
             <div class="step-box">
-                <h3>优势与融资 {{ step }}/4</h3>
+                <h3>团队与招募 {{ step }}/4</h3>
                 <div class="line-box">
                     <span :style="{ width: (step / 4 * 100) + '%' }"></span>
                 </div>
             </div>
             <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
                 <div class="column-item">
-                    <div class="title">项目优势(选填)</div>
+                    <div class="title">创始人介绍(选填)</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="project_advantage">
-                            <TextareaBox style="height: 208px;background-color: #f2f2f2;" v-model="form.project_advantage"
-                                :max-len="500" placeholder="请填写项目优势"></TextareaBox>
+                        <el-form-item class="item" prop="introduction">
+                            <TextareaBox style="height: 104px;background-color: #f2f2f2;" v-model="form.introduction"
+                                :max-len="500" placeholder="请简要介绍核心创始人的教育背景、工作履历、与项目相关的经验和优势。"></TextareaBox>
                         </el-form-item>
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">融资需求(选填)</div>
+                    <div class="title">现有团队(选填)</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="financing_needs">
-                            <TextareaBox style="height: 208px;background-color: #f2f2f2;" v-model="form.financing_needs"
-                                :max-len="500" placeholder="分享下融资金额、出让股份、资金用途等需求"></TextareaBox>
+                        <el-form-item class="item" prop="team">
+                            <TextareaBox style="height: 104px;background-color: #f2f2f2;" v-model="form.team"
+                                :max-len="500" placeholder="简单介绍目前团队的配置和规模"></TextareaBox>
+                        </el-form-item>
+                    </div>
+                </div>
+                <div class="column-item">
+                    <div class="title">寻找角色</div>
+                    <div class="option-item" style="flex-direction: column;">
+                        <el-form-item class="item" prop="iwant_role">
+                            <el-select multiple v-model="form.want_role"></el-select>
+                        </el-form-item>
+                        <el-form-item class="item" prop="want_role_detail" ref="roleDetailRef">
+                            <TextareaBox style="height: 104px;background-color: #f2f2f2;" :error="isDetailError"
+                                @blur="validateForm" v-model="form.want_role_detail" :max-len="500"
+                                placeholder="简单描述您希望找到的伙伴具备什么样的能力或资源">
+                            </TextareaBox>
                         </el-form-item>
                     </div>
                 </div>
             </el-form>
             <div class="submit-box">
-                <div class="btn" @click="step = 2">上一步</div>
+                <div class="btn" @click="step = 1">上一步</div>
                 <div class="btn next" @click="next">下一步</div>
             </div>
         </div>
@@ -42,9 +56,18 @@ import { ref, reactive, watch, computed } from 'vue'
 const form = defineModel()
 const step = defineModel('step')
 const formRef = ref()
+const roleDetailRef = ref()
+const isDetailError = computed(() => {
+    if (!roleDetailRef.value) return false
+    return roleDetailRef.value.validateState === 'error'
+})
 
 // 表单校验
-const rules = reactive({})
+const rules = reactive({
+    want_role_detail: [
+        { required: true, message: '角色描述不能为空', trigger: 'blur' }
+    ]
+})
 
 const validateForm = () => {
     return new Promise((resolve, reject) => {
@@ -66,7 +89,7 @@ const validateForm = () => {
 const next = async () => {
     try {
         await validateForm()
-        step.value = 4
+        step.value = 3
     } catch (error) {
         console.error('表单验证失败:', error.message)
         ElMessage.error(error.message)
@@ -103,6 +126,7 @@ const next = async () => {
             .line-box {
                 height: 8px;
                 width: 100%;
+                background-color: #f6f6f6;
 
                 span {
                     display: flex;

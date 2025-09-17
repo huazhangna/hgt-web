@@ -1,0 +1,189 @@
+<template>
+    <div class="item">
+        <div class="info">
+            <h3>{{ projectItem.title }}</h3>
+            <div class="sub-box">
+                <div class="sub" v-for="item in projectItem.sub">
+                    {{ item }}
+                </div>
+            </div>
+        </div>
+        <template v-if="projectItem.status !== undefined">
+            <div v-if="projectItem.status == 0" class="status wait">
+                待开放
+            </div>
+            <div v-if="projectItem.status == 1" class="status open">
+                开放中
+            </div>
+            <div v-if="projectItem.status == 2" class="status failure">
+                审核失败
+            </div>
+            <div v-if="projectItem.status == 3" class="status close">
+                已关闭
+            </div>
+            <div v-if="projectItem.status == 4" class="status lost">
+                已失效
+            </div>
+        </template>
+        <div class="operation-box">
+            <span class="uselink" @click="delItem" v-show="[4].includes(projectItem.status)">删除</span>
+            <span class="uselink" @click="openEdit" v-show="[0, 1, 3].includes(projectItem.status)">编辑</span>
+            <span class="uselink" v-show="[2, 4].includes(projectItem.status)">重发</span>
+            <span class="uselink" @click="delItem" v-show="[2].includes(projectItem.status)">删除</span>
+            <span class="uselink" v-show="[0, 3].includes(projectItem.status)">打开</span>
+            <span class="uselink" v-show="[1].includes(projectItem.status)">关闭</span>
+            <span class="uselink" @click="openDetail">预览</span>
+            <span class="uselink">
+                <el-dropdown trigger="click" placement="bottom">
+                    <span class="el-dropdown-link uselink">
+                        ···
+                    </span>
+                    <template #dropdown>
+                        <el-dropdown-menu>
+                            <el-dropdown-item @click="delItem">删除</el-dropdown-item>
+                        </el-dropdown-menu>
+                    </template>
+                </el-dropdown>
+            </span>
+        </div>
+    </div>
+</template>
+
+<script setup>
+const props = defineProps({
+    projectItem: { default: {}, type: Object }
+})
+const emit = defineEmits(['open-edit', 'open-detail', 'start-del'])
+
+const openEdit = () => {
+    emit('open-edit', projectItem.id)
+}
+const openDetail = () => {
+    emit('open-detail', projectItem.id)
+}
+const delItem = () => {
+    emit('start-del', projectItem.id)
+}
+</script>
+
+<style lang="scss" scoped>
+.item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    height: 122px;
+    padding: 0 23px;
+
+    border-radius: 16px;
+    background-color: #fff;
+
+    .info {
+        flex: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        gap: 8px;
+
+        h3 {
+            font-size: 20px;
+        }
+
+        .sub-box {
+            display: flex;
+            gap: 12px;
+
+            .sub {
+                font-size: 16px;
+                padding: 4px 8px;
+                background: #f0f0f0;
+                border-radius: 4px;
+                color: #666666;
+
+                &:first-child {
+                    color: #000;
+                }
+            }
+        }
+    }
+
+    .record {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        height: 100%;
+        gap: 30px;
+
+        div {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+
+            h3 {
+                font-size: 20px;
+            }
+
+            span {
+                font-size: 18px;
+                color: #666666;
+            }
+        }
+    }
+
+    .status {
+        flex: .8;
+        display: flex;
+        gap: 4px;
+        justify-content: center;
+        align-items: center;
+
+        &::before {
+            display: block;
+            content: '';
+            width: 9px;
+            height: 9px;
+            background-color: transparent;
+            border-radius: 50%;
+        }
+
+        &.open::before {
+            background-color: #27C840;
+            box-shadow: 0px 0px 3px #27C840;
+        }
+
+        &.wait::before {
+            background-color: #FF8D28;
+            box-shadow: 0px 0px 3px #FF8D28;
+        }
+
+        &.lost::before {
+            background-color: #666666;
+            box-shadow: 0px 0px 3px #666666;
+        }
+
+        &.failure::before {
+            background-color: #ff383c;
+            box-shadow: 0px 0px 3px #ff383c;
+        }
+
+        &.close::before {
+            background-color: #666666;
+            box-shadow: 0px 0px 3px #666666;
+        }
+    }
+
+    .operation-box {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        gap: 24px;
+
+        span {
+            font-size: 18px;
+        }
+    }
+}
+</style>

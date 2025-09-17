@@ -93,6 +93,7 @@ const next = async () => {
             .line-box {
                 height: 8px;
                 width: 100%;
+                background-color: #f6f6f6;
 
                 span {
                     display: flex;

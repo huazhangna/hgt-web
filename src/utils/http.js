@@ -43,9 +43,9 @@ httpInstance.interceptors.response.use(
                     break
                 case 401:
                     errorMessage = data?.message || '登录已过期，请重新登录'
-                    const userStore = useUserStore()
-                    userStore.clearToken()
-                    router.push('/login')
+                    // const userStore = useUserStore()
+                    // userStore.clearInfo()
+                    // router.push('/login')
                     break
                 case 403:
                     errorMessage = data?.message || '没有权限访问该资源'
@@ -92,9 +92,9 @@ httpInstance.interceptors.response.use(
                     break
                 case 401:
                     errorMessage = data?.message || '登录已过期，请重新登录'
-                    const userStore = useUserStore()
-                    userStore.clearToken()
-                    router.push('/login')
+                    // const userStore = useUserStore()
+                    // userStore.clearInfo()
+                    // router.push('/login')
                     break
                 case 403:
                     errorMessage = data?.message || '没有权限访问该资源'

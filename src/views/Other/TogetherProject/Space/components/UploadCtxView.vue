@@ -364,6 +364,7 @@ const uploadFilesToServer = async () => {
                         border-radius: 16px;
                         background-color: #f2f2f2;
                         background-size: cover;
+                        background-position: center center;
 
                         .del-btn {
                             position: absolute;
