@@ -13,13 +13,20 @@
             </div>
         </div>
         <div class="content">
-            123
+            <CooperationTitleView v-show="step == 1" v-model="form" v-model:step="step" v-model:config="drawerConfig" />
+            <RequirementsView v-show="step == 2" v-model="form" v-model:step="step" />
+            <CooperationContentView v-show="step == 3" v-model="form" v-model:step="step" />
+            <PublishBrowseView v-show="step == 4" v-model="form" v-model:step="step" />
         </div>
     </div>
 </template>
 
 <script setup>
 import { reactive, ref, computed, watch } from 'vue';
+import CooperationTitleView from './components/CooperationTitleView.vue';
+import RequirementsView from './components/RequirementsView.vue';
+import CooperationContentView from './components/CooperationContentView.vue';
+import PublishBrowseView from './components/PublishBrowseView.vue';
 
 
 const openDrawer = defineModel()
@@ -30,7 +37,7 @@ const step = ref(1)
 
 watch(step, () => {
     if (drawerConfig.value) {
-        if (step.value !== 5) {
+        if (step.value !== 4) {
             drawerConfig.value.showTitle = false
             drawerConfig.value.size = '70%'
         } else {
@@ -38,7 +45,7 @@ watch(step, () => {
             drawerConfig.value.size = '50%'
         }
     }
-})
+}, { immediate: true })
 
 const form = reactive({
     project_title: '',
@@ -146,7 +153,7 @@ const closeFn = () => {
             width: 100%;
             height: 100%;
             z-index: 0;
-            background-image: url('@/assets/images/发布图3@2x.png');
+            background-image: url('@/assets/images/发布图2@2x.png');
             background-position: center right;
             background-size: 100% 100%;
             background-repeat: no-repeat;

@@ -42,7 +42,6 @@ const drawerConfig = defineModel('config')
 const closeFn = () => {
     ElMessageBox.confirm('还没有提交完成,是否关闭?')
         .then(() => {
-            clearData()
             openDrawer.value = false
             drawerConfig.value = {
                 size: '70%',

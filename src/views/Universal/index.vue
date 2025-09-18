@@ -44,7 +44,7 @@
         </template>
     </GeneralModel>
     <LoginModel v-model="modelRef"></LoginModel>
-
+    <ChatDrawer v-model="chatRef"></ChatDrawer>
 </template>
 
 <script setup>
@@ -53,7 +53,11 @@ import LoginModel from '@/components/LoginModel.vue';
 import { useUserStore } from '@/stores/user';
 import GeneralModel from '@/components/GeneralModel.vue';
 import { onBeforeRouteUpdate, useRouter } from 'vue-router';
-const modelRef = ref(false)
+import ChatDrawer from '../Other/Chat/ChatDrawer.vue';
+
+const modelRef = ref(false) // 登录
+const chatRef = ref(true) // 聊天
+
 const router = useRouter()
 const logoutModel = ref(false)
 const userStore = useUserStore()
@@ -79,6 +83,12 @@ const gotoUser = () => {
 provide('loginCtx', {
     modelRef, openLogin: () => {
         modelRef.value = true
+    }
+})
+// 实现子页面开启聊天窗口
+provide('chatCtx', {
+    chatRef, openChat: () => {
+        chatRef.value = true
     }
 })
 
