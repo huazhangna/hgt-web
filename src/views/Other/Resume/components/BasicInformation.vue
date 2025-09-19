@@ -32,8 +32,8 @@
                     <div class="title">出生年月(选填)</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="birthDate">
-                            <el-date-picker v-model="form.birthDate" class="dark" style="width: 100%;height: 52px;"
-                                type="date" placeholder="请选择出生年月日" />
+                            <el-date-picker v-model="form.birthDate" @change="birth" class="dark" style="width: 100%;height: 52px;"
+                                type="date" placeholder="请选择出生年月日" value-format="YYYY=MM-DD" />
                         </el-form-item>
                     </div>
                 </div>
@@ -41,22 +41,22 @@
                     <div class="title">求职状态</div>
                     <div class="option-item">
                         <div class="item">
-                            <div class="btn" :class="{ select: form. jobStatusOptions === 'immediately' }"
-                                @click="form. jobStatusOptions = 'immediately'">离职-随时到岗</div>
+                            <div class="btn" :class="{ select: form.jobStatusOptions === 'immediately' }"
+                                @click="form.jobStatusOptions = 'immediately'">离职-随时到岗</div>
                         </div>
                         <div class="item">
-                            <div class="btn" :class="{ select: form. jobStatusOptions === 'one_month' }"
-                                @click="form. jobStatusOptions = 'one_month'">在职-月内到岗</div>
+                            <div class="btn" :class="{ select: form.jobStatusOptions === 'one_month' }"
+                                @click="form.jobStatusOptions = 'one_month'">在职-月内到岗</div>
                         </div>
                     </div>
                     <div class="option-item">
                         <div class="item">
-                            <div class="btn" :class="{ select: form. jobStatusOptions === 'open_to_opportunities' }"
-                                @click="form. jobStatusOptions = 'open_to_opportunities'">在职-考虑机会</div>
+                            <div class="btn" :class="{ select: form.jobStatusOptions === 'open_to_opportunities' }"
+                                @click="form.jobStatusOptions = 'open_to_opportunities'">在职-考虑机会</div>
                         </div>
                         <div class="item">
-                            <div class="btn" :class="{ select: form. jobStatusOptions === 'not_looking' }"
-                                @click="form. jobStatusOptions = 'not_looking'">在职-暂不考虑</div>
+                            <div class="btn" :class="{ select: form.jobStatusOptions === 'not_looking' }"
+                                @click="form.jobStatusOptions = 'not_looking'">在职-暂不考虑</div>
                         </div>
                     </div>
                 </div>
@@ -151,7 +151,12 @@ const validateForm = () => {
         })
     })
 }
-
+const birth = (e)=>{
+    const formattedDate = e.replace(/=/g, '-');
+    form.birthDate = formattedDate
+    form.value.birthDate = formattedDate
+    console.log("生日", form)
+}
 const next = async () => {
     // await validateForm()
     step.value = 3

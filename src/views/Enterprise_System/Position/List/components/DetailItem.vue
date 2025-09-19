@@ -7,13 +7,13 @@
             <div class="column">
                 <div class="item">
                     <div class="item-title">职位标题</div>
-                    <div class="item-text">教育客服经理</div>
+                    <div class="item-text">{{userInfo.title}}</div>
                 </div>
             </div>
             <div class="column">
                 <div class="item">
                     <div class="item-title">职位名称</div>
-                    <div class="item-text">客服经理</div>
+                    <div class="item-text">{{userInfo.title}}</div>
                 </div>
                 <div class="item">
                     <div class="item-title">招聘类型</div>
@@ -24,7 +24,10 @@
                 <div class="item">
                     <div class="item-title">职位详情</div>
                     <div class="item-text">
-                        1.负责物业客户的日常沟通与服务管理；<br />2.处理客户咨询，解决客户在物业管理服务中遇到的问题；<br />3.监督服务质量，确保客户满意度；<br />4.协调内部资源，提高服务效率。<br /><br />任职要求：<br />1.具备良好的沟通能力和服务意识；<br />2.能够处理客户投诉和问题；<br />3.具有团队合作精神，能与团队成员有效沟通；<br />4.具备基本的物业管理和服务知识。
+                        1.负责物业客户的日常沟通与服务管理；<br />2.处理客户咨询，解决客户在物业管理服务中遇到的问题；<br />3.监督服务质量，确保客户满意度；<br />4.协调内部资源，提高服务效率。<br /><br />
+                        任职要求：<br />
+                        {{userInfo.requirement}}
+                        <!-- 1.具备良好的沟通能力和服务意识；<br />2.能够处理客户投诉和问题；<br />3.具有团队合作精神，能与团队成员有效沟通；<br />4.具备基本的物业管理和服务知识。 -->
                     </div>
                 </div>
             </div>
@@ -42,17 +45,18 @@
             <div class="column">
                 <div class="item">
                     <div class="item-title">薪资范围</div>
-                    <div class="item-text salary">8-13k 元/月</div>
+                    <div class="item-text salary">{{userInfo.salaryUp}}-{{userInfo.salaryDown}} 元/月</div>
                 </div>
             </div>
             <div class="column one">
                 <div class="item">
                     <div class="item-title center">岗位关键词</div>
                     <div class="item-text">
-                        <span class="tag">客服经理</span>
+                        <span class="tag" v-for="(item, index) in userInfo.positionArr" :key="index">{{item}}</span>
+                        <!-- <span class="tag">客服经理</span>
                          <span class="tag">5-10年</span>
                          <span class="tag">管理大牛</span>
-                         <span class="tag">O2O/生活服务</span>
+                         <span class="tag">O2O/生活服务</span> -->
                     </div>
                 </div>
             </div>
@@ -61,7 +65,58 @@
 </template>
 
 <script setup>
+import { ref, onMounted, watch } from 'vue';
+import { getPositionItemAPI } from '@/apis/position';
 
+const userInfo = ref({})
+
+
+// 接收父组件传递的ID
+const props = defineProps({
+  everyId: {
+    type: [String, Number],
+    required: true,
+    validator: (value) => {
+      // 简单验证：确保ID有效
+      return value !== null && value !== undefined && value !== '';
+    }
+  },
+    // 新增：接收抽屉是否显示的状态
+    visible: {
+    type: Boolean,
+    default: false
+  }
+});
+// 定义关闭抽屉的事件
+const emit = defineEmits(['close-drawer']);
+
+onMounted(()=>{
+    getEveryId(props.everyId)
+})
+const getEveryId = (id)=>{
+    console.log("everyId", props.everyId)
+    getPositionItemAPI(id).then((res)=>{
+        userInfo.value = res.data
+        userInfo.value.positionArr = res.data.positionTags.split(",")
+        console.log("详情", res)
+    }).catch((err)=>{
+        
+    })
+    
+}
+// 监听ID变化，重新加载数据
+watch(
+  [() => props.everyId, () => props.visible],
+
+  ([newId, newVisible], [oldId, oldVisible])  => {
+  console.log("newVisible:", newVisible, newId)
+    if (newVisible && newId) {
+        console.log("新的everyId", newId);
+        getEveryId(newId);  // ID变化时重新加载数据
+    }
+  },
+  { immediate: true }  // 初始化时执行一次
+);
 </script>
 
 <style lang="scss" scoped>

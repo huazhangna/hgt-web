@@ -21,8 +21,8 @@
                 <div class="column-item">
                     <div class="title">你的期望职位是</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="recentlyCompany">
-                            <el-select class="dark" v-model="form.recentlyJob" placeholder="选择期望职位"></el-select>
+                        <el-form-item class="item" prop="expectedPosition">
+                            <el-select class="dark" v-model="form.expectedPosition" placeholder="选择期望职位"></el-select>
                         </el-form-item>
                     </div>
                 </div>
@@ -50,11 +50,12 @@
 
 <script setup>
 import { ref, reactive, watch, onMounted } from 'vue'
-import { GetExpectedWorkCity } from '@/apis/user'
+import { GetExpectedWorkCity, GetExpectedPosition } from '@/apis/user'
 const form = defineModel()
 const step = defineModel('step')
 const formRef = ref()
 const expectedWorkCityList = ref([])
+const expectedWorkPositonList = ref([])
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
 watch(() => form.value.introduction, (newVal) => {
@@ -64,6 +65,7 @@ watch(() => form.value.introduction, (newVal) => {
 })
 onMounted(()=>{
     getExpectedWorkCity()
+    getExpectedWorkPosition()
 })
 // 表单校验
 const rules = reactive({
@@ -110,6 +112,14 @@ const getExpectedWorkCity = ()=>{
     GetExpectedWorkCity().then((res)=>{
         expectedWorkCityList.value = res
         console.log("理想城市", res)
+    }).catch((err)=>{
+        
+    }) 
+}
+const getExpectedWorkPosition = ()=>{
+    GetExpectedPosition().then((res)=>{
+        expectedWorkPositonList.value = res
+        console.log("职位", res)
     }).catch((err)=>{
         
     }) 

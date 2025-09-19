@@ -11,8 +11,8 @@
                 <div class="column-item">
                     <div class="title">你的学历是</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="">
-                            <el-select class="dark" v-model="form.educationInfoDTOs[0].educationLevel" placeholder="选择学历及学历类型">
+                        <el-form-item class="item" prop="educationInfoDTOs.educationLevel">
+                            <el-select class="dark" v-model="form.educationInfoDTOs.educationLevel" placeholder="选择学历及学历类型">
                                 <el-option v-for="(item, index) in educationLevel" :key="index" :value="item.value">{{item.value}}</el-option>
                             </el-select>
                         </el-form-item>
@@ -21,8 +21,8 @@
                 <div class="column-item">
                     <div class="title">你毕业于</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="university">
-                            <el-input class="dark" v-model="form.educationInfoDTOs[0].university"
+                        <el-form-item class="item" prop="educationInfoDTOs.university">
+                            <el-input class="dark" v-model="form.educationInfoDTOs.university"
                                 placeholder="输入学校名称，如：北京大学"></el-input>
                         </el-form-item>
                     </div>
@@ -30,22 +30,22 @@
                 <div class="column-item">
                     <div class="title">你的专业</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="major">
-                            <el-input class="dark" v-model="form.educationInfoDTOs[0].major" placeholder="输入或选择你的专业"></el-input>
+                        <el-form-item class="item" prop="educationInfoDTOs.major">
+                            <el-input class="dark" v-model="form.educationInfoDTOs.major" placeholder="输入或选择你的专业"></el-input>
                         </el-form-item>
                     </div>
                 </div>
                 <div class="column-item">
                     <div class="title">学习时间(选填)</div>
                     <div class="option-item" style="gap: 8px;">
-                        <el-form-item class="item" prop="enrollmentDate">
-                            <el-date-picker v-model="form.educationInfoDTOs[0].enrollmentDate" class="dark" style="width: 100%;height: 52px;"
-                                type="date" placeholder="选择入校时间" />
+                        <el-form-item class="item" prop="">
+                            <el-date-picker v-model="form.educationInfoDTOs.enrollmentDate" class="dark" style="width: 100%;height: 52px;"
+                                type="date" placeholder="选择入校时间"  value-format="YYYY-MM-DD" @change="changeEnrollmentDate"  />
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
-                        <el-form-item class="item" prop="graduationDate">
-                            <el-date-picker v-model="form.educationInfoDTOs[0].graduationDate" class="dark" style="width: 100%;height: 52px;"
-                                type="date" placeholder="选择毕业时间" />
+                        <el-form-item class="item" prop="">
+                            <el-date-picker v-model="form.educationInfoDTOs.graduationDate" class="dark" style="width: 100%;height: 52px;"
+                                type="date" placeholder="选择毕业时间" value-format="YYYY-MM-DD" @change="changeGraduationDate" />
                         </el-form-item>
                     </div>
                 </div>
@@ -56,10 +56,10 @@
                             <div class="textBox">
                                 <div class="tip">
                                     <div class="len">
-                                        <span>{{ form.educationInfoDTOs[0].campusExperience.length }}</span><span class="max">{{ maxLen }}</span>
+                                        <span>{{ form.educationInfoDTOs.campusExperience.length }}</span><span class="max">{{ maxLen }}</span>
                                     </div>
                                 </div>
-                                <textarea placeholder="可填写在校区间学习到的主要技能或荣誉" v-model="form.educationInfoDTOs[0].campusExperience"
+                                <textarea placeholder="可填写在校区间学习到的主要技能或荣誉" v-model="form.educationInfoDTOs.campusExperience"
                                     class="textCtx"></textarea>
                             </div>
                         </div>
@@ -83,22 +83,38 @@ const formRef = ref()
 
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
-watch(() => form.value.educationInfoDTOs[0].campusExperience, (newVal) => {
+watch(() => form.value.educationInfoDTOs.campusExperience, (newVal) => {
     if (newVal.length > maxLen.value) {
-        form.value.educationInfoDTOs[0].campusExperience = newVal.slice(0, maxLen.value)
+        form.value.educationInfoDTOs.campusExperience = newVal.slice(0, maxLen.value)
     }
 })
 
 // 表单校验
 const rules = reactive({
-    // educationLevel: [
-    //     { required: true, message: '请选择学历', trigger: 'change' },
-    //     {
-    //         // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
-    //         // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
-    //         trigger: 'change'
-    //     }
-    // ],
+    "educationInfoDTOs.educationLevel": [
+        { required: true, message: '请选择学历', trigger: 'change' },
+        {
+            // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
+            // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
+            trigger: 'change'
+        }
+    ],
+    "educationInfoDTOs.university": [
+        { required: true, message: '请输入毕业院校', trigger: 'blur' },
+        {
+            // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
+            // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
+            trigger: 'blur'
+        }
+    ],
+    "educationInfoDTOs.major": [
+        { required: true, message: '请输入你的专业', trigger: 'blur' },
+        {
+            // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
+            // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
+            trigger: 'blur'
+        }
+    ]
 })
 const educationLevel = reactive({
     0:{
@@ -137,6 +153,20 @@ const validateForm = () => {
             }
         })
     })
+}
+
+const changeEnrollmentDate = (e)=>{
+    console.log("ee", e)
+    const formattedDate = e.replace(/=/g, '-');
+    console.log("frmm", form)
+    form.value.educationInfoDTOs.enrollmentDate = formattedDate
+    console.log("入校日期", form)
+}
+const changeGraduationDate = (e)=>{
+    console.log("eee", e)
+    const formattedDate1 = e.replace(/=/g, '-');
+    form.value.educationInfoDTOs.graduationDate = formattedDate1
+    console.log("毕业日期", form)
 }
 
 const next = async () => {
