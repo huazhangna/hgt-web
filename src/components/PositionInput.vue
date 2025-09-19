@@ -1,0 +1,93 @@
+<template>
+    <div class="base-box" @click="openModel = true">
+        <div class="tags-box">
+            <div v-if="tags.length" class="tag" v-for="(tag, index) in tags" :key="index" @click.stop="() => null">
+                <span>{{ tag }}</span>
+                <img src="@/assets/images/关闭 icon@2x.png" class="del" @click.stop="delTagItem(tag)">
+            </div>
+            <div v-else class="tip">请选择你的职位关键词</div>
+        </div>
+        <div class="more">
+            <img src="@/assets/images/下拉icon@2x.png" class="more-icon" />
+        </div>
+    </div>
+    <PositionListModel v-model:open="openModel" v-model="tags"></PositionListModel>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+import PositionListModel from './PositionListModel.vue';
+
+const openModel = ref(false)
+const tags = defineModel()
+
+const delTagItem = (item) => {
+    tags.value = tags.value.filter((i) => i !== item)
+}
+</script>
+
+<style lang="scss" scoped>
+.base-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 16px;
+    background: #f2f2f2;
+    border-radius: 8px;
+    font-size: 18px;
+    color: #b3b3b3;
+    border: 1.5px solid #dcdfe6;
+    transition: border .3s;
+
+    &:hover {
+        border: 1.5px solid #c1c1c1;
+    }
+
+    .more {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 20px;
+        height: 100%;
+
+        img.more-icon {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
+    .tags-box {
+        display: flex;
+        align-items: center;
+        padding: 10px 0;
+        gap: 16px;
+        width: 100%;
+        flex-wrap: wrap;
+
+
+        .tag {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #e0e0e0;
+            border-radius: 4px;
+            padding: 4px 8px;
+            padding-right: 8px;
+            gap: 10px;
+            color: #000;
+
+            span {
+                font-size: 16px;
+            }
+
+            img.del {
+                width: 10px;
+                height: 10px;
+            }
+        }
+    }
+}
+</style>

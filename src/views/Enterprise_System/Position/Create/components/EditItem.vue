@@ -20,7 +20,7 @@
                     <div class="menuText">
                         职位名称
                     </div>
-                    <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.jobName">
+                    <el-select filterable popper-class="select-item" placeholder="请选择职位名称" v-model="form.jobName">
                         <el-option v-for="(item, index) in jobNameList" :key="index" :label="item.label"
                             :value="item.value" />
                     </el-select>
@@ -102,10 +102,7 @@
                     <div class="menuText">
                         岗位关键词
                     </div>
-                    <el-select popper-class="select-item" multiple placeholder="请选择职位名称" v-model="form.tags">
-                        <el-option v-for="(item, index) in jobNameList" :key="index" :label="item.label"
-                            :value="item.value" />
-                    </el-select>
+                    <PositionInput v-model="form.tags"></PositionInput>
                 </div>
             </div>
         </div>
@@ -117,6 +114,7 @@
 </template>
 
 <script setup>
+import PositionInput from '@/components/PositionInput.vue';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps({
@@ -126,8 +124,57 @@ const props = defineProps({
 
 const jobNameList = ref([
     { label: "客服经理", value: '客服经理' },
-    { label: "项目总监", value: '项目总监' }
+    { label: "项目总监", value: '项目总监' },
+    { label: "人事主管", value: '人事主管' },
+    { label: "销售经理", value: '销售经理' },
+    { label: "财务总监", value: '财务总监' },
+    { label: "技术总监", value: '技术总监' },
+    { label: "市场专员", value: '市场专员' },
+    { label: "产品经理", value: '产品经理' },
+    { label: "UI设计师", value: 'UI设计师' },
+    { label: "前端开发", value: '前端开发' },
+    { label: "后端开发", value: '后端开发' },
+    { label: "测试工程师", value: '测试工程师' },
+    { label: "运维工程师", value: '运维工程师' },
+    { label: "数据分析师", value: '数据分析师' },
+    { label: "运营专员", value: '运营专员' },
+    { label: "内容编辑", value: '内容编辑' },
+    { label: "行政助理", value: '行政助理' },
+    { label: "人力资源", value: '人力资源' },
+    { label: "招聘专员", value: '招聘专员' },
+    { label: "培训讲师", value: '培训讲师' },
+    { label: "客户代表", value: '客户代表' },
+    { label: "商务专员", value: '商务专员' },
+    { label: "采购经理", value: '采购经理' },
+    { label: "质量检验", value: '质量检验' },
+    { label: "生产主管", value: '生产主管' },
+    { label: "物流专员", value: '物流专员' },
+    { label: "仓储管理", value: '仓储管理' },
+    { label: "法务顾问", value: '法务顾问' },
+    { label: "公关经理", value: '公关经理' },
+    { label: "品牌策划", value: '品牌策划' },
+    { label: "网络推广", value: '网络推广' },
+    { label: "新媒体运营", value: '新媒体运营' },
+    { label: "会计主管", value: '会计主管' },
+    { label: "出纳专员", value: '出纳专员' },
+    { label: "审计经理", value: '审计经理' },
+    { label: "投资顾问", value: '投资顾问' },
+    { label: "证券分析师", value: '证券分析师' },
+    { label: "保险经纪人", value: '保险经纪人' },
+    { label: "房地产经纪", value: '房地产经纪' },
+    { label: "建筑设计师", value: '建筑设计师' },
+    { label: "室内设计师", value: '室内设计师' },
+    { label: "平面设计师", value: '平面设计师' },
+    { label: "摄影师", value: '摄影师' },
+    { label: "文案策划", value: '文案策划' },
+    { label: "翻译专员", value: '翻译专员' },
+    { label: "教师", value: '教师' },
+    { label: "医生", value: '医生' },
+    { label: "护士", value: '护士' },
+    { label: "厨师", value: '厨师' },
+    { label: "司机", value: '司机' }
 ])
+
 
 const addressList = ref([
     { label: "西安", value: '西安' },
@@ -167,7 +214,7 @@ const form = ref({
     min: '',
     max: '',
     day: '',
-    tags: []
+    tags: ['java', '全栈工程师']
 })
 
 const maxLen = ref(5000)
