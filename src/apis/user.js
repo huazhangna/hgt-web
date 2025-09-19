@@ -1,5 +1,5 @@
 import http from "@/utils/http";
-
+import { toRaw } from 'vue';
 /** 登录模块 - 发送验证码 */
 export const SetPhoneCodeAPI = ({ phone = '', }) => {
     return http.post('/system/auth/send-sms-code', { phone, type: "login" }
@@ -27,6 +27,11 @@ export const GetExpectedWorkCity = () => {
     return http.get('/system/dict-admin/items/list?typeCode=CITY_MAJOR')
 }
 
+/** 获取期望职位列表 */
+export const GetExpectedPosition = () => {
+    return http.get('/public/position-categories/tree')
+}
+
 // 头像上传
 export const UploadAvater = (file) => {
     const formData = new FormData();
@@ -36,4 +41,29 @@ export const UploadAvater = (file) => {
           'Content-Type': 'multipart/form-data',
         },
       })
+}
+
+//保存简历
+export const SaveResume = (form) => {
+    console.log("formm", form)
+    console.log("formm", toRaw(form))
+    const rawData = toRaw(form);
+    console.log("rawData", rawData, rawData.workExperience)
+    const formData = {
+        name:rawData.name,
+        sex:rawData.sex,
+        birthDate:rawData.birthDate,
+        jobStatusOptions:rawData.jobStatusOptions,
+        email:rawData.email,
+        workExperience:rawData.workExperiences,
+        educationInfo:rawData.educationInfoDTOs,
+        expectedWorkCity:rawData.expectedWorkCity,
+        expectedPosition:rawData.expectedPosition,
+        expectedSalaryMin:rawData.expectedSalaryMin,
+        expectedSalaryMax:rawData.expectedSalaryMax,
+        personalAdvantage:rawData.personalAdvantage,
+        avatar:rawData.avatar
+    }
+  
+    return http.post('/user/resume/quick-create', formData)
 }

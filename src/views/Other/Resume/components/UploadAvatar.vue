@@ -23,7 +23,9 @@
                 </el-upload>
                 <span class="tip">点击上传头像，从电脑相册中选择一张求职头像或者从下方选择默认头像</span>
                 <div class="defaultAvatar-box">
-                    <div class="item"></div>
+                    <div class="item">
+                        <img style="width:92px; height:92px; border-radius: 50%;" :src="form.avatar" >
+                    </div>
                     <div class="item"></div>
                     <div class="item"></div>
                     <div class="item"></div>
@@ -59,6 +61,10 @@ const handleAvatarChange = (file) => {
         reader.onload = (e) => {
             form.value.avatar = e.target.result
             UploadAvater(file.raw).then((res)=>{
+                if(res.code==200){
+                    form.avatar = res.data.data.url
+                    alert(res.data.message)
+                }
                 console.log("头像上传", res)
             }).catch((err)=>{
                 
@@ -96,7 +102,8 @@ const submit = async () => {
     // 如果你需要上传文件，可以从 el-upload 组件获取文件
     // 这里假设你已经通过其他方式获取了文件
 
-    emit('sumit', formData)
+    // emit('sumit', formData)
+    emit('sumit', form)
 }
 </script>
 

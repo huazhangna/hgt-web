@@ -11,30 +11,30 @@
                 <div class="column-item">
                     <div class="title">你最近工作的职位是</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="position">
-                            <el-input class="dark" v-model="form.workExperiences[0].position" placeholder="请选择工作职位"></el-input>
+                        <el-form-item class="item" prop="workExperiences.position">
+                            <el-input class="dark" v-model="form.workExperiences.position" placeholder="请选择工作职位"></el-input>
                         </el-form-item>
                     </div>
                 </div>
                 <div class="column-item">
                     <div class="title">你最近就职的公司是</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="company">
-                            <el-input class="dark" v-model="form.workExperiences[0].company" placeholder="请输入公司名称"></el-input>
+                        <el-form-item class="item" prop="workExperiences.company">
+                            <el-input class="dark" v-model="form.workExperiences.company" placeholder="请输入公司名称"></el-input>
                         </el-form-item>
                     </div>
                 </div>
                 <div class="column-item">
                     <div class="title">在职时间</div>
                     <div class="option-item" style="gap: 8px;">
-                        <el-form-item class="item" prop="startDate">
-                            <el-date-picker v-model="form.workExperiences[0].startDate" class="dark" style="width: 100%;height: 52px;"
-                                type="date" placeholder="请选择入职日期" />
+                        <el-form-item class="item" prop="workExperiences.startDate">
+                            <el-date-picker v-model="form.workExperiences.startDate" class="dark" style="width: 100%;height: 52px;"
+                                type="date" placeholder="请选择入职日期"  value-format="YYYY-MM-DD"  @change="changeStartDate" />
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
-                        <el-form-item class="item" prop="endDate">
-                            <el-date-picker v-model="form.workExperiences[0].endDate" class="dark" style="width: 100%;height: 52px;"
-                                type="date" placeholder="请选择离职日期" />
+                        <el-form-item class="item" prop="workExperiences.endDate">
+                            <el-date-picker v-model="form.workExperiences.endDate" class="dark" style="width: 100%;height: 52px;"
+                                type="date" placeholder="请选择离职日期"  value-format="YYYY-MM-DD" @change="changeEndDate"  />
                         </el-form-item>
                     </div>
                 </div>
@@ -45,11 +45,11 @@
                             <div class="textBox">
                                 <div class="tip">
                                     <div class="len">
-                                        <span>{{ form.workExperiences[0].description.length }}</span><span class="max">{{ maxLen }}</span>
+                                        <span>{{ form.workExperiences.description.length }}</span><span class="max">{{ maxLen }}</span>
                                     </div>
                                     <div class="useAi uselink">Ai帮填</div>
                                 </div>
-                                <textarea placeholder="请描述你最近参加工作的工作内容..." v-model="form.description"
+                                <textarea placeholder="请描述你最近参加工作的工作内容..." v-model="form.workExperiences.description"
                                     class="textCtx"></textarea>
                             </div>
                         </div>
@@ -73,15 +73,15 @@ const formRef = ref()
 
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
-watch(() => form.value.description, (newVal) => {
+watch(() => form.value.workExperiences.description, (newVal) => {
     if (newVal.length > maxLen.value) {
-        form.value.description = newVal.slice(0, maxLen.value)
+        form.value.workExperiences.description = newVal.slice(0, maxLen.value)
     }
 })
 
 // 表单校验
 const rules = reactive({
-    position: [
+    "workExperiences.position": [
         { required: true, message: '请输入工作职位', trigger: 'blur' },
         {
             // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
@@ -89,7 +89,7 @@ const rules = reactive({
             trigger: 'blur'
         }
     ],
-    company: [
+   "workExperiences.company": [
         { required: true, message: '请输入公司名称', trigger: 'blur' },
         {
             // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
@@ -97,7 +97,7 @@ const rules = reactive({
             trigger: 'blur'
         }
     ],
-    startDate: [
+    "workExperiences.startDate": [
         { required: true, message: '请选择入职日期', trigger: 'blur' },
         {
             // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
@@ -105,7 +105,7 @@ const rules = reactive({
             trigger: 'blur'
         }
     ],
-    endDate: [
+    "workExperiences.endDate": [
         { required: true, message: '请选择离职日期', trigger: 'blur' },
         {
             // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
@@ -131,7 +131,17 @@ const validateForm = () => {
         })
     })
 }
-
+const changeStartDate = (e)=>{
+    const formattedDate = e.replace(/=/g, '-');
+    console.log("frmm", form)
+    form.value.workExperiences.startDate = formattedDate
+    console.log("入职日期", form)
+}
+const changeEndDate = (e)=>{
+    const formattedDate1 = e.replace(/=/g, '-');
+    form.value.workExperiences.endDate = formattedDate1
+    console.log("离职日期", form)
+}
 const next = async () => {
     // await validateForm()
     step.value = 4
