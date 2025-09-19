@@ -9,9 +9,9 @@
                 <div class="serachBar">
                     <div class="search-content">
                         <img src="@/assets/images/搜索icon@2x.png" alt="" class="searchIcon">
-                        <input type="text" v-model="selectQuery.job" placeholder="搜索职位">
+                        <input type="text" v-model="query.keyword" placeholder="搜索职位">
                     </div>
-                    <div class="search-btn">
+                    <div class="search-btn" @click="getPositionListData">
                         搜索
                     </div>
                 </div>
@@ -25,49 +25,53 @@
         </div>
         <div class="positionList-box">
             <StatusItem v-for="(item, index) in filterStatisList" :key="index" :positionItem="item"
-                @open-edit="openEdit" @open-detail="openDetail" @start-del="startDel"></StatusItem>
+                @open-edit="openEdit" @open-detail="openDetail(item.id)" @start-del="startDel(item.id)"></StatusItem>
         </div>
     </div>
-    <PromptModel v-model="openPrompt">
-        <template #title>
-            <h3 class="tip">温馨提示</h3>
-        </template>
-        <template #default>
-            <div class="delbox">
-                <span class="msg">删除职位信息后不可恢复，确认删除吗？</span>
-                <div class="btnBox">
-                    <div class="btn goldenBorder close" @click="openPrompt = false">
-                        <span>取消</span>
-                    </div>
-                    <div class="btn suss" @click="delItem">
-                        <span>确认</span>
+    <div>
+        <PromptModel v-model="openPrompt">
+            <template #title>
+                <h3 class="tip">温馨提示</h3>
+            </template>
+            <template #default>
+                <div class="delbox">
+                    <span class="msg">删除职位信息后不可恢复，确认删除吗？</span>
+                    <div class="btnBox">
+                        <div class="btn goldenBorder close" @click="openPrompt = false">
+                            <span>取消</span>
+                        </div>
+                        <div class="btn suss" @click="delItem">
+                            <span>确认</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </template>
-    </PromptModel>
-    <el-drawer size="55%" class="roundedDrawer" v-model="drawerModel">
+            </template>
+        </PromptModel>       
+    </div>
+
+    <el-drawer size="55%" class="roundedDrawer" v-model="drawerModel" :before-close="handleDrawerClose">
         <template #title>
             <div class="drawerTitle" v-if="drawerType == 'edit'">编辑</div>
             <div class="drawerTitle" v-if="drawerType == 'detail'">预览</div>
         </template>
         <template #default>
             <EditItem v-if="drawerType == 'edit'" />
-            <DetailItem v-if="drawerType == 'detail'" />
+            <DetailItem :every-id="currentId" :visible="drawerModel" v-if="drawerType == 'detail'"  />
         </template>
     </el-drawer>
 </template>
 
 <script setup>
 import SelectBar from '@/components/SelectBar.vue';
-import { computed, ref } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import StatusItem from './components/StatusItem.vue';
 import PromptModel from '@/components/PromptModel.vue';
 import { ElMessage } from 'element-plus';
 import EditItem from './components/EditItem.vue';
 import DetailItem from './components/DetailItem.vue';
+import { getPositionListAPI, delPositionItemAPI } from '@/apis/position';
 
-
+const currentId = ref(null);
 const allJobList = ref([
     { label: '全部职位', value: -1 },
     { label: '开放中', value: 1 },
@@ -84,6 +88,27 @@ const selectQuery = ref({
     type: -1,
     job: ''
 })
+
+// 职位列表
+const query = ref({
+    keyword: '',
+    city: '',
+    urban: '',
+    salaryUp: '',
+    salaryDown: '',
+    experience: '',
+    education: '',
+    type: '',
+    industry: '',
+    page: 1,
+    count: 10
+})
+
+
+onMounted(() => {
+    getPositionListData()
+})
+
 const drawerModel = ref(false)
 const drawerType = ref('')
 // 打开编辑页&详情页
@@ -93,14 +118,24 @@ const openEdit = (id) => {
 }
 // 打开详情页
 const openDetail = (id) => {
+    console.log(id)
+    currentId.value = id;
     drawerType.value = 'detail'
     drawerModel.value = true
 }
+// 关闭抽屉
+const handleDrawerClose = () => {
+    console.log("关闭")
+  drawerModel.value = false;
+  // 清空ID，避免下次打开时保留旧值
+   currentId.value = 0;
+};
 
 // 弹出删除提示框
 const openPrompt = ref(false)
 const currentDel_id = ref(null) // 记录当前待删除 id
 const startDel = (id) => {
+  
     currentDel_id.value = id
     openPrompt.value = true
 }
@@ -112,52 +147,68 @@ const delItem = () => {
         type: 'success',
         plain: true,
     })
+    delPositionItemAPI(currentDel_id.value).then((res)=>{
+        getPositionListData()
+        console.log("删除111：", res)
+    }).catch((err)=>{
+        
+    })
+    console.log("currentDel_id:", currentDel_id.value)
 }
 
 // 模拟职位数据 假设状态 status  0=待开放 1=开放 2=审核失败 3=已关闭 4=已失效
-const positionStatusList = ref([
-    {
-        title: '教育客服经理',
-        sub: '全职 | 西安 | 8-10年 | 本科 | 8-13K',
-        seeMe: 66,
-        dialog: 29,
-        wait: 3,
-        status: 1
-    },
-    {
-        title: 'AI人工智能工程师',
-        sub: '兼职 | 西安 | 8-10年 | 大专 | 2K/天',
-        seeMe: 32,
-        dialog: 18,
-        wait: 1,
-        status: 0
-    },
-    {
-        title: '前端开发工程师',
-        sub: '全职 | 西安 | 8-10年 | 本科 | 8-13K',
-        seeMe: 112,
-        dialog: 48,
-        wait: 15,
-        status: 2
-    },
-    {
-        title: 'JAVA开发工程师',
-        sub: '全职 | 西安 | 10-15年 | 本科 | 20-30K',
-        seeMe: 205,
-        dialog: 92,
-        wait: 31,
-        status: 4
-    },
-    {
-        title: '后期制作助理',
-        sub: '兼职 | 西安 | 10-15年 | 大专 | 20-30K',
-        seeMe: 112,
-        dialog: 48,
-        wait: 15,
-        status: 3
-    },
-])
+const positionStatusList = ref([])
+//     {
+//         title: '教育客服经理',
+//         sub: '全职 | 西安 | 8-10年 | 本科 | 8-13K',
+//         seeMe: 66,
+//         dialog: 29,
+//         wait: 3,
+//         status: 1
+//     },
+//     {
+//         title: 'AI人工智能工程师',
+//         sub: '兼职 | 西安 | 8-10年 | 大专 | 2K/天',
+//         seeMe: 32,
+//         dialog: 18,
+//         wait: 1,
+//         status: 0
+//     },
+//     {
+//         title: '前端开发工程师',
+//         sub: '全职 | 西安 | 8-10年 | 本科 | 8-13K',
+//         seeMe: 112,
+//         dialog: 48,
+//         wait: 15,
+//         status: 2
+//     },
+//     {
+//         title: 'JAVA开发工程师',
+//         sub: '全职 | 西安 | 10-15年 | 本科 | 20-30K',
+//         seeMe: 205,
+//         dialog: 92,
+//         wait: 31,
+//         status: 4
+//     },
+//     {
+//         title: '后期制作助理',
+//         sub: '兼职 | 西安 | 10-15年 | 大专 | 20-30K',
+//         seeMe: 112,
+//         dialog: 48,
+//         wait: 15,
+//         status: 3
+//     },
+// ])
 
+// 获取职位信息列表
+const getPositionListData = () => {
+    console.log("query", query.value)
+    getPositionListAPI(query.value).then((res) => {
+        console.log("职位列表", res)
+        positionStatusList.value = res.data.items
+     //   select_index.value = positionList.value[0]?.id || -1
+    })
+}
 // 过滤状态的数据
 const filterStatisList = computed(() => {
     if (selectQuery.value.type === -1) return positionStatusList.value
