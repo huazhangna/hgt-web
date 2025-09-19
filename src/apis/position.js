@@ -39,5 +39,10 @@ export const getPositionListAPI = ({
 }
 /** 职位详情查询接口 */
 export const getPositionItemAPI = (id) => {
-    return http(`/recruitment/position/public//detail/${id}`)
+    return http.get(`/recruitment/position/public//detail/${id}`)
+}
+
+/** 删除职位接口 */
+export const delPositionItemAPI = (id) => {
+    return http.delete(`/recruitment/position/${id}`)
 }

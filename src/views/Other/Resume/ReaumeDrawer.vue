@@ -17,7 +17,7 @@
                     <EducationalHostory v-show="step == 4" v-model="form" v-model:step="step"></EducationalHostory>
                     <JobExpectations v-show="step == 5" v-model="form" v-model:step="step"></JobExpectations>
                     <PersonalStrengths v-show="step == 6" v-model="form" v-model:step="step"></PersonalStrengths>
-                    <UploadAvatar v-show="step == 7" v-model="form" v-model:step="step"></UploadAvatar>
+                    <UploadAvatar @sumit="sumit" v-show="step == 7" v-model="form" v-model:step="step"></UploadAvatar>
                 </div>
             </div>
         </template>
@@ -34,9 +34,9 @@ import EducationalHostory from './components/EducationalHostory.vue';
 import JobExpectations from './components/JobExpectations.vue'; 
 import PersonalStrengths from './components/PersonalStrengths.vue';
 import UploadAvatar from './components/UploadAvatar.vue';
-
+import { SaveResume } from '@/apis/user'
+const userInfo=ref({})
 const openDrawer = defineModel()
-
 const step = ref(0)
 const form = reactive({
     name: '',
@@ -64,7 +64,7 @@ const form = reactive({
     },
     introduction: '',
     avatar: '',
-    expectedWorkCity:'',
+    expectedWorkPosition:'',
     "projectExperiences": [
       {
         "projectName": "",
@@ -74,35 +74,39 @@ const form = reactive({
         "projectDescription": ""
       }
     ],
-    "workExperiences": [
+    "workExperiences": 
       {
         "company": "",
         "position": "",
-        "duration": "",
+       // "duration": "",
         "description": "",
-        "industry": "",
-        "department": "",
-        "salary": "",
-        "achievements": "",
-        "skillsUsed": "",
+
         "startDate": "",
         "endDate": "",
-        "isCurrent": 0
-      }
-    ],
-    "educationInfoDTOs": [
+       
+      },
+    "educationInfoDTOs":
       {
         "university": "",
         "major": "",
         "educationLevel": "",
-        "degree": "",
+       
         "enrollmentDate": "",
         "graduationDate": "",
         "campusExperience": "",
         "graduationProject": ""
       }
-    ]
 })
+const sumit = (e)=>{
+    Object.assign(form, e);
+    form.expectedPosition="程序员"
+    SaveResume(form).then((res)=>{
+        console.log("保存简历", res)
+    }).catch((err)=>{
+        
+    })
+    console.log("ee", e, form, form.avatar)
+}
 </script>
 
 <style lang="scss" scoped>
