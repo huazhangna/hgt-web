@@ -23,10 +23,18 @@
 import PromptModel from '@/components/PromptModel.vue';
 const showMakeResume = defineModel()
 const emit = defineEmits(['success'])
+import { useUserStore } from '@/stores/user';
 
+const userStore = useUserStore()
 const success = () => {
-    showMakeResume.value = false
-    emit('success')
+    console.log("userStore", userStore.userInfo.hasResume);
+    if(userStore.userInfo.hasResume==0){
+            showMakeResume.value = false
+            emit('success')
+    }
+    if(userStore.userInfo.hasResume==1){
+        alert("您已有简历，无需创建")
+    }
 }
 </script>
 
