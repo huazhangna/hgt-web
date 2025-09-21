@@ -294,13 +294,14 @@ function isValidBirthDate(dateString) {
 const emit = defineEmits(['submit'])
 const next = async () => {
     RealnameAPI(form).then((res)=>{
-                console.log("RealnameAPI:", res)
-                if(res.code==200){
-                    alert(res.data.message)
-                }
-            }).catch((err)=>{
-                console.log(err)
-            })
+          // alert(res.data.message)   
+           ElMessage({
+                message: res.data.message,
+                type: 'success',
+            })          
+    }).catch((err)=>{
+        console.log(err)
+    })
     emit('submit')
 }
 </script>
