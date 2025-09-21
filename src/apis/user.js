@@ -67,3 +67,15 @@ export const SaveResume = (form) => {
   
     return http.post('/user/resume/quick-create', formData)
 }
+
+/** 实名认证 */
+export const RealnameAPI = ( form) => {
+    const rawData = toRaw(form);
+    console.log("rawData", rawData.value)
+    const formData = {
+        name:rawData.value.name,
+        idCard:rawData.value.idcard
+    }
+    console.log(formData)
+    return http.post('/user/realname', formData)
+}

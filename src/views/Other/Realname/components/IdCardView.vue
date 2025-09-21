@@ -67,6 +67,7 @@
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
+import { RealnameAPI } from '@/apis/user';
 
 const form = defineModel()
 const step = defineModel('step')
@@ -190,6 +191,7 @@ const rules = reactive({
 
 // 处理提交
 const handleSubmit = async () => {
+    console.log("pooooo")
     if (!isOver.value) {
         // 如果未完成，显示提示信息
         if (!isAgreed.value) {
@@ -198,6 +200,12 @@ const handleSubmit = async () => {
         }
         try {
             await validateForm()
+           
+            // await RealnameAPI(form).then((res)=>{
+            //     console.log("RealnameAPI:", res)
+            // }).catch((err)=>{
+            //     console.log(err)
+            // })
         } catch (error) {
             ElMessage.warning(error.message)
         }
@@ -216,11 +224,13 @@ const validateForm = () => {
 
         formRef.value.validate((valid) => {
             if (valid) {
+              
                 resolve(true)
             } else {
                 reject(new Error('请完善表单信息'))
             }
         })
+       
     })
 }
 
@@ -283,6 +293,14 @@ function isValidBirthDate(dateString) {
 
 const emit = defineEmits(['submit'])
 const next = async () => {
+    RealnameAPI(form).then((res)=>{
+                console.log("RealnameAPI:", res)
+                if(res.code==200){
+                    alert(res.data.message)
+                }
+            }).catch((err)=>{
+                console.log(err)
+            })
     emit('submit')
 }
 </script>

@@ -101,6 +101,9 @@ const sumit = (e)=>{
     Object.assign(form, e);
     form.expectedPosition="程序员"
     SaveResume(form).then((res)=>{
+        if(res.code==200){
+                alert(res.message)
+        }
         console.log("保存简历", res)
     }).catch((err)=>{
         
