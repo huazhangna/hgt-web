@@ -6,7 +6,7 @@
                     <img src="@/assets/images/头像7@2x.png" class="pic">
                     <h3>
                         钱小多
-                        <img src="@/assets/images/企业认证 icon@2x.png" class="rz">
+                        <img src="@/assets/images/企业认证icon@2x.png" class="rz">
                     </h3>
                     <span class="sub">成名在线教育 · HR</span>
                     <img src="@/assets/images/更多_icon@2x.png" class="more">
@@ -183,11 +183,15 @@ const highlightedDates = ref([
                 }
 
                 h3 {
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
                     font-size: 22px;
                     margin-top: 16px;
                     margin-bottom: 7px;
 
                     img.rz {
+                        flex-shrink: 0;
                         width: 22px;
                     }
                 }

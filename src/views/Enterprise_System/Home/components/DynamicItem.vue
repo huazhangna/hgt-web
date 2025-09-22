@@ -16,10 +16,10 @@
                 “被优化时以为天塌了，房贷、孩子学费压得喘不过气。在和光通35刷到车企智能座舱架构师岗位，要求10年嵌入式开发经验——这正是我的优势！平台隐藏年龄字段，突出我的项目经历（如主导车规级系统开发），面试官根本没想到我38岁。现年薪80万+股权，比失业前翻倍。”
             </div>
             <div class="operation-box">
-                <div class="item">点赞</div>
-                <div class="item">评论</div>
-                <div class="item">转发</div>
-                <div class="item">收藏</div>
+                <div class="item"><img class="icon" src="@/assets/images/点赞 icon@2x.png">点赞</div>
+                <div class="item"><img class="icon" src="@/assets/images/评论 icon@2x.png">评论</div>
+                <div class="item"><img class="icon" src="@/assets/images/转发 icon@2x.png">转发</div>
+                <div class="item"><img class="icon" src="@/assets/images/收藏 icon@2x.png">收藏</div>
             </div>
         </div>
     </div>
@@ -90,6 +90,16 @@
         display: flex;
         gap: 33px;
         font-size: 16px;
+
+        .item {
+            display: flex;
+            align-items: center;
+
+            img.icon {
+                width: 20px;
+                height: 20px;
+            }
+        }
     }
 }
 </style>
