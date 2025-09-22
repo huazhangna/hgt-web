@@ -7,26 +7,26 @@
                     <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/')" alt="和光通" class="logo">
                 </div>
                 <div class="nav-links">
-                    <RouterLink class="item" to="/compsystem">
+                    <RouterLink class="item home" to="/compsystem">
                         <span>首页</span>
                     </RouterLink>
-                    <RouterLink class="item" to="/compsystem/position"
+                    <RouterLink class="item position" to="/compsystem/position"
                         :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('position') }">
                         <span>职位管理</span>
                     </RouterLink>
-                    <RouterLink class="item" to="/compsystem/expert">
+                    <RouterLink class="item expert" to="/compsystem/expert">
                         <span>搜索牛人</span>
                     </RouterLink>
-                    <RouterLink class="item" to="/compsystem/dialogue">
+                    <RouterLink class="item dialogue" to="/compsystem/dialogue">
                         <span>正在沟通</span>
                     </RouterLink>
-                    <RouterLink class="item" to="/compsystem/together">
+                    <RouterLink class="item together" to="/compsystem/together">
                         <span>共创合作</span>
                     </RouterLink>
-                    <RouterLink class="item" to="/compsystem/square">
+                    <RouterLink class="item square" to="/compsystem/square">
                         <span>经验广场</span>
                     </RouterLink>
-                    <RouterLink class="item" to="/compsystem/management">
+                    <RouterLink class="item management" to="/compsystem/management">
                         <span>公司管理</span>
                     </RouterLink>
                 </div>
@@ -174,15 +174,66 @@ const logoutFn = () => {
                 flex-direction: column;
                 background-color: #f5f6fa;
 
-                a {
+                a.item {
                     display: flex;
-                    justify-content: center;
+                    padding-left: 36px;
+                    font-size: 16px;
                     align-items: center;
                     width: 100%;
                     height: 66px;
+                    align-items: center;
+                    gap: 5px;
                     background-color: var(--themeBlack-enterprise-backagecolor);
 
+                    &::before {
+                        display: block;
+                        content: '';
+                        width: 20px;
+                        height: 20px;
+                        background-size: 100% 100%;
+                    }
 
+                    &.home {
+                        &::before {
+                            background-image: url('@/assets/images/首页 icon@2x.png');
+                        }
+                    }
+
+                    &.position {
+                        &::before {
+                            background-image: url('@/assets/images/职位管理 icon@2x.png');
+                        }
+                    }
+
+                    &.expert {
+                        &::before {
+                            background-image: url('@/assets/images/搜索牛人 icon@2x.png');
+                        }
+                    }
+
+                    &.dialogue {
+                        &::before {
+                            background-image: url('@/assets/images/正在沟通 icon@2x.png');
+                        }
+                    }
+
+                    &.together {
+                        &::before {
+                            background-image: url('@/assets/images/共创合作 icon@2x.png');
+                        }
+                    }
+
+                    &.square {
+                        &::before {
+                            background-image: url('@/assets/images/经验广场1 icon@2x.png');
+                        }
+                    }
+
+                    &.management {
+                        &::before {
+                            background-image: url('@/assets/images/公司管理 icon@2x.png');
+                        }
+                    }
 
                     &.router-link-exact-active {
                         background-color: inherit;
@@ -197,6 +248,49 @@ const logoutFn = () => {
 
                         &+a {
                             border-radius: 0 10px 0 0;
+                        }
+
+                        &.home {
+                            &::before {
+                                background-image: url('@/assets/images/首页-选中icon@2x.png');
+                            }
+                        }
+
+                        &.position {
+                            &::before {
+                                background-image: url('@/assets/images/职位管理-选中icon@2x.png');
+                            }
+                        }
+
+
+                        &.expert {
+                            &::before {
+                                background-image: url('@/assets/images/搜索牛人-选中icon@2x.png');
+                            }
+                        }
+
+                        &.dialogue {
+                            &::before {
+                                background-image: url('@/assets/images/正在沟通-选中icon@2x.png');
+                            }
+                        }
+
+                        &.together {
+                            &::before {
+                                background-image: url('@/assets/images/共创合作-选中icon@2x.png');
+                            }
+                        }
+
+                        &.square {
+                            &::before {
+                                background-image: url('@/assets/images/经验广场-选中icon@2x.png');
+                            }
+                        }
+
+                        &.management {
+                            &::before {
+                                background-image: url('@/assets/images/公司管理-选中icon@2x.png');
+                            }
                         }
                     }
                 }
