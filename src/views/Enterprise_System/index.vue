@@ -36,7 +36,7 @@
             <div class="nav-enterprise-bar">
                 <div class="now_path" @click="() => $route.path.split('/').length > 3 ? $router.back() : null">
                     <img v-show="$route.path.split('/').length > 3" src="@/assets/images/前 icon@2x.png" class="left"> {{
-                    routeName }}
+                        routeName }}
                 </div>
                 <div class="control">
                     <div class="message">
@@ -49,10 +49,49 @@
                     <div class="myCustomer">
                         我的客服
                     </div>
-                    <div class="userBox">
+                    <div class="userBox" @click.stop="openUserFn = !openUserFn">
                         <span>赵飞翔</span>
                         <div class="pic">
-                            <img src="@/assets/images/头像7_1@2x.png" alt="" class="picImg">
+                            <img src="@/assets/images/头像7_1@2x.png" class="picImg">
+                        </div>
+                        <div class="show-user-detail" v-show="openUserFn" @click.stop
+                            v-click-outside="() => openUserFn = false">
+                            <div class="show-top">
+                                <img src="@/assets/images/头像7_1@2x.png" class="show-pic">
+                                <div class="show-user">
+                                    <h3>钱小多</h3>
+                                    <span>成名在线教育 · HR</span>
+                                </div>
+                            </div>
+                            <div class="show-content">
+                                <div class="item">
+                                    <div class="menu-text">
+                                        <img src="@/assets/images/个人中心 icon@2x.png" class="menu-icon">
+                                        个人中心
+                                    </div>
+                                    <img src="@/assets/images/后@2x.png" class="goto">
+                                </div>
+                                <div class="item">
+                                    <div class="menu-text">
+                                        <img src="@/assets/images/公司主页1 icon@2x.png" class="menu-icon">
+                                        公司主页
+                                    </div>
+                                    <img src="@/assets/images/后@2x.png" class="goto">
+                                </div>
+                                <div class="item">
+                                    <div class="menu-text">
+                                        <img src="@/assets/images/我的设置 icon@2x.png" class="menu-icon">
+                                        我的设置
+                                    </div>
+                                    <img src="@/assets/images/后@2x.png" class="goto">
+                                </div>
+                                <div class="item">
+                                    <div class="menu-text logout" @click="logoutFn">
+                                        <img src="@/assets/images/退出登录 icon@2x.png" class="menu-icon">
+                                        退出登录
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -67,11 +106,14 @@
 
 <script setup>
 import { onMounted, ref } from 'vue';
-import { onBeforeRouteUpdate, useRoute } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import CompanyProofDrawer from '../Other/CompanyProof/CompanyProofDrawer.vue';
+import { useUserStore } from '@/stores/user';
 const route = useRoute()
+const router = useRouter()
 const routeName = ref('')
-const proofDeawer = ref(true)
+const proofDeawer = ref(false)
+const openUserFn = ref(false)
 
 // 获取路由名
 onMounted(() => {
@@ -80,6 +122,20 @@ onMounted(() => {
 onBeforeRouteUpdate(async (to) => {
     routeName.value = to.meta.title || ''
 })
+
+
+const userStore = useUserStore()
+
+const logoutFn = () => {
+    ElMessageBox({
+        title: '提示',
+        message: '确定要退出登录吗?',
+        showCancelButton: true
+    }).then((e) => {
+        userStore.clearInfo()
+        router.replace({ name: 'home' })
+    })
+}
 </script>
 
 <style lang="scss" scoped>
@@ -191,6 +247,7 @@ onBeforeRouteUpdate(async (to) => {
                 }
 
                 .userBox {
+                    position: relative;
                     display: flex;
                     align-items: center;
                     gap: 10px;
@@ -205,6 +262,88 @@ onBeforeRouteUpdate(async (to) => {
                         img.picImg {
                             width: 100%;
                             height: 100%;
+                        }
+                    }
+
+                    .show-user-detail {
+                        position: absolute;
+                        display: flex;
+                        flex-direction: column;
+                        z-index: 999;
+                        top: 50px;
+                        right: 0px;
+                        width: 240px;
+                        height: 355px;
+                        border-radius: 12px;
+                        backdrop-filter: blur(12px);
+                        background-color: inherit;
+                        box-shadow: 5px 6px 15.3px 0px #eaecf5;
+
+                        .show-top {
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: center;
+                            align-items: center;
+                            height: 142px;
+                            color: #fff;
+                            gap: 6px;
+                            border-radius: 12px 12px 0 0;
+                            background-image: var(--background-golden);
+
+                            img.show-pic {
+                                border-radius: 50%;
+                                width: 60px;
+                                height: 60px;
+                            }
+
+                            .show-user {
+                                display: flex;
+                                flex-direction: column;
+                                align-items: center;
+
+                                h3 {
+                                    font-size: 20px;
+                                }
+
+                                span {
+                                    font-size: 14px;
+                                }
+                            }
+
+                        }
+
+                        .show-content {
+                            padding: 20px;
+                            padding-bottom: 15px;
+                            display: flex;
+                            flex-direction: column;
+                            gap: 25px;
+
+                            .item {
+                                display: flex;
+                                justify-content: space-between;
+
+                                .menu-text {
+                                    display: flex;
+                                    gap: 4px;
+                                    align-items: center;
+                                    font-size: 16px;
+
+                                    img.menu-icon {
+                                        width: 20px;
+                                        height: 20px;
+                                    }
+
+                                    &.logout {
+                                        color: #9E9E9E;
+                                    }
+                                }
+
+                                img.goto {
+                                    width: 20px;
+                                    height: 20px;
+                                }
+                            }
                         }
                     }
                 }
