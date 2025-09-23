@@ -7,7 +7,7 @@
                     <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/')" alt="和光通" class="logo">
                 </div>
                 <div class="nav-links">
-                    <RouterLink class="item home" to="/compsystem">
+                    <RouterLink class="item home" to="/compsystem/home">
                         <span>首页</span>
                     </RouterLink>
                     <RouterLink class="item position" to="/compsystem/position"

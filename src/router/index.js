@@ -16,13 +16,19 @@ import TalentView from '@/views/Talent/index.vue'
 import TogetherView from '@/views/Together/index.vue'
 
 // 企业端路由
-import EnterpriseHome from '@/views/Enterprise_System/Home/index.vue'
 import EnterprisePosition from '@/views/Enterprise_System/Position/index.vue'
 import EnterpriseExpert from '@/views/Enterprise_System/Expert/index.vue'
 import EnterpriseDialogue from '@/views/Enterprise_System/Dialogue/index.vue'
 import EnterpriseTogether from '@/views/Enterprise_System/Together/index.vue'
 import EnterpriseSquare from '@/views/Enterprise_System/Square/index.vue'
 import EnterpriseManagement from '@/views/Enterprise_System/Management/index.vue'
+import EnterpriseHome from '@/views/Enterprise_System/Home/index.vue'
+import EnterpriseHomeIndex from '@/views/Enterprise_System/Home/IndexHome/index.vue'
+import EnterpriseHomeInfo from '@/views/Enterprise_System/Home/CompanyHome/index.vue'
+
+import EnterpriseHomeInfoIndex from '@/views/Enterprise_System/Home/CompanyHome/Home/index.vue'
+import EnterpriseHomeInfoDynamic from '@/views/Enterprise_System/Home/CompanyHome/Dynamic/index.vue'
+import EnterpriseHomeInfoEvaluate from '@/views/Enterprise_System/Home/CompanyHome/Evaluate/index.vue'
 
 // 企业端子路由
 import EnterprisePosition_list from '@/views/Enterprise_System/Position/List/index.vue'
@@ -162,9 +168,48 @@ const router = createRouter({
       children: [
         {
           path: '',
+          redirect: '/compsystem/home',
+          meta: { theme: 'black', title: '首页' },
+        },
+        {
+          path: 'home',
           name: 'enterprise_home',
           meta: { theme: 'black', title: '管理首页' },
-          component: EnterpriseHome
+          component: EnterpriseHome,
+          children: [
+            {
+              path: '',
+              name: 'enterprise_home_index',
+              meta: { theme: 'black', title: '首页' },
+              component: EnterpriseHomeIndex
+            },
+            {
+              path: 'info/:id',
+              name: 'enterprise_home_info',
+              meta: { theme: 'black', title: '公司主页' },
+              component: EnterpriseHomeInfo,
+              children: [
+                {
+                  path: '',
+                  name: 'enterprise_home_info_index',
+                  meta: { theme: 'black', title: '公司主页' },
+                  component: EnterpriseHomeInfoIndex
+                },
+                {
+                  path: 'dynamic',
+                  name: 'enterprise_home_info_dynamic',
+                  meta: { theme: 'black', title: '公司主页' },
+                  component: EnterpriseHomeInfoDynamic
+                },
+                {
+                  path: 'evaluate',
+                  name: 'enterprise_home_info_evaluate',
+                  meta: { theme: 'black', title: '公司主页' },
+                  component: EnterpriseHomeInfoEvaluate
+                }
+              ]
+            }
+          ]
         },
         {
           path: 'position',
