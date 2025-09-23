@@ -346,8 +346,7 @@ onMounted(() => {
             width: 100%;
             min-height: 100px;
             padding: 24px 0;
-            background-color: #f1f3f8;
-
+            background-color: inherit;
         }
     }
 
