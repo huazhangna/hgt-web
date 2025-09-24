@@ -77,7 +77,7 @@ const handleBlur = () => {
         .useAi {
             font-size: 14px;
             color: #fff;
-            padding: 4px 16px;
+            padding: 0px 16px;
             background: #febc2f;
             border-radius: 21px;
             cursor: pointer;

@@ -407,3 +407,19 @@ input[type="checkbox"].golden {
     border: 1px dashed #666666;
   }
 }
+
+
+// 标签页自定义样式
+.el-tabs.edit-tabs {
+  .el-tabs__item {
+    font-size: 20px;
+    padding-right: 12px;
+
+    &.is-active {
+      color: transparent;
+      background-image: var(--background-golden);
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+  }
+}

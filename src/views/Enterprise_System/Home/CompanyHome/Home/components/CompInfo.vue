@@ -2,6 +2,10 @@
     <div class="box-card" ref="containerRef">
         <div class="title" data-label="公司介绍">
             <h3>公司介绍</h3>
+            <div class="edit-box">
+                <img src="@/assets/images/编辑 icon1@2x.png">
+                <span>编辑</span>
+            </div>
         </div>
         <div class="description">
             <span :class="{ info: true, expanded: showTextMore }">
@@ -28,6 +32,10 @@
         </div>
         <div class="title" data-label="人才发展">
             <h3>人才发展</h3>
+            <div class="edit-box">
+                <img src="@/assets/images/编辑 icon1@2x.png">
+                <span>编辑</span>
+            </div>
         </div>
         <div class="tags-box">
             <span class="tag">完善的晋升机制</span>
@@ -49,6 +57,10 @@
         </div>
         <div class="title" data-label="产品介绍">
             <h3>产品介绍</h3>
+            <div class="edit-box">
+                <img src="@/assets/images/编辑 icon1@2x.png">
+                <span>编辑</span>
+            </div>
         </div>
         <div class="product-box">
             <div class="item">
@@ -68,6 +80,10 @@
         </div>
         <div class="title" data-label="公司官网">
             <h3>公司官网</h3>
+            <div class="edit-box">
+                <img src="@/assets/images/编辑 icon1@2x.png">
+                <span>编辑</span>
+            </div>
         </div>
         <div class="webUrl">
             <div class="info">
@@ -81,6 +97,10 @@
         </div>
         <div class="title" data-label="工商信息">
             <h3>工商信息</h3>
+            <div class="edit-box">
+                <img src="@/assets/images/编辑 icon1@2x.png">
+                <span>编辑</span>
+            </div>
         </div>
         <div class="corporateInfo-box">
             <el-row :gutter="2">
@@ -216,6 +236,10 @@
         </div>
         <div class="title" data-label="公司地址">
             <h3>公司地址</h3>
+            <div class="edit-box">
+                <img src="@/assets/images/编辑 icon1@2x.png">
+                <span>编辑</span>
+            </div>
         </div>
         <div class="mapBox">
             <div class="address">
@@ -249,7 +273,7 @@ onMounted(() => {
 
 const getScrollInfo = () => {
     if (!containerRef.value) return
-    titleList.value = Array.from(containerRef.value.querySelectorAll('.title[data-label]')).map((item) => {
+    titleList.value = Array.from(containerRef.value.querySelectorAll('.title[data-label] h3')).map((item) => {
         return {
             label: item.innerText,
             top: item.offsetTop - 80
@@ -282,17 +306,26 @@ watch(currentY, (e) => {
             font-size: 24px;
         }
 
-        .moreBox {
-            span {
-                font-size: 16px;
-                color: #666666;
+        .edit-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2px;
+            width: 78px;
+            height: 28px;
+            border-radius: 28px;
+            background-image: var(--background-lightGolden3);
+
+            img {
+                width: 12px;
             }
 
-            img.more {
-                width: 14px;
-                height: 14px;
-                vertical-align: middle;
-                margin-left: 4px;
+            span {
+                color: transparent;
+                background-clip: text;
+                -webkit-background-clip: text;
+                font-size: 14px;
+                background-image: var(--background-golden);
             }
         }
     }

@@ -13,7 +13,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import CompInfo from './components/CompInfo.vue'
-import TimeOrAdv from '@/components/TimeOrAdv.vue'
+import TimeOrAdv from './components/TimeOrAdv.vue'
 
 const route = useRoute()
 

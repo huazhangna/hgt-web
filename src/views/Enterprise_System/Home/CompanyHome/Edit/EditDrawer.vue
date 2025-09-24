@@ -1,0 +1,123 @@
+<template>
+    <el-drawer v-model="openDrawer" :close-on-click-modal="false" size="67%" class="roundedDrawer removeTitle">
+        <template #default>
+            <div class="drawer-box">
+                <div class="left">
+                    <div class="title">
+                        <img src="@/assets/images/职畅35+ icon@2x.png" alt="" class="logo-icon">
+                        <h3>填写后将展示在</h3>
+                    </div>
+                </div>
+                <div class="right">
+                    <WorkingHoursView v-show="step == 1" v-model="form" v-model:step="step" />
+                    <CorporateBenefitsView v-show="step == 2" v-model="form" v-model:step="step" />
+                    <DevelopmentStageView v-show="step == 3" v-model="form" v-model:step="step" />
+                    <CompanyInfoView v-show="step == 4" v-model="form" v-model:step="step" />
+                    <TalentDevelopmentView v-show="step == 5" v-model="form" v-model:step="step" />
+                    <UploadLogoView v-show="step == 6" v-model="form" v-model:step="step" />
+                    <UploadAlbumView v-show="step == 7" v-model="form" v-model:step="step" />
+                    <CompanyReviewView v-show="step == 8" v-model="form" v-model:step="step" />
+                </div>
+            </div>
+            <img src="@/assets/images/close_7@2x.png" class="del-icon" @click="closeDrawer" />
+        </template>
+    </el-drawer>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted } from 'vue';
+import WorkingHoursView from './components/WorkingHoursView.vue';
+import CorporateBenefitsView from './components/CorporateBenefitsView.vue';
+import DevelopmentStageView from './components/DevelopmentStageView.vue';
+import CompanyInfoView from './components/CompanyInfoView.vue';
+import TalentDevelopmentView from './components/TalentDevelopmentView.vue';
+import UploadLogoView from './components/UploadLogoView.vue';
+import UploadAlbumView from './components/UploadAlbumView.vue';
+import CompanyReviewView from './components/CompanyReviewView.vue';
+
+const openDrawer = defineModel()
+
+const step = defineModel('step', { default: 6 })
+
+// 提交表单的数据 - 注意数据回显
+const form = reactive({
+    workTimeStart: '',
+    workTimeEnd: '',
+    overtimeStatus: '',
+    restTime: '',
+    treatment: [], // 企业福利
+    developmentStage: '',
+    description: '',
+    upSystem: '', // 晋升制度
+    incentives: [], // 人才激励
+    cultivate: [], // 能力培养
+    moreInfo: '', // 更多信息
+    album: [], // 相册
+    review: '' // 点评
+})
+
+// 用于数据回显
+onMounted(() => {
+
+})
+
+// 关闭弹出层
+const closeDrawer = () => {
+    ElMessageBox({
+        title: '提示',
+        showCancelButton: true,
+        message: '还没有编辑完成,确定要退出吗?'
+    }).then(() => {
+        openDrawer.value = false
+    })
+}
+</script>
+
+<style lang="scss" scoped>
+img.del-icon {
+    position: absolute;
+    top: 16px;
+    right: 32px;
+    width: 36px;
+    height: 36px;
+}
+
+.drawer-box {
+    position: relative;
+    display: flex;
+    height: 100%;
+
+    .left {
+        position: relative;
+        flex-shrink: 0;
+        width: 496px;
+        height: 100%;
+        background-image: url('@/assets/images/暂替图 后期更换.png');
+        background-position: center center;
+        background-size: contain;
+
+        .title {
+            position: absolute;
+            top: 100px;
+            left: 56px;
+
+            img.logo-icon {
+                width: 121px;
+                height: 38px;
+            }
+
+            h3 {
+                font-size: 24px;
+            }
+        }
+    }
+
+    .right {
+        margin-top: 76px;
+        flex-shrink: 0;
+        flex: 1;
+        height: calc(100% - 76px);
+        overflow: auto;
+    }
+}
+</style>

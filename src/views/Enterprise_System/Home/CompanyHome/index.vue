@@ -93,16 +93,20 @@
             </div>
         </div>
     </div>
+    <EditDrawer v-model="editDrawer"></EditDrawer>
 </template>
 
 <script setup>
 import { ref, watch, onMounted, provide, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import { useScroll } from '@vueuse/core';
+import EditDrawer from './Edit/editDrawer.vue';
 
 const route = useRoute()
-const currentComponentRef = ref(null)
-const componentName = ref('')
+const editDrawer = ref(true) // 编辑抽屉状态
+const currentComponentRef = ref(null) // 当前路由组件
+const componentName = ref('') // 当前路由组件暴露组件名信息
+
 watch(() => route.path, () => {
     setTimeout(() => {
         if (currentComponentRef.value) {
@@ -111,8 +115,12 @@ watch(() => route.path, () => {
     }, 0)
 }, { immediate: true })
 
+// 滚动导航列表
 const titleList = ref([])
+// 当前展示导航标题
 const currentTitle = ref('企业DNA')
+
+// 向下级组件提供方案
 const setCurrentTitle = (title) => {
     currentTitle.value = title || '企业DNA'
 }
