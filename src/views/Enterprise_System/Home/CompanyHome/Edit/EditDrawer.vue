@@ -37,7 +37,7 @@ import CompanyReviewView from './components/CompanyReviewView.vue';
 
 const openDrawer = defineModel()
 
-const step = defineModel('step', { default: 6 })
+const step = defineModel('step', { default: 1 })
 
 // 提交表单的数据 - 注意数据回显
 const form = reactive({
