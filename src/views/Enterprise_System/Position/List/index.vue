@@ -25,7 +25,7 @@
         </div>
         <div class="positionList-box">
             <StatusItem v-for="(item, index) in filterStatisList" :key="index" :positionItem="item"
-                @open-edit="openEdit" @open-detail="openDetail(item.id)" @start-del="startDel(item.id)"></StatusItem>
+                @open-edit="openEdit(item.id)" @open-detail="openDetail(item.id)" @start-del="startDel(item.id)"></StatusItem>
         </div>
     </div>
     <div>
@@ -55,7 +55,7 @@
             <div class="drawerTitle" v-if="drawerType == 'detail'">预览</div>
         </template>
         <template #default>
-            <EditItem v-if="drawerType == 'edit'" />
+            <EditItem :every-id="currentId1" :visible="drawerModel" v-if="drawerType == 'edit'" />
             <DetailItem :every-id="currentId" :visible="drawerModel" v-if="drawerType == 'detail'"  />
         </template>
     </el-drawer>
@@ -72,6 +72,7 @@ import DetailItem from './components/DetailItem.vue';
 import { getPositionListAPI, delPositionItemAPI } from '@/apis/position';
 
 const currentId = ref(null);
+const currentId1 = ref(null);
 const allJobList = ref([
     { label: '全部职位', value: -1 },
     { label: '开放中', value: 1 },
@@ -113,6 +114,8 @@ const drawerModel = ref(false)
 const drawerType = ref('')
 // 打开编辑页&详情页
 const openEdit = (id) => {
+    console.log(id)
+    currentId1.value = id;
     drawerType.value = 'edit'
     drawerModel.value = true
 }

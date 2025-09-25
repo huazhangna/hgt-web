@@ -10,8 +10,8 @@
                 招聘类型
             </div>
             <div class="btnBox">
-                <div :class="{ btn: true, select: form.type == '社招全职' }" @click="form.type = '社招全职'">社招全职</div>
-                <div :class="{ btn: true, select: form.type == '兼职招聘' }" @click="form.type = '兼职招聘'">兼职招聘</div>
+                <div :class="{ btn: true, select: form.type == '全职' }" @click="form.type = '全职'">社招全职</div>
+                <div :class="{ btn: true, select: form.type == '兼职' }" @click="form.type = '兼职'">兼职招聘</div>
             </div>
         </div>
         <div class="job-box">
@@ -20,7 +20,7 @@
                     <div class="menuText">
                         职位名称
                     </div>
-                    <el-select filterable popper-class="select-item" placeholder="请选择职位名称" v-model="form.jobName">
+                    <el-select filterable popper-class="select-item" placeholder="请选择职位名称" v-model="form.name">
                         <el-option v-for="(item, index) in jobNameList" :key="index" :label="item.label"
                             :value="item.value" />
                     </el-select>
@@ -29,7 +29,7 @@
                     <div class="menuText">
                         工作地址
                     </div>
-                    <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.address">
+                    <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.location">
                         <el-option v-for="(item, index) in addressList" :key="index" :label="item.label"
                             :value="item.value" />
                     </el-select>
@@ -54,12 +54,12 @@
                     <div class="textBox">
                         <div class="tip">
                             <div class="len">
-                                <span>{{ form.detail.length }}</span><span class="max">{{ maxLen }}</span>
+                                <span>{{ form.description.length }}</span><span class="max">{{ maxLen }}</span>
                             </div>
                             <div class="useAi uselink">Ai帮填</div>
                         </div>
                         <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
-                            v-model="form.detail" class="textCtx"></textarea>
+                            v-model="form.description" class="textCtx"></textarea>
                     </div>
                 </div>
             </div>
@@ -76,12 +76,12 @@
                         工资
                     </div>
                     <div class="ctxBox than">
-                        <el-select popper-class="select-item" placeholder="请选择最低工资" v-model="form.min">
+                        <el-select popper-class="select-item" placeholder="请选择最低工资" v-model="form.salaryDown">
                             <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
                                 :value="item.value" />
                         </el-select>
                         <span>~</span>
-                        <el-select popper-class="select-item" placeholder="请选择最高工资" v-model="form.max">
+                        <el-select popper-class="select-item" placeholder="请选择最高工资" v-model="form.salaryUp">
                             <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
                                 :value="item.value" />
                         </el-select>
@@ -91,7 +91,7 @@
                     <div class="menuText">
                         单位
                     </div>
-                    <el-select popper-class="select-item" placeholder="请选择结算时长" v-model="form.day">
+                    <el-select popper-class="select-item" placeholder="请选择结算时长" v-model="form.salaryUnit">
                         <el-option v-for="(item, index) in settlementList" :key="index" :label="item.label"
                             :value="item.value" />
                     </el-select>
@@ -102,12 +102,12 @@
                     <div class="menuText">
                         岗位关键词
                     </div>
-                    <PositionInput v-model="form.tags"></PositionInput>
+                    <PositionInput v-model="form.positionTags"></PositionInput>
                 </div>
             </div>
         </div>
         <div class="subBtn">
-            <div class="btn submit useBtn">确认发布</div>
+            <div class="btn submit useBtn" @click="subb">确认发布</div>
             <span>发布信息即表示遵守《和光通35职位信息发布规则》，如果违反规则则可能导致您的账号异常</span>
         </div>
     </div>
@@ -116,6 +116,7 @@
 <script setup>
 import PositionInput from '@/components/PositionInput.vue';
 import { computed, ref, watch } from 'vue';
+import { addPositionItemAPI } from '@/apis/position';
 
 const props = defineProps({
     id: { type: Number, default: null }
@@ -197,7 +198,7 @@ const salaryMinList = ref([
     { label: "8k", value: 8 },
 ])
 const salaryMaxList = computed(() => {
-    return salaryMinList.value.filter((item) => item.value >= form.value.min)
+    return salaryMinList.value.filter((item) => item.value >= form.value.salaryDown)
 })
 
 const settlementList = ref([
@@ -206,25 +207,36 @@ const settlementList = ref([
 ])
 
 const form = ref({
-    type: '社招全职',
-    jobName: '',
-    address: '',
-    detail: '',
+    type: '全职',
+    name: '',
+    location: '',
+    description: '',
     title: '',
-    min: '',
-    max: '',
-    day: '',
-    tags: ['java', '全栈工程师']
+    salaryDown: '',
+    salaryUp: '',
+    salaryUnit: '',
+    positionTags: ['java', '全栈工程师']
 })
 
 const maxLen = ref(5000)
-watch(() => form.value.detail, (newVal) => {
+watch(() => form.value.description, (newVal) => {
     if (newVal.length > maxLen.value) {
-        form.value.detail = newVal.slice(0, maxLen.value)
+        form.value.description = newVal.slice(0, maxLen.value)
     }
     console.log(form.value.tags);
 
 })
+
+const subb = ()=>{
+    addPositionItemAPI(form).then((res)=>{
+        ElMessage({
+                message: res.message,
+                type: 'success',
+            })  
+    }).catch((err)=>{
+        
+    })
+}
 
 </script>
 

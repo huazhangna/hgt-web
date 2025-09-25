@@ -1,10 +1,12 @@
 <template>
     <div class="base-box" @click="openModel = true">
         <div class="tags-box">
-            <div v-if="tags.length" class="tag" v-for="(tag, index) in tags" :key="index" @click.stop="() => null">
-                <span>{{ tag }}</span>
-                <img src="@/assets/images/关闭 icon@2x.png" class="del" @click.stop="delTagItem(tag)">
-            </div>
+            
+                <div v-if="tags!==undefined" class="tag" v-for="(tag, index) in tags" :key="index" @click.stop="() => null">
+                    <span>{{ tag }}</span>
+                    <img src="@/assets/images/关闭 icon@2x.png" class="del" @click.stop="delTagItem(tag)">
+                </div>                
+        
             <div v-else class="tip">请选择你的职位关键词</div>
         </div>
         <div class="more">
