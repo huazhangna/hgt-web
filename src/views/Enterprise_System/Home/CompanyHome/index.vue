@@ -92,15 +92,15 @@
                 </RouterView>
             </div>
         </div>
+        <EditDrawer v-model="editDrawer"></EditDrawer>
     </div>
-    <EditDrawer v-model="editDrawer"></EditDrawer>
 </template>
 
 <script setup>
 import { ref, watch, onMounted, provide, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import { useScroll } from '@vueuse/core';
-import EditDrawer from './Edit/editDrawer.vue';
+import EditDrawer from './Edit/EditDrawer.vue';
 
 const route = useRoute()
 const editDrawer = ref(true) // 编辑抽屉状态

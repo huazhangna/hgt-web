@@ -17,6 +17,7 @@
                     <UploadLogoView v-show="step == 6" v-model="form" v-model:step="step" />
                     <UploadAlbumView v-show="step == 7" v-model="form" v-model:step="step" />
                     <CompanyReviewView v-show="step == 8" v-model="form" v-model:step="step" />
+                    <ProductInfoView v-show="step == 9" v-model="form" v-model:step="step" @submit="submit" />
                 </div>
             </div>
             <img src="@/assets/images/close_7@2x.png" class="del-icon" @click="closeDrawer" />
@@ -34,6 +35,7 @@ import TalentDevelopmentView from './components/TalentDevelopmentView.vue';
 import UploadLogoView from './components/UploadLogoView.vue';
 import UploadAlbumView from './components/UploadAlbumView.vue';
 import CompanyReviewView from './components/CompanyReviewView.vue';
+import ProductInfoView from './components/ProductInfoView.vue';
 
 const openDrawer = defineModel()
 
@@ -60,6 +62,11 @@ const form = reactive({
 onMounted(() => {
 
 })
+
+// 用于最后的数据提交
+const submit = () => {
+
+}
 
 // 关闭弹出层
 const closeDrawer = () => {
