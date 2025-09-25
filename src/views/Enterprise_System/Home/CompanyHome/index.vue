@@ -157,7 +157,7 @@ onMounted(() => {
 })
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .base-box {
     width: 100%;
     padding: 0px 40px;
