@@ -1,4 +1,5 @@
 import http from "@/utils/http"
+import { toRaw } from 'vue';
 
 /** 职位列表查询接口
  * @param title 职位名称关键词
@@ -40,6 +41,48 @@ export const getPositionListAPI = ({
 /** 职位详情查询接口 */
 export const getPositionItemAPI = (id) => {
     return http.get(`/recruitment/position/public//detail/${id}`)
+}
+
+/** 新增职位接口 */
+export const addPositionItemAPI = (form) => {
+    const rawData = toRaw(form);
+    console.log("rawData", rawData.value)
+    console.log("positions", form)
+    const formData = {
+        requirement:"全职",
+        type:rawData.value.type,
+        name:rawData.value.name,
+        location:rawData.value.location,
+        title:rawData.value.title,
+        description:rawData.value.description,
+        salaryDown:rawData.value.salaryDown,
+        salaryUp:rawData.value.salaryUp,
+        // salaryUnit:rawData.value.salaryUnit,
+        salaryUnit:"month",
+        positionTags:(rawData.value.positionTags).toString()
+    }
+    return http.post(`/recruitment/position`, formData)
+}
+
+/** 修改职位接口 */
+export const updPositionItemAPI = (form) => {
+    const rawData = toRaw(form);
+    console.log("rawData", rawData.value)
+    console.log("positions", form)
+    const formData = {
+        requirement:"全职",
+        id:rawData.value.id,
+        type:rawData.value.type,
+        name:rawData.value.name,
+        location:rawData.value.location,
+        title:rawData.value.title,
+        description:rawData.value.description,
+        salaryDown:rawData.value.salaryDown,
+        salaryUp:rawData.value.salaryUp,
+        salaryUnit:rawData.value.salaryUnit,
+        positionTags:(rawData.value.positionTags).toString()
+    }
+    return http.put(`/recruitment/position/${formData.id}`, formData)
 }
 
 /** 删除职位接口 */

@@ -20,8 +20,28 @@
 </template>
 
 <script setup>
+import { ref, onMounted, watch } from 'vue'
+import { getChatAPI } from '@/apis/chat'
+import { useUserStore } from '@/stores/user';
+
+const userStore = useUserStore()
 const props = defineProps({
     select: { typeof: Boolean, default: false }
+})
+
+ const getChatList = () => {
+    console.log("useUserStore:", userStore.userInfo)
+    getChatAPI(userStore.userInfo.id).then((res)=>{
+        console.log("列表", res)
+    }).catch((err)=>{
+        
+    })
+}
+
+onMounted(()=>{
+   
+    
+    getChatList();
 })
 </script>
 
