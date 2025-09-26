@@ -26,11 +26,24 @@ import EnterpriseHome from '@/views/Enterprise_System/Home/index.vue'
 import EnterpriseHomeIndex from '@/views/Enterprise_System/Home/IndexHome/index.vue'
 import EnterpriseHomeInfo from '@/views/Enterprise_System/Home/CompanyHome/index.vue'
 
+// 企业端 首页
 import EnterpriseHomeInfoIndex from '@/views/Enterprise_System/Home/CompanyHome/Home/index.vue'
 import EnterpriseHomeInfoDynamic from '@/views/Enterprise_System/Home/CompanyHome/Dynamic/index.vue'
 import EnterpriseHomeInfoEvaluate from '@/views/Enterprise_System/Home/CompanyHome/Evaluate/index.vue'
 
-// 企业端子路由
+// 企业端 经验广场
+import EnterpriseSquareHome from '@/views/Enterprise_System/Square/Home/index.vue'
+import EnterpriseSquareSub from '@/views/Enterprise_System/Square/Sub/index.vue'
+import EnterpriseSquareSubHome from '@/views/Enterprise_System/Square/Sub/Home/index.vue'
+import EnterpriseSquareSubComment from '@/views/Enterprise_System/Square/Sub/Comment/index.vue'
+import EnterpriseSquareSubLike from '@/views/Enterprise_System/Square/Sub/Like/index.vue'
+import EnterpriseSquareData from '@/views/Enterprise_System/Square/DataCenter/index.vue'
+import EnterpriseSquareFavorites from '@/views/Enterprise_System/Square/Favorites/index.vue'
+import EnterpriseSquareFollowing from '@/views/Enterprise_System/Square/Following/index.vue'
+import EnterpriseSquareSupport from '@/views/Enterprise_System/Square/Support/index.vue'
+import EnterpriseSquareSettings from '@/views/Enterprise_System/Square/MySettings/index.vue'
+
+// 企业端 职位管理
 import EnterprisePosition_list from '@/views/Enterprise_System/Position/List/index.vue'
 import EnterprisePosition_create from '@/views/Enterprise_System/Position/Create/index.vue'
 import EnterprisePosition_record from '@/views/Enterprise_System/Position/Record/index.vue'
@@ -259,7 +272,70 @@ const router = createRouter({
           path: 'square',
           name: 'enterprise_square',
           meta: { theme: 'black', title: '经验广场' },
-          component: EnterpriseSquare
+          component: EnterpriseSquare,
+          children: [
+            {
+              path: '',
+              name: 'enterprise_square_home',
+              meta: { theme: 'black', title: '经验广场' },
+              component: EnterpriseSquareHome
+            },
+            {
+              path: 'sub',
+              name: 'enterprise_square_sub',
+              meta: { theme: 'black', title: '经验广场' },
+              component: EnterpriseSquareSub,
+              children: [
+                {
+                  path: '',
+                  name: 'enterprise_square_sub_home',
+                  meta: { theme: 'black', title: '经验广场' },
+                  component: EnterpriseSquareSubHome
+                },
+                {
+                  path: 'comment',
+                  name: 'enterprise_square_sub_comment',
+                  meta: { theme: 'black', title: '经验广场' },
+                  component: EnterpriseSquareSubComment
+                }, {
+                  path: 'like',
+                  name: 'enterprise_square_sub_like',
+                  meta: { theme: 'black', title: '经验广场' },
+                  component: EnterpriseSquareSubLike
+                }
+              ]
+            },
+            {
+              path: 'data',
+              name: 'enterprise_square_data',
+              meta: { theme: 'black', title: '经验广场' },
+              component: EnterpriseSquareData
+            },
+            {
+              path: 'favorites',
+              name: 'enterprise_square_favorites',
+              meta: { theme: 'black', title: '经验广场' },
+              component: EnterpriseSquareFavorites
+            },
+            {
+              path: 'following',
+              name: 'enterprise_square_following',
+              meta: { theme: 'black', title: '经验广场' },
+              component: EnterpriseSquareFollowing
+            },
+            {
+              path: 'support',
+              name: 'enterprise_square_support',
+              meta: { theme: 'black', title: '经验广场' },
+              component: EnterpriseSquareSupport
+            },
+            {
+              path: 'settings',
+              name: 'enterprise_square_settings',
+              meta: { theme: 'black', title: '经验广场' },
+              component: EnterpriseSquareSettings
+            }
+          ]
         },
         {
           path: 'management',

@@ -65,6 +65,7 @@ watch(() => route.path, (newPath) => {
 .base-exp-box {
     display: flex;
     height: 100%;
+    overflow: auto;
 
     background-color: #fff;
 
@@ -155,6 +156,7 @@ watch(() => route.path, (newPath) => {
     .router-exp-box {
         flex: 1;
         flex-shrink: 0;
+        overflow: auto;
         height: 100%;
         background: #f5f6fa;
         border-radius: 24px 0px 0px 0px;
@@ -168,5 +170,17 @@ watch(() => route.path, (newPath) => {
 :deep(.el-sub-menu .el-menu) {
     background-color: #fff;
     border: none;
+}
+
+:deep(.el-sub-menu__icon-arrow) {
+    transform: translateX(10px) !important;
+    /* 向右偏移4px */
+    margin-left: 4px;
+}
+
+:deep(.is-opened .el-sub-menu__icon-arrow) {
+    transform: translateX(10px) rotate(-180deg) !important;
+    /* 向右偏移4px */
+    margin-left: 4px;
 }
 </style>
