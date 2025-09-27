@@ -180,7 +180,6 @@ const logoutFn = () => {
                     padding-left: 36px;
                     font-size: 16px;
                     align-items: center;
-                    width: 100%;
                     height: 66px;
                     align-items: center;
                     gap: 5px;

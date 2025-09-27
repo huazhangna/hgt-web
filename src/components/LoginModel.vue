@@ -126,7 +126,7 @@ watch(code, (newVal, oldVal) => {
 
 // 计算属性
 const canLogin = computed(() => {
-  if (usePassword) {
+  if (usePassword.value) {
     return phone.value && password.value && agreed.value
   } else {
     return phone.value && code.value && agreed.value
