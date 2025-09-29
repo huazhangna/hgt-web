@@ -64,13 +64,13 @@
                                 </div>
                             </div>
                             <div class="show-content">
-                                <div class="item">
+                                <!-- <div class="item">
                                     <div class="menu-text">
                                         <img src="@/assets/images/个人中心 icon@2x.png" class="menu-icon">
                                         个人中心
                                     </div>
                                     <img src="@/assets/images/后@2x.png" class="goto">
-                                </div>
+                                </div> -->
                                 <div class="item">
                                     <div class="menu-text">
                                         <img src="@/assets/images/公司主页1 icon@2x.png" class="menu-icon">
@@ -79,7 +79,8 @@
                                     <img src="@/assets/images/后@2x.png" class="goto">
                                 </div>
                                 <div class="item">
-                                    <div class="menu-text">
+                                    <div class="menu-text"
+                                        @click="(openUserFn = false) || $router.push('/compsystem/home/setting')">
                                         <img src="@/assets/images/我的设置 icon@2x.png" class="menu-icon">
                                         我的设置
                                     </div>
@@ -367,7 +368,7 @@ const logoutFn = () => {
                         top: 50px;
                         right: 0px;
                         width: 240px;
-                        height: 355px;
+                        // height: 355px;
                         border-radius: 12px;
                         backdrop-filter: blur(12px);
                         background-color: inherit;

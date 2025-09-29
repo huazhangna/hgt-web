@@ -30,6 +30,13 @@ import EnterpriseHomeInfo from '@/views/Enterprise_System/Home/CompanyHome/index
 import EnterpriseHomeInfoIndex from '@/views/Enterprise_System/Home/CompanyHome/Home/index.vue'
 import EnterpriseHomeInfoDynamic from '@/views/Enterprise_System/Home/CompanyHome/Dynamic/index.vue'
 import EnterpriseHomeInfoEvaluate from '@/views/Enterprise_System/Home/CompanyHome/Evaluate/index.vue'
+import EnterpriseHomeInfoIndexSettingHome from '@/views/Enterprise_System/Home/SettingsHome/index.vue'
+import EnterpriseHomeInfoIndexSettingUser from '@/views/Enterprise_System/Home/SettingsHome/UserInfo/index.vue'
+import EnterpriseHomeInfoIndexSettingBind from '@/views/Enterprise_System/Home/SettingsHome/Bind/index.vue'
+import EnterpriseHomeInfoIndexSettingSayhi from '@/views/Enterprise_System/Home/SettingsHome/Seyhi/index.vue'
+import EnterpriseHomeInfoIndexSettingReminder from '@/views/Enterprise_System/Home/SettingsHome/Reminder/index.vue'
+
+
 
 // 企业端 经验广场
 import EnterpriseSquareHome from '@/views/Enterprise_System/Square/Home/index.vue'
@@ -195,6 +202,38 @@ const router = createRouter({
               name: 'enterprise_home_index',
               meta: { theme: 'black', title: '首页' },
               component: EnterpriseHomeIndex
+            },
+            {
+              path: 'setting',
+              name: 'enterprise_home_setting',
+              meta: { theme: 'black', title: '账号设置' },
+              component: EnterpriseHomeInfoIndexSettingHome,
+              children: [
+                {
+                  path: '',
+                  name: 'enterprise_home_setting_index',
+                  meta: { theme: 'black', title: '账号设置' },
+                  component: EnterpriseHomeInfoIndexSettingUser
+                },
+                {
+                  path: 'bind',
+                  name: 'enterprise_home_setting_bind',
+                  meta: { theme: 'black', title: '账号设置' },
+                  component: EnterpriseHomeInfoIndexSettingBind
+                },
+                {
+                  path: 'sayhi',
+                  name: 'enterprise_home_setting_sayhi',
+                  meta: { theme: 'black', title: '账号设置' },
+                  component: EnterpriseHomeInfoIndexSettingSayhi
+                },
+                {
+                  path: 'reminder',
+                  name: 'enterprise_home_setting_reminder',
+                  meta: { theme: 'black', title: '账号设置' },
+                  component: EnterpriseHomeInfoIndexSettingReminder
+                }
+              ]
             },
             {
               path: 'info/:id',

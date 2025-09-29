@@ -144,6 +144,7 @@ a {
 // 金色主题勾选框
 input[type="checkbox"].golden {
   appearance: none;
+  position: relative;
   /* 隐藏默认样式 */
   -webkit-appearance: none;
   background-position: center center;
@@ -163,7 +164,7 @@ input[type="checkbox"].golden {
   }
 
   &:checked::after {
-    content: "✓";
+    content: "";
     color: white;
     position: absolute;
     left: 4px;
@@ -422,4 +423,11 @@ input[type="checkbox"].golden {
       -webkit-background-clip: text;
     }
   }
+}
+
+// 弹出框
+
+.popover-ctx {
+   width: 480px !important;
+  border-radius: 20px !important;
 }

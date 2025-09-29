@@ -19,7 +19,46 @@
                 'highlighted': isHighlighted(day.date),
                 'weekend': isWeekend(day.date)
             }" @click="handleDayClick(day)">
-                <span>{{ day.date.getDate() }}</span>
+                <!-- 被选中的内容 -->
+                <template v-if="isHighlighted(day.date)">
+                    <el-popover popper-class="popover-ctx" placement="top" trigger="hover">
+                        <template #default>
+                            <div class="popover-box">
+                                <h3>3:12:25 开始面试</h3>
+                                <div class="info-box">
+                                    <img src="@/assets/images/头像222@2x.png" class="avatar">
+                                    <span>高奇强</span>
+                                </div>
+                                <div class="detail-box">
+                                    <div class="popover-item">
+                                        <div class="popover-menu">时 间</div>
+                                        <div class="popover-sub">2025年8月15日 19:20</div>
+                                    </div>
+                                    <div class="popover-item">
+                                        <div class="popover-menu">职位</div>
+                                        <div class="popover-sub">教育客服经理</div>
+                                    </div>
+                                    <div class="popover-item">
+                                        <div class="popover-menu">联系人</div>
+                                        <div class="popover-sub">钱小多 | 13891412890</div>
+                                        <div class="copy"><img src="@/assets/images/复制 icon@2x.png" />复制</div>
+                                    </div>
+                                </div>
+                                <div class="btn-box">
+                                    <div class="btn">面试记录</div>
+                                    <div class="btn">人才没来</div>
+                                    <div class="btn close">结束面试</div>
+                                </div>
+                            </div>
+                        </template>
+                        <template #reference>
+                            <span>{{ day.date.getDate() }}</span>
+                        </template>
+                    </el-popover>
+                </template>
+                <template v-else>
+                    <span>{{ day.date.getDate() }}</span>
+                </template>
             </div>
         </div>
     </div>
@@ -187,7 +226,98 @@ defineExpose({
 })
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+.popover-ctx {
+
+    .popover-box {
+        padding: 32px 34px;
+
+        &>h3 {
+            font-size: 20px;
+        }
+
+        .info-box {
+            margin-top: 32px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 32px;
+
+            img.avatar {
+                width: 28px;
+            }
+
+            span {
+                font-size: 16px;
+            }
+        }
+
+        .detail-box {
+            display: flex;
+            flex-direction: column;
+            padding: 12px 0;
+            gap: 16px;
+
+            .popover-item {
+                display: flex;
+                gap: 5px;
+                align-items: center;
+
+                .popover-menu {
+                    width: 60px;
+                }
+
+                .popover-menu,
+                .popover-sub {
+                    font-size: 16px;
+                }
+
+                .copy {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    gap: 3px;
+                    background: #e0e0e0;
+                    border-radius: 5px;
+                    width: 58px;
+                    height: 21px;
+                    font-size: 12px;
+
+                    img {
+                        width: 14px;
+                        height: 14px;
+                        margin-bottom: 2px;
+                        color: #000;
+                    }
+                }
+            }
+        }
+
+        .btn-box {
+            margin-top: 32px;
+            display: flex;
+            justify-content: end;
+
+            .btn {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-size: 16px;
+                width: 112px;
+                height: 46px;
+                border: 1px solid #000000;
+                border-radius: 8px;
+
+                &.close {
+                    border: none;
+                    color: #fff;
+                    background-image: var(--background-golden);
+                }
+            }
+        }
+    }
+}
+
 .calendar-container {
     display: flex;
     flex-direction: column;

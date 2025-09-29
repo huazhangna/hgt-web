@@ -1,47 +1,66 @@
 <template>
     <div class="base-box">
         <div class="left">
-            <div class="top-statistics-box">
-                <div class="item detail">
+            <div class="base-user-box">
+                <div class="user-info">
                     <img src="@/assets/images/头像7@2x.png" class="pic">
-                    <h3>
-                        钱小多
-                        <img src="@/assets/images/企业认证icon@2x.png" class="rz">
-                    </h3>
-                    <span class="sub">成名在线教育 · HR</span>
-                    <img src="@/assets/images/更多_icon@2x.png" class="more">
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/待处理消息 icon@2x.png" class="menu-icon">
-                    <div class="menu-box">
-                        <div class="menu-text">待处理消息</div>
-                        <div class="num">40</div>
+                    <div class="user-right-box">
+                        <div class="user-info-top">
+                            <h3>钱小多</h3>
+                            <div class="more-info">
+                                <span class="sub">成名在线教育 · HR</span>
+                                <img src="@/assets/images/认证icon@2x.png" class="rz">
+                            </div>
+                        </div>
+                        <div class="user-info-buttom">
+                            <div class="item phone">138******66</div>
+                            <div class="item wx">138******66</div>
+                            <div class="item email">155****@163.com</div>
+                        </div>
                     </div>
-                    <img src="@/assets/images/更多_icon@2x.png" class="more">
                 </div>
-                <div class="item">
-                    <img src="@/assets/images/收到新简历 icon@2x.png" class="menu-icon">
-                    <div class="menu-box">
-                        <div class="menu-text">收到新简历</div>
-                        <div class="num">8</div>
+                <div class="top-statistics-box">
+                    <div class="item">
+                        <img src="@/assets/images/待处理消息 icon@2x.png" class="menu-icon">
+                        <div class="menu-box">
+                            <div class="menu-text">待处理消息</div>
+                            <div class="num">40</div>
+                        </div>
+                        <img src="@/assets/images/更多_icon@2x.png" class="more">
                     </div>
-                    <img src="@/assets/images/更多_icon@2x.png" class="more">
+                    <div class="item">
+                        <img src="@/assets/images/收到新简历 icon@2x.png" class="menu-icon">
+                        <div class="menu-box">
+                            <div class="menu-text">收到新简历</div>
+                            <div class="num">8</div>
+                        </div>
+                        <img src="@/assets/images/更多_icon@2x.png" class="more">
+                    </div>
+                    <div class="item">
+                        <img src="@/assets/images/在招职位 icon@2x.png" class="menu-icon">
+                        <div class="menu-box">
+                            <div class="menu-text">在招职位</div>
+                            <div class="num">12</div>
+                        </div>
+                        <img src="@/assets/images/更多_icon@2x.png" class="more">
+                    </div>
+                    <div class="item">
+                        <img src="@/assets/images/待面试 icon@2x.png" class="menu-icon">
+                        <div class="menu-box">
+                            <div class="menu-text">待面试</div>
+                            <div class="num">3</div>
+                        </div>
+                        <img src="@/assets/images/更多_icon@2x.png" class="more">
+                    </div>
                 </div>
-                <div class="item">
-                    <img src="@/assets/images/在招职位 icon@2x.png" class="menu-icon">
-                    <div class="menu-box">
-                        <div class="menu-text">在招职位</div>
-                        <div class="num">12</div>
+                <div class="tap-box">
+                    <div class="master">
+                        <img src="@/assets/images/招聘icon@2x.png" class="pen">
+                        招聘大师
                     </div>
-                    <img src="@/assets/images/更多_icon@2x.png" class="more">
-                </div>
-                <div class="item">
-                    <img src="@/assets/images/待面试 icon@2x.png" class="menu-icon">
-                    <div class="menu-box">
-                        <div class="menu-text">待面试</div>
-                        <div class="num">3</div>
+                    <div class="edit">
+                        <img src="@/assets/images/上传icon@2x.png" class="edit-icon">
                     </div>
-                    <img src="@/assets/images/更多_icon@2x.png" class="more">
                 </div>
             </div>
             <div class="dynamic-bar">
@@ -80,6 +99,36 @@
                     <div class="item">
                         <img src="@/assets/images/管理账号 icon@2x.png" class="menu-icon">
                         <span>管理账号</span>
+                    </div>
+                    <div class="item">
+                        <div class="menu-icon">
+                            <img src="@/assets/images/地址管理icon@2x.png" alt="" class="icon">
+                        </div>
+                        <span>地址管理</span>
+                    </div>
+                    <div class="item">
+                        <div class="menu-icon">
+                            <img src="@/assets/images/账号设置 icon@2x.png" alt="" class="icon">
+                        </div>
+                        <span>账号设置</span>
+                    </div>
+                    <div class="item">
+                        <div class="menu-icon">
+                            <img src="@/assets/images/招聘数据 icon@2x.png" alt="" class="icon">
+                        </div>
+                        <span>招聘数据</span>
+                    </div>
+                    <div class="item">
+                        <div class="menu-icon">
+                            <img src="@/assets/images/问题反馈 icon@2x.png" alt="" class="icon">
+                        </div>
+                        <span>问题反馈</span>
+                    </div>
+                    <div class="item">
+                        <div class="menu-icon">
+                            <img src="@/assets/images/我的客服 icon@2x.png" alt="" class="icon">
+                        </div>
+                        <span>我的客服</span>
                     </div>
                 </div>
             </div>
@@ -134,80 +183,233 @@ const highlightedDates = ref([
         display: flex;
         flex-direction: column;
         gap: 24px;
-        width: 67%;
+        flex: 2;
 
-        .top-statistics-box {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
+        .base-user-box {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 32px 32px;
+            padding-top: 48px;
+            border-radius: 20px;
+            align-items: center;
             flex-shrink: 0;
-            gap: 24px;
+            height: 402px;
+            background-color: #f2f2f2;
 
-            .item {
-                position: relative;
+            .tap-box {
                 display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                height: 220px;
-                padding: 32px;
-                padding-right: 24px;
-                background-color: #fff;
-                border-radius: 12px;
-                box-shadow: 5px 6px 15.3px 0px #eaecf5;
+                align-items: center;
+                gap: 8px;
+                position: absolute;
+                top: 32px;
+                right: 0;
 
-                img.menu-icon {
-                    width: 50px;
-                    height: 50px;
-                }
-
-                .menu-box {
+                .master {
+                    flex-shrink: 0;
                     display: flex;
-                    justify-content: space-between;
-                    align-items: end;
-
-                    .num {
-                        font-weight: 800;
-                        font-size: 24px;
-                    }
-                }
-
-                &.detail {
-                    grid-column: span 1;
-                    width: 260px;
-                    justify-self: start;
-                }
-
-                img.pic {
-                    width: 76px;
-                    height: 76px;
-                    border-radius: 20px;
-                }
-
-                h3 {
-                    display: flex;
+                    justify-content: center;
                     align-items: center;
-                    gap: 4px;
-                    font-size: 22px;
-                    margin-top: 16px;
-                    margin-bottom: 7px;
+                    font-size: 16px;
+                    gap: 3px;
+                    color: #fff;
+                    width: 110px;
+                    height: 38px;
+                    background: rgba(0, 0, 0, 0.00);
+                    border-radius: 28px;
+                    box-shadow: 3px 4px 4px 0px #000000, -3px -4px 4px 0px #404040;
 
-                    img.rz {
-                        flex-shrink: 0;
-                        width: 22px;
+                    img.pen {
+                        width: 14px;
+                        height: 19px;
                     }
                 }
 
-                span.sub {
-                    font-weight: 18px;
-                    color: #666666;
-                }
+                .edit {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    width: 52px;
+                    height: 40px;
+                    background: #080909;
+                    border-radius: 40px 0px 0px 40px;
 
-                .more {
-                    position: absolute;
-                    top: 24px;
-                    right: 24px;
-                    width: 20px;
+                    img.edit-icon {
+                        width: 17px;
+                        height: 17px;
+                    }
                 }
             }
+
+            &::after {
+                position: absolute;
+                z-index: -1;
+                top: 0;
+                left: 0;
+                height: 0;
+                content: '';
+                display: block;
+                width: 100%;
+                height: 280px;
+                background: linear-gradient(180deg, #212528, #434a50 95%);
+                border-radius: 20px 20px 0 0;
+            }
+
+            .user-info {
+                width: 100%;
+                display: flex;
+                gap: 10px;
+
+                img.pic {
+                    width: 102px;
+                    height: 102px;
+                    border-radius: 50%;
+                }
+
+                .user-right-box {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 16px;
+
+                    .user-info-top {
+                        display: flex;
+                        color: #fff;
+                        height: 34px;
+                        align-items: end;
+                        gap: 8px;
+
+                        h3 {
+                            font-size: 24px;
+                        }
+
+                        .more-info {
+                            display: flex;
+                            align-items: center;
+                            gap: 2px;
+                            margin-bottom: 2px;
+
+                            span.sub {
+                                font-size: 18px;
+                            }
+
+                            img.rz {
+                                height: 18px;
+                                width: 18px;
+                            }
+                        }
+                    }
+
+                    .user-info-buttom {
+                        color: #fff;
+                        display: flex;
+                        gap: 40px;
+
+                        .item {
+                            display: flex;
+                            align-items: center;
+                            gap: 4px;
+
+                            &::before {
+                                background-size: 100% 100%;
+                            }
+
+                            &.phone::before {
+                                content: '';
+                                display: flex;
+                                width: 20px;
+                                height: 20px;
+                                background-image: url('@/assets/images/手机号@2x.png');
+                            }
+
+                            &.wx::before {
+                                content: '';
+                                display: flex;
+                                width: 20px;
+                                height: 20px;
+                                background-image: url('@/assets/images/微信号@2x.png');
+                            }
+
+                            &.email::before {
+                                content: '';
+                                display: flex;
+                                width: 20px;
+                                height: 20px;
+                                background-image: url('@/assets/images/邮箱@2x.png');
+                            }
+                        }
+                    }
+                }
+
+            }
+
+            .top-statistics-box {
+                display: grid;
+                grid-template-columns: repeat(4, 238px);
+                gap: 31px;
+
+                .item {
+                    position: relative;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    height: 172px;
+                    padding: 32px;
+                    padding-right: 24px;
+                    background-color: #fff;
+                    border-radius: 12px;
+
+                    img.menu-icon {
+                        width: 50px;
+                        height: 50px;
+                    }
+
+                    .menu-box {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: end;
+
+                        .num {
+                            font-weight: 800;
+                            font-size: 24px;
+                        }
+                    }
+
+                    img.pic {
+                        width: 76px;
+                        height: 76px;
+                        border-radius: 20px;
+                    }
+
+                    h3 {
+                        display: flex;
+                        align-items: center;
+                        gap: 4px;
+                        font-size: 22px;
+                        margin-top: 16px;
+                        margin-bottom: 7px;
+
+                        img.rz {
+                            flex-shrink: 0;
+                            width: 22px;
+                        }
+                    }
+
+                    span.sub {
+                        font-weight: 18px;
+                        color: #666666;
+                    }
+
+                    .more {
+                        position: absolute;
+                        top: 24px;
+                        right: 24px;
+                        width: 20px;
+                    }
+                }
+            }
+
         }
 
         .dynamic-bar {
@@ -251,19 +453,19 @@ const highlightedDates = ref([
 
         .fast-entrance-box {
             flex-shrink: 0;
-            padding: 24px;
+            padding: 32px;
             background: #ffffff;
             border-radius: 12px;
-            height: 220px;
             box-shadow: 5px 6px 15.3px 0px #eaecf5;
 
             .fast-menu-box {
-                display: flex;
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                column-gap: 40px;
+                row-gap: 24px;
                 margin-top: 44px;
-                justify-content: space-between;
 
                 .item {
-
                     display: flex;
                     flex-direction: column;
                     align-items: center;
@@ -274,6 +476,21 @@ const highlightedDates = ref([
                         width: 50px;
                     }
 
+                    div.menu-icon {
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        width: 50px;
+                        height: 50px;
+                        border-radius: 50%;
+                        background-color: #f9f9f9;
+
+                        img.icon {
+                            width: 50px;
+                            height: 50px;
+                        }
+                    }
+
                     span {
                         font-size: 14px;
                     }
@@ -282,6 +499,7 @@ const highlightedDates = ref([
         }
 
         .calendar-box {
+            flex-shrink: 0;
             padding: 24px;
             background: #ffffff;
             border-radius: 12px;
