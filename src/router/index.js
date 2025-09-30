@@ -35,7 +35,8 @@ import EnterpriseHomeInfoIndexSettingUser from '@/views/Enterprise_System/Home/S
 import EnterpriseHomeInfoIndexSettingBind from '@/views/Enterprise_System/Home/SettingsHome/Bind/index.vue'
 import EnterpriseHomeInfoIndexSettingSayhi from '@/views/Enterprise_System/Home/SettingsHome/Seyhi/index.vue'
 import EnterpriseHomeInfoIndexSettingReminder from '@/views/Enterprise_System/Home/SettingsHome/Reminder/index.vue'
-
+import EnterpriseHomeInfoAddress from '@/views/Enterprise_System/Home/AddressHome/index.vue'
+import EnterpriseHomeInfoInterviewRecord from '@/views/Enterprise_System/Home/InterviewRecord/index.vue'
 
 
 // 企业端 经验广场
@@ -236,6 +237,12 @@ const router = createRouter({
               ]
             },
             {
+              path: 'interview',
+              name: 'enterprise_home_interview',
+              meta: { theme: 'black', title: '面试' },
+              component: EnterpriseHomeInfoInterviewRecord
+            },
+            {
               path: 'info/:id',
               name: 'enterprise_home_info',
               meta: { theme: 'black', title: '公司主页' },
@@ -260,6 +267,12 @@ const router = createRouter({
                   component: EnterpriseHomeInfoEvaluate
                 }
               ]
+            },
+            {
+              path: 'address',
+              name: 'enterprise_home_address',
+              meta: { theme: 'black', title: '地址管理' },
+              component: EnterpriseHomeInfoAddress
             }
           ]
         },

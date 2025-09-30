@@ -100,7 +100,7 @@
                         <img src="@/assets/images/管理账号 icon@2x.png" class="menu-icon">
                         <span>管理账号</span>
                     </div>
-                    <div class="item">
+                    <div class="item" @click="$router.push({ path: '/compsystem/home/address' })">
                         <div class="menu-icon">
                             <img src="@/assets/images/地址管理icon@2x.png" alt="" class="icon">
                         </div>

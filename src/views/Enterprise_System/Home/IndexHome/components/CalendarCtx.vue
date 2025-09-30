@@ -45,7 +45,8 @@
                                     </div>
                                 </div>
                                 <div class="btn-box">
-                                    <div class="btn">面试记录</div>
+                                    <div class="btn" @click="$router.push({ path: '/compsystem/home/interview' })">面试记录
+                                    </div>
                                     <div class="btn">人才没来</div>
                                     <div class="btn close">结束面试</div>
                                 </div>
