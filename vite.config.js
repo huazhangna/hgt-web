@@ -19,6 +19,9 @@ export default defineConfig({
       })],
     })
   ],
+  define: {
+    global: 'globalThis',
+  },
   base: '/',
   build: {
     // 大幅降低内联阈值 (从 4MB 降到 4KB)
@@ -80,7 +83,7 @@ export default defineConfig({
     cors: true,
     proxy: {
       '/api': {
-         target: 'http://39.104.58.220:8080',
+         target: 'http://127.0.0.1:8080',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, '/api/v1')
       }

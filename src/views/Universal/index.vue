@@ -19,7 +19,7 @@
                     <a class="gold-outline-button" @click="modelRef = true">登录/注册</a>
                 </template>
                 <template v-else>
-                    <span class="msg">
+                    <span class="msg" @click="openChat" style="cursor: pointer;">
                         消息
                         <a href="JavaScript:;" class="num">99+</a>
                     </span>
@@ -56,11 +56,17 @@ import { onBeforeRouteUpdate, useRouter } from 'vue-router';
 import ChatDrawer from '../Other/Chat/ChatDrawer.vue';
 
 const modelRef = ref(false) // 登录
-const chatRef = ref(true) // 聊天
+const chatRef = ref(false) // 聊天
 
 const router = useRouter()
 const logoutModel = ref(false)
 const userStore = useUserStore()
+
+// 打开聊天抽屉
+const openChat = () => {
+  console.log('点击消息按钮，打开聊天抽屉');
+  chatRef.value = true;
+};
 
 // 模拟登出
 const logout = () => {
