@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 
 import UniversalView from '@/views/Universal/index.vue'
+import HomeIndex from '@/views/layout/index.vue'
 import HomeView from '@/views/layout/HomeView.vue'
 import PositionView from '@/views/Position/JobList/PositionView.vue'
 import PositionDetail from '@/views/Position/Detail/PositionDetail.vue'
@@ -14,6 +15,14 @@ import ComanyRecruitment from '@/views/Company/Recruitment/index.vue'
 import SquareView from '@/views/Square/index.vue'
 import TalentView from '@/views/Talent/index.vue'
 import TogetherView from '@/views/Together/index.vue'
+
+// 用户端 管理界面
+import MySystemIndex from '@/views/User_System/index.vue'
+import MySystemDynamic from '@/views/User_System/Dynamic/index.vue'
+import MySystemHunting from '@/views/User_System/Hunting/index.vue'
+import MySystemCreation from '@/views/User_System/Creation/index.vue'
+import MySystemCollection from '@/views/User_System/Collection/index.vue'
+import MySystemFollow from '@/views/User_System/Follow/index.vue'
 
 // 企业端路由
 import EnterprisePosition from '@/views/Enterprise_System/Position/index.vue'
@@ -81,8 +90,56 @@ const router = createRouter({
             {
               path: '/home',
               name: 'home',
-              component: HomeView,
-              meta: { theme: 'white' }
+              component: HomeIndex,
+              meta: { theme: 'white' },
+              children: [
+                {
+                  path: '',
+                  meta: { theme: 'white', title: '首页' },
+                  component: HomeView
+                },
+                {
+                  path: 'my',
+                  meta: { theme: 'white', title: '个人中心' },
+                  component: MySystemIndex,
+                  children: [
+                    {
+                      path: '',
+                      redirect: { name: 'my_dynamic' }
+                    },
+                    {
+                      path: 'dynamic',
+                      name: 'my_dynamic',
+                      meta: { theme: 'white', title: '动态' },
+                      component: MySystemDynamic
+                    },
+                    {
+                      path: 'hunting',
+                      name: 'my_hunting',
+                      meta: { theme: 'white', title: '我的求职' },
+                      component: MySystemHunting
+                    },
+                    {
+                      path: 'creation',
+                      name: 'my_creation',
+                      meta: { theme: 'white', title: '共创项目' },
+                      component: MySystemCreation
+                    },
+                    {
+                      path: 'collection',
+                      name: 'my_collection',
+                      meta: { theme: 'white', title: '我的收藏' },
+                      component: MySystemCollection
+                    },
+                    {
+                      path: 'follow',
+                      name: 'my_follow',
+                      meta: { theme: 'white', title: '我的关注' },
+                      component: MySystemFollow
+                    }
+                  ]
+                }
+              ]
             },
             {
               path: 'position',
@@ -190,7 +247,7 @@ const router = createRouter({
         {
           path: '',
           redirect: '/compsystem/home',
-          meta: { theme: 'black', title: '首页' },
+          meta: { theme: 'black', title: '首页' }
         },
         {
           path: 'home',
