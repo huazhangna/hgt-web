@@ -1,30 +1,26 @@
 <template>
-    <div class="project-item" :class="{ select: select }">
+    <div class="project-item"  v-for="(item, index) in processedProjects" :key="index" :class="{ select: currentIndex1==index }" @click="btn(item, index)">
         <div class="project-item-top">
             <div class="title">
-                <h3 :class="{ select: select }">IOS原生开发</h3>
-                <h3 class="salary">3k</h3>
+                <h3 :class="{ select: currentIndex1==index  }">{{item.title}}</h3>
+                <h3 class="salary">{{item.budgetDO.budgetRange}}</h3>
             </div>
             <div class="tagbox">
-                <span class="tag">
-                    项目制结算
+                <span class="tag" v-for="(itm, idx) in item.capacityArr" :key="idx">
+                    {{ itm }}
                 </span>
-                <span class="tag">
-                    IOS
-                </span>
-                <span class="tag">
-                    移动开发
-                </span>
+
             </div>
         </div>
         <div class="project-item-buttom">
             <div class="for">
-                <img src="@/assets/images/头像5@2x.png" alt="">
-                <span>赵女士</span>
+                <img :src="item.userDO.avatar" alt="">
+                <span>{{item.userDO.nickname}}</span>
                 <span class="online">在线</span>
             </div>
             <div class="tags">
-                <span class="tag">已实名</span>
+                <span class="tag" v-if="item.userDO.identityStatus==0">未实名</span>
+                <span class="tag" v-if="item.userDO.identityStatus==1">已实名</span>
             </div>
         </div>
     </div>
@@ -32,10 +28,49 @@
 
 <script setup>
 import { useRouter } from 'vue-router';
-
+import { ref, onMounted, computed, watch } from 'vue';
+const currentIndex1 = ref()
+const emit = defineEmits(['projects']);
+currentIndex1.value=0
 const props = defineProps({
     select: { default: false, type: Boolean },
+    projectsList: { default: ()=>[], type: Array }
 })
+//const projectsList = props.projectsList
+// 使用计算属性处理数据，避免直接修改props
+const processedProjects = computed(() => {
+    return props.projectsList.map(project => {
+        // 处理技能标签数组
+        const capacityArr = project.capacityTags 
+            ? project.capacityTags.split(',').filter(Boolean) 
+            : [];
+            
+        return {
+            ...project,
+            capacityArr
+        };
+    });
+});
+
+// 监听父组件传递的列表变化，重置选中状态
+watch(
+    () => props.projectsList,
+    (newList) => {
+        if (newList.length > 0 && currentIndex1.value >= newList.length) {
+            currentIndex1.value = 0;
+        }
+    },
+    { deep: true }
+);
+// for(let i = 0; i<projectsList.length; i++){
+//     projectsList[i]["capacityArr"] = projectsList[i].capacityTags.split(",") 
+// }
+//console.log("projectsList:", projectsList)
+const btn = (item, index) => {
+    currentIndex1.value = index
+    emit('projects', item);
+    console.log("item", item, item.id)
+}
 </script>
 
 <style lang="scss" scoped>

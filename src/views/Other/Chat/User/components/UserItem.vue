@@ -41,7 +41,7 @@ const props = defineProps({
 onMounted(()=>{
    
     
-    getChatList();
+   // getChatList();
 })
 </script>
 

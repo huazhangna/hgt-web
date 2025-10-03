@@ -12,9 +12,26 @@
                     <div class="title">工作地点</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="address">
-                            <el-select v-model="form.address" placeholder="请选择地址">
+                            <el-cascader
+                            style="width: 100%;"
+                             v-model="form.address" 
+                             :options="cityList" 
+                             @change="handleChange"
+                             :props="props" />
+                            <!-- <el-select v-model="form.address" placeholder="请选择地址">
                                 <el-option label="全部" value="全部" />
-                            </el-select>
+                            </el-select> -->
+                        </el-form-item>
+                    </div>
+                </div>
+                <div class="column-item">
+                    <div class="title">详细地址</div>
+                    <div class="option-item">
+                        <el-form-item class="item" prop="detail1" ref="detailItemRef">
+                            <TextareaBox style="height: 156px;background-color: #f2f2f2;" v-model="form.detail1"
+                                :max-len="500" placeholder="请写详细地址和门牌号"
+                                :error="isDetailError">
+                            </TextareaBox>
                         </el-form-item>
                     </div>
                 </div>
@@ -40,7 +57,7 @@
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
 import { ref, reactive, watch, onMounted, computed } from 'vue'
-
+import cityList from '@/assets/address.json'
 const form = defineModel()
 const step = defineModel('step')
 const formRef = ref()
@@ -55,6 +72,9 @@ const isDetailError = computed(() => {
 const rules = reactive({
     address: [
         { required: true, message: '请选择项目类型', trigger: 'blur' }
+    ],
+    detail1: [
+        { required: true, message: '详细地址不能为空', trigger: 'blur' }
     ],
     detail: [
         { required: true, message: '项目名称不能为空', trigger: 'blur' },
@@ -94,6 +114,11 @@ onMounted(() => {
         formRef.value.clearValidate()
     }
 })
+const props = {
+    value: 'name',    // 根据实际字段名调整
+    label: 'name',  // 根据实际字段名调整
+    children:'children'  // 根据实际字段名调整 
+}
 </script>
 
 

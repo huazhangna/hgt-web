@@ -20,9 +20,19 @@
                     <div class="title">项目类型</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="project_type">
-                            <el-select v-model="form.project_type" placeholder="请选择项目类别">
+                            <el-cascader
+                            style="width: 100%;"
+                             v-model="form.project_type" 
+                             :options="treeDatas" 
+                             @change="handleChange"
+                             :props="{
+                                value: 'name',    // 根据实际字段名调整
+                                label: 'name',  // 根据实际字段名调整
+                                children: 'children'  // 根据实际字段名调整
+                              }" />
+                            <!-- <el-select v-model="form.project_type" placeholder="请选择项目类别">
                                 <el-option label="全部" value="全部" />
-                            </el-select>
+                            </el-select> -->
                         </el-form-item>
                     </div>
                 </div>
@@ -30,9 +40,26 @@
                     <div class="title">项目地点</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="address">
-                            <el-select v-model="form.address" placeholder="请选择项目地点">
+                            <el-cascader
+                            style="width: 100%;"
+                             v-model="form.address" 
+                             :options="cityList" 
+                             @change="handleChange"
+                             :props="props" />
+                            <!-- <el-select v-model="form.address" placeholder="请选择项目地点">
                                 <el-option label="全国" value="全国" />
-                            </el-select>
+                            </el-select> -->
+                        </el-form-item>
+                    </div>
+                </div>
+                <div class="column-item">
+                    <div class="title">项目详细地址</div>
+                    <div class="option-item">
+                        <el-form-item class="item" prop="detail1" ref="detailItemRef">
+                            <TextareaBox style="height: 156px;background-color: #f2f2f2;" v-model="form.detail1"
+                                :max-len="500" placeholder="请写详细地址和门牌号"
+                                :error="isDetailError">
+                            </TextareaBox>
                         </el-form-item>
                     </div>
                 </div>
@@ -59,13 +86,15 @@
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
 import { ref, reactive, watch, onMounted, computed } from 'vue'
-
+import { GetTypiesList } from '@/apis/typies'
+import cityList from '@/assets/address.json'
 const form = defineModel()
 const step = defineModel('step')
 const drawerConfig = defineModel('config')
 const formRef = ref()
 
 const detailItemRef = ref()
+const treeDatas = ref([])
 const isDetailError = computed(() => {
     if (!detailItemRef.value) return false
     return detailItemRef.value.validateState === 'error'
@@ -73,16 +102,19 @@ const isDetailError = computed(() => {
 
 // 表单校验
 const rules = reactive({
-    project_name: [
+    name: [
         { required: true, message: '项目名称不能为空', trigger: 'blur' },
         { min: 3, message: '项目名称至少需要3个字符', trigger: 'blur' },
         { max: 40, message: '项目名称不能超过40个字符', trigger: 'blur' }
     ],
-    project_type: [
+    type: [
         { required: true, message: '请选择项目类型', trigger: 'change' }
     ],
     address: [
         { required: true, message: '请选择项目地点', trigger: 'change' }
+    ],
+    detail1: [
+        { required: true, message: '项目详细地址不能为空', trigger: 'blur' }
     ],
     detail: [
         { required: true, message: '项目详情不能为空', trigger: 'blur' }
@@ -116,10 +148,61 @@ const next = async () => {
 }
 
 onMounted(() => {
+    getTypiesLists()
+    getCityList()
+
     if (formRef.value) {
         formRef.value.clearValidate()
     }
 })
+const getCityList = ()=>{
+    console.log("city", cityList)
+          // 检查有问题的节点是否真的包含area数组
+//   cityList.forEach(province => {
+//     province.city.forEach(city => {
+//       if (!city.area) {
+//         console.log(`"${city.name}" 缺少area字段`);
+//       } else if (city.area.length === 0) {
+//         console.log(`"${city.name}" 的area为空`);
+//       }
+//     });
+//   });
+}
+const getTypiesLists=async()=>{
+    try {
+    const res = await GetTypiesList(); // 调用接口获取数据
+    console.log('接口返回数据：', res); // 打印接口返回结果
+    let arr = [];
+        for(let i = 0; i < res.length; i++){
+            if(res[i].ssid==2){
+                arr.push(res[i])
+            }
+        }
+    treeDatas.value = arr; // 赋值给treeDatas
+  } catch (error) {
+    console.error('获取数据失败：', error);
+  }
+    // GetTypiesList().then((res)=>{
+    //     let arr = [];
+    //     for(let i = 0; i < res.length; i++){
+    //         if(res[i].ssid==2){
+    //             arr.push(res[i])
+    //         }
+    //     }
+    //     const treeDatas = arr
+    //     console.log("项目类别", res, arr, "treeData", treeDatas)
+    // }).catch((err)=>{
+        
+    // }) 
+}
+const props = {
+    value: 'name',    // 根据实际字段名调整
+    label: 'name',  // 根据实际字段名调整
+    children:'children'  // 根据实际字段名调整 
+}
+const handleChange = (e)=>{
+    console.log("ee",e)
+}
 </script>
 
 
