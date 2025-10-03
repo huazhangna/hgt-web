@@ -3,11 +3,11 @@ const SERVER_IP = '39.104.58.220';
 // const SERVER_IP = '127.0.0.1';
 const SERVER_PORT = '8080';
 
-// WebSocket配置
+// WebSocket配置 - 通过Nginx代理避免CORS问题
 export const wsConfig = {
-  baseUrl: `http://${SERVER_IP}:${SERVER_PORT}`,
+  baseUrl: `http://${SERVER_IP}`, // 使用80端口，通过Nginx代理
   path: '/ws/chat',
-  fullUrl: `http://${SERVER_IP}:${SERVER_PORT}/ws/chat`,
+  fullUrl: `http://${SERVER_IP}/ws/chat`, // 通过Nginx代理
   reconnectInterval: 3000,
   heartbeatInterval: 30000
 };
