@@ -89,10 +89,18 @@ main() {
                 echo "已清理旧备份，保留最新的 $KEEP_BACKUP_COUNT 个备份"
             fi
         fi &&
-        tar -xzf $PACKAGE_NAME &&
+        # 解压文件，忽略macOS扩展属性警告
+        tar -xzf $PACKAGE_NAME 2>/dev/null || tar -xzf $PACKAGE_NAME --warning=no-unknown-keyword &&
+        
+        # 创建current目录并移动文件
         mkdir -p current &&
-        mv * current/ 2>/dev/null || true &&
+        mv assets favicon.ico index.html current/ 2>/dev/null || true &&
+        
+        # 清理部署包和临时文件
         rm -f $PACKAGE_NAME &&
+        rm -f ._* &&
+        
+        # 设置正确的权限
         chown -R root:root current &&
         chmod -R 755 current
     "
@@ -107,14 +115,60 @@ main() {
             apt-get install -y nginx
         fi
         
-        # 创建 Nginx 配置
-        cat > /etc/nginx/sites-available/hgt-web << 'NGINX_EOF'
+        # 创建 Nginx 配置 (使用conf.d目录)
+        cat > /etc/nginx/conf.d/hgt-web.conf << 'NGINX_EOF'
 server {
     listen 80;
-    server_name _;
+    server_name 39.104.58.220;
     
-    root $REMOTE_DIR/current;
+    root /var/www/hgt-web/current;
     index index.html;
+    
+    # API代理到后端服务
+    location /api/ {
+        proxy_pass http://127.0.0.1:8080/api/v1/;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        
+        # 支持CORS
+        add_header Access-Control-Allow-Origin *;
+        add_header Access-Control-Allow-Methods 'GET, POST, PUT, DELETE, OPTIONS';
+        add_header Access-Control-Allow-Headers 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization';
+        
+        # 处理OPTIONS预检请求
+        if (\$request_method = 'OPTIONS') {
+            add_header Access-Control-Allow-Origin *;
+            add_header Access-Control-Allow-Methods 'GET, POST, PUT, DELETE, OPTIONS';
+            add_header Access-Control-Allow-Headers 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization';
+            add_header Access-Control-Max-Age 1728000;
+            add_header Content-Type 'text/plain; charset=utf-8';
+            add_header Content-Length 0;
+            return 204;
+        }
+    }
+    
+    # WebSocket代理到后端服务
+    location /ws/ {
+        proxy_pass http://127.0.0.1:8080/ws/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection \"upgrade\";
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        
+        # WebSocket超时设置
+        proxy_read_timeout 86400;
+        proxy_send_timeout 86400;
+        
+        # 支持CORS
+        add_header Access-Control-Allow-Origin *;
+        add_header Access-Control-Allow-Methods 'GET, POST, PUT, DELETE, OPTIONS';
+        add_header Access-Control-Allow-Headers 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization';
+    }
     
     # 处理 Vue Router 的 history 模式
     location / {
@@ -126,11 +180,13 @@ server {
         expires 1y;
         add_header Cache-Control 'public, immutable';
     }
+    
+    # 安全头
+    add_header X-Frame-Options 'SAMEORIGIN';
+    add_header X-Content-Type-Options 'nosniff';
+    add_header X-XSS-Protection '1; mode=block';
 }
 NGINX_EOF
-        
-        # 启用站点配置
-        ln -sf /etc/nginx/sites-available/hgt-web /etc/nginx/sites-enabled/
         
         # 测试配置
         nginx -t
@@ -140,7 +196,21 @@ NGINX_EOF
     "
     log_success "Nginx 配置完成"
     
-    # 6. 清理本地文件
+    # 6. 验证部署
+    log_info "验证部署..."
+    ssh "$REMOTE_USER@$REMOTE_HOST" "
+        echo '=== 验证文件结构 ==='
+        ls -la $REMOTE_DIR/current/
+        echo ''
+        echo '=== 验证assets目录 ==='
+        ls -la $REMOTE_DIR/current/assets/ | head -5
+        echo ''
+        echo '=== 测试HTTP访问 ==='
+        curl -I http://39.104.58.220/ 2>/dev/null | head -3 || echo 'HTTP测试失败'
+    "
+    log_success "部署验证完成"
+    
+    # 7. 清理本地文件
     rm -f "$PACKAGE_NAME"
     log_success "本地打包文件清理完成"
     
@@ -150,7 +220,7 @@ NGINX_EOF
         log_success "本地 dist 目录清理完成"
     fi
     
-    # 7. 清理服务器上的打包文件
+    # 8. 清理服务器上的打包文件
     log_info "清理服务器上的打包文件..."
     ssh "$REMOTE_USER@$REMOTE_HOST" "
         cd $REMOTE_DIR &&
@@ -164,7 +234,7 @@ NGINX_EOF
     "
     log_success "服务器清理完成"
     
-    # 8. 显示清理后的空间使用情况
+    # 9. 显示清理后的空间使用情况
     log_info "清理后的空间使用情况:"
     ssh "$REMOTE_USER@$REMOTE_HOST" "du -sh $REMOTE_DIR"
     
