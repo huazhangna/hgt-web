@@ -21,7 +21,9 @@
                 <template v-else>
                     <span class="msg" @click="openChat" style="cursor: pointer;">
                         消息
-                        <a href="JavaScript:;" class="num">99+</a>
+                        <a href="JavaScript:;" class="num" v-if="totalUnreadCount > 0">
+                            {{ totalUnreadCount > 99 ? '99+' : totalUnreadCount }}
+                        </a>
                     </span>
                     <div class="user" @click="logoutModel = true">
                         <span>{{ userStore.userInfo.nickname || '用户' }}</span>
@@ -48,19 +50,38 @@
 </template>
 
 <script setup>
-import { nextTick, provide, ref } from 'vue';
+import { nextTick, provide, ref, onMounted, onUnmounted } from 'vue';
 import LoginModel from '@/components/LoginModel.vue';
 import { useUserStore } from '@/stores/user';
 import GeneralModel from '@/components/GeneralModel.vue';
 import { onBeforeRouteUpdate, useRouter } from 'vue-router';
 import ChatDrawer from '../Other/Chat/ChatDrawer.vue';
+import { chatAPI } from '@/apis/chat';
 
 const modelRef = ref(false) // 登录
 const chatRef = ref(false) // 聊天
+const totalUnreadCount = ref(0) // 总未读消息数量
 
 const router = useRouter()
 const logoutModel = ref(false)
 const userStore = useUserStore()
+
+// 获取未读消息数量
+const getUnreadCount = async () => {
+  if (!userStore.userInfo) {
+    totalUnreadCount.value = 0;
+    return;
+  }
+  
+  try {
+    const response = await chatAPI.getUnreadCount();
+    totalUnreadCount.value = response.data || 0;
+    console.log('Universal - 获取未读消息数量:', totalUnreadCount.value);
+  } catch (error) {
+    console.error('Universal - 获取未读消息数量失败:', error);
+    totalUnreadCount.value = 0;
+  }
+};
 
 // 打开聊天抽屉
 const openChat = () => {
@@ -97,6 +118,24 @@ provide('chatCtx', {
         chatRef.value = true
     }
 })
+
+// 监听全局未读消息数量变化事件
+const handleUnreadCountUpdate = (event) => {
+  console.log('Universal - 收到未读消息数量更新事件:', event.detail);
+  totalUnreadCount.value = event.detail.count || 0;
+};
+
+// 组件挂载时获取未读消息数量
+onMounted(() => {
+  getUnreadCount();
+  // 监听全局未读消息数量变化事件
+  window.addEventListener('unreadCountUpdate', handleUnreadCountUpdate);
+});
+
+// 组件卸载时清理事件监听
+onUnmounted(() => {
+  window.removeEventListener('unreadCountUpdate', handleUnreadCountUpdate);
+});
 
 // 路由切换更新回调
 const content = ref(null)

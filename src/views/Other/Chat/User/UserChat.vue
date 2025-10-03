@@ -21,7 +21,7 @@
                   <div style="text-align: center; margin-bottom: 10px;">
                       <button @click="refreshAll" 
                               :disabled="loading"
-                              style="padding: 8px 16px; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; transition: all 0.3s ease;"
+                              style="padding: 8px 16px; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; transition: all 0.3s ease; margin-right: 8px;"
                               :style="{ 
                                 opacity: loading ? 0.6 : 1, 
                                 cursor: loading ? 'not-allowed' : 'pointer'
@@ -252,6 +252,13 @@ const getUnreadCount = async () => {
   try {
     const response = await chatAPI.getUnreadCount();
     unreadCount.value = response.data || 0;
+    
+    // 发送全局事件通知Universal组件更新未读消息数量
+    const event = new CustomEvent('unreadCountUpdate', {
+      detail: { count: unreadCount.value }
+    });
+    window.dispatchEvent(event);
+    console.log('UserChat - getUnreadCount发送全局事件:', unreadCount.value);
   } catch (error) {
     console.error('获取未读消息数量失败:', error);
   }
@@ -485,6 +492,13 @@ const getChatHistory = async (conversationId, page = 1, size = 30, isLoadMore = 
 // 统一计算未读数量
 const updateUnreadCount = () => {
   unreadCount.value = conversations.value.reduce((total, conv) => total + (conv.unreadCount || 0), 0);
+  
+  // 发送全局事件通知Universal组件更新未读消息数量
+  const event = new CustomEvent('unreadCountUpdate', {
+    detail: { count: unreadCount.value }
+  });
+  window.dispatchEvent(event);
+  console.log('UserChat - 发送未读消息数量更新事件:', unreadCount.value);
 };
 
 // 标记消息为已读
@@ -731,6 +745,13 @@ const handleNewMessage = (message) => {
       // 更新总未读数量
       unreadCount.value = message.count || 0;
       console.log('未读数量已更新:', unreadCount.value);
+      
+      // 发送全局事件通知Universal组件更新未读消息数量
+      const event = new CustomEvent('unreadCountUpdate', {
+        detail: { count: unreadCount.value }
+      });
+      window.dispatchEvent(event);
+      console.log('UserChat - 未读消息数量变化，发送全局事件:', unreadCount.value);
     } else {
       console.log('其他类型消息:', message.type, message);
       console.log('未知消息类型，跳过处理');

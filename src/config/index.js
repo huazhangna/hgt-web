@@ -1,6 +1,6 @@
 // 简化的IP配置
-// const SERVER_IP = '39.104.58.220';
-const SERVER_IP = '127.0.0.1';
+const SERVER_IP = '39.104.58.220';
+// const SERVER_IP = '127.0.0.1';
 const SERVER_PORT = '8080';
 
 // WebSocket配置
