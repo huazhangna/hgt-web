@@ -19,6 +19,9 @@ export default defineConfig({
       })],
     })
   ],
+  define: {
+    global: 'globalThis',
+  },
   base: '/',
   build: {
     // 大幅降低内联阈值 (从 4MB 降到 4KB)
