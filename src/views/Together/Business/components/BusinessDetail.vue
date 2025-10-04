@@ -3,7 +3,7 @@
         <div class="title">
             <div class="top">
                 <div class="left">
-                    <h3>六爷拌面餐饮合伙人</h3>
+                    <h3>{{projects1.name}}</h3>
                 </div>
                 <div class="right">
                     <div class="more goldenBorder">
@@ -21,18 +21,20 @@
             </div>
             <div class="bottom">
                 <div class="by">
-                    <img src="@/assets/images/头像2@2x.png" alt="" class="pic">
-                    <span>赵总·六爷餐饮发展有限公司</span>
+                    <img v-if="projects1?.userDO?.avatar" :src="projects1.userDO.avatar" alt="" class="pic">
+                    <span v-if="projects1?.userDO?.nickname">{{projects1.userDO.nickname}} 用户ID：{{projects1.userId}}</span>
                     <div class="status-tags">
                         <span class="tag online">在线</span>
-                        <span class="tag enterprise">企业认证</span>
+                        <!-- <span class="tag enterprise">企业认证</span> -->
+                        <span class="tag" v-if="projects1?.userDO?.identityStatus===0">未实名</span>
+                        <span class="tag" v-if="projects1?.userDO?.identityStatus===1">已实名</span>
                     </div>
                 </div>
                 <div class="address">
-                    西安
+                    {{ projects1.place }}
                 </div>
                 <div class="reply">
-                    <span>2025年8月5日</span>
+                    <span>{{ projects1.createTime }}</span>
                 </div>
             </div>
         </div>
@@ -106,7 +108,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import ProjectListView from './ProjectListView.vue';
 import demo1 from '@/assets/images/创业图1@2x.png'
@@ -114,9 +116,21 @@ import demo2 from '@/assets/images/创业图2@2x.png'
 import demo3 from '@/assets/images/创业图3@2x.png'
 
 const props = defineProps({
-    positionItem: { default: {}, type: Object }
+    positionItem: { default: {}, type: Object },
+    projects1: { default: () => ({}), type: Object }
 })
-
+watch(
+    () => props.projects1,
+    (newProject) => {
+        console.log("newProject", newProject)
+        //if (newProject.id) {
+            newProject.createTime = newProject.createTime.substring(0, 10)
+            console.log("详情组件数据更新:", newProject);
+            // 可以在这里处理数据更新后的逻辑（如请求详情接口）
+     //   }
+    },
+    { deep: true } // 深度监听对象变化
+);
 const projectList = ref([
     { title: '特色面馆', image: demo1 },
     { title: '中式私房面', image: demo2 },

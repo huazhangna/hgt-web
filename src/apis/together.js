@@ -17,7 +17,7 @@ export const getProjectsLists1 = () => {
     return http.post('/entrepreneurial/projects/getProjectsList1')
 }
 
-export const getProjectOverviewLists = () => {
+export const getProjectOverviewLists = (name) => {
     
-    return http.post('/entrepreneurial/overview/getProjectOverviewList')
+    return http.post('/entrepreneurial/overview/getProjectOverviewList',{name:name})
 }

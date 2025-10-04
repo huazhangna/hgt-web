@@ -35,13 +35,13 @@ const debugUnreadCount = () => {
   console.log('完整会话信息:', props.conversation);
 };
 
-<<<<<<< HEAD
+
 onMounted(()=>{
    
     
    // getChatList();
 })
-=======
+
 // 格式化时间显示
 const formatTime = (timeString) => {
   if (!timeString) return '--';
@@ -76,7 +76,6 @@ const formatTime = (timeString) => {
     day: '2-digit' 
   });
 };
->>>>>>> 2eab85b2860d66b5a5553c897d94fb435188d054
 </script>
 
 <style lang="scss" scoped>

@@ -1,7 +1,17 @@
 <template>
-    <div class="project-item" v-for="(item, index) in processedProjects" :key="index" :class="{ select: select }">
+    <div class="project-item" v-for="(item, index) in processedProjects" :key="index" :class="{ select: currentIndex1==index }" @click="btn(item, index)">
         <div class="project-item-top">
-            <div class="pic">
+            <div class="title">
+                <h3 :class="{ select: currentIndex1==index  }">{{item.name}}</h3>
+                <!-- <h3 class="salary">{{item.budgetDO.budgetRange}}</h3> -->
+            </div>
+            <div class="tags">
+                <span class="tag" v-for="(itm, idx) in item.capacityArr" :key="idx">
+                    {{ itm }}
+                </span>
+
+            </div>
+            <!-- <div class="pic">
                 <img src="@/assets/images/公司logo1@2x.png">
             </div>
             <div class="sub">
@@ -18,9 +28,20 @@
                     <span class="tag">中式私房面</span>
                     <span class="tag">门店运营</span>
                 </div>
+            </div> -->
+        </div>
+        <div class="project-item-buttom">
+            <div class="for">
+                <img :src="item.userDO.avatar" alt="">
+                <span>{{item.userDO.nickname}}</span>
+                <span class="online">在线</span>
+            </div>
+            <div class="tags">
+                <span class="tag" style="margin-top: -14px;" v-if="item.userDO.identityStatus==0">未实名</span>
+                <span class="tag" style="margin-top: -14px;"  v-if="item.userDO.identityStatus==1">已实名</span>
             </div>
         </div>
-        <div class="progress-box">
+        <!-- <div class="progress-box">
             <h3>
                 <span>获得10000人关注</span>
                 <span class="jd">当前进度 81%</span>
@@ -36,13 +57,15 @@
                 <span class="tag online">在线</span>
                 <span class="tag">企业认证</span>
             </div>
-        </div>
-    </div>
+        </div>-->
+    </div> 
 </template>
 
 <script setup>
 import { useRouter } from 'vue-router';
 import { ref, onMounted, computed, watch } from 'vue';
+const currentIndex1 = ref(0)
+const emit = defineEmits(['projects']);
 
 const props = defineProps({
     select: { default: false, type: Boolean },
@@ -51,14 +74,14 @@ const props = defineProps({
 // 使用计算属性处理数据，避免直接修改props
 const processedProjects = computed(() => {
     return props.projectOverviewList.map(project => {
-        // 处理技能标签数组
-        // const capacityArr = project.capacityTags 
-        //     ? project.capacityTags.split(',').filter(Boolean) 
-        //     : [];
+      //  处理技能标签数组
+        const capacityArr = project.teamRecruitmentDO.lookingTeamsTags 
+            ? project.teamRecruitmentDO.lookingTeamsTags.split(',').filter(Boolean) 
+            : [];
             
         return {
             ...project,
-          //  capacityArr
+            capacityArr
         };
     });
 });
@@ -73,6 +96,12 @@ watch(
     },
     { deep: true }
 );
+
+const btn = (item, index) => {
+    currentIndex1.value = index
+    emit('projects', item);
+    console.log("item", item, item.id)
+}
 </script>
 
 <style lang="scss" scoped>
@@ -109,10 +138,10 @@ watch(
     }
 
     .project-item-top {
-        display: flex;
-        gap: 8px;
+    //    display: flex;
+    //    gap: 8px;
         padding: 32px;
-        padding-bottom: 16px;
+        padding-bottom: 0;
         flex: 1;
 
         .pic {
@@ -184,21 +213,23 @@ watch(
                 }
             }
 
-            .tags {
-                display: flex;
-                margin-top: 14px;
-                gap: 16px;
 
-                .tag {
-                    font-size: 16px;
-                    display: flex;
-                    padding: 4px 8px;
-                    background: #f0f0f0;
-                    border-radius: 4px;
-                }
-            }
         }
 
+    }
+
+    .tags {
+        display: flex;
+        margin-top: 14px;
+        gap: 16px;
+
+        .tag {
+            font-size: 16px;
+            display: flex;
+            padding: 4px 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+        }
     }
 
     .progress-box {
@@ -241,13 +272,48 @@ watch(
 
     .project-item-buttom {
         display: flex;
+        justify-content: space-between;
         align-items: center;
         padding: 17px 32px;
         height: 56px;
         background: #e7ebf3;
         border-radius: 0 0 30px 30px;
         gap: 4px;
+        .for {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 16px;
 
+            img {
+                width: 21px;
+                height: 21px;
+                vertical-align: middle;
+                margin-right: 4px;
+                border-radius: 4px;
+            }
+
+            .online {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                font-size: 14px;
+                padding: 2px 10px;
+                color: #2ed64d;
+                background-color: #d5e9e3;
+                border: 0.5px solid #ffffff;
+                border-radius: 8px;
+
+                &::before {
+                    display: block;
+                    content: '';
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 50%;
+                    background-color: #2ed64d;
+                }
+            }
+        }
         img.pic {
             width: 24px;
             height: 24px;
@@ -271,19 +337,6 @@ watch(
                 background: #e5e5e5;
                 border-radius: 8px;
 
-                &.online {
-                    background-color: #d5e9e3;
-                    color: #2ed64d;
-
-                    &::before {
-                        display: block;
-                        content: '';
-                        width: 6px;
-                        height: 6px;
-                        border-radius: 50%;
-                        background-color: #2ed64d;
-                    }
-                }
 
                 &.enterprise {
                     color: #5d8ef0;
@@ -300,6 +353,20 @@ watch(
                     }
                 }
             }
+            
+          /*  .online {
+                background-color: #d5e9e3;
+                color: #2ed64d;
+
+                &::before {
+                    display: block;
+                    content: '';
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 50%;
+                    background-color: #2ed64d;
+                }
+            }*/
         }
     }
 }
