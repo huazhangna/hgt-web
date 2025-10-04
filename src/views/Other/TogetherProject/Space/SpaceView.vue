@@ -18,7 +18,7 @@
             <TeamRecruitmentView v-show="step == 2" v-model="form" v-model:step="step"></TeamRecruitmentView>
             <AdvantageView v-show="step == 3" v-model="form" v-model:step="step"></AdvantageView>
             <UploadMoreView v-show="step == 4" v-model="form" v-model:step="step"></UploadMoreView>
-            <PublishBrowseView v-show="step == 5" v-model="form" v-model:step="step"></PublishBrowseView>
+            <PublishBrowseView @formDatas="formDatas" v-show="step == 5" v-model="form" v-model:step="step"></PublishBrowseView>
         </div>
     </div>
 </template>
@@ -30,6 +30,8 @@ import TeamRecruitmentView from './components/TeamRecruitmentView.vue';
 import AdvantageView from './components/AdvantageView.vue';
 import UploadMoreView from './components/UploadMoreView.vue';
 import PublishBrowseView from './components/PublishBrowseView.vue';
+import { UploadFiles } from '@/apis/user';
+import { saveSpace } from '@/apis/space';
 
 
 const openDrawer = defineModel()
@@ -55,6 +57,7 @@ const form = reactive({
     project_type: '',
     address: '',
     detail: '',
+    detail1: '',
     introduction: '',
     team: '',
     want_role: ['餐饮合伙人', '市场合伙人', '运营负责人'],
@@ -62,7 +65,8 @@ const form = reactive({
     project_advantage: '',
     financing_needs: '',
     files: [],
-    privacy: ''
+    privacy: '',
+    attachment:[]
 })
 
 // 清除数据
@@ -80,7 +84,8 @@ const clearData = () => {
         project_advantage: '',
         financing_needs: '',
         files: [],
-        privacy: ''
+        privacy: '',
+        attachmentList:[]
     })
 }
 
@@ -96,6 +101,29 @@ const closeFn = () => {
                 type: 0
             }
         })
+}
+const formDatas = ()=>{
+    //Object.assign(form, e);
+    // form = e
+    
+    UploadFiles(form.files).then((res)=>{
+        console.log("提交上传",res)
+        for(let i=0; i<res.data.data.length; i++){
+            form.attachment.push({attachment:res.data.data[i].url})
+        }  
+        console.log("formm", form)      
+        saveSpace(form).then((ress)=>{
+            ElMessage({
+                message: ress.message,
+                type: 'success',
+            }) 
+            console.log("保存创业空间", ress)
+        }).catch((err)=>{
+            
+        })
+    }).catch((err)=>{
+        
+    }) 
 }
 </script>
 

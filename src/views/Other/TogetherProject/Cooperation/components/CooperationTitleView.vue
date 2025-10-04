@@ -21,10 +21,20 @@
                 <div class="column-item">
                     <div class="title">项目类型</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="project_type">
-                            <el-select v-model="form.project_type" placeholder="请选择需要的项目类型">
+                        <el-form-item class="item" prop="type">
+                            <el-cascader
+                            style="width: 100%;"
+                             v-model="form.type" 
+                             :options="treeDatas" 
+                          
+                             :props="{
+                                value: 'name',    // 根据实际字段名调整
+                                label: 'name',  // 根据实际字段名调整
+                                children: 'children'  // 根据实际字段名调整
+                              }" />
+                            <!-- <el-select v-model="form.project_type" placeholder="请选择需要的项目类型">
                                 <el-option label="全部" value="全部" />
-                            </el-select>
+                            </el-select> -->
                         </el-form-item>
                     </div>
                 </div>
@@ -50,12 +60,13 @@
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
 import { ref, reactive, watch, onMounted, computed } from 'vue'
+import { GetTypiesList } from '@/apis/typies'
 
 const form = defineModel()
 const step = defineModel('step')
 const drawerConfig = defineModel('config')
 const formRef = ref()
-
+const treeDatas = ref([])
 const detailItemRef = ref()
 const isDetailError = computed(() => {
     if (!detailItemRef.value) return false
@@ -69,8 +80,8 @@ const rules = reactive({
         { min: 3, message: '项目名称至少需要3个字符', trigger: 'blur' },
         { max: 100, message: '项目名称不能超过40个字符', trigger: 'blur' }
     ],
-    project_type: [
-        { required: true, message: '请选择项目类型', trigger: 'blur' }
+    type: [
+        { required: true, message: '请选择项目类型', trigger: 'change' }
     ],
     ability_tag: [
         { required: true, message: '请选择项目地点', trigger: 'blur' }
@@ -104,10 +115,27 @@ const next = async () => {
 }
 
 onMounted(() => {
+    getTypiesLists()
     if (formRef.value) {
         formRef.value.clearValidate()
     }
 })
+
+const getTypiesLists=async()=>{
+    try {
+    const res = await GetTypiesList(); // 调用接口获取数据
+    console.log('接口返回数据：', res); // 打印接口返回结果
+    let arr = [];
+        for(let i = 0; i < res.length; i++){
+            if(res[i].ssid==1){
+                arr.push(res[i])
+            }
+        }
+    treeDatas.value = arr; // 赋值给treeDatas
+  } catch (error) {
+    console.error('获取数据失败：', error);
+  }
+}
 </script>
 
 

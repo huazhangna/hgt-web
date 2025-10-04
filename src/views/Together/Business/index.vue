@@ -1,24 +1,25 @@
 <template>
     <div class="base-box">
         <div class="select-nav">
-            <div :class="{ item: true, select: true }"><span>全部项目</span></div>
-            <div :class="{ item: true, select: false }"><span>品牌设计</span></div>
+            <div :class="{ item: true, select: currentIndex == -1 }"><span>全部项目</span></div>
+            <div v-for="(item, index) in typeList" :key="index" :class="{ item: true, select: currentIndex == index }" @click="bttn(item,index)"><span>{{item.name}}</span></div>
+            <!-- <div :class="{ item: true, select: false }"><span>品牌设计</span></div>
             <div :class="{ item: true, select: false }"><span>工商财税</span></div>
             <div :class="{ item: true, select: false }"><span>生活服务</span></div>
             <div :class="{ item: true, select: false }"><span>代运营</span></div>
             <div :class="{ item: true, select: false }"><span>直播</span></div>
-            <div :class="{ item: true, select: false }"><span>金融</span></div>
+            <div :class="{ item: true, select: false }"><span>金融</span></div> -->
         </div>
         <div class="content">
             <div class="left">
-                <BusinessItem :select="true"></BusinessItem>
+                <BusinessItem :projectOverviewList="projectOverviewList"></BusinessItem>
+                <!-- <BusinessItem></BusinessItem>
                 <BusinessItem></BusinessItem>
                 <BusinessItem></BusinessItem>
                 <BusinessItem></BusinessItem>
                 <BusinessItem></BusinessItem>
                 <BusinessItem></BusinessItem>
-                <BusinessItem></BusinessItem>
-                <BusinessItem></BusinessItem>
+                <BusinessItem></BusinessItem> -->
             </div>
             <div class="right">
                 <BusinessDetail></BusinessDetail>
@@ -30,7 +31,36 @@
 <script setup>
 import BusinessDetail from './components/BusinessDetail.vue';
 import BusinessItem from './components/BusinessItem.vue';
+import { ref, onMounted } from 'vue';
+import { getTypies, getProjectOverviewLists } from '@/apis/together';
+const typeList = ref([])
+const projectOverviewList = ref([])
+const currentIndex = ref()
+currentIndex.value=-1
+onMounted(()=>{
+    getTypiess()
+    getProjectOverviewList()
+})
+ const getTypiess = () => {
+    console.log("别人")
+    getTypies(2).then((res)=>{
+        typeList.value = res.data.slice(0,5)
+        console.log("类11", res, typeList)
+    }).catch((err)=>{
+        
+    })
+ }
 
+ const getProjectOverviewList = async() => {
+    const rs = await getProjectOverviewLists()
+    projectOverviewList.value = rs.data
+    console.log("创业空间列表", projectOverviewList)
+ }
+
+ const bttn = (item,index) =>{
+    currentIndex.value = index
+    console.log("点击", index, item)
+ }
 
 </script>
 

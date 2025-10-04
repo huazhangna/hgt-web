@@ -1,10 +1,12 @@
 <template>
-    <div class="job-box">
+    <div class="job-box" v-if="Object.keys(projects1).length != 0">
+        
         <div class="title">
             <div class="top">
                 <div class="left">
-                    <h3>招聘财务系统开发</h3>
-                    <h3 class="salary">8K</h3>
+                    <h3>{{projects1.title}}</h3>
+                    <h3 class="salary">{{projects1.budgetDO.budgetRange}}</h3>
+                    
                 </div>
                 <div class="right">
                     <div class="more goldenBorder">
@@ -21,11 +23,14 @@
             </div>
             <div class="bottom">
                 <div class="by">
-                    <img src="@/assets/images/头像2@2x.png" alt="" class="pic">
-                    <span>王先生</span>
+                    <!-- <img src="@/assets/images/头像2@2x.png" alt="" class="pic"> -->
+                    <img :src="projects1.userDO.avatar" alt="" class="pic">
+                    <span>{{projects1.userDO.nickname}}</span>
                     <div class="status-tags">
                         <span class="tag online">在线</span>
-                        <span class="tag">已实名</span>
+                        <!-- <span class="tag">已实名</span> -->
+                        <span class="tag" v-if="projects1.userDO.identityStatus==0">未实名</span>
+                        <span class="tag" v-if="projects1.userDO.identityStatus==1">已实名</span>
                     </div>
                 </div>
 
@@ -34,7 +39,7 @@
                     <span>回复率99%</span>
                 </div>
                 <div class="address">
-                    西安
+                    {{ projects1.place }}
                 </div>
             </div>
         </div>
@@ -44,28 +49,28 @@
                     <img src="@/assets/images/合作方式 icon@2x.png" class="icon">
                     <div class="sub">
                         <span>合作方式</span>
-                        <span class="b">项目制工作</span>
+                        <span class="b">{{projects1.budgetDO.cooperate}}</span>
                     </div>
                 </div>
                 <div class="item">
                     <img src="@/assets/images/预计收入 icon@2x.png" class="icon">
                     <div class="sub">
                         <span>预计收入</span>
-                        <span class="b">8K</span>
+                        <span class="b">{{projects1.budgetDO.budgetRange}}</span>
                     </div>
                 </div>
                 <div class="item">
                     <img src="@/assets/images/预计工期 icon@2x.png" class="icon">
                     <div class="sub">
                         <span>预计工期</span>
-                        <span class="b">一个月</span>
+                        <span class="b">{{projects1.budgetDO.workHours}}</span>
                     </div>
                 </div>
                 <div class="item">
                     <img src="@/assets/images/金额 icon@2x.png" class="icon">
                     <div class="sub">
                         <span>预计结算方式</span>
-                        <span class="b">结算方式可协商</span>
+                        <span class="b">{{projects1.budgetDO.settlement}}</span>
                     </div>
                 </div>
             </div>
@@ -77,15 +82,17 @@
                 </div>
             </div>
             <div class="tagbox">
-                <span class="tag">3-5年工作经验</span>
-                <span class="tag">全栈开发</span>
+                <span class="tag">{{projects1.capacityTags}}</span>
+                <!-- <span class="tag">全栈开发</span>
                 <span class="tag">后端技术</span>
                 <span class="tag">JAVA</span>
                 <span class="tag">uniapp</span>
-                <span class="tag">人工智能</span>
+                <span class="tag">人工智能</span> -->
             </div>
             <div class="introduction">
-                {{ requirement || '无描述' }}
+                <h3>项目描述</h3>
+                {{ projects1.description }}
+                <!-- {{ requirement || '无描述' }} -->
             </div>
         </div>
         <div class="mapBox">
@@ -94,7 +101,7 @@
             </div>
             <div class="address">
                 <img class="icon" src="@/assets/images/定位icon@2x.png">
-                <p>西安·雁塔区·科技二路科旺大厦3A1201</p>
+                <p>{{projects1.place}}</p>
             </div>
             <div class="mapCtx">
                 <div class="ctx"></div>
@@ -107,11 +114,25 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 const props = defineProps({
-    positionItem: { default: {}, type: Object }
+    positionItem: { default: {}, type: Object },
+    projects1: { default: () => ({}), type: Object }
 })
+watch(
+    () => props.projects1,
+    (newProject) => {
+        console.log("newProject", newProject)
+        //if (newProject.id) {
+            
+            console.log("详情组件数据更新:", newProject);
+            // 可以在这里处理数据更新后的逻辑（如请求详情接口）
+     //   }
+    },
+    { deep: true } // 深度监听对象变化
+);
+console.log("印", props.projects1)
 const requirement = ref("职位描述：\n1、负责基于Java的后端系统设计与开发，确保代码规范性和可维护性；\n2、熟练运用Redis和Mysql进行数据存储与处理，优化数据库性能；\n3、参与零售行业相关功能模块的技术实现，解决复杂业务场景问题；\n4、独立完成远程工作任务，按时交付高质量代码。\n\n岗位要求：\n1、具备3～5年Java后端开发经验，熟悉Spring/Spring Boot框架；\n2、精通Mysql数据库设计及查询优化，了解缓存技术如Redis；\n3、有零售行业项目经验者优先，能够快速理解业务需求并转化为技术方案；\n4、责任心强，具备独立解决问题的能力，适应远程工作模式。")
 // 薪水格式化 
 const salaryFormat = (num) => {

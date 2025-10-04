@@ -43,6 +43,20 @@ export const UploadAvater = (file) => {
       })
 }
 
+// 多文件上传
+export const UploadFiles = (files) => {
+    console.log("files", files)
+    const formData = new FormData();
+    for (let i = 0; i < files.length; i++) {
+        formData.append('files', files[i].rawFile);
+    }
+    return http.post('/user/avatar/uploadFiles', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      })
+}
+
 //保存简历
 export const SaveResume = (form) => {
     console.log("formm", form)

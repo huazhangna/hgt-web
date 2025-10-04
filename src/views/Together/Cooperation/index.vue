@@ -1,27 +1,30 @@
 <template>
     <div class="base-box">
         <div class="select-nav">
-            <div :class="{ item: true, select: true }"><span>推荐</span></div>
-            <div :class="{ item: true, select: false }"><span>技术合作</span></div>
-            <div :class="{ item: true, select: false }"><span>直播合作</span></div>
+            <div :class="{ item: true, select: currentIndex == -1 }" @click="btn(-1)"><span>推荐</span></div>
+            <div v-for="(item, index) in typeList" :key="index" :class="{ item: true, select: currentIndex == index }" @click="bttn(item, index)"><span>{{item.name}}</span></div>
+            <!-- <div :class="{ item: true, select: false }"><span>直播合作</span></div>
             <div :class="{ item: true, select: false }"><span>金融合作</span></div>
             <div :class="{ item: true, select: false }"><span>创业合作</span></div>
             <div :class="{ item: true, select: false }"><span>周边合作</span></div>
-            <div :class="{ item: true, select: false }"><span>其他合作</span></div>
+            <div :class="{ item: true, select: false }"><span>其他合作</span></div> -->
         </div>
         <div class="content">
             <div class="left">
-                <ProjectItem :select="true"></ProjectItem>
-                <ProjectItem></ProjectItem>
-                <ProjectItem></ProjectItem>
-                <ProjectItem></ProjectItem>
-                <ProjectItem></ProjectItem>
-                <ProjectItem></ProjectItem>
-                <ProjectItem></ProjectItem>
-                <ProjectItem></ProjectItem>
+                <ProjectItem @projects="projects"  v-if="projectsList.length > 0" :projectsList="projectsList"></ProjectItem>
+                  <!-- 数据未加载时显示占位内容 -->
+                <div v-else>
+                    <div v-if="isLoading">加载中...</div>
+                    <div v-else>暂无数据</div>
+                </div>
             </div>
             <div class="right">
-                <ProjectDetail></ProjectDetail>
+                <ProjectDetail v-if="projects1 != null" :projects1="projects1"></ProjectDetail>
+                                <!-- 数据未加载时显示占位内容 -->
+                                <div v-else>
+                                    <div v-if="isLoading1">加载中...</div>
+                                    <div v-else>暂无数据</div>
+                                </div>
             </div>
         </div>
     </div>
@@ -30,8 +33,60 @@
 <script setup>
 import ProjectDetail from './components/ProjectDetail.vue';
 import ProjectItem from './components/ProjectItem.vue';
+import { ref, onMounted } from 'vue';
+import { getTypies, getProjectsLists } from '@/apis/together';
+const typeList = ref([])
+const currentIndex = ref()
+currentIndex.value=-1
+const projectsList = ref([])
+const projects1 = ref({})
+const isLoading = ref(false)
+const isLoading1 = ref(false)
+const emit = defineEmits(['sumit'])
+onMounted(()=>{
+    // projects()
+    getTypiess()
+    getProjectsList()
+})
+ const getTypiess = () => {
+    
+    getTypies(1).then((res)=>{
+        typeList.value = res.data
+    
+    }).catch((err)=>{
+        
+    })
+ }
+
+ const getProjectsList = async() => {
+    isLoading.value = true
+    const rees = await getProjectsLists()
+    projectsList.value = rees.data
+    console.log("列表", rees, projectsList.value[0])
+    projects(projectsList.value[0])
+ }
 
 
+
+ const bttn = async(item, index) =>{
+    currentIndex.value = index
+    console.log(item)
+    const rees = await getProjectsLists(item.name)
+    projectsList.value = rees.data
+    console.log("列表1", rees, projectsList)
+   
+ }
+
+ const btn = (index) =>{
+    currentIndex.value = index
+    getProjectsList()
+ }
+
+const projects = (e) =>{
+    isLoading1.value = true
+    projects1.value = { ...e };
+    console.log("项目id", e, projects1.value)
+}
 </script>
 
 <style lang="scss" scoped>

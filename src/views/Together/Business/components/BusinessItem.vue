@@ -1,5 +1,5 @@
 <template>
-    <div class="project-item" :class="{ select: select }">
+    <div class="project-item" v-for="(item, index) in processedProjects" :key="index" :class="{ select: select }">
         <div class="project-item-top">
             <div class="pic">
                 <img src="@/assets/images/公司logo1@2x.png">
@@ -42,10 +42,37 @@
 
 <script setup>
 import { useRouter } from 'vue-router';
+import { ref, onMounted, computed, watch } from 'vue';
 
 const props = defineProps({
     select: { default: false, type: Boolean },
+    projectOverviewList: { default: ()=>[], type: Array }
 })
+// 使用计算属性处理数据，避免直接修改props
+const processedProjects = computed(() => {
+    return props.projectOverviewList.map(project => {
+        // 处理技能标签数组
+        // const capacityArr = project.capacityTags 
+        //     ? project.capacityTags.split(',').filter(Boolean) 
+        //     : [];
+            
+        return {
+            ...project,
+          //  capacityArr
+        };
+    });
+});
+
+// 监听父组件传递的列表变化，重置选中状态
+watch(
+    () => props.projectsList,
+    (newList) => {
+        if (newList.length > 0 && currentIndex1.value >= newList.length) {
+            currentIndex1.value = 0;
+        }
+    },
+    { deep: true }
+);
 </script>
 
 <style lang="scss" scoped>

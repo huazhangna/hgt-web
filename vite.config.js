@@ -83,7 +83,7 @@ export default defineConfig({
     cors: true,
     proxy: {
       '/api': {
-         target: 'http://39.104.58.220:8080',
+        target: 'http://39.104.58.220:8080',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, '/api/v1')
       }
