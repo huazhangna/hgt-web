@@ -205,4 +205,8 @@ import { RouterLink, RouterView } from 'vue-router';
         }
     }
 }
+
+.content-router-box {
+    background-color: #f1f3f8;
+}
 </style>
