@@ -14,11 +14,21 @@
                 </el-form-item>
             </div>
             <div class="ctxBox one">
-                <el-form-item prop="project_type">
+                <el-form-item prop="type">
                     <div class="menuText">
                         项目类型
                     </div>
-                    <el-select placeholder="请选择项目类型" v-model="form.project_type"></el-select>
+                    <el-cascader
+                    style="width: 100%;"
+                     v-model="form.type" 
+                     :options="treeDatas" 
+                  
+                     :props="{
+                        value: 'name',    // 根据实际字段名调整
+                        label: 'name',  // 根据实际字段名调整
+                        children: 'children'  // 根据实际字段名调整
+                      }" />
+                    <!-- <el-select placeholder="请选择项目类型" v-model="form.project_type"></el-select> -->
                 </el-form-item>
             </div>
             <div class="ctxBox one">
@@ -42,12 +52,12 @@
                     </div>
                     <div class="btn-box">
                         <div :class="{ btn: true, select: form.cooperation_mode == '小时制工作' }"
-                            @click="form.cooperation_mode = '小时制工作'">
+                            @click="chage('小时制工作')">
                             <img src="@/assets/images/小时制-选中 icon@2x.png" style="width: 15px;">
                             <span>小时制工作</span>
                         </div>
                         <div :class="{ btn: true, select: form.cooperation_mode == '项目制工作' }"
-                            @click="form.cooperation_mode = '项目制工作'">
+                            @click="chage('项目制工作')">
                             <img src="@/assets/images/项目制 icon@2x.png" style="width: 15px;">
                             <span>项目制工作</span>
                         </div>
@@ -59,7 +69,27 @@
                     <div class="menuText">
                         预算金额范围
                     </div>
-                    <el-select placeholder="请选择预算金额范围" v-model="form.budget"></el-select>
+                    <el-select placeholder="请选择预算金额范围" v-model="form.budget">
+                        <el-option v-for="(item, index) in cities" :key="index" :label="item.label" :value="item.value" />
+
+                        <template #footer>
+                            <el-button v-if="!isAdding" text bg size="small" @click="onAddOption">
+                              自定义
+                            </el-button>
+                            <template v-else>
+                              <el-input
+                                v-model="optionName"
+                                class="option-input"
+                                placeholder="input option name"
+                                size="small"
+                              />
+                              <el-button type="primary" size="small" @click="onConfirm">
+                                确定
+                              </el-button>
+                              <el-button size="small" @click="clear">取消</el-button>
+                            </template>
+                          </template>
+                    </el-select>
                 </el-form-item>
             </div>
             <div class="ctxBox one">
@@ -67,7 +97,17 @@
                     <div class="menuText">
                         结算方式
                     </div>
-                    <el-select placeholder="请选择结算方式" v-model="form.pay_type"></el-select>
+                    <el-select v-if="form.cooperation_mode == '小时制工作'" v-model="form.pay_type" placeholder="请选择项目结算方式">
+                        <el-option label="按小时结算" value="按小时结算" />
+                        <el-option label="按日结算" value="按日结算" />
+                        <el-option label="结算方式可协商" value="结算方式可协商" />
+                    </el-select>
+                    <el-select v-if="form.cooperation_mode == '项目制工作'" v-model="form.pay_type" placeholder="请选择项目结算方式">
+                        <el-option label="按任务结算" value="按任务结算" />
+                        
+                        <el-option label="结算方式可协商" value="结算方式可协商" />
+                    </el-select>
+                    <!-- <el-select placeholder="请选择结算方式" v-model="form.pay_type"></el-select> -->
                 </el-form-item>
             </div>
             <div class="ctxBox one" v-show="form.cooperation_mode == '小时制工作'">
@@ -75,7 +115,29 @@
                     <div class="menuText">
                         工作时长
                     </div>
-                    <el-select placeholder="请选择工作时长" v-model="form.time"></el-select>
+                    <el-select v-model="form.time" placeholder="请选择或填写每日工作时长">
+                        <el-option v-for="(item, index) in workHours" :key="index" :label="item.label" :value="item.value" />
+                        
+                        <template #footer>
+                            <el-button v-if="!isAdding1" text bg size="small" @click="onAddOption1">
+                              自定义（小时或天）
+                            </el-button>
+                            <template v-else>
+                              <el-input
+                                v-model="optionName1"
+                                class="option-input"
+                                placeholder="input option name"
+                                size="small"
+                              />
+                              <el-button type="primary" size="small" @click="onConfirm1">
+                                确定
+                              </el-button>
+                              <el-button size="small" @click="clear1">取消</el-button>
+                            </template>
+                          </template>
+                    
+                    </el-select>
+                    <!-- <el-select placeholder="请选择工作时长" v-model="form.time"></el-select> -->
                 </el-form-item>
             </div>
             <div class="ctxBox one">
@@ -83,7 +145,12 @@
                     <div class="menuText">
                         工作经验
                     </div>
-                    <el-select placeholder="请选择工作经验" v-model="form.exp"></el-select>
+                    <el-select placeholder="请选择工作经验" v-model="form.exp">
+                        <el-option label="0~3年经验" value="0~3年经验" />
+                        <el-option label="3~5年经验" value="3~5年经验" />
+                        <el-option label="5~10年经验" value="5~10年经验" />
+                        <el-option label="10年以上经验" value="10年以上经验" />
+                    </el-select>
                 </el-form-item>
             </div>
         </div>
@@ -97,7 +164,21 @@
                     <div class="menuText">
                         工作地点
                     </div>
-                    <el-select placeholder="请选择工作地点" v-model="form.address"></el-select>
+                    <el-cascader
+                    style="width: 100%;"
+                     v-model="form.address" 
+                     :options="cityList" 
+                     @change="handleChange"
+                     :props="props" />
+                    <!-- <el-select placeholder="请选择工作地点" v-model="form.address"></el-select> -->
+                </el-form-item>
+            </div>
+            <div class="ctxBox one">
+                <el-form-item prop="detail">
+                    <div class="menuText">
+                        详细地址
+                    </div>
+                    <TextareaBox v-model="form.detail1" placeholder="可填写详细地址" :max-len="300"></TextareaBox>
                 </el-form-item>
             </div>
             <div class="ctxBox one">
@@ -117,17 +198,29 @@
 
             <span>发布信息即表示遵守《和光通35职位信息发布规则》，如果违反规则则可能导致您的账号异常</span>
             <div class="btn del">删除</div>
-            <div class="btn submit useBtn">确认</div>
+            <div class="btn submit useBtn" @click="subb">确认</div>
         </div>
     </el-form>
 </template>
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue';
-import { computed, ref, watch, reactive } from 'vue';
+import { computed, ref, watch, reactive, onMounted } from 'vue';
+import { GetTypiesList } from '@/apis/typies'
+
+import cityList from '@/assets/address.json'
+const isAdding = ref(false)
+const isAdding1 = ref(false)
+const value = ref([])
+const optionName = ref('')
+
+const value1 = ref([])
+const optionName1 = ref('')
 const form = defineModel()
+const emit = defineEmits(['sumit'])
 const step = defineModel('step')
 const formRef = ref(null)
+const treeDatas = ref([])
 
 const rules = reactive({
     budget: [
@@ -153,14 +246,14 @@ const rules = reactive({
         { min: 3, message: '项目名称至少需要3个字符', trigger: 'blur' },
         { max: 100, message: '项目名称不能超过40个字符', trigger: 'blur' }
     ],
-    project_type: [
-        { required: true, message: '请选择项目类型', trigger: 'blur' }
+    type: [
+        { required: true, message: '请选择项目类型', trigger: 'change' }
     ],
     ability_tag: [
         { required: true, message: '请选择项目地点', trigger: 'blur' }
     ],
     address: [
-        { required: true, message: '请选择项目类型', trigger: 'blur' }
+        { required: true, message: '请选择工作地点', trigger: 'change' }
     ],
     detail: [
         { required: true, message: '项目名称不能为空', trigger: 'blur' },
@@ -183,6 +276,118 @@ const validateForm = () => {
             }
         })
     })
+}
+onMounted(()=>{
+    getTypiesLists()
+})
+const getTypiesLists=async()=>{
+    try {
+    const res = await GetTypiesList(); // 调用接口获取数据
+    console.log('接口返回数据：', res); // 打印接口返回结果
+    let arr = [];
+        for(let i = 0; i < res.length; i++){
+            if(res[i].ssid==1){
+                arr.push(res[i])
+            }
+        }
+    treeDatas.value = arr; // 赋值给treeDatas
+  } catch (error) {
+    console.error('获取数据失败：', error);
+  }
+}
+const cities = ref([
+    {
+        value:"1k以下",
+        label:"1k以下"
+    },
+    {
+        value:"1-3k",
+        label:"1-3k"
+    },
+    {
+        value:"3-5k",
+        label:"3-5k"
+    },    
+    {
+        value:"5-10k",
+        label:"5-10k"
+    },
+    {
+        value:"10-20k",
+        label:"10-20k"
+    }
+])
+const onAddOption = () => {
+  isAdding.value = true
+}
+
+const onConfirm = () => {
+  if (optionName.value) {
+    cities.value.push({
+      label: optionName.value,
+      value: optionName.value,
+    })
+    clear()
+  }
+}
+
+const workHours = ref([
+        {
+            value:"1-3小时",
+            label:"1-3小时"
+        },
+        {
+            value:"3-6小时",
+            label:"3-6小时"
+        },
+        {
+            value:"6-8小时",
+            label:"6-8小时"
+        }
+])
+
+const onAddOption1 = () => {
+  isAdding1.value = true
+}
+
+const onConfirm1 = () => {
+  if (optionName1.value) {
+    workHours.value.push({
+      label: optionName1.value,
+      value: optionName1.value,
+    })
+    clear()
+  }
+}
+
+const clear = () => {
+  optionName.value = ''
+  isAdding.value = false
+}
+const clear1 = () => {
+  optionName1.value = ''
+  isAdding1.value = false
+}
+const chage = (mode) => {
+    form.value.cooperation_mode = mode;  // 更新选中的合作方式
+    
+    // 根据切换的类型，自动设定其他数值
+    if (mode === '小时制工作') {
+            console.log("23", form)
+        form.value.pay_type = '按小时结算'; // 结算方式
+    } else if (mode === '项目制工作') {
+        console.log("2333")
+        form.value.pay_type = '按项目结算'; // 结算方式
+    }
+};
+
+const props = {
+    value: 'name',    // 根据实际字段名调整
+    label: 'name',  // 根据实际字段名调整
+    children:'children'  // 根据实际字段名调整 
+}
+const subb = ()=>{
+    emit("smit", form)
 }
 </script>
 

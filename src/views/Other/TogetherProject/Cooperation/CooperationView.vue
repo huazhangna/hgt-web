@@ -16,17 +16,19 @@
             <CooperationTitleView v-show="step == 1" v-model="form" v-model:step="step" v-model:config="drawerConfig" />
             <RequirementsView v-show="step == 2" v-model="form" v-model:step="step" />
             <CooperationContentView v-show="step == 3" v-model="form" v-model:step="step" />
-            <PublishBrowseView v-show="step == 4" v-model="form" v-model:step="step" />
+            <PublishBrowseView @smit="smit" v-show="step == 4" v-model="form" v-model:step="step" />
         </div>
     </div>
 </template>
 
 <script setup>
-import { reactive, ref, computed, watch } from 'vue';
+import { reactive, ref, computed, watch} from 'vue';
 import CooperationTitleView from './components/CooperationTitleView.vue';
 import RequirementsView from './components/RequirementsView.vue';
+import { saveCooperation } from '@/apis/cooperation'
 import CooperationContentView from './components/CooperationContentView.vue';
 import PublishBrowseView from './components/PublishBrowseView.vue';
+
 
 
 const openDrawer = defineModel()
@@ -34,6 +36,7 @@ const drawerConfig = defineModel('config')
 
 const tipMsgList = ['', '让我们写一个项目合作标题', '填写下你的预算和要求', '填写你的项目内容', '选择你的发布类型']
 const step = ref(1)
+
 
 watch(step, () => {
     if (drawerConfig.value) {
@@ -91,6 +94,15 @@ const closeFn = () => {
                 type: 0
             }
         })
+}
+
+const smit = async() => {
+  const coores = await saveCooperation(form)
+  console.log(coores)
+  ElMessage({
+        message: coores.message,
+        type: 'success',
+            }) 
 }
 </script>
 

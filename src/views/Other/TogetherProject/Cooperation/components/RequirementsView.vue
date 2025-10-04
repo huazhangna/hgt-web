@@ -13,7 +13,7 @@
                     <div class="option-item" style="flex-direction: row;">
                         <div class="item">
                             <div :class="{ btn: true, select: form.cooperation_mode == '小时制工作' }"
-                                @click="form.cooperation_mode = '小时制工作'">
+                                @click="chage('小时制工作')">
                                 <img v-if="form.cooperation_mode == '小时制工作'" src="@/assets/images/小时制-选中 icon@2x.png"
                                     style="width: 15px;">
                                 <img v-else src="@/assets/images/小时制 icon@2x.png" style="width: 15px;">
@@ -22,7 +22,7 @@
                         </div>
                         <div class="item">
                             <div :class="{ btn: true, select: form.cooperation_mode == '项目制工作' }"
-                                @click="form.cooperation_mode = '项目制工作'">
+                                @click="chage('项目制工作')">
                                 <img v-if="form.cooperation_mode == '项目制工作'" src="@/assets/images/项目制-选中  icon@2x.png"
                                     style="width: 15px;">
                                 <img v-else src="@/assets/images/项目制 icon@2x.png" style="width: 15px;">
@@ -37,7 +37,25 @@
                     <div class="option-item">
                         <el-form-item class="item" prop="budget">
                             <el-select v-model="form.budget" placeholder="请选择或填写预算金额范围">
-                                <el-option label="全部" value="全部" />
+                                <el-option v-for="(item, index) in cities" :key="index" :label="item.label" :value="item.value" />
+
+                                <template #footer>
+                                    <el-button v-if="!isAdding" text bg size="small" @click="onAddOption">
+                                      自定义
+                                    </el-button>
+                                    <template v-else>
+                                      <el-input
+                                        v-model="optionName"
+                                        class="option-input"
+                                        placeholder="input option name"
+                                        size="small"
+                                      />
+                                      <el-button type="primary" size="small" @click="onConfirm">
+                                        确定
+                                      </el-button>
+                                      <el-button size="small" @click="clear">取消</el-button>
+                                    </template>
+                                  </template>
                             </el-select>
                         </el-form-item>
                     </div>
@@ -46,8 +64,15 @@
                     <div class="title">结算方式</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="pay_type">
-                            <el-select v-model="form.pay_type" placeholder="请选择项目结算方式">
-                                <el-option label="全部" value="全部" />
+                            <el-select v-if="form.cooperation_mode == '小时制工作'" v-model="form.pay_type" placeholder="请选择项目结算方式">
+                                <el-option label="按小时结算" value="按小时结算" />
+                                <el-option label="按日结算" value="按日结算" />
+                                <el-option label="结算方式可协商" value="结算方式可协商" />
+                            </el-select>
+                            <el-select v-if="form.cooperation_mode == '项目制工作'" v-model="form.pay_type" placeholder="请选择项目结算方式">
+                                <el-option label="按任务结算" value="按任务结算" />
+                                
+                                <el-option label="结算方式可协商" value="结算方式可协商" />
                             </el-select>
                         </el-form-item>
                     </div>
@@ -57,7 +82,26 @@
                     <div class="option-item">
                         <el-form-item class="item" prop="time">
                             <el-select v-model="form.time" placeholder="请选择或填写每日工作时长">
-                                <el-option label="全部" value="全部" />
+                                <el-option v-for="(item, index) in workHours" :key="index" :label="item.label" :value="item.value" />
+                                
+                                <template #footer>
+                                    <el-button v-if="!isAdding1" text bg size="small" @click="onAddOption1">
+                                      自定义（小时或天）
+                                    </el-button>
+                                    <template v-else>
+                                      <el-input
+                                        v-model="optionName1"
+                                        class="option-input"
+                                        placeholder="input option name"
+                                        size="small"
+                                      />
+                                      <el-button type="primary" size="small" @click="onConfirm1">
+                                        确定
+                                      </el-button>
+                                      <el-button size="small" @click="clear1">取消</el-button>
+                                    </template>
+                                  </template>
+                            
                             </el-select>
                         </el-form-item>
                     </div>
@@ -66,8 +110,11 @@
                     <div class="title">工作经验</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="exp">
-                            <el-select v-model="form.exp" multiple placeholder="请选择工作经验范围">
-                                <el-option label="全部" value="全部" />
+                            <el-select v-model="form.exp"  placeholder="请选择工作经验范围">
+                                <el-option label="0~3年经验" value="0~3年经验" />
+                                <el-option label="3~5年经验" value="3~5年经验" />
+                                <el-option label="5~10年经验" value="5~10年经验" />
+                                <el-option label="10年以上经验" value="10年以上经验" />
                             </el-select>
                         </el-form-item>
                     </div>
@@ -83,6 +130,13 @@
 
 <script setup>
 import { ref, reactive, watch, onMounted, computed } from 'vue'
+const isAdding = ref(false)
+const isAdding1 = ref(false)
+const value = ref([])
+const optionName = ref('')
+
+const value1 = ref([])
+const optionName1 = ref('')
 
 const form = defineModel()
 const step = defineModel('step')
@@ -141,6 +195,93 @@ onMounted(() => {
         formRef.value.clearValidate()
     }
 })
+const cities = ref([
+    {
+        value:"1k以下",
+        label:"1k以下"
+    },
+    {
+        value:"1-3k",
+        label:"1-3k"
+    },
+    {
+        value:"3-5k",
+        label:"3-5k"
+    },    
+    {
+        value:"5-10k",
+        label:"5-10k"
+    },
+    {
+        value:"10-20k",
+        label:"10-20k"
+    }
+])
+const onAddOption = () => {
+  isAdding.value = true
+}
+
+const onConfirm = () => {
+  if (optionName.value) {
+    cities.value.push({
+      label: optionName.value,
+      value: optionName.value,
+    })
+    clear()
+  }
+}
+
+const workHours = ref([
+        {
+            value:"1-3小时",
+            label:"1-3小时"
+        },
+        {
+            value:"3-6小时",
+            label:"3-6小时"
+        },
+        {
+            value:"6-8小时",
+            label:"6-8小时"
+        }
+])
+
+const onAddOption1 = () => {
+  isAdding1.value = true
+}
+
+const onConfirm1 = () => {
+  if (optionName1.value) {
+    workHours.value.push({
+      label: optionName1.value,
+      value: optionName1.value,
+    })
+    clear()
+  }
+}
+
+const clear = () => {
+  optionName.value = ''
+  isAdding.value = false
+}
+const clear1 = () => {
+  optionName1.value = ''
+  isAdding1.value = false
+}
+
+const chage = (mode) => {
+    form.value.cooperation_mode = mode;  // 更新选中的合作方式
+    
+    // 根据切换的类型，自动设定其他数值
+    if (mode === '小时制工作') {
+            console.log("23", form)
+        form.value.pay_type = '按小时结算'; // 结算方式
+    } else if (mode === '项目制工作') {
+        console.log("2333")
+        form.value.pay_type = '按项目结算'; // 结算方式
+    }
+};
+
 </script>
 
 

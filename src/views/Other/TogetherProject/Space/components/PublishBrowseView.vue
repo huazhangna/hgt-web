@@ -18,13 +18,37 @@
                     <div class="menuText">
                         项目类型
                     </div>
-                    <el-select placeholder="请选择职位名称" v-model="form.project_type"></el-select>
+                    <el-cascader
+                    style="width: 100%;"
+                     v-model="form.project_type" 
+                     :options="treeDatas" 
+                     @change="handleChange"
+                     :props="{
+                        value: 'name',    // 根据实际字段名调整
+                        label: 'name',  // 根据实际字段名调整
+                        children: 'children'  // 根据实际字段名调整
+                      }" />
+                    <!-- <el-select placeholder="请选择职位名称" v-model="form.project_type"></el-select> -->
                 </div>
                 <div>
                     <div class="menuText">
                         项目地点
                     </div>
-                    <el-select placeholder="请选择职位名称" v-model="form.address"></el-select>
+                    <el-cascader
+                    style="width: 100%;"
+                     v-model="form.address" 
+                     :options="cityList" 
+                     @change="handleChange"
+                     :props="props" />
+                    <!-- <el-select placeholder="请选择职位名称" v-model="form.address"></el-select> -->
+                </div>
+            </div>
+            <div class="ctxBox one">
+                <div>
+                    <div class="menuText">
+                        项目详细地址
+                    </div>
+                    <TextareaBox v-model="form.detail1" :max-len="500"></TextareaBox>
                 </div>
             </div>
             <div class="ctxBox one">
@@ -63,7 +87,7 @@
                         寻找角色
                     </div>
                     <el-select v-model="form.want_role" multiple style="margin-bottom: 16px;"></el-select>
-                    <TextareaBox v-model="form.team" :max-len="500"></TextareaBox>
+                    <!-- <TextareaBox v-model="form.team" :max-len="500"></TextareaBox> -->
                 </div>
             </div>
         </div>
@@ -98,16 +122,54 @@
             
             <span>发布信息即表示遵守《和光通35职位信息发布规则》，如果违反规则则可能导致您的账号异常</span>
             <div class="btn del">删除</div>
-            <div class="btn submit useBtn">确认</div>
+            <div class="btn submit useBtn" @click="save">确认</div>
         </div>
     </div>
 </template>
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue';
-import { computed, ref, watch } from 'vue';
+
+import { computed, ref, watch, onMounted } from 'vue';
 import UploadCtxView from './UploadCtxView.vue';
+import { GetTypiesList } from '@/apis/typies'
+import cityList from '@/assets/address.json'
 const form = defineModel()
+const treeDatas = ref([])
+const emit = defineEmits(['formDatas'])
+onMounted(()=>{
+    getTypiesLists()
+    
+})
+
+const getTypiesLists=async()=>{
+    try {
+    const res = await GetTypiesList(); // 调用接口获取数据
+    console.log('接口返回数据：', res); // 打印接口返回结果
+    let arr = [];
+        for(let i = 0; i < res.length; i++){
+            if(res[i].ssid==2){
+                arr.push(res[i])
+            }
+        }
+    treeDatas.value = arr; // 赋值给treeDatas
+  } catch (error) {
+    console.error('获取数据失败：', error);
+  }
+}
+
+const props = {
+    value: 'name',    // 根据实际字段名调整
+    label: 'name',  // 根据实际字段名调整
+    children:'children'  // 根据实际字段名调整 
+}
+const handleChange = (e)=>{
+    console.log("ee",e)
+}
+
+const save = (()=>{
+    emit('formDatas', form);
+})
 </script>
 
 <style lang="scss" scoped>

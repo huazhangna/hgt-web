@@ -63,7 +63,8 @@
             <div class="title">隐私设置</div>
             <div class="column-item">
                 <div class="item">
-                    <el-select v-model="privacyLevel" placeholder="请选择项目信息的可见级别">
+                    <!-- <el-select v-model="privacyLevel" placeholder="请选择项目信息的可见级别"> -->
+                        <el-select v-model="form.privacy" placeholder="请选择项目信息的可见级别">
                         <el-option label="公开" value="public"></el-option>
                         <el-option label="仅投资人可见" value="investors"></el-option>
                         <el-option label="私密" value="private"></el-option>
@@ -128,6 +129,7 @@ const triggerFileInput = () => {
 // 处理文件选择
 const handleFileSelect = async (event) => {
     const files = Array.from(event.target.files)
+    
     if (files.length === 0) return
 
     uploadError.value = ''
@@ -141,6 +143,7 @@ const handleFileSelect = async (event) => {
             const fileData = await processFile(file)
             form.value.files.push(fileData)
             ElMessage.success(`文件 ${file.name} 上传成功`)
+            console.log("上传", form.value.files)
         } catch (error) {
             ElMessage.error(`文件 ${file.name} 上传失败: ${error.message}`)
         }
@@ -263,13 +266,14 @@ const next = async () => {
 
 // 服务器上传函数（预留）
 const uploadFilesToServer = async () => {
+   
     for (const file of form.value.files) {
         if (file.rawFile) {
             const formData = new FormData()
             formData.append('file', file.rawFile)
             formData.append('filename', file.filename)
             formData.append('type', file.type)
-
+            console.log("formData:", formData)
             // 实际调用API
             // const response = await fetch('/api/upload', {
             //     method: 'POST',

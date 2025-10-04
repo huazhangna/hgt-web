@@ -50,11 +50,18 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import TogetherProjectDrawer from '../Other/TogetherProject/TogetherProjectDrawer.vue';
 import TogetherMyDrawer from '../Other/TogetherMy/TogetherMyDrawer.vue';
 const createProjectModel = ref(false)
 const myProjectModel = ref(false)
+
+onMounted(()=>{
+   // getTypiess()
+})
+// const getTypiess(){
+
+// }
 </script>
 
 <style lang="scss" scoped>
