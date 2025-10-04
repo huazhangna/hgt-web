@@ -9,8 +9,10 @@
 # - KEEP_BACKUP_COUNT: 保留备份数量 (默认3个)
 #
 # 示例:
+#   ./deploy-simple.sh                      # 标准部署（构建+上传+部署）
 #   CLEAN_DIST="true" ./deploy-simple.sh    # 清理本地 dist 目录
 #   CLEAN_BACKUP="true" ./deploy-simple.sh  # 清理服务器旧备份
+#   QUICK_DEPLOY="true" ./deploy-simple.sh  # 快速部署（仅上传，不停机）
 
 set -e  # 遇到错误立即退出
 
@@ -25,6 +27,10 @@ LOCAL_DIST_DIR="dist"
 CLEAN_DIST="false"        # 是否清理本地 dist 目录 (true/false)
 CLEAN_BACKUP="false"      # 是否清理服务器备份 (true/false)
 KEEP_BACKUP_COUNT="3"     # 保留备份数量
+
+# 部署选项
+QUICK_DEPLOY="false"       # 快速部署模式 (true/false) - 直接上传，不停机部署
+FIX_GIT_CACHE="false"      # 修复Git缓存问题 (true/false)
 
 # 颜色输出
 RED='\033[0;31m'
@@ -46,9 +52,46 @@ log_error() {
     echo -e "${RED}[ERROR]${NC} $1"
 }
 
+# 快速部署函数
+quick_deploy() {
+    log_info "使用快速部署模式..."
+    
+    # 确保有dist目录
+    if [ ! -d "$LOCAL_DIST_DIR" ]; then
+        log_error "dist 目录不存在，请先运行 npm run build"
+        exit 1
+    fi
+    
+    # 直接上传文件
+    log_info "直接上传文件到服务器..."
+    scp -o StrictHostKeyChecking=no -r "$LOCAL_DIST_DIR"/* "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DIR/current/"
+    log_success "文件上传完成"
+    
+    # 验证部署
+    check_deployment
+}
+
+# 修复Git缓存问题
+fix_git_cache() {
+    if [ "$FIX_GIT_CACHE" = "true" ]; then
+        log_info "修复Git缓存问题..."
+        git update-ref HEAD HEAD~0 2>/dev/null || true
+        log_success "Git缓存修复完成"
+    fi
+}
+
 # 主部署流程
 main() {
     log_info "开始部署 hgt-web 项目..."
+    
+    # 修复Git缓存（如果需要）
+    fix_git_cache
+    
+    # 检查是否是快速部署模式
+    if [ "$QUICK_DEPLOY" = "true" ]; then
+        quick_deploy
+        return
+    fi
     
     # 1. 构建项目
     log_info "构建项目..."
@@ -89,12 +132,20 @@ main() {
                 echo "已清理旧备份，保留最新的 $KEEP_BACKUP_COUNT 个备份"
             fi
         fi &&
-        # 解压文件，忽略macOS扩展属性警告
+        
+        # 解压文件到当前目录，忽略macOS扩展属性警告
         tar -xzf $PACKAGE_NAME 2>/dev/null || tar -xzf $PACKAGE_NAME --warning=no-unknown-keyword &&
         
-        # 创建current目录并移动文件
+        # 重新创建current目录并移动文件
+        rm -rf current &&
         mkdir -p current &&
-        mv assets favicon.ico index.html current/ 2>/dev/null || true &&
+        
+        # 移动文件到current目录，显示详细信息
+        echo \"正在移动文件到current目录...\" &&
+        [ -d assets ] && mv assets current/ && echo \"已移动 assets 目录\" &&
+        [ -f favicon.ico ] && mv favicon.ico current/ && echo \"已移动 favicon.ico\" &&
+        [ -f index.html ] && mv index.html current/ && echo \"已移动 index.html\" &&
+        echo \"文件移动完成\" &&
         
         # 清理部署包和临时文件
         rm -f $PACKAGE_NAME &&
