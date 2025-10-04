@@ -1,7 +1,7 @@
 <template>
     <el-drawer @before-close="closeFn" size="66%" class="roundedDrawer removeTitle" v-model="openDrawer">
         <template #default>
-            <UserChat v-if="identity = '用户'" v-model="openDrawer"></UserChat>
+            <UserChat v-if="identity === '用户'" v-model="openDrawer"></UserChat>
         </template>
     </el-drawer>
 </template>

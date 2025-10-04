@@ -1,8 +1,77 @@
 import http from "@/utils/http";
 
 /** 获取用户会话列表 */
-export const getChatAPI = (userId) => {
-    return http.get('/communication/chat/conversations/'+userId)
-}
 
-
+// 聊天相关API
+export const chatAPI = {
+    // 获取当前用户信息
+    getCurrentUser: () => 
+      http.get('/system/auth/profile'),
+    
+    // 获取聊天历史记录
+    getChatHistory: (conversationId, page = 1, size = 20) => {
+      if (!conversationId) {
+        return Promise.reject(new Error('会话ID不能为空'));
+      }
+      return http.get('/communication/chat/history', {
+            conversationId,
+            page,
+            size
+        })
+      },
+    
+    // 获取用户会话列表
+    getConversations: (userId) => 
+      http.get(`/communication/chat/conversations/${userId}`),
+    
+    // 获取用户会话列表 (兼容旧方法)
+    getUserConversations: (userId) => 
+      http.get(`/communication/chat/conversations/${userId}`),
+    
+    // 创建或获取会话
+    getOrCreateConversation: (userId1, userId2) => 
+      http.post('/communication/chat/conversation', { userId1, userId2 }),
+    
+    // 获取未读消息数量
+    getUnreadCount: () => 
+      http.get('/communication/chat/unread-count'),
+    
+    // 标记消息为已读
+    markMessagesAsRead: (conversationId, messageIds) => 
+      http.post(`/communication/chat/mark-read?conversationId=${conversationId}`, messageIds),
+    
+    // 获取在线用户列表
+    getOnlineUsers: () => 
+      http.get('/communication/chat/online-users'),
+    
+    // 获取在线用户详细信息
+    getOnlineUserDetails: (userIds) => 
+      http.post('/communication/chat/online-users/details', userIds),
+    
+    // 检查用户在线状态
+    checkUserOnlineStatus: (userId) => 
+      http.get(`/communication/chat/online-users/${userId}/status`),
+    
+    // 设置用户在线
+    setUserOnline: (userId) => 
+      http.post(`/communication/chat/online-users/${userId}/online`),
+    
+    // 设置用户离线
+    setUserOffline: (userId) => 
+      http.post(`/communication/chat/online-users/${userId}/offline`),
+    
+    // 搜索聊天记录
+    searchChatHistory: (conversationId, keyword, page = 1, size = 20) => 
+      http.get('/communication/chat/search', { 
+        params: { conversationId, keyword, page, size } 
+      }),
+    
+    // 删除聊天记录
+    deleteChatMessage: (messageId) => 
+      http.delete(`/communication/chat/message/${messageId}`),
+    
+    // 获取聊天统计信息
+    getChatStats: (userId) => 
+      http.get(`/communication/chat/stats/${userId}`),
+  };
+  

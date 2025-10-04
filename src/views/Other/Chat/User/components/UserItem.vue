@@ -1,48 +1,82 @@
 <template>
     <div class="user" :class="{ select: select }">
         <div class="user-pic">
-            <img src="https://foruda.gitee.com/avatar/1677158053675527853/8997850_smmcat_1647827708.png!avatar200">
+            <img :src="conversation.avatar || 'https://foruda.gitee.com/avatar/1677158053675527853/8997850_smmcat_1647827708.png!avatar200'">
         </div>
         <div class="user-info">
             <div class="sub">
                 <div class="user-detail">
-                    <div class="username">王先生</div>
-                    <div class="for">清宇科技 | CEO</div>
+                    <div class="username">{{ conversation.userName || '未知用户' }}</div>
+                    <div class="for">{{ conversation.company || '未知公司' }} | {{ conversation.position || '未知职位' }}</div>
                 </div>
-                <div class="time">9:30</div>
+                <div class="time">{{ formatTime(conversation.lastMessageTime) }}</div>
             </div>
             <div class="msg-box">
-                <div class="msg">你现在上班了没有呀？如没有呀？如没有呀？？如没有呀？？如没有呀？如</div>
-                <div class="num">3</div>
+                <div class="msg">{{ conversation.lastMessage || '暂无消息' }}</div>
+                <div class="num" v-if="conversation.unreadCount > 0" 
+                     @click="debugUnreadCount">{{ conversation.unreadCount }}</div>
             </div>
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
-import { getChatAPI } from '@/apis/chat'
-import { useUserStore } from '@/stores/user';
-
-const userStore = useUserStore()
+// UserItem组件只负责显示数据，不需要API调用
 const props = defineProps({
-    select: { typeof: Boolean, default: false }
+    select: { type: Boolean, default: false },
+    conversation: { type: Object, default: () => ({}) }
 })
 
- const getChatList = () => {
-    console.log("useUserStore:", userStore.userInfo)
-    getChatAPI(userStore.userInfo.id).then((res)=>{
-        console.log("列表", res)
-    }).catch((err)=>{
-        
-    })
-}
+// 调试未读数量
+const debugUnreadCount = () => {
+  console.log('=== UserItem 未读数量调试 ===');
+  console.log('会话ID:', props.conversation.conversationId);
+  console.log('未读数量:', props.conversation.unreadCount);
+  console.log('完整会话信息:', props.conversation);
+};
 
+<<<<<<< HEAD
 onMounted(()=>{
    
     
    // getChatList();
 })
+=======
+// 格式化时间显示
+const formatTime = (timeString) => {
+  if (!timeString) return '--';
+  
+  const date = new Date(timeString);
+  const now = new Date();
+  const diffMs = now - date;
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  
+  // 如果是今天
+  if (diffDays === 0) {
+    return date.toLocaleTimeString('zh-CN', { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      hour12: false 
+    });
+  }
+  
+  // 如果是昨天
+  if (diffDays === 1) {
+    return '昨天';
+  }
+  
+  // 如果是本周内
+  if (diffDays < 7) {
+    return date.toLocaleDateString('zh-CN', { weekday: 'short' });
+  }
+  
+  // 超过一周显示具体日期
+  return date.toLocaleDateString('zh-CN', { 
+    month: '2-digit', 
+    day: '2-digit' 
+  });
+};
+>>>>>>> 2eab85b2860d66b5a5553c897d94fb435188d054
 </script>
 
 <style lang="scss" scoped>
