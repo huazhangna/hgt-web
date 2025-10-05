@@ -38,7 +38,7 @@ const openDrawer = defineModel()
 const drawerConfig = defineModel('config')
 
 const tipMsgList = ['', '写出你的创业项目概览', '填写下你的团队与招募', '介绍下项目优势和融资需求', '上传更多的项目资料图片']
-const step = ref(1)
+const step = ref(4)
 
 watch(step, () => {
     if (drawerConfig.value) {

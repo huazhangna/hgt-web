@@ -3,8 +3,8 @@
         <!-- 上传文件区域 -->
         <div class="column-item">
             <div class="title">上传附件(选填)</div>
-            <div class="option-item">
-                <div class="item">
+            <div class="option-item" style="flex-direction: row;">
+                <div class="item" style="flex: 2;">
                     <input type="file" style="display: none;" ref="fileInput" @change="handleFileSelect" multiple
                         accept=".jpg,.jpeg,.png,.gif,.doc,.docx,.ppt,.pptx">
                     <div class="upload-box" @click="triggerFileInput">
@@ -12,6 +12,10 @@
                         <span>上传项目文档或项目图片</span>
                     </div>
                 </div>
+                <div class="item" style="flex: 1;">
+                    <UploadOnePic />
+                </div>
+
             </div>
         </div>
         <!-- 文件展示区域 -->
@@ -64,7 +68,7 @@
             <div class="column-item">
                 <div class="item">
                     <!-- <el-select v-model="privacyLevel" placeholder="请选择项目信息的可见级别"> -->
-                        <el-select v-model="form.privacy" placeholder="请选择项目信息的可见级别">
+                    <el-select v-model="form.privacy" placeholder="请选择项目信息的可见级别">
                         <el-option label="公开" value="public"></el-option>
                         <el-option label="仅投资人可见" value="investors"></el-option>
                         <el-option label="私密" value="private"></el-option>
@@ -80,6 +84,7 @@ import { ElMessage } from 'element-plus'
 
 import WordPic from '@/assets/images/word  icon@2x.png'
 import PPTPic from '@/assets/images/ppt  icon@2x.png'
+import UploadOnePic from './UploadOnePic.vue'
 
 const form = defineModel()
 const fileInput = ref(null)
@@ -129,7 +134,7 @@ const triggerFileInput = () => {
 // 处理文件选择
 const handleFileSelect = async (event) => {
     const files = Array.from(event.target.files)
-    
+
     if (files.length === 0) return
 
     uploadError.value = ''
@@ -266,7 +271,7 @@ const next = async () => {
 
 // 服务器上传函数（预留）
 const uploadFilesToServer = async () => {
-   
+
     for (const file of form.value.files) {
         if (file.rawFile) {
             const formData = new FormData()
