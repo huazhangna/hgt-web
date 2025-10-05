@@ -1,7 +1,7 @@
 <template>
     <div class="base-box">
         <div class="select-nav">
-            <div :class="{ item: true, select: currentIndex == -1 }"><span>全部项目</span></div>
+            <div :class="{ item: true, select: currentIndex == -1 }" @click="btn(-1)"><span>全部项目</span></div>
             <div v-for="(item, index) in typeList" :key="index" :class="{ item: true, select: currentIndex == index }" @click="bttn(item,index)"><span>{{item.name}}</span></div>
             <!-- <div :class="{ item: true, select: false }"><span>品牌设计</span></div>
             <div :class="{ item: true, select: false }"><span>工商财税</span></div>
@@ -12,7 +12,7 @@
         </div>
         <div class="content">
             <div class="left">
-                <BusinessItem :projectOverviewList="projectOverviewList"></BusinessItem>
+                <BusinessItem  @projects="projects" v-if="projectOverviewList.length > 0" :projectOverviewList="projectOverviewList"></BusinessItem>
                 <!-- <BusinessItem></BusinessItem>
                 <BusinessItem></BusinessItem>
                 <BusinessItem></BusinessItem>
@@ -22,7 +22,12 @@
                 <BusinessItem></BusinessItem> -->
             </div>
             <div class="right">
-                <BusinessDetail></BusinessDetail>
+                <BusinessDetail v-if="projects1 != null" :projects1="projects1"></BusinessDetail>
+                <!-- 数据未加载时显示占位内容 -->
+                <div v-else>
+                    <div v-if="isLoading1">加载中...</div>
+                    <div v-else>暂无数据</div>
+                </div>
             </div>
         </div>
     </div>
@@ -35,6 +40,9 @@ import { ref, onMounted } from 'vue';
 import { getTypies, getProjectOverviewLists } from '@/apis/together';
 const typeList = ref([])
 const projectOverviewList = ref([])
+const projects1 = ref({})
+const isLoading = ref(false)
+const isLoading1 = ref(false)
 const currentIndex = ref()
 currentIndex.value=-1
 onMounted(()=>{
@@ -54,12 +62,27 @@ onMounted(()=>{
  const getProjectOverviewList = async() => {
     const rs = await getProjectOverviewLists()
     projectOverviewList.value = rs.data
-    console.log("创业空间列表", projectOverviewList)
+    console.log("创业空间列表", projectOverviewList, projectOverviewList.value[0])
+    projects(projectOverviewList.value[0])
  }
 
- const bttn = (item,index) =>{
+ const bttn = async(item,index) =>{
     currentIndex.value = index
     console.log("点击", index, item)
+    const rees = await getProjectOverviewLists(item.name)
+    projectOverviewList.value = rees.data
+ }
+
+ const projects = (e) =>{
+    isLoading1.value = true
+    projects1.value = { ...e };
+   
+    console.log("项目id", e, projects1.value)
+}
+
+const btn = (index) =>{
+    currentIndex.value = index
+    getProjectOverviewList()
  }
 
 </script>

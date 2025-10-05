@@ -29,9 +29,9 @@
 <script setup>
 import { useRouter } from 'vue-router';
 import { ref, onMounted, computed, watch } from 'vue';
-const currentIndex1 = ref()
+const currentIndex1 = ref(0)
 const emit = defineEmits(['projects']);
-currentIndex1.value=0
+
 const props = defineProps({
     select: { default: false, type: Boolean },
     projectsList: { default: ()=>[], type: Array }
