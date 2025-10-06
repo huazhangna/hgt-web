@@ -49,7 +49,7 @@
     .top {
         flex: 1;
         flex-shrink: 0;
-        padding: 32px;
+        padding: 0 32px;
         display: flex;
         justify-content: space-between;
         align-items: center;
