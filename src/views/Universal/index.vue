@@ -25,9 +25,53 @@
                             {{ totalUnreadCount > 99 ? '99+' : totalUnreadCount }}
                         </a>
                     </span>
-                    <div class="user" @click="logoutModel = true">
+                    <div class="user" @click.stop="userControl = !userControl">
                         <span>{{ userStore.userInfo.nickname || '用户' }}</span>
-                        <img src="@/assets/images/头像7_1@2x.png" alt="" class="pic">
+                        <img src="@/assets/images/头像7_1@2x.png" class="pic">
+                        <div class="user-control-bar" v-show="userControl" v-click-outside="() => userControl = false">
+                            <div class="control-item" @click="gotoUser">
+                                <div class="control-item-left">
+                                    <span>个人中心</span>
+                                </div>
+                                <div class="control-item-right">
+                                    <img src="@/assets/images/arrow _ chevron_right@2x.png">
+                                </div>
+                            </div>
+                            <div class="control-item">
+                                <div class="control-item-left">
+                                    <span>账号与安全</span>
+                                </div>
+                                <div class="control-item-right">
+                                    <img src="@/assets/images/arrow _ chevron_right@2x.png">
+                                </div>
+                            </div>
+                            <div class="control-item">
+                                <div class="control-item-left">
+                                    <span>隐私保护</span>
+                                </div>
+                                <div class="control-item-right">
+                                    <img src="@/assets/images/arrow _ chevron_right@2x.png">
+                                </div>
+                            </div>
+                            <div class="control-item">
+                                <div class="control-item-left">
+                                    <span>消息通知</span>
+                                </div>
+                                <div class="control-item-right">
+                                    <img src="@/assets/images/arrow _ chevron_right@2x.png">
+                                </div>
+                            </div>
+                            <div class="control-item" @click="gotoEnterprise">
+                                <div class="control-item-left">
+                                    <span>切换为招聘者</span>
+                                </div>
+                            </div>
+                            <div class="control-item" @click="logout">
+                                <div class="control-item-left">
+                                    <span class="exit">退出登录</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </template>
             </div>
@@ -61,32 +105,32 @@ import { chatAPI } from '@/apis/chat';
 const modelRef = ref(false) // 登录
 const chatRef = ref(false) // 聊天
 const totalUnreadCount = ref(0) // 总未读消息数量
-
+const userControl = ref(false)
 const router = useRouter()
 const logoutModel = ref(false)
 const userStore = useUserStore()
 
 // 获取未读消息数量
 const getUnreadCount = async () => {
-  if (!userStore.userInfo) {
-    totalUnreadCount.value = 0;
-    return;
-  }
-  
-  try {
-    const response = await chatAPI.getUnreadCount();
-    totalUnreadCount.value = response.data || 0;
-    console.log('Universal - 获取未读消息数量:', totalUnreadCount.value);
-  } catch (error) {
-    console.error('Universal - 获取未读消息数量失败:', error);
-    totalUnreadCount.value = 0;
-  }
+    if (!userStore.userInfo) {
+        totalUnreadCount.value = 0;
+        return;
+    }
+
+    try {
+        const response = await chatAPI.getUnreadCount();
+        totalUnreadCount.value = response.data || 0;
+        console.log('Universal - 获取未读消息数量:', totalUnreadCount.value);
+    } catch (error) {
+        console.error('Universal - 获取未读消息数量失败:', error);
+        totalUnreadCount.value = 0;
+    }
 };
 
 // 打开聊天抽屉
 const openChat = () => {
-  console.log('点击消息按钮，打开聊天抽屉');
-  chatRef.value = true;
+    console.log('点击消息按钮，打开聊天抽屉');
+    chatRef.value = true;
 };
 
 // 模拟登出
@@ -121,20 +165,20 @@ provide('chatCtx', {
 
 // 监听全局未读消息数量变化事件
 const handleUnreadCountUpdate = (event) => {
-  console.log('Universal - 收到未读消息数量更新事件:', event.detail);
-  totalUnreadCount.value = event.detail.count || 0;
+    console.log('Universal - 收到未读消息数量更新事件:', event.detail);
+    totalUnreadCount.value = event.detail.count || 0;
 };
 
 // 组件挂载时获取未读消息数量
 onMounted(() => {
-  getUnreadCount();
-  // 监听全局未读消息数量变化事件
-  window.addEventListener('unreadCountUpdate', handleUnreadCountUpdate);
+    getUnreadCount();
+    // 监听全局未读消息数量变化事件
+    window.addEventListener('unreadCountUpdate', handleUnreadCountUpdate);
 });
 
 // 组件卸载时清理事件监听
 onUnmounted(() => {
-  window.removeEventListener('unreadCountUpdate', handleUnreadCountUpdate);
+    window.removeEventListener('unreadCountUpdate', handleUnreadCountUpdate);
 });
 
 // 路由切换更新回调
@@ -233,6 +277,7 @@ onBeforeRouteUpdate(async (to) => {
             }
 
             .user {
+                position: relative;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -242,6 +287,73 @@ onBeforeRouteUpdate(async (to) => {
                     border-radius: 50%;
                     width: 40px;
                     height: 40px;
+                }
+
+                .user-control-bar {
+                    position: absolute;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                    padding: 20px 0;
+                    font-size: 18px;
+                    z-index: 2;
+                    top: 60px;
+                    right: 0;
+                    width: 240px;
+                    overflow: hidden;
+                    background-color: rgba(255, 255, 255, 0.70);
+                    backdrop-filter: blur(12px);
+                    border-radius: 12px;
+                    box-shadow: 1px 4px 17px 5px rgba(0, 0, 0, 0.05);
+
+                    .control-item {
+                        display: flex;
+                        justify-content: space-between;
+                        padding: 0 22px;
+                        align-items: center;
+                        height: 42px;
+
+                        &:hover {
+                            background-color: #b5854298;
+                        }
+
+                        &:last-child:hover {
+                            background-color: transparent;
+
+                            .control-item-left {
+                                span {
+                                    &.exit {
+                                        font-weight: 800;
+                                        color: transparent !important;
+                                        background-clip: text;
+                                        -webkit-background-clip: text;
+                                        background-image: var(--background-golden);
+                                    }
+                                }
+                            }
+                        }
+
+                        .control-item-left {
+                            display: flex;
+                            align-items: center;
+                            gap: 4px;
+
+                            span {
+                                color: #000 !important;
+
+                                &.exit {
+                                    color: #9E9E9E !important;
+                                }
+                            }
+                        }
+
+                        .control-item-right {
+                            img {
+                                width: 20px;
+                                height: 20px;
+                            }
+                        }
+                    }
                 }
             }
 
