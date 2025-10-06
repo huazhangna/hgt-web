@@ -294,7 +294,7 @@ onBeforeRouteUpdate(async (to) => {
                     display: flex;
                     flex-direction: column;
                     gap: 12px;
-                    padding: 20px 0;
+                    padding: 10px 0;
                     font-size: 18px;
                     z-index: 2;
                     top: 60px;
@@ -314,21 +314,15 @@ onBeforeRouteUpdate(async (to) => {
                         height: 42px;
 
                         &:hover {
-                            background-color: #b5854298;
-                        }
-
-                        &:last-child:hover {
-                            background-color: transparent;
-
                             .control-item-left {
-                                span {
-                                    &.exit {
-                                        font-weight: 800;
-                                        color: transparent !important;
-                                        background-clip: text;
-                                        -webkit-background-clip: text;
-                                        background-image: var(--background-golden);
-                                    }
+
+                                span,
+                                span.exit {
+                                    font-weight: 800;
+                                    color: transparent !important;
+                                    background-clip: text;
+                                    -webkit-background-clip: text;
+                                    background-image: var(--background-golden);
                                 }
                             }
                         }
