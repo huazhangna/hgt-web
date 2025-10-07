@@ -231,6 +231,19 @@ input[type="checkbox"].golden {
     }
   }
 
+  &.small {
+    .el-tooltip__trigger {
+      height: 40px;
+      font-size: 14px;
+    }
+  }
+
+  &.leave-blank {
+    .el-tooltip__trigger {
+      padding-left: 40px;
+    }
+  }
+
   .el-tooltip__trigger {
     background-color: #f2f2f2 !important;
     border-radius: 8px !important;
@@ -269,6 +282,19 @@ input[type="checkbox"].golden {
   &.white {
     .el-input__wrapper {
       background-color: #ffffff !important;
+    }
+  }
+
+  &.small {
+    .el-input__wrapper {
+      height: 40px;
+      font-size: 14px;
+    }
+  }
+
+  &.leave-blank {
+    .el-input__wrapper {
+      padding-left: 40px;
     }
   }
 
@@ -428,6 +454,6 @@ input[type="checkbox"].golden {
 // 弹出框
 
 .popover-ctx {
-   width: 480px !important;
+  width: 480px !important;
   border-radius: 20px !important;
 }

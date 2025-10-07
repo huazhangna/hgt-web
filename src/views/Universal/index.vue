@@ -49,7 +49,7 @@
                                     <img src="@/assets/images/arrow _ chevron_right@2x.png">
                                 </div>
                             </div>
-                            <div class="control-item">
+                            <div class="control-item" @click="$router.push({ path: '/home/privacy' })">
                                 <div class="control-item-left">
                                     <img src="@/assets/images/隐私保护 icon@2x.png" class="control-icon dark" />
                                     <img src="@/assets/images/_隐私保护 icon@2x.png" class="control-icon golden" />
@@ -59,7 +59,7 @@
                                     <img src="@/assets/images/arrow _ chevron_right@2x.png">
                                 </div>
                             </div>
-                            <div class="control-item">
+                            <div class="control-item" @click="$router.push({ path: '/home/notice' })">
                                 <div class="control-item-left">
                                     <img src="@/assets/images/消息通知 icon@2x.png" class="control-icon dark" />
                                     <img src="@/assets/images/_消息通知 icon@2x.png" class="control-icon golden" />

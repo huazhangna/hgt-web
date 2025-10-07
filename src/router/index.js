@@ -24,6 +24,14 @@ import MySystemCreation from '@/views/User_System/Creation/index.vue'
 import MySystemCollection from '@/views/User_System/Collection/index.vue'
 import MySystemFollow from '@/views/User_System/Follow/index.vue'
 
+// 隐私保护
+import PrivacyHome from '@/views/Privacy/index.vue'
+import PrivacyBlockCompany from '@/views/Privacy/BlockCompany/index.vue'
+import PrivacyViewPermissions from '@/views/Privacy/ViewPermissions/index.vue'
+
+// 消息通知
+import NoticeHome from '@/views/Notice/index.vue'
+
 // 企业端路由
 import EnterprisePosition from '@/views/Enterprise_System/Position/index.vue'
 import EnterpriseExpert from '@/views/Enterprise_System/Expert/index.vue'
@@ -138,6 +146,36 @@ const router = createRouter({
                       component: MySystemFollow
                     }
                   ]
+                },
+                {
+                  path: 'privacy',
+                  name: 'privacy_home',
+                  meta: { theme: 'white', title: '隐私保护' },
+                  component: PrivacyHome,
+                  children: [
+                    {
+                      path: '',
+                      redirect: { name: 'block_company' }
+                    },
+                    {
+                      path: 'block',
+                      name: 'block_company',
+                      meta: { theme: 'white' },
+                      component: PrivacyBlockCompany
+                    },
+                    {
+                      path: 'view',
+                      name: 'view_permissions',
+                      meta: { theme: 'white' },
+                      component: PrivacyViewPermissions
+                    }
+                  ]
+                },
+                {
+                  path: 'notice',
+                  name: 'notice_home',
+                  meta: { theme: 'white', title: '消息通知' },
+                  component: NoticeHome
                 }
               ]
             },
