@@ -68,6 +68,7 @@ const drawerConfig = defineModel('config')
 const formRef = ref()
 const treeDatas = ref([])
 const detailItemRef = ref()
+
 const isDetailError = computed(() => {
     if (!detailItemRef.value) return false
     return detailItemRef.value.validateState === 'error'

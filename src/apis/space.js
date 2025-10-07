@@ -16,7 +16,8 @@ export const saveSpace = (form) => {
         advantages:rawData.project_advantage,
         financingNeeds:rawData.financing_needs,
         privacy:rawData.privacy,
-
+        logoUrl:rawData.logo,
+        logoName:rawData.logoName,
         teamRecruitment:{
             'chuang':rawData.introduction,
             "existingTeam":rawData.team,
@@ -27,4 +28,42 @@ export const saveSpace = (form) => {
 
     }
     return http.post('/entrepreneurial/overview/save', formData)
+}
+
+/*查看是否加入收藏*/
+export const isCollectionSpace = (projects) =>{
+    const rawData = toRaw(projects);
+    console.log("rawData",rawData, projects)
+    
+        const formDatas = {
+            userId : rawData.userId,
+            sid : rawData.id
+        }
+        console.log("是否收藏11", formDatas)
+        return http.post("/entrepreneurial/SpaceCollection/findBySid", formDatas)        
+    
+}
+
+/*加入收藏*/
+export const addCollectionSpace = (projects) =>{
+    const rawData = toRaw(projects);
+    console.log("rawData",rawData, projects)
+    
+        const formDatas = {
+            userId : rawData.userId,
+            sid : rawData.id
+        }
+        return http.post("/entrepreneurial/SpaceCollection/addColletion", formDatas) 
+}
+
+/*取消收藏*/
+export const cancleCollectionSpace = (projects) =>{
+    const rawData = toRaw(projects);
+    console.log("rawData",rawData, projects)
+    
+        // const formDatas = {
+        //     userId : rawData.userId,
+        //     pid : rawData.id
+        // }
+        return http.delete(`/entrepreneurial/SpaceCollection/cancel/${rawData.userId}/${rawData.id}`) 
 }

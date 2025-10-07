@@ -30,7 +30,7 @@ import TeamRecruitmentView from './components/TeamRecruitmentView.vue';
 import AdvantageView from './components/AdvantageView.vue';
 import UploadMoreView from './components/UploadMoreView.vue';
 import PublishBrowseView from './components/PublishBrowseView.vue';
-import { UploadFiles } from '@/apis/user';
+import { UploadFiles, UploadAvater } from '@/apis/user';
 import { saveSpace } from '@/apis/space';
 
 
@@ -38,7 +38,7 @@ const openDrawer = defineModel()
 const drawerConfig = defineModel('config')
 
 const tipMsgList = ['', '写出你的创业项目概览', '填写下你的团队与招募', '介绍下项目优势和融资需求', '上传更多的项目资料图片']
-const step = ref(4)
+const step = ref(1)
 
 watch(step, () => {
     if (drawerConfig.value) {
@@ -65,6 +65,9 @@ const form = reactive({
     project_advantage: '',
     financing_needs: '',
     files: [],
+    logoFile:[],
+    logp:"",
+    logoName:"",
     privacy: '',
     attachment:[]
 })
@@ -84,6 +87,9 @@ const clearData = () => {
         project_advantage: '',
         financing_needs: '',
         files: [],
+        logoFile:[],
+        logo:"",
+        logoName:"",
         privacy: '',
         attachmentList:[]
     })
@@ -105,14 +111,31 @@ const closeFn = () => {
 const formDatas = ()=>{
     //Object.assign(form, e);
     // form = e
-    
-    UploadFiles(form.files).then((res)=>{
-        console.log("提交上传",res)
-        for(let i=0; i<res.data.data.length; i++){
-            form.attachment.push({attachment:res.data.data[i].url})
-        }  
-        console.log("formm", form)      
-        saveSpace(form).then((ress)=>{
+    console.log("filesss", form.logoFile.file, form.files.length)
+    const uploadPromises = [];
+    if(form.files.length != 0){
+        const promise = UploadFiles(form.files).then((res)=>{
+            console.log("提交上传",res, form.files)
+            for(let i=0; i<res.data.data.length; i++){
+                form.attachment.push({attachment:res.data.data[i].url,fileName:form.files[i].filename})
+            }  
+            console.log("formm", form)      
+
+        })
+        uploadPromises.push(promise);
+    }
+    if(form.logoFile.file != undefined){
+        const promise = UploadAvater(form.logoFile.file).then((ress)=>{
+            form.logo = ress.data.data.url
+            form.logoName = form.logoFile.file.name
+            console.log("上传logo", ress)
+        })
+        uploadPromises.push(promise);        
+    }
+
+        // 等待所有上传完成后再保存
+        Promise.all(uploadPromises).then(() => {
+         saveSpace(form).then((ress)=>{
             ElMessage({
                 message: ress.message,
                 type: 'success',
@@ -120,10 +143,10 @@ const formDatas = ()=>{
             console.log("保存创业空间", ress)
         }).catch((err)=>{
             
+        }).catch((err) => {
+        // 处理上传失败
         })
-    }).catch((err)=>{
-        
-    }) 
+    });   
 }
 </script>
 

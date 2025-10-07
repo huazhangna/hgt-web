@@ -7,7 +7,7 @@
             <div class="drawer-box">
                 <div class="tags">
                     <div v-for="item in typeList" :class="{ tag: true, select: item.value == selectType }"
-                        @click="selectType = item.value">
+                        @click="selectOne(item.value)">
                         <span>{{ item.label }}</span>
                     </div>
                 </div>
@@ -29,14 +29,20 @@
 import { reactive, ref, computed, onMounted, watch } from 'vue';
 import { ElMessage } from 'element-plus';
 import ProjectItem from './components/ProjectItem.vue';
-
+import { allProjects, getMyCollections } from '@/apis/myPosts';
+import { getProjectsListsByUserId, getProjectOverviewListsByUserId } from '@/apis/together';
+import { useUserStore } from '@/stores/user';
+const userStore = useUserStore()
 const openDrawer = defineModel()
 const loading = ref(false)
 const noMore = ref(false)
 const page = ref(1)
 const pageSize = 10
+const userId = userStore.userInfo.id
+console.log("userStore", userStore.userInfo.id, userId)
 
 const selectType = ref('')
+const projectList = ref([])
 const typeList = ref([
     { label: '全部', value: '' },
     { label: '项目合作', value: '项目合作' },
@@ -44,89 +50,129 @@ const typeList = ref([
     { label: '我的收藏', value: '我的收藏' }
 ])
 
+onMounted(()=>{
+    getAllProjects(userId)
+})
+
+const getAllProjects = (userId) =>{
+    allProjects(userId).then((res)=>{
+        projectList.value = res.data
+        console.log("全部", projectList, res)
+    }).catch((err)=>{
+        
+    })
+}
+const selectOne = (value) => {
+    selectType.value = value
+    console.log(selectType.value)
+    if(selectType.value == "全部" || selectType.value == ""){
+        getAllProjects(userId) 
+    }else if(selectType.value == "项目合作"){
+        getProjectsListsByUserId(userId).then((res)=>{
+            projectList.value = res.data 
+        }).catch((err)=>{
+            
+        })
+        console.log("项目合作")
+    }else if(selectType.value == "创业空间"){
+        getProjectOverviewListsByUserId(userId).then((res)=>{
+            projectList.value = res.data 
+        }).catch((err)=>{
+            
+        })
+        console.log("创业空间")
+    }else if(selectType.value == "我的收藏"){
+        getMyCollections(userId).then((res)=>{
+            console.log("我的收藏", res)
+        }).catch((err)=>{
+            
+        })
+    }
+    console.log(value)
+}
 // 模拟数据
-const projectList = ref([
-    {
-        id: 1,
-        title: '公司税务管理',
-        sub: ['小时制结算', '西安', 'IOS', '移动开发'],
-        salary: '1K',
-        time: '月',
-        status: 1
-    },
-    {
-        id: 2,
-        title: 'AI人工智能工程师',
-        sub: ['小时制结算', '西安', 'IOS', '移动开发'],
-        salary: '1K',
-        time: '月',
-        status: 0
-    },
-    {
-        id: 3,
-        title: '前端开发工程师',
-        sub: ['小时制结算', '西安', 'IOS', '移动开发'],
-        salary: '1K',
-        time: '月',
-        status: 2
-    },
-    {
-        id: 4,
-        title: 'JAVA开发工程师',
-        sub: ['小时制结算', '西安', 'IOS', '移动开发'],
-        salary: '1K',
-        time: '月',
-        status: 4
-    },
-    {
-        id: 5,
-        title: '后期制作助理',
-        sub: ['小时制结算', '西安', 'IOS', '移动开发'],
-        salary: '1K',
-        time: '月',
-        status: 3
-    },
-    {
-        id: 6,
-        title: '公司税务管理',
-        sub: ['小时制结算', '西安', 'IOS', '移动开发'],
-        salary: '1K',
-        time: '月',
-        status: 1
-    },
-    {
-        id: 7,
-        title: 'AI人工智能工程师',
-        sub: ['小时制结算', '西安', 'IOS', '移动开发'],
-        salary: '1K',
-        time: '月',
-        status: 0
-    },
-    {
-        id: 8,
-        title: '前端开发工程师',
-        sub: ['小时制结算', '西安', 'IOS', '移动开发'],
-        salary: '1K',
-        time: '月',
-        status: 2
-    },
-    {
-        id: 9,
-        title: 'JAVA开发工程师',
-        sub: ['小时制结算', '西安', 'IOS', '移动开发'],
-        salary: '1K',
-        time: '月',
-        status: 4
-    },
-    {
-        id: 10,
-        title: '后期制作助理',
-        sub: ['小时制结算', '西安', 'IOS', '移动开发'],
-        salary: '1K',
-        time: '月',
-        status: 3
-    },
-])
+// const projectList = ref([
+//     {
+//         id: 1,
+//         title: '公司税务管理',
+//         sub: ['小时制结算', '西安', 'IOS', '移动开发'],
+//         salary: '1K',
+//         time: '月',
+//         status: 1
+//     },
+//     {
+//         id: 2,
+//         title: 'AI人工智能工程师',
+//         sub: ['小时制结算', '西安', 'IOS', '移动开发'],
+//         salary: '1K',
+//         time: '月',
+//         status: 0
+//     },
+//     {
+//         id: 3,
+//         title: '前端开发工程师',
+//         sub: ['小时制结算', '西安', 'IOS', '移动开发'],
+//         salary: '1K',
+//         time: '月',
+//         status: 2
+//     },
+//     {
+//         id: 4,
+//         title: 'JAVA开发工程师',
+//         sub: ['小时制结算', '西安', 'IOS', '移动开发'],
+//         salary: '1K',
+//         time: '月',
+//         status: 4
+//     },
+//     {
+//         id: 5,
+//         title: '后期制作助理',
+//         sub: ['小时制结算', '西安', 'IOS', '移动开发'],
+//         salary: '1K',
+//         time: '月',
+//         status: 3
+//     },
+//     {
+//         id: 6,
+//         title: '公司税务管理',
+//         sub: ['小时制结算', '西安', 'IOS', '移动开发'],
+//         salary: '1K',
+//         time: '月',
+//         status: 1
+//     },
+//     {
+//         id: 7,
+//         title: 'AI人工智能工程师',
+//         sub: ['小时制结算', '西安', 'IOS', '移动开发'],
+//         salary: '1K',
+//         time: '月',
+//         status: 0
+//     },
+//     {
+//         id: 8,
+//         title: '前端开发工程师',
+//         sub: ['小时制结算', '西安', 'IOS', '移动开发'],
+//         salary: '1K',
+//         time: '月',
+//         status: 2
+//     },
+//     {
+//         id: 9,
+//         title: 'JAVA开发工程师',
+//         sub: ['小时制结算', '西安', 'IOS', '移动开发'],
+//         salary: '1K',
+//         time: '月',
+//         status: 4
+//     },
+//     {
+//         id: 10,
+//         title: '后期制作助理',
+//         sub: ['小时制结算', '西安', 'IOS', '移动开发'],
+//         salary: '1K',
+//         time: '月',
+//         status: 3
+//     },
+// ])
 
 
 

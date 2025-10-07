@@ -23,3 +23,40 @@ export const saveCooperation = (form) => {
     return http.post("/entrepreneurial/projects/save", formData)
 }
 
+/*查看是否加入收藏*/
+export const isCollectionProjects = (projects) =>{
+    const rawData = toRaw(projects);
+    console.log("rawData",rawData, projects)
+    
+        const formDatas = {
+            userId : rawData.userId,
+            pid : rawData.id
+        }
+        console.log("是否收藏11", formDatas)
+        return http.post("/entrepreneurial/projectsCollection/findByPid", formDatas)        
+    
+}
+
+/*加入收藏*/
+export const addCollectionProjects = (projects) =>{
+    const rawData = toRaw(projects);
+    console.log("rawData",rawData, projects)
+    
+        const formDatas = {
+            userId : rawData.userId,
+            pid : rawData.id
+        }
+        return http.post("/entrepreneurial/projectsCollection/addColletion", formDatas) 
+}
+
+/*取消收藏*/
+export const cancleCollectionProjects = (projects) =>{
+    const rawData = toRaw(projects);
+    console.log("rawData",rawData, projects)
+    
+        // const formDatas = {
+        //     userId : rawData.userId,
+        //     pid : rawData.id
+        // }
+        return http.delete(`/entrepreneurial/projectsCollection/cancel/${rawData.userId}/${rawData.id}`) 
+}

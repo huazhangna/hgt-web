@@ -13,7 +13,7 @@
                     </div>
                 </div>
                 <div class="item" style="flex: 1;">
-                    <UploadOnePic />
+                    <UploadOnePic @newImage="newImage" />
                 </div>
 
             </div>
@@ -110,7 +110,11 @@ const getFilePicType = (fileType) => {
     }
     return typeMap[fileType] || '#'
 }
-
+//logo图片
+const newImage = (e) => {
+    form.value.logoFile = e
+    console.log("logo图片", e)
+} 
 // 计算属性
 const imgList = computed(() => {
     return form.value.files.filter(item =>
