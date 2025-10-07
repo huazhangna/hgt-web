@@ -25,7 +25,11 @@
     justify-content: space-between;
     height: 361px;
     padding-bottom: 33px;
-    background: #ffffff;
+    background-color: #ffffff;
+    background-image: url('@/assets/images/bj2@2x.png');
+    background-repeat: no-repeat;
+    background-size: 101% auto;
+    background-position: center top;
     border-radius: 30px;
     box-shadow: 5px 6px 15.3px 0px #eaecf5;
 

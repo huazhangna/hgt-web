@@ -4,7 +4,7 @@
         <div class="nav-enterprise-title" :class="{ 'nav-theme-black': $route.meta.theme === 'black' }">
             <div class="nav-bar">
                 <div class="logo-container">
-                    <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/')" alt="和光通" class="logo">
+                    <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/home')" alt="和光通" class="logo">
                 </div>
                 <div class="nav-links">
                     <RouterLink class="item home" to="/compsystem/home">

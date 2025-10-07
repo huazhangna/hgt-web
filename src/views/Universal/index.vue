@@ -3,7 +3,7 @@
         <div class="nav-bar w">
             <div class="left-nav">
                 <div class="logo-container">
-                    <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/')" alt="和光通" class="logo">
+                    <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/home')" alt="和光通" class="logo">
                 </div>
                 <div class="nav-links">
                     <RouterLink to="/home">首页</RouterLink>
@@ -31,6 +31,8 @@
                         <div class="user-control-bar" v-show="userControl" v-click-outside="() => userControl = false">
                             <div class="control-item" @click="gotoUser">
                                 <div class="control-item-left">
+                                    <img src="@/assets/images/_个人中心icon hover@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/个人中心icon hover@2x.png" class="control-icon golden" />
                                     <span>个人中心</span>
                                 </div>
                                 <div class="control-item-right">
@@ -39,6 +41,8 @@
                             </div>
                             <div class="control-item">
                                 <div class="control-item-left">
+                                    <img src="@/assets/images/账号与安全 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/_账号与安全 icon@2x.png" class="control-icon golden" />
                                     <span>账号与安全</span>
                                 </div>
                                 <div class="control-item-right">
@@ -47,6 +51,8 @@
                             </div>
                             <div class="control-item">
                                 <div class="control-item-left">
+                                    <img src="@/assets/images/隐私保护 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/_隐私保护 icon@2x.png" class="control-icon golden" />
                                     <span>隐私保护</span>
                                 </div>
                                 <div class="control-item-right">
@@ -55,6 +61,8 @@
                             </div>
                             <div class="control-item">
                                 <div class="control-item-left">
+                                    <img src="@/assets/images/消息通知 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/_消息通知 icon@2x.png" class="control-icon golden" />
                                     <span>消息通知</span>
                                 </div>
                                 <div class="control-item-right">
@@ -63,11 +71,15 @@
                             </div>
                             <div class="control-item" @click="gotoEnterprise">
                                 <div class="control-item-left">
+                                    <img src="@/assets/images/切换为招聘者 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/_切换为招聘者 icon@2x.png" class="control-icon golden" />
                                     <span>切换为招聘者</span>
                                 </div>
                             </div>
                             <div class="control-item" @click="logout">
                                 <div class="control-item-left">
+                                    <img src="@/assets/images/退出登录 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/_退出登录 icon@2x.png" class="control-icon golden" />
                                     <span class="exit">退出登录</span>
                                 </div>
                             </div>
@@ -315,6 +327,15 @@ onBeforeRouteUpdate(async (to) => {
 
                         &:hover {
                             .control-item-left {
+                                img.control-icon {
+                                    &.dark {
+                                        display: none;
+                                    }
+
+                                    &.golden {
+                                        display: block;
+                                    }
+                                }
 
                                 span,
                                 span.exit {
@@ -332,7 +353,21 @@ onBeforeRouteUpdate(async (to) => {
                             align-items: center;
                             gap: 4px;
 
+                            img.control-icon {
+                                width: 18px;
+                                height: 18px;
+
+                                &.dark {
+                                    display: block;
+                                }
+
+                                &.golden {
+                                    display: none;
+                                }
+                            }
+
                             span {
+                                font-size: 16px;
                                 color: #000 !important;
 
                                 &.exit {
