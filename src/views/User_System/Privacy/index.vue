@@ -48,6 +48,7 @@ import { RouterLink, RouterView } from 'vue-router';
                 align-items: center;
                 font-size: 20px;
                 padding: 32px;
+                font-weight: 400;
                 padding-left: 28px;
             }
 

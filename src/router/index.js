@@ -25,12 +25,19 @@ import MySystemCollection from '@/views/User_System/Collection/index.vue'
 import MySystemFollow from '@/views/User_System/Follow/index.vue'
 
 // 隐私保护
-import PrivacyHome from '@/views/Privacy/index.vue'
-import PrivacyBlockCompany from '@/views/Privacy/BlockCompany/index.vue'
-import PrivacyViewPermissions from '@/views/Privacy/ViewPermissions/index.vue'
+import PrivacyHome from '@/views/User_System/Privacy/index.vue'
+import PrivacyBlockCompany from '@/views/User_System/Privacy/BlockCompany/index.vue'
+import PrivacyViewPermissions from '@/views/User_System/Privacy/ViewPermissions/index.vue'
 
 // 消息通知
-import NoticeHome from '@/views/Notice/index.vue'
+import NoticeHome from '@/views/User_System/Notice/index.vue'
+import NoticeQuickReplies from '@/views/User_System/Notice/QuickReplies/index.vue'
+import NoticeGreetings from '@/views/User_System/Notice/Greetings/index.vue'
+import NoticeReminders from '@/views/User_System/Notice/Reminder/index.vue'
+
+// 账号安全
+import SafetyHome from '@/views/User_System/Safety/index.vue'
+import SafetySystem from '@/views/User_System/Safety/System/index.vue'
 
 // 企业端路由
 import EnterprisePosition from '@/views/Enterprise_System/Position/index.vue'
@@ -97,12 +104,12 @@ const router = createRouter({
             },
             {
               path: '/home',
-              name: 'home',
               component: HomeIndex,
               meta: { theme: 'white' },
               children: [
                 {
                   path: '',
+                  name: 'home',
                   meta: { theme: 'white', title: '首页' },
                   component: HomeView
                 },
@@ -149,12 +156,12 @@ const router = createRouter({
                 },
                 {
                   path: 'privacy',
-                  name: 'privacy_home',
                   meta: { theme: 'white', title: '隐私保护' },
                   component: PrivacyHome,
                   children: [
                     {
                       path: '',
+                      name: 'privacy_home',
                       redirect: { name: 'block_company' }
                     },
                     {
@@ -173,9 +180,51 @@ const router = createRouter({
                 },
                 {
                   path: 'notice',
-                  name: 'notice_home',
                   meta: { theme: 'white', title: '消息通知' },
-                  component: NoticeHome
+                  component: NoticeHome,
+                  children: [
+                    {
+                      path: '',
+                      name: 'notice_home',
+                      redirect: { name: 'notice_quick-replies' }
+                    },
+                    {
+                      path: 'quick-replies',
+                      name: 'notice_quick-replies',
+                      meta: { theme: 'white' },
+                      component: NoticeQuickReplies
+                    },
+                    {
+                      path: 'greetings',
+                      name: 'notice_greetings',
+                      meta: { theme: 'white' },
+                      component: NoticeGreetings
+                    },
+                    {
+                      path: 'reminders',
+                      name: 'notice_reminders',
+                      meta: { theme: 'white' },
+                      component: NoticeReminders
+                    }
+                  ]
+                },
+                {
+                  path: 'safety',
+                  meta: { theme: 'white' },
+                  component: SafetyHome,
+                  children: [
+                    {
+                      path: '',
+                      name: 'safety_home',
+                      redirect: { name: 'safety_home_system' }
+                    },
+                    {
+                      path: 'system',
+                      name: 'safety_home_system',
+                      meta: { theme: 'white' },
+                      component: SafetySystem
+                    }
+                  ]
                 }
               ]
             },

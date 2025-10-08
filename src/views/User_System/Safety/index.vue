@@ -1,12 +1,10 @@
 <template>
-    <div class="notice-box">
+    <div class="safety-box">
         <div class="w">
             <div class="left">
-                <h3 class="title-nav">消息通知</h3>
+                <h3 class="title-nav">账号与安全</h3>
                 <div class="nav-box">
-                    <RouterLink to="/home/notice" class="item">常用语(6条)</RouterLink>
-                    <RouterLink to="/home/notice" class="item">设置打招呼语</RouterLink>
-                    <RouterLink to="/home/notice" class="item">消息提醒</RouterLink>
+                    <RouterLink to="/home/safety/system" class="item">账号管理</RouterLink>
                 </div>
             </div>
             <div class="right">
@@ -23,9 +21,10 @@ import { RouterLink, RouterView } from 'vue-router';
 </script>
 
 <style lang="scss" scoped>
-.notice-box {
+.safety-box {
     padding: 24px;
-    height: 100vh;
+    padding-bottom: 0;
+    height: 100%;
     overflow: auto;
     background-color: #f1f3f8;
 
@@ -48,6 +47,7 @@ import { RouterLink, RouterView } from 'vue-router';
                 align-items: center;
                 font-size: 20px;
                 padding: 32px;
+                font-weight: 400;
                 padding-left: 28px;
             }
 
