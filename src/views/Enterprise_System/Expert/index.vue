@@ -1,261 +1,172 @@
 <template>
-    <div class="user-card">
-        <div class="title">
-            <div class="navText">我的在线简历</div>
-            <div class="tip">
-                <span class="uselink">预览</span>
-                <span>|</span>
-                <span>导入现有简历</span>
+    <div class="base-expert-box">
+        <div class="search-box">
+            <div class="address-select">
+                <SelectBox :options="cityList" placeholder="选择地址"></SelectBox>
+            </div>
+            <div class="search-bar">
+                <div class="left">
+                    <div class="select-job">
+                        <SelectBox :options="jobList" placeholder="选择职位"></SelectBox>
+                    </div>
+                    <input class="select-ctx" type="text" placeholder="搜索技能、职位...">
+                </div>
+                <div class="btn">搜索</div>
             </div>
         </div>
-        <div class="content">
-            <!-- <UserSubView v-model="userInfo"></UserSubView>
-            <UserAdvView v-model="userAdv"></UserAdvView>
-            <UserWantJobView v-model="userWantJob"></UserWantJobView> -->
-            <div class="column-box">
-                <div class="nav-title">工作经历</div>
-                <div class="item">
-                    <div class="experience-item">
-                        <div class="title">
-                            <div class="job-name">
-                                <span>西安快小手科技有限公司</span>
-                                <span>项目经理</span>
-                            </div>
-                            <div class="time">2022-08至今</div>
-                        </div>
-                        <div class="detail">
-                            1.负责快小手相关业务用户体验设计工作<br />
-                            2.参与项目前期需求分析，对产品需求有清晰准确的理 解和把握，能够完成重要复杂项目的界面设计并推动落地<br />
-                            3.跟进用户诉求完成探索创新，把控落地的可行性<br />
-                            4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识5.主动性强，对新事物有好奇心，善于运用各类设计方法解决用户体验问题
-                        </div>
-                    </div>
-                    <div class="experience-item">
-                        <div class="title">
-                            <div class="job-name">
-                                <span>西安软通动刀科技有限公司</span>
-                                <span>项目助理</span>
-                            </div>
-                            <div class="time">2012-09至2022-07</div>
-                        </div>
-                        <div class="detail">
-                            1.辅助设计app相关业务用户体验设计工作:<br />
-                            2.参与项目前期需求分析，对产品需求有清晰准确的理 解和把握，能够完成重要复杂项目的界面设计并推动落地<br />
-                            3.跟进用户诉求完成探索创新，把控落地的可行性<br />
-                            4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识
-                        </div>
+        <div class="expert-list-box">
+            <div class="left">
+                <div class="list-top-select">
+                    <SelectItem placeholder="选择区" :options="addressList"></SelectItem>
+                    <SelectItem placeholder="学历" :options="addressList"></SelectItem>
+                    <SelectItem placeholder="院校类别" :options="addressList"></SelectItem>
+                    <SelectItem placeholder="经验" :options="addressList"></SelectItem>
+                    <SelectItem placeholder="性别" :options="addressList"></SelectItem>
+                    <SelectItem placeholder="求职状态" :options="addressList"></SelectItem>
+                    <SelectItem placeholder="专业" :options="addressList"></SelectItem>
+                    <div class="item">
+                        更多
+                        <img src="@/assets/images/筛选条件@2x.png" />
                     </div>
                 </div>
             </div>
-            <div class="column-box">
-                <div class="nav-title">项目经历</div>
-                <div class="item">
-                    <div class="experience-item">
-                        <div class="title">
-                            <div class="job-name">
-                                <span>光明游侠·游戏ui设计</span>
-                            </div>
-                            <div class="time">2023-08至2024-06</div>
-                        </div>
-                        <div class="detail">
-                            负责部分UI界面设计，绘制技能BOFF装备功能图标，参与游戏跑测，问题整理等；项目上线后获得千万用户的使用和喜爱，项目估值达1.2亿。
-                        </div>
-                    </div>
-                    <div class="experience-item">
-                        <div class="title">
-                            <div class="job-name">
-                                <span>小小湾之守护·MMO游戏</span>
-                            </div>
-                            <div class="time">2018-05至2019-08</div>
-                        </div>
-                        <div class="detail">
-                            负责移动端二分之一的U界面设计，并为新功能提供创意以及设计方案，参与产品讨论，从用户角度提出建议以及解决方案，与策划程序沟通，共同创建完善游戏界面，绘制游戏主界面，装备，材料等图标；<br />
-                            项目上线后获得日活百万游戏玩家的使用和喜爱，净利润达1200多万。
-                        </div>
-                    </div>
-                </div>
+            <div class="right">
+                清空
             </div>
-            <div class="column-box">
-                <div class="nav-title">教育经历</div>
-                <div class="item">
-                    123
-                </div>
-            </div>
-            <div class="column-box">
-                <div class="nav-title">资格证书</div>
-                <div class="item">
-                    123
-                </div>
-            </div>
-            <div class="column-box">
-                <div class="nav-title">我的作品</div>
-                <div class="item">
-                    123
-                </div>
-            </div>
+        </div>
+        <div class="expert-list-content">
+            <ExpertItem v-for="item in 8"></ExpertItem>
         </div>
     </div>
+    <DetailDrawer v-model="openDrawer"></DetailDrawer>
 </template>
 
 <script setup>
 import { ref } from 'vue';
+import SelectBox from './components/SelectBox.vue';
+import SelectItem from './components/SelectItem.vue';
+import ExpertItem from './components/ExpertItem.vue';
+import DetailDrawer from './components/DetailDrawer.vue';
 
+const openDrawer = ref(true)
 
-const userInfo = ref({
-    name: '赵飞详',
-    jobStatus: '离职-随时到岗',
-    gender: '男',
-    identity: '职场人',
-    startJobTime: '2015-01-28',
-    phone: '138******78',
-    vx: '316****57',
-    email: '72*****88@163.com',
-    education: '本科'
-})
-
-const userAdv = ref({
-    content: '拥有10年的企业管理经验，具有良好的接受能力和学习能力，以及较强的解决问题的能力。有团结精神，能吃苦，有上进心。'
-})
-
-const userWantJob = ref([
-    {
-        id: 1,
-        type: '全职',
-        job: '其他职业',
-        salary: '10K-15k'
-    }
+const cityList = ref([
+    { label: '全国', value: '' },
+    { label: '西安', value: '西安' }
+])
+const jobList = ref([
+    { label: '不限职位', value: '' },
+    { label: '客服经理', value: '客服经理' }
+])
+const addressList = ref([
+    { label: '不限', value: '' },
+    { label: '雁塔区', value: '雁塔区' }
 ])
 </script>
 
 <style lang="scss" scoped>
-.user-card {
-    background: #ffffff;
-    border-radius: 20px;
+.base-expert-box {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 
-    &>.title {
+    .search-box {
+        flex-shrink: 0;
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        padding: 0 32px;
-        font-size: 16px;
-        background-color: #f4f1ed;
-        height: 60px;
+        background-color: #fff;
+        height: 104px;
+        gap: 16px;
+        padding: 0 40px;
 
-        .navText {
-            color: #666666;
-        }
-
-        .tip {
+        .search-bar {
             display: flex;
-            gap: 16px;
+            width: 674px;
+            height: 56px;
+            background: #f2f2f2;
+            border-radius: 8px;
+
+            .left {
+                flex: 1;
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+
+                .select-job {
+                    display: flex;
+                    justify-content: center;
+                    width: 146px;
+                }
+
+                .select-ctx {
+                    flex: 1;
+                    font-size: 18px;
+                    margin-right: 10px;
+                    padding-left: 24px;
+                    box-sizing: border-box;
+                    outline: none;
+                    border: none;
+                    background: inherit;
+                    border-left: 1px solid #9b9b9b;
+                }
+            }
+
+            .btn {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 218px;
+                font-size: 20px;
+                border-radius: 0 8px 8px 0;
+                background-image: var(--background-golden);
+            }
         }
     }
 
-
-    .content {
-        padding: 0 16px;
-        padding-top: 100px;
-        padding-bottom: 32px;
+    .expert-list-box {
         display: flex;
-        flex-direction: column;
-        gap: 32px;
+        justify-content: space-between;
+        padding: 24px 40px;
 
-        .user-sub {
-            .username {
-                font-size: 30px;
-                padding: 0 16px;
-            }
+        .left {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
 
-            .infoTag-box {
+
+            .list-top-select {
                 display: flex;
-                align-items: center;
                 gap: 24px;
-                font-size: 16px;
-                padding: 0 16px;
 
                 .item {
                     display: flex;
-                    justify-content: center;
                     align-items: center;
+                    gap: 4px;
+                    padding: 8px;
+                    background: #ffffff;
+                    border-radius: 8px;
 
                     img {
-                        width: 16px;
+                        width: 22px;
+                        height: 22px;
                     }
                 }
             }
         }
 
-        .column-box {
-            .nav-title {
-                display: flex;
-                align-items: center;
-                font-weight: 800;
-                margin-bottom: 24px;
-                gap: 4px;
-                font-size: 22px;
-
-                &::before {
-                    content: '';
-                    display: block;
-                    width: 4px;
-                    height: 20px;
-                    background-image: var(--background-golden);
-                }
-            }
-
-            span {
-                font-size: 16px;
-            }
-
-            .item {
-                display: flex;
-                flex-direction: column;
-                gap: 32px;
-
-                .experience-item {
-                    display: flex;
-                    flex-direction: column;
-
-                    .title {
-                        position: relative;
-                        display: flex;
-                        padding-left: 10px;
-                        justify-content: space-between;
-                        align-items: center;
-
-                        &::before {
-                            content: '';
-                            position: absolute;
-                            top: 50%;
-                            left: 0;
-                            width: 6px;
-                            height: 6px;
-                            border-radius: 50%;
-                            transform: translateY(-50%);
-                            background-image: var(--background-golden);
-                        }
-
-                        .job-name {
-                            display: flex;
-                            gap: 40px;
-                            font-weight: 800;
-                            font-size: 18px;
-                        }
-
-                        .time {
-                            font-size: 16px;
-                            color: #666666;
-                        }
-                    }
-
-                    .detail {
-                        font-size: 16px;
-                        color: #000000;
-                        line-height: 32px;
-                    }
-                }
-            }
+        .right {
+            font-size: 18px;
         }
+    }
+
+    .expert-list-content {
+        flex: 1;
+        flex-shrink: 0;
+        overflow: auto;
+        padding: 0 40px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
     }
 }
 </style>
