@@ -1,6 +1,19 @@
 import http from "@/utils/http"
 import { toRaw } from 'vue';
 
+/** 附件上传 */
+export const uploadFile = (file) =>{
+    const formData = new FormData();
+    formData.append('file', file); 
+    formData.append('resumeId', 24); 
+    return http.post('/user/resume/attachment/upload', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      })
+}
+ 
+
 /** 保存创业空间 */
 export const saveSpace = (form) => {
     console.log("保存", form)

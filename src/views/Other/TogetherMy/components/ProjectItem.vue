@@ -1,53 +1,154 @@
 <template>
-    <div class="item">
-        <div class="info">
-            <h3 v-if="projectItem.title==null">{{ projectItem.name }}</h3>
-            <h3 vv-else>{{ projectItem.title }}</h3>
-            <div class="sub-box">
-                <div class="sub" v-for="item in projectItem.sub">
-                    {{ item }}
+    <div>
+        <div class="item" v-if="projectItem.projectsDO==undefined && projectItem.projectOverviewDO==undefined">
+            <div class="info">
+                <h3 v-if="projectItem.title==null">{{ projectItem.name }}</h3>
+                <h3 v-else>{{ projectItem.title }}</h3>
+                <div class="sub-box">
+                    <div class="sub" v-for="item in projectItem.sub">
+                        {{ item }}
+                    </div>
                 </div>
             </div>
+            <template v-if="projectItem.isOpen !== undefined">
+                <div v-if="projectItem.isOpen == 1" class="status wait">
+                    待开放
+                </div>
+                <div v-if="projectItem.isOpen == 0" class="status open">
+                    开放中
+                </div>
+                <div v-if="projectItem.isOpen == 2" class="status failure">
+                    审核失败
+                </div>
+                <div v-if="projectItem.isOpen == 3" class="status close">
+                    已关闭
+                </div>
+                <div v-if="projectItem.isOpen == 4" class="status lost">
+                    已失效
+                </div>
+            </template>
+            <div class="operation-box">
+                <span class="uselink" @click="delItem()" v-show="[4].includes(projectItem.isOpen)">删除</span>
+                <span class="uselink" @click="openEdit" v-show="[0, 1, 3].includes(projectItem.isOpen)">编辑</span>
+                <span class="uselink" v-show="[2, 4].includes(projectItem.isOpen)">重发</span>
+                <span class="uselink" @click="delItem" v-show="[2].includes(projectItem.isOpen)">删除</span>
+                <span class="uselink" v-show="[1].includes(projectItem.isOpen)">打开</span>
+                <span class="uselink" v-show="[0].includes(projectItem.isOpen)">关闭</span>
+                <span class="uselink" @click="openDetail">预览</span>
+                <span class="uselink">
+                    <el-dropdown trigger="click" placement="bottom">
+                        <span class="el-dropdown-link uselink">
+                            ···
+                        </span>
+                        <template #dropdown>
+                            <el-dropdown-menu>
+                                <el-dropdown-item @click="delItem">删除</el-dropdown-item>
+                            </el-dropdown-menu>
+                        </template>
+                    </el-dropdown>
+                </span>
+            </div>
         </div>
-        <template v-if="projectItem.isOpen !== undefined">
-            <div v-if="projectItem.isOpen == 1" class="status wait">
-                待开放
+        <div class="item" v-if="projectItem.projectsDO!=undefined && projectItem.projectOverviewDO==undefined">
+            <div class="info">
+                <h3 v-if="projectItem.title==null">{{ projectItem.projectsDO.title }}</h3>
+                
+                <div class="sub-box">
+                    <div class="sub" v-for="item in projectItem.sub">
+                        {{ item }}
+                    </div>
+                </div>
             </div>
-            <div v-if="projectItem.isOpen == 0" class="status open">
-                开放中
+            <template v-if="projectItem.projectsDO.isOpen !== undefined">
+                <div v-if="projectItem.projectsDO.isOpen == 1" class="status wait">
+                    待开放
+                </div>
+                <div v-if="projectItem.projectsDO.isOpen == 0" class="status open">
+                    开放中
+                </div>
+                <div v-if="projectItem.projectsDO.isOpen == 2" class="status failure">
+                    审核失败
+                </div>
+                <div v-if="projectItem.projectsDO.isOpen == 3" class="status close">
+                    已关闭
+                </div>
+                <div v-if="projectItem.projectsDO.isOpen == 4" class="status lost">
+                    已失效
+                </div>
+            </template>
+            <div class="operation-box">
+                <span class="uselink" @click="delItem()" v-show="[4].includes(projectItem.projectsDO.isOpen)">删除</span>
+                <span class="uselink" @click="openEdit" v-show="[0, 1, 3].includes(projectItem.projectsDO.isOpen)">编辑</span>
+                <span class="uselink" v-show="[2, 4].includes(projectItem.projectsDO.isOpen)">重发</span>
+                <span class="uselink" @click="delItem" v-show="[2].includes(projectItem.projectsDO.isOpen)">删除</span>
+                <span class="uselink" v-show="[1].includes(projectItem.projectsDO.isOpen)">打开</span>
+                <span class="uselink" v-show="[0].includes(projectItem.projectsDO.isOpen)">关闭</span>
+                <span class="uselink" @click="openDetail">预览</span>
+                <span class="uselink">
+                    <el-dropdown trigger="click" placement="bottom">
+                        <span class="el-dropdown-link uselink">
+                            ···
+                        </span>
+                        <template #dropdown>
+                            <el-dropdown-menu>
+                                <el-dropdown-item @click="delItem">删除</el-dropdown-item>
+                            </el-dropdown-menu>
+                        </template>
+                    </el-dropdown>
+                </span>
             </div>
-            <div v-if="projectItem.isOpen == 2" class="status failure">
-                审核失败
+        </div> 
+        <div class="item" v-if="projectItem.projectsDO==undefined && projectItem.projectOverviewDO!=undefined">
+            <div class="info">
+                <h3 v-if="projectItem.title==null">{{ projectItem.projectOverviewDO.name }}</h3>
+                
+                <div class="sub-box">
+                    <div class="sub" v-for="item in projectItem.sub">
+                        {{ item }}
+                    </div>
+                </div>
             </div>
-            <div v-if="projectItem.isOpen == 3" class="status close">
-                已关闭
+            <template v-if="projectItem.projectOverviewDO.isOpen !== undefined">
+                <div v-if="projectItem.projectOverviewDO.isOpen == 1" class="status wait">
+                    待开放
+                </div>
+                <div v-if="projectItem.projectOverviewDO.isOpen == 0" class="status open">
+                    开放中
+                </div>
+                <div v-if="projectItem.projectOverviewDO.isOpen == 2" class="status failure">
+                    审核失败
+                </div>
+                <div v-if="projectItem.projectOverviewDO.isOpen == 3" class="status close">
+                    已关闭
+                </div>
+                <div v-if="projectItem.projectOverviewDO.isOpen == 4" class="status lost">
+                    已失效
+                </div>
+            </template>
+            <div class="operation-box">
+                <span class="uselink" @click="delItem()" v-show="[4].includes(projectItem.projectOverviewDO.isOpen)">删除</span>
+                <span class="uselink" @click="openEdit" v-show="[0, 1, 3].includes(projectItem.projectOverviewDO.isOpen)">编辑</span>
+                <span class="uselink" v-show="[2, 4].includes(projectItem.projectOverviewDO.isOpen)">重发</span>
+                <span class="uselink" @click="delItem" v-show="[2].includes(projectItem.projectOverviewDO.isOpen)">删除</span>
+                <span class="uselink" v-show="[1].includes(projectItem.projectOverviewDO.isOpen)">打开</span>
+                <span class="uselink" v-show="[0].includes(projectItem.projectOverviewDO.isOpen)">关闭</span>
+                <span class="uselink" @click="openDetail">预览</span>
+                <span class="uselink">
+                    <el-dropdown trigger="click" placement="bottom">
+                        <span class="el-dropdown-link uselink">
+                            ···
+                        </span>
+                        <template #dropdown>
+                            <el-dropdown-menu>
+                                <el-dropdown-item @click="delItem">删除</el-dropdown-item>
+                            </el-dropdown-menu>
+                        </template>
+                    </el-dropdown>
+                </span>
             </div>
-            <div v-if="projectItem.isOpen == 4" class="status lost">
-                已失效
-            </div>
-        </template>
-        <div class="operation-box">
-            <span class="uselink" @click="delItem()" v-show="[4].includes(projectItem.isOpen)">删除</span>
-            <span class="uselink" @click="openEdit" v-show="[0, 1, 3].includes(projectItem.isOpen)">编辑</span>
-            <span class="uselink" v-show="[2, 4].includes(projectItem.isOpen)">重发</span>
-            <span class="uselink" @click="delItem" v-show="[2].includes(projectItem.isOpen)">删除</span>
-            <span class="uselink" v-show="[1].includes(projectItem.isOpen)">打开</span>
-            <span class="uselink" v-show="[0].includes(projectItem.isOpen)">关闭</span>
-            <span class="uselink" @click="openDetail">预览</span>
-            <span class="uselink">
-                <el-dropdown trigger="click" placement="bottom">
-                    <span class="el-dropdown-link uselink">
-                        ···
-                    </span>
-                    <template #dropdown>
-                        <el-dropdown-menu>
-                            <el-dropdown-item @click="delItem">删除</el-dropdown-item>
-                        </el-dropdown-menu>
-                    </template>
-                </el-dropdown>
-            </span>
-        </div>
+        </div>        
     </div>
+
 </template>
 
 <script setup>

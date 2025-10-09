@@ -83,6 +83,7 @@ const selectOne = (value) => {
         console.log("创业空间")
     }else if(selectType.value == "我的收藏"){
         getMyCollections(userId).then((res)=>{
+            projectList.value = res.data 
             console.log("我的收藏", res)
         }).catch((err)=>{
             

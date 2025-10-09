@@ -50,7 +50,8 @@ export const UploadFiles = (files) => {
     for (let i = 0; i < files.length; i++) {
         formData.append('files', files[i].rawFile);
     }
-    return http.post('/user/avatar/uploadFiles', formData, {
+    //return http.post('/user/avatar/uploadFiles', formData, {
+        return http.post('/file/upload/multiple', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
