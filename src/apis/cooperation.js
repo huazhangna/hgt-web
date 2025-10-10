@@ -60,3 +60,11 @@ export const cancleCollectionProjects = (projects) =>{
         // }
         return http.delete(`/entrepreneurial/projectsCollection/cancel/${rawData.userId}/${rawData.id}`) 
 }
+
+/** 开启关闭 */
+export const open = (projectItem) =>{
+    console.log("开启", projectItem)
+    const rawData = toRaw(projectItem);
+    console.log("rawData",rawData, projectItem)
+   return http.put(`/entrepreneurial/projects/${rawData.id}`, projectItem)
+} 

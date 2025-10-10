@@ -17,7 +17,7 @@
                             收藏
                         </span>
                     </div>
-                    <div class="communication">立即沟通</div>
+                    <div @click="chat" class="communication">立即沟通</div>
                 </div>
             </div>
             <div class="bottom">
@@ -101,7 +101,10 @@ import { useRouter } from 'vue-router';
 const props = defineProps({
     positionItem: { default: {}, type: Object }
 })
-
+const emit = defineEmits(['chat']);
+const chat = () => {
+    emit("chat", props.positionItem)
+}
 // 新窗口打开详情页
 const router = useRouter()
 const gotoDetail = () => {

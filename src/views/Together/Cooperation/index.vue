@@ -2,7 +2,7 @@
     <div class="base-box">
         <div class="select-nav">
             <div :class="{ item: true, select: currentIndex == -1 }" @click="btn(-1)"><span>推荐</span></div>
-            <div v-for="(item, index) in typeList" :key="index" :class="{ item: true, select: currentIndex == index }" @click="bttn(item, index)"><span>{{item.name}}</span></div>
+            <div v-for="(item, index) in typeList" :key="index" :class="{ item: true, select: currentIndex == item.id }" @click="bttn(item, index)"><span>{{item.name}}</span></div>
             <!-- <div :class="{ item: true, select: false }"><span>直播合作</span></div>
             <div :class="{ item: true, select: false }"><span>金融合作</span></div>
             <div :class="{ item: true, select: false }"><span>创业合作</span></div>
@@ -33,8 +33,9 @@
 <script setup>
 import ProjectDetail from './components/ProjectDetail.vue';
 import ProjectItem from './components/ProjectItem.vue';
-import { ref, onMounted } from 'vue';
-import { getTypies, getProjectsLists } from '@/apis/together';
+import { ref, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router'; 
+import { getTypies, getProjectsLists, getProjectsListsByTitle } from '@/apis/together';
 const typeList = ref([])
 const currentIndex = ref()
 currentIndex.value=-1
@@ -43,6 +44,7 @@ const projects1 = ref({})
 const isLoading = ref(false)
 const isLoading1 = ref(false)
 const emit = defineEmits(['sumit'])
+const route = useRoute();
 onMounted(()=>{
     // projects()
     getTypiess()
@@ -57,6 +59,23 @@ onMounted(()=>{
         
     })
  }
+ const keyword = route.query.keyword; 
+ // 监听参数变化（路由不变，参数变化时触发）
+watch(
+  () => route.query,
+  (newQuery) => {
+    console.log('查询参数变化：', newQuery);
+    // 例如：重新加载数据
+    getProjectsListsByTitle(newQuery.keyword).then((res)=>{
+        console.log("查查", res)
+        projectsList.value = res.data
+    }).catch((err)=>{
+        
+    })
+
+  },
+  { deep: true } // 深度监听对象变化
+);
 
  const getProjectsList = async() => {
     isLoading.value = true
@@ -69,7 +88,7 @@ onMounted(()=>{
 
 
  const bttn = async(item, index) =>{
-    currentIndex.value = index
+    currentIndex.value = item.id
     console.log(item)
     const rees = await getProjectsLists(item.name)
     projectsList.value = rees.data

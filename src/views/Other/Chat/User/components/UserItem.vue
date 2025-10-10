@@ -21,6 +21,7 @@
 </template>
 
 <script setup>
+import { ref, onMounted} from 'vue';
 // UserItem组件只负责显示数据，不需要API调用
 const props = defineProps({
     select: { type: Boolean, default: false },

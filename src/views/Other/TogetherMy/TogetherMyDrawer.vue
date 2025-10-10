@@ -13,7 +13,7 @@
                 </div>
                 <div class="scroll-container" v-infinite-scroll="getList" :infinite-scroll-distance="100">
                     <ul class="project-box">
-                        <ProjectItem class="project-item" v-for="item in projectList" :key="item.id"
+                        <ProjectItem @openn="openn" @close="close" class="project-item" v-for="item in projectList" :key="item.id"
                             :projectItem="item" />
                     </ul>
                     <!-- 加载状态提示 -->
@@ -29,6 +29,8 @@
 import { reactive, ref, computed, onMounted, watch } from 'vue';
 import { ElMessage } from 'element-plus';
 import ProjectItem from './components/ProjectItem.vue';
+import { open } from '@/apis/cooperation';
+import { openSpace } from '@/apis/space';
 import { allProjects, getMyCollections } from '@/apis/myPosts';
 import { getProjectsListsByUserId, getProjectOverviewListsByUserId } from '@/apis/together';
 import { useUserStore } from '@/stores/user';
@@ -57,6 +59,13 @@ onMounted(()=>{
 const getAllProjects = (userId) =>{
     allProjects(userId).then((res)=>{
         projectList.value = res.data
+        for(let i = 0; i < projectList.value.length; i++){
+            if(projectList.value[i].capacityTags != undefined && projectList.value[i].teamRecruitmentDO==undefined){
+                projectList.value[i]["capacityArr"] = projectList.value[i].capacityTags.split(',')
+            }else if(projectList.value[i].capacityTags == undefined && projectList.value[i].teamRecruitmentDO.lookingTeamsTags!=undefined){
+                projectList.value[i].teamRecruitmentDO["lookingTeamsArr"] = projectList.value[i].teamRecruitmentDO.lookingTeamsTags.split(',')
+            }
+        }
         console.log("全部", projectList, res)
     }).catch((err)=>{
         
@@ -70,6 +79,14 @@ const selectOne = (value) => {
     }else if(selectType.value == "项目合作"){
         getProjectsListsByUserId(userId).then((res)=>{
             projectList.value = res.data 
+            for(let i = 0; i < projectList.value.length; i++){
+            if(projectList.value[i].capacityTags != undefined && projectList.value[i].teamRecruitmentDO==undefined){
+                projectList.value[i]["capacityArr"] = projectList.value[i].capacityTags.split(',')
+            }else if(projectList.value[i].capacityTags == undefined && projectList.value[i].teamRecruitmentDO.lookingTeamsTags!=undefined){
+                projectList.value[i].teamRecruitmentDO["lookingTeamsArr"] = projectList.value[i].teamRecruitmentDO.lookingTeamsTags.split(',')
+            }
+        }
+           
         }).catch((err)=>{
             
         })
@@ -77,14 +94,32 @@ const selectOne = (value) => {
     }else if(selectType.value == "创业空间"){
         getProjectOverviewListsByUserId(userId).then((res)=>{
             projectList.value = res.data 
+            for(let i = 0; i < projectList.value.length; i++){
+            if(projectList.value[i].capacityTags != undefined && projectList.value[i].teamRecruitmentDO==undefined){
+                projectList.value[i]["capacityArr"] = projectList.value[i].capacityTags.split(',')
+            }else if(projectList.value[i].capacityTags == undefined && projectList.value[i].teamRecruitmentDO.lookingTeamsTags!=undefined){
+                projectList.value[i].teamRecruitmentDO["lookingTeamsArr"] = projectList.value[i].teamRecruitmentDO.lookingTeamsTags.split(',')
+            }
+        }
+
         }).catch((err)=>{
             
         })
         console.log("创业空间")
     }else if(selectType.value == "我的收藏"){
         getMyCollections(userId).then((res)=>{
+           
             projectList.value = res.data 
-            console.log("我的收藏", res)
+            
+            for(let i = 0; i < projectList.value.length; i++){
+            if(projectList.value[i].projectsDO != undefined && projectList.value[i].teamRecruitmentDO==undefined){
+                console.log(projectList.value[i].projectsDO)
+                projectList.value[i].projectsDO["capacityArr"] = projectList.value[i].projectsDO.capacityTags.split(',')
+            }else if(projectList.value[i].capacityTags == undefined && projectList.value[i].teamRecruitmentDO.lookingTeamsTags!=undefined){
+                projectList.value[i].teamRecruitmentDO["lookingTeamsArr"] = projectList.value[i].teamRecruitmentDO.lookingTeamsTags.split(',')
+            }
+        }
+            console.log("我的收藏", projectList)
         }).catch((err)=>{
             
         })
@@ -200,6 +235,81 @@ watch(openDrawer, (newVal) => {
         // getList()
     }
 })
+const openn = (projectItem) => {
+    console.log("pitm", projectItem)
+    if(projectItem.title != undefined && projectItem.name == undefined && projectItem.pid == undefined){
+        projectItem.isOpen = 0
+        open(projectItem).then((res)=>{
+        console.log(res) 
+        }).catch((err)=>{
+            
+        })
+    }
+    if(projectItem.title == undefined && projectItem.name == undefined && projectItem.pid > 0){
+        projectItem.projectsDO.id = projectItem.pid
+        projectItem.projectsDO.isOpen = 0
+        open(projectItem.projectsDO).then((res)=>{
+        console.log(res) 
+        }).catch((err)=>{
+            
+        })
+    }
+    if(projectItem.title == undefined && projectItem.name == undefined && projectItem.sid > 0){
+        projectItem.projectOverviewDO.id = projectItem.sid
+        projectItem.projectOverviewDO.isOpen = 0
+        openSpace(projectItem.projectOverviewDO).then((res)=>{
+        console.log(res) 
+        }).catch((err)=>{
+            
+        })
+    }
+    if(projectItem.title == undefined && projectItem.name != undefined){
+        projectItem.isOpen = 0
+        openSpace(projectItem).then((res)=>{
+            console.log(res) 
+        }).catch((err)=>{
+            
+        })        
+    }
+}
+const close = (projectItem) => {
+    console.log("projectItem", projectItem)
+    if(projectItem.title != undefined && projectItem.name == undefined){
+        projectItem.isOpen = 1
+        open(projectItem).then((res)=>{
+            console.log(res) 
+        }).catch((err)=>{
+            
+        })        
+    }
+    if(projectItem.title == undefined && projectItem.name == undefined && projectItem.pid > 0){
+        projectItem.projectsDO.id = projectItem.pid
+        projectItem.projectsDO.isOpen = 1
+        open(projectItem.projectsDO).then((res)=>{
+        console.log(res) 
+        }).catch((err)=>{
+            
+        })
+    }
+    if(projectItem.title == undefined && projectItem.name == undefined && projectItem.sid > 0){
+        projectItem.projectOverviewDO.id = projectItem.sid
+        projectItem.projectOverviewDO.isOpen = 1
+        openSpace(projectItem.projectOverviewDO).then((res)=>{
+        console.log(res) 
+        }).catch((err)=>{
+            
+        })
+    }
+    if(projectItem.title == undefined && projectItem.name != undefined){
+        projectItem.isOpen = 1
+        openSpace(projectItem).then((res)=>{
+            console.log(res) 
+        }).catch((err)=>{
+            
+        })        
+    }
+
+}
 </script>
 
 <style lang="scss" scoped>
