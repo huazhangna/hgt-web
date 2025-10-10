@@ -80,3 +80,11 @@ export const cancleCollectionSpace = (projects) =>{
         // }
         return http.delete(`/entrepreneurial/SpaceCollection/cancel/${rawData.userId}/${rawData.id}`) 
 }
+
+/** 开启关闭 */
+export const openSpace = (projectItem) =>{
+    console.log("开启", projectItem)
+    const rawData = toRaw(projectItem);
+    console.log("rawData",rawData, projectItem)
+   return http.put(`/entrepreneurial/overview/${rawData.id}`, projectItem)
+} 
