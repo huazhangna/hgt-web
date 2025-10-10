@@ -47,17 +47,31 @@
     </div>
     <TogetherProjectDrawer v-model="createProjectModel"></TogetherProjectDrawer>
     <TogetherMyDrawer v-model="myProjectModel"></TogetherMyDrawer>
+    <EditDrawer v-model="editModel" :id="currentId" :type="currentType"></EditDrawer>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, provide } from 'vue';
 import TogetherProjectDrawer from '../Other/TogetherProject/TogetherProjectDrawer.vue';
 import TogetherMyDrawer from '../Other/TogetherMy/TogetherMyDrawer.vue';
+import EditDrawer from './components/EditDrawer.vue';
 const createProjectModel = ref(false)
 const myProjectModel = ref(false)
 
-onMounted(()=>{
-   // getTypiess()
+// 点击编辑后,弹出窗口
+const editModel = ref(false)
+const currentId = ref(0)
+const currentType = ref('cooperation') // 类型决定:cooperation/space
+
+const openEditFn = (id) => {
+    currentId.value = id
+    editModel.value = true
+}
+
+provide('edit-model', { openEditFn, currentId, currentType })
+
+onMounted(() => {
+    // getTypiess()
 })
 // const getTypiess(){
 

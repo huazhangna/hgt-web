@@ -13,8 +13,8 @@
                 </div>
                 <div class="scroll-container" v-infinite-scroll="getList" :infinite-scroll-distance="100">
                     <ul class="project-box">
-                        <ProjectItem class="project-item" v-for="item in projectList" :key="item.id"
-                            :projectItem="item" />
+                        <ProjectItem class="project-item" v-for="item in projectList" :key="item.id" :projectItem="item"
+                            @open-edit="openEditFn($event)" />
                     </ul>
                     <!-- 加载状态提示 -->
                     <div v-if="loading" class="loading-text">加载中...</div>
@@ -26,10 +26,11 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed, onMounted, watch } from 'vue';
+import { reactive, ref, computed, onMounted, watch,inject } from 'vue';
 import { ElMessage } from 'element-plus';
 import ProjectItem from './components/ProjectItem.vue';
 
+const { openEditFn, currentId } = inject('edit-model')
 const openDrawer = defineModel()
 const loading = ref(false)
 const noMore = ref(false)

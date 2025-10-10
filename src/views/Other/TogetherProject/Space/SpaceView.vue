@@ -18,7 +18,8 @@
             <TeamRecruitmentView v-show="step == 2" v-model="form" v-model:step="step"></TeamRecruitmentView>
             <AdvantageView v-show="step == 3" v-model="form" v-model:step="step"></AdvantageView>
             <UploadMoreView v-show="step == 4" v-model="form" v-model:step="step"></UploadMoreView>
-            <PublishBrowseView @formDatas="formDatas" v-show="step == 5" v-model="form" v-model:step="step"></PublishBrowseView>
+            <PublishBrowseView @formDatas="formDatas" v-show="step == 5" v-model="form" v-model:step="step">
+            </PublishBrowseView>
         </div>
     </div>
 </template>
@@ -66,7 +67,7 @@ const form = reactive({
     financing_needs: '',
     files: [],
     privacy: '',
-    attachment:[]
+    attachment: []
 })
 
 // 清除数据
@@ -85,7 +86,7 @@ const clearData = () => {
         financing_needs: '',
         files: [],
         privacy: '',
-        attachmentList:[]
+        attachmentList: []
     })
 }
 
@@ -102,28 +103,28 @@ const closeFn = () => {
             }
         })
 }
-const formDatas = ()=>{
+const formDatas = () => {
     //Object.assign(form, e);
     // form = e
-    
-    UploadFiles(form.files).then((res)=>{
-        console.log("提交上传",res)
-        for(let i=0; i<res.data.data.length; i++){
-            form.attachment.push({attachment:res.data.data[i].url})
-        }  
-        console.log("formm", form)      
-        saveSpace(form).then((ress)=>{
+
+    UploadFiles(form.files).then((res) => {
+        console.log("提交上传", res)
+        for (let i = 0; i < res.data.data.length; i++) {
+            form.attachment.push({ attachment: res.data.data[i].url })
+        }
+        console.log("formm", form)
+        saveSpace(form).then((ress) => {
             ElMessage({
                 message: ress.message,
                 type: 'success',
-            }) 
+            })
             console.log("保存创业空间", ress)
-        }).catch((err)=>{
-            
+        }).catch((err) => {
+
         })
-    }).catch((err)=>{
-        
-    }) 
+    }).catch((err) => {
+
+    })
 }
 </script>
 

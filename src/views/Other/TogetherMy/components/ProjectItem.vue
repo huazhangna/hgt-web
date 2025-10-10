@@ -56,13 +56,13 @@ const props = defineProps({
 const emit = defineEmits(['open-edit', 'open-detail', 'start-del'])
 
 const openEdit = () => {
-    emit('open-edit', projectItem.id)
+    emit('open-edit', props.projectItem?.id)
 }
 const openDetail = () => {
-    emit('open-detail', projectItem.id)
+    emit('open-detail', props.projectItem?.id)
 }
 const delItem = () => {
-    emit('start-del', projectItem.id)
+    emit('start-del', props.projectItem?.id)
 }
 </script>
 
