@@ -13,7 +13,7 @@
                     </div>
                 </div>
                 <div class="item" style="flex: 1;">
-                    <UploadOnePic />
+                    <UploadOnePic @newImage="newImage" />
                 </div>
 
             </div>
@@ -85,7 +85,7 @@ import { ElMessage } from 'element-plus'
 import WordPic from '@/assets/images/word  icon@2x.png'
 import PPTPic from '@/assets/images/ppt  icon@2x.png'
 import UploadOnePic from './UploadOnePic.vue'
-
+import { uploadFile } from '@/apis/space'
 const form = defineModel()
 const fileInput = ref(null)
 const uploadError = ref('')
@@ -110,7 +110,11 @@ const getFilePicType = (fileType) => {
     }
     return typeMap[fileType] || '#'
 }
-
+//logo图片
+const newImage = (e) => {
+    form.value.logoFile = e
+    console.log("logo图片", e)
+} 
 // 计算属性
 const imgList = computed(() => {
     return form.value.files.filter(item =>
@@ -146,7 +150,13 @@ const handleFileSelect = async (event) => {
 
         try {
             const fileData = await processFile(file)
-            form.value.files.push(fileData)
+            console.log("单文件", fileData)
+            // uploadFile(fileData.rawFile).then((res)=>{
+            //     console.log("上传成功", res)
+            // }).catch((err)=>{
+                
+            // })
+             form.value.files.push(fileData)
             ElMessage.success(`文件 ${file.name} 上传成功`)
             console.log("上传", form.value.files)
         } catch (error) {

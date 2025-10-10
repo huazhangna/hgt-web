@@ -2,8 +2,8 @@
     <div :class="{ 'introduce-list-mask': showMask }">
         <div class="introduce-list" ref="infoListContainer">
             <div class="item" v-for="(item, index) in projectList" :key="index">
-                <div class="pic" :style="{ backgroundImage: `url(${item.image})` }"></div>
-                <div class="title">{{ item.title }}</div>
+                <div class="pic" :style="{ backgroundImage: `url(${item.attachment})` }"></div>
+                <div class="title">{{ item.fileName }}</div>
             </div>
         </div>
     </div>

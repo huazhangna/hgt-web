@@ -9,10 +9,16 @@
                     <div class="more goldenBorder">
                         <img src="@/assets/images/更多 icon@2x.png">
                     </div>
-                    <div class="collect goldenBorder">
+                    <div  v-if="flag==false" @click="adds(projects1)"  class="collect goldenBorder">
                         <img src="@/assets/images/未收藏 icon@2x.png">
                         <span>
                             收藏
+                        </span>
+                    </div>
+                    <div v-if="flag==true" @click="cancles(projects1)" class="collect goldenBorder">
+                        <img src="@/assets/images/已收藏 icon@2x.png">
+                        <span>
+                            取消收藏
                         </span>
                     </div>
                     <div class="fast-sub"><span>一键投递</span></div>
@@ -40,46 +46,49 @@
         </div>
         <div class="detail">
             <div class="projectCtx">
-                <ProjectListView :projectList="projectList"></ProjectListView>
+                <ProjectListView :projectList="processedProject1.attachmentDOList"></ProjectListView>
             </div>
 
             <div class="nav-title">
                 <h3>项目详情</h3>
             </div>
             <div class="introduction">
-                {{ requirement || '无描述' }}
+                {{ projects1.detail || '无描述' }}
             </div>
             <div class="findTalent-box">
                 <div class="nav-title">
                     <h3>寻找人才</h3>
                 </div>
                 <div class="tags">
-                    <div class="tag">餐饮合伙人</div>
-                    <div class="tag">市场合伙人</div>
-                    <div class="tag">运营负责人</div>
+                    <div class="tag" v-for="(item, index) in processedProject1.teamRecruitmentDO.lookingTeamsArr" :key="index">{{item}}</div>
+                    <!-- <div class="tag">市场合伙人</div>
+                    <div class="tag">运营负责人</div> -->
                 </div>
-                <div class="introduction">
+                <!-- <div class="introduction">
                     {{ findTalent || '无描述' }}
-                </div>
+                </div> -->
             </div>
 
             <div class="nav-title">
                 <h3>项目优势</h3>
             </div>
             <div class="introduction">
-                {{ advantage || '无描述' }}
+                {{ projects1.advantages || '无描述' }}
             </div>
             <div class="sourceBox">
                 <div class="user">
-                    <img class="pic" src="@/assets/images/头像7_1@2x.png">
+                    <img v-if="projects1?.userDO?.avatar" :src="projects1.userDO.avatar" alt="" class="pic">
+                    <!-- <img class="pic" src="@/assets/images/头像7_1@2x.png"> -->
                     <div class="info">
                         <div class="top">
-                            <h3>赵总</h3>
+                            <h3 v-if="projects1?.userDO?.nickname">{{projects1.userDO.nickname}}</h3>
                             <span class="online">在线</span>
-                            <span class="enterprise">企业认证</span>
+                            <!-- <span class="enterprise">企业认证</span> -->
+                            <span class="tag" v-if="projects1?.userDO?.identityStatus===0">未实名</span>
+                            <span class="tag" v-if="projects1?.userDO?.identityStatus===1">已实名</span>
                         </div>
                         <div class="bottom">
-                            <span class="uselink" @click="gotoComp">六爷餐饮发展有限公司</span>
+                            <span class="uselink" @click="gotoComp">用户ID：{{projects1.userId}}</span>
                         </div>
                     </div>
                 </div>
@@ -94,7 +103,10 @@
                 </div>
                 <div class="address">
                     <img class="icon" src="@/assets/images/定位icon@2x.png">
-                    <p>西安·雁塔区·科技二路科旺大厦3A1201</p>
+                    <!-- <p>西安·雁塔区·科技二路科旺大厦3A1201</p> -->
+                    <p>
+                        {{ projects1.place }}·{{ projects1.detail1 }}
+                    </p>
                 </div>
                 <div class="mapCtx">
                     <div class="ctx"></div>
@@ -108,35 +120,99 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { isCollectionSpace, addCollectionSpace, cancleCollectionSpace } from '@/apis/space';
 import ProjectListView from './ProjectListView.vue';
 import demo1 from '@/assets/images/创业图1@2x.png'
 import demo2 from '@/assets/images/创业图2@2x.png'
 import demo3 from '@/assets/images/创业图3@2x.png'
 
+let processedProject1 = ref({
+    teamRecruitmentDO: {} 
+})
+const flag = ref(false)
 const props = defineProps({
     positionItem: { default: {}, type: Object },
     projects1: { default: () => ({}), type: Object }
 })
+
+//加入收藏
+const adds = async(projects1) => {
+    const ress = await addCollectionSpace(projects1)
+    ElMessage({
+                message: ress.message,
+                type: 'success'
+            })  
+    getIsCollectionProjects(projects1)
+    console.log("p11", projects1, projects1.id, projects1.userId)
+}
+//取消收藏
+const cancles = async(projects1) => {
+    const rss = await cancleCollectionSpace(projects1)
+    ElMessage({
+                message: rss.message,
+                type: 'success'
+            })  
+    getIsCollectionProjects(projects1)
+    console.log("p11", projects1, projects1.id, projects1.userId)
+}
+
+//判断是否收藏
+const getIsCollectionProjects = async(projects) =>{
+    console.log("pppppppp", projects.id)
+    if(projects.id != undefined){
+        const res = await isCollectionSpace(projects)
+        if(res.data == undefined){
+            flag.value = false
+        }
+        if(res.data != undefined){
+            flag.value = true
+        }
+            console.log("是否收藏", res, res.data)
+    } 
+}
 watch(
     () => props.projects1,
     (newProject) => {
-        console.log("newProject", newProject)
-        //if (newProject.id) {
-            newProject.createTime = newProject.createTime.substring(0, 10)
-            console.log("详情组件数据更新:", newProject);
-            // 可以在这里处理数据更新后的逻辑（如请求详情接口）
-     //   }
+        console.log("原始数据:", newProject);
+        if (newProject) {
+            // 创建副本并处理
+            let processedProject = { ...newProject };
+            
+            // 处理日期
+            if (processedProject.createTime) {
+                processedProject.createTime = processedProject.createTime.substring(0, 10);
+            }
+            
+            // 处理标签数组（确保始终有这个属性）
+            processedProject.teamRecruitmentDO = {
+                ...(processedProject.teamRecruitmentDO || {}), // 防止teamRecruitmentDO为undefined
+                lookingTeamsArr: processedProject.teamRecruitmentDO?.lookingTeamsTags 
+                    ? processedProject.teamRecruitmentDO.lookingTeamsTags.split(",").filter(Boolean)
+                    : []
+            };
+            
+            // 赋值给响应式变量
+            processedProject1.value = processedProject;
+            console.log("处理后的数据:", processedProject1.value);
+          //  const projectList = processedProject.attachmentDOList
+            getIsCollectionProjects(props.projects1)
+        }
     },
-    { deep: true } // 深度监听对象变化
+    { 
+        deep: true,
+        immediate: true // 初始加载时就执行一次
+    }
 );
-const projectList = ref([
-    { title: '特色面馆', image: demo1 },
-    { title: '中式私房面', image: demo2 },
-    { title: '连锁运营品牌', image: demo3 },
-    { title: '特色面馆', image: demo1 }
-])
+
+
+// const projectList = ref([
+//     { title: '特色面馆', image: demo1 },
+//     { title: '中式私房面', image: demo2 },
+//     { title: '连锁运营品牌', image: demo3 },
+//     { title: '特色面馆', image: demo1 }
+// ])
 const requirement = ref("项目背景：“八爷拌面”以寻味全国特色拌面为品牌故事，切入传统面食市场。面食虽为国民刚需美食，但市场同质化严重，缺乏风格化品牌，八爷凭借地域融合特色和中央厨房供应链，形成差异化竞争力。\n\n目标用户：面向两类人群：一是追求多元风味、注重用餐体验的大众消费者；二是寻求成熟品牌赋能、降低创业风险的投资者（合伙人）\n\n解决痛点：1.打破同质化：提供独具地域特色的拌面产品，避免平庸竞争；2.标准化出品：通过中央厨房统一生产配送核心物料，保证口味稳定，减少对厨师的依赖；3.赋能单店：通过集约化供应链和持续研发，提升单店抗风险能力和竞争力。\n\n解决痛点：1.打破同质化：提供独具地域特色的拌面产品，避免平庸竞争；2.标准化出品：通过中央厨房统一生产配送核心物料，保证口味稳定，减少对厨师的依赖；3.赋能单店：通过集约化供应链和持续研发，提升单店抗风险能力和竞争力。")
 
 

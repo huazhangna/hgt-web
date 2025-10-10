@@ -26,7 +26,7 @@ import { ref, watch } from 'vue'
 // 接收图片模型，只接收单个图片对象
 const imgModel = defineModel({ default: null })
 
-const emit = defineEmits(['change', 'clear'])
+const emit = defineEmits(['change', 'clear', 'newImage'])
 const fileInput = ref(null)
 const currentImage = ref(null)
 
@@ -50,7 +50,7 @@ const handleFileChange = (event) => {
     if (!files || files.length === 0) return
 
     const file = files[0] // 只取第一个文件
-
+    console.log("file", file)
     // 检查文件类型
     if (!file.type.startsWith('image/')) {
         alert('请选择图片文件')
@@ -81,9 +81,9 @@ const handleFileChange = (event) => {
         // 更新当前图片
         currentImage.value = newImage
         imgModel.value = newImage
-
+     
         // 触发变化事件
-        emit('change', newImage)
+        emit('newImage', newImage)
     }
     reader.readAsDataURL(file)
 

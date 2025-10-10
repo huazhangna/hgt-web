@@ -28,9 +28,9 @@
                     <div class="search-item">
                         <div class="search-content">
                             <img src="@/assets/images/搜索icon@2x.png" class="search-icon">
-                            <input type="text" placeholder="搜索技能、项目...">
+                            <input v-model="keyword" type="text" placeholder="搜索技能、项目...">
                         </div>
-                        <div class="btn">搜索</div>
+                        <div @click="search" class="btn">搜索</div>
                     </div>
                     <div class="excellent-btn" @click="myProjectModel = true">
                         <span>我的发布</span>
@@ -51,7 +51,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, provide } from 'vue';
+import { ref, onMounted } from 'vue';
 import TogetherProjectDrawer from '../Other/TogetherProject/TogetherProjectDrawer.vue';
 import TogetherMyDrawer from '../Other/TogetherMy/TogetherMyDrawer.vue';
 import EditDrawer from './components/EditDrawer.vue';
@@ -73,6 +73,52 @@ provide('edit-model', { openEditFn, currentId, currentType })
 onMounted(() => {
     // getTypiess()
 })
+
+// 判断当前路由的方法
+const judgeRoute = (path) => {
+  if (path === '/together') {
+    console.log('当前是项目合作页面');
+    // 执行项目合作页面的逻辑（如加载对应数据）
+  } else if (path === '/together/business') {
+    console.log('当前是创业项目页面');
+    // 执行创业项目页面的逻辑
+  }
+};
+
+watch(
+  () => route.path,
+  (newPath) => {
+    currentRoutePath.value = newPath;
+    // 路由变化时执行判断逻辑
+    judgeRoute(newPath);
+  },
+  { immediate: true } // 初始化时立即执行
+);
+
+
+const search = () =>{
+    const keywordValue = keyword.value.trim();
+    // 根据当前路由决定跳转到哪个页面并携带参数
+    if(keywordValue){
+        if (currentRoutePath.value === '/together') {
+            router.push({ path: '/together', query: { keyword : keywordValue } });
+        } else if (currentRoutePath.value === '/together/business') {
+            router.push({ path: '/together/business', query: { keyword : keywordValue } });
+        }
+    }
+
+    // console.log("搜索", keyword)
+    // if (keyword.value.trim()) {
+    //     // 跳转到项目合作页面并携带搜索关键词
+    //     router.push({
+    //         path: '/together',
+    //         query: { keyword: keyword.value.trim() }
+    //     });
+    // } else {
+    //     // 如果关键词为空，直接跳转不携带参数
+    //     router.push('/together');
+    // }
+}
 // const getTypiess(){
 
 // }

@@ -76,8 +76,8 @@ onMounted(()=>{
  const projects = (e) =>{
     isLoading1.value = true
     projects1.value = { ...e };
-   
-    console.log("项目id", e, projects1.value)
+    // projects1.value.teamRecruitmentDO['lookingTeamsTagsArr'] = projects1.value.teamRecruitmentDO.lookingTeamsTags.split(",")
+    console.log("项目id", projects1.value, projects1.value.teamRecruitmentDO.lookingTeamsTags)
 }
 
 const btn = (index) =>{

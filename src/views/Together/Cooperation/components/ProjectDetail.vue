@@ -12,10 +12,16 @@
                     <div class="more goldenBorder">
                         <img src="@/assets/images/更多 icon@2x.png">
                     </div>
-                    <div class="collect goldenBorder">
+                    <div v-if="flag==false" @click="add(projects1)" class="collect goldenBorder">
                         <img src="@/assets/images/未收藏 icon@2x.png">
                         <span>
                             收藏
+                        </span>
+                    </div>
+                    <div v-if="flag==true" @click="cancle(projects1)" class="collect goldenBorder">
+                        <img src="@/assets/images/已收藏 icon@2x.png">
+                        <span>
+                            取消收藏
                         </span>
                     </div>
                     <div class="communication">立即沟通</div>
@@ -82,7 +88,7 @@
                 </div>
             </div>
             <div class="tagbox">
-                <span class="tag">{{projects1.capacityTags}}</span>
+                <span class="tag" v-for="(item, index) in processedProject1.capacityArr" :key="index">{{item}}</span>
                 <!-- <span class="tag">全栈开发</span>
                 <span class="tag">后端技术</span>
                 <span class="tag">JAVA</span>
@@ -114,25 +120,85 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { isCollectionProjects, addCollectionProjects, cancleCollectionProjects } from '@/apis/cooperation';
+const flag = ref(false)
 const props = defineProps({
     positionItem: { default: {}, type: Object },
     projects1: { default: () => ({}), type: Object }
 })
+let processedProject1 = ref({})
+//加入收藏
+const add = async(projects1) => {
+    const ress = await addCollectionProjects(projects1)
+    ElMessage({
+                message: ress.message,
+                type: 'success'
+            })  
+    getIsCollectionProjects(projects1)
+    console.log("p11", projects1, projects1.id, projects1.userId)
+}
+//取消收藏
+const cancle = async(projects1) => {
+    const rss = await cancleCollectionProjects(projects1)
+    ElMessage({
+                message: rss.message,
+                type: 'success'
+            })  
+    getIsCollectionProjects(projects1)
+    console.log("p11", projects1, projects1.id, projects1.userId)
+}
+
+//判断是否收藏
+const getIsCollectionProjects = async(projects) =>{
+    console.log("pppppppp", projects.id)
+    if(projects.id != undefined){
+        const res = await isCollectionProjects(projects)
+        if(res.data == undefined){
+            flag.value = false
+        }
+        if(res.data != undefined){
+            flag.value = true
+        }
+            console.log("是否收藏", res, res.data)
+    }
+}
+
 watch(
     () => props.projects1,
     (newProject) => {
-        console.log("newProject", newProject)
-        //if (newProject.id) {
+        console.log("原始数据:", newProject);
+        if (newProject) {
+            // 创建副本并处理
+            let processedProject = { ...newProject };
             
-            console.log("详情组件数据更新:", newProject);
-            // 可以在这里处理数据更新后的逻辑（如请求详情接口）
-     //   }
+            // 处理日期
+            // if (processedProject.createTime) {
+            //     processedProject.createTime = processedProject.createTime.substring(0, 10);
+            // }
+            
+            // 处理标签数组（确保始终有这个属性）
+            processedProject = {
+                ...(processedProject || {}), // 防止teamRecruitmentDO为undefined
+                capacityArr: processedProject.capacityTags 
+                    ? processedProject.capacityTags.split(",").filter(Boolean)
+                    : []
+            };
+            
+            // 赋值给响应式变量
+            processedProject1.value = processedProject;
+            console.log("处理后的数据:", processedProject1.value, props.projects1);
+            getIsCollectionProjects(props.projects1)
+        }
     },
-    { deep: true } // 深度监听对象变化
+    { 
+        deep: true,
+        immediate: true // 初始加载时就执行一次
+    }
 );
-console.log("印", props.projects1)
+
+
 const requirement = ref("职位描述：\n1、负责基于Java的后端系统设计与开发，确保代码规范性和可维护性；\n2、熟练运用Redis和Mysql进行数据存储与处理，优化数据库性能；\n3、参与零售行业相关功能模块的技术实现，解决复杂业务场景问题；\n4、独立完成远程工作任务，按时交付高质量代码。\n\n岗位要求：\n1、具备3～5年Java后端开发经验，熟悉Spring/Spring Boot框架；\n2、精通Mysql数据库设计及查询优化，了解缓存技术如Redis；\n3、有零售行业项目经验者优先，能够快速理解业务需求并转化为技术方案；\n4、责任心强，具备独立解决问题的能力，适应远程工作模式。")
 // 薪水格式化 
 const salaryFormat = (num) => {
