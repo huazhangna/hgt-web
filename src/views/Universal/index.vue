@@ -158,7 +158,7 @@ const gotoEnterprise = () => {
 }
 
 const gotoUser = () => {
-    const _route = router.resolve({ path: '/user' })
+    const _route = router.resolve({ path: '/home/my' })
     window.open(_route.href, '_blank')
 }
 
