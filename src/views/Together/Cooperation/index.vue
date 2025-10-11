@@ -9,6 +9,7 @@
             <div :class="{ item: true, select: false }"><span>周边合作</span></div>
             <div :class="{ item: true, select: false }"><span>其他合作</span></div> -->
         </div>
+        
         <div class="content">
             <div class="left">
                 <ProjectItem @projects="projects"  v-if="projectsList.length > 0" :projectsList="projectsList"></ProjectItem>
