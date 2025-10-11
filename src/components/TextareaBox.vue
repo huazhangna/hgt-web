@@ -1,13 +1,19 @@
 <template>
-    <div class="textBox" :class="{ 'is-error': error }">
+    <div class="textBox" :class="{ 'is-error': error, 'is-disabled': disabled }">
         <div class="tip">
             <div class="len">
                 <span>{{ text?.length || 0 }}</span><span class="max">{{ maxLen }}</span>
             </div>
-            <div v-show="showAi" @click="useAi" class="useAi uselink">Ai帮填</div>
+            <div v-show="showAi && !disabled" @click="useAi" class="useAi uselink">Ai帮填</div>
         </div>
-        <textarea :placeholder="placeholder" :value="text" @input="handleInput($event)" @blur="handleBlur"
-            class="textCtx"></textarea>
+        <textarea 
+            :placeholder="placeholder" 
+            :value="text" 
+            @input="handleInput($event)" 
+            @blur="handleBlur"
+            :disabled="disabled"
+            class="textCtx"
+        ></textarea>
     </div>
 </template>
 
@@ -19,16 +25,20 @@ const props = defineProps({
     maxLen: { type: Number, default: 500 },
     placeholder: { type: String, default: '' },
     showAi: { type: Boolean, default: false },
-    error: { type: Boolean, default: false }
+    error: { type: Boolean, default: false },
+    disabled: { type: Boolean, default: false } // 新增 disabled 属性
 })
 
 const emit = defineEmits(['useAi', 'update:modelValue', 'blur'])
 
 const useAi = () => {
+    if (props.disabled) return; // 禁用状态下不执行
     emit('useAi', text.value || '')
 }
 
 const handleInput = (event) => {
+    if (props.disabled) return; // 禁用状态下不处理输入
+    
     let value = event.target.value
     if (props.maxLen && value.length > props.maxLen) {
         value = value.slice(0, props.maxLen)
@@ -41,6 +51,7 @@ const handleInput = (event) => {
 }
 
 const handleBlur = () => {
+    if (props.disabled) return; // 禁用状态下不触发 blur 事件
     emit('blur')
 }
 </script>
@@ -57,6 +68,34 @@ const handleBlur = () => {
 
     &.is-error {
         border-color: #ff4d4f;
+    }
+
+    &.is-disabled {
+        background: #f5f5f5;
+        border-color: #d9d9d9;
+        cursor: not-allowed;
+
+        .tip {
+            .useAi {
+                background: #d9d9d9;
+                color: #bfbfbf;
+                cursor: not-allowed;
+
+                &:hover {
+                    background: #d9d9d9;
+                }
+            }
+        }
+
+        .textCtx {
+            background: #f5f5f5;
+            color: #bfbfbf;
+            cursor: not-allowed;
+
+            &::placeholder {
+                color: #bfbfbf;
+            }
+        }
     }
 
     .tip {
@@ -81,6 +120,7 @@ const handleBlur = () => {
             background: #febc2f;
             border-radius: 21px;
             cursor: pointer;
+            transition: background-color 0.3s ease;
 
             &:hover {
                 background: #fac148;
@@ -102,6 +142,13 @@ const handleBlur = () => {
         height: 100%;
         resize: none;
         font-family: 'PingFang SC', 'PingFang SC-400';
+        transition: all 0.3s ease;
+
+        &:disabled {
+            background: #fff;
+            color: #bfbfbf;
+            cursor: not-allowed;
+        }
 
         &::-webkit-scrollbar {
             display: none !important;

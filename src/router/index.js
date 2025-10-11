@@ -88,6 +88,10 @@ import CooperationView from '@/views/Together/Cooperation/index.vue'
 import ExcellentView from '@/views/Together/Excellent/index.vue'
 import BusinessView from '@/views/Together/Business/index.vue'
 
+// 企业 共创界面
+import Enterprise_CooperationView from '@/views/Enterprise_System/Together/Cooperation/index.vue'
+import Enterprise_BusinessView from '@/views/Enterprise_System/Together/Business/index.vue'
+
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   routes: [
@@ -462,7 +466,21 @@ const router = createRouter({
           path: 'together',
           name: 'enterprise_together',
           meta: { theme: 'black', title: '共创合作' },
-          component: EnterpriseTogether
+          component: EnterpriseTogether,
+          children: [
+            {
+              path: '',
+              name: 'together-cooperation',
+              meta: { theme: 'black', title: '项目合作' },
+              component: Enterprise_CooperationView
+            },
+            {
+              path: 'business',
+              name: 'together-business',
+              meta: { theme: 'black', title: '创业项目' },
+              component: Enterprise_BusinessView
+            }
+          ]
         },
         {
           path: 'square',

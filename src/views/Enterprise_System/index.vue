@@ -448,6 +448,10 @@ const logoutFn = () => {
         .router-content {
             height: calc(100% - 64px);
             overflow: auto;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
         }
     }
 }

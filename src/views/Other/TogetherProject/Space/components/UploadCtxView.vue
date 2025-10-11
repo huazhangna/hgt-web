@@ -1,21 +1,20 @@
 <template>
-    <div class="column-box">
+    <div class="column-box" :class="{ 'is-disabled': disabled }">
         <!-- 上传文件区域 -->
         <div class="column-item">
             <div class="title">上传附件(选填)</div>
             <div class="option-item" style="flex-direction: row;">
                 <div class="item" style="flex: 2;">
                     <input type="file" style="display: none;" ref="fileInput" @change="handleFileSelect" multiple
-                        accept=".jpg,.jpeg,.png,.gif,.doc,.docx,.ppt,.pptx">
-                    <div class="upload-box" @click="triggerFileInput">
+                        accept=".jpg,.jpeg,.png,.gif,.doc,.docx,.ppt,.pptx" :disabled="disabled">
+                    <div class="upload-box" @click="triggerFileInput" :class="{ 'disabled': disabled }">
                         <img src="@/assets/images/上传 icon@2x.png" alt="">
                         <span>上传项目文档或项目图片</span>
                     </div>
                 </div>
                 <div class="item" style="flex: 1;">
-                    <UploadOnePic @newImage="newImage" />
+                    <UploadOnePic @newImage="newImage" :disabled="disabled" />
                 </div>
-
             </div>
         </div>
         <!-- 文件展示区域 -->
@@ -27,10 +26,10 @@
                     <div class="imgList">
                         <div class="pic-item" v-for="(item, index) in imgList" :key="item.id"
                             :style="{ backgroundImage: `url(${item.path})` }">
-                            <div class="del-btn" @click="delItem(item)">×</div>
+                            <div class="del-btn" @click="delItem(item)" v-if="!disabled">×</div>
                             <div class="pic-title">
                                 <input type="text" v-model="item.filename" @blur="updateFileName(item)"
-                                    placeholder="请输入文件名">
+                                    placeholder="请输入文件名" :disabled="disabled">
                             </div>
                         </div>
                     </div>
@@ -44,11 +43,11 @@
                                 <img :src="getFilePicType(item.type)" class="file-pic">
                                 <div class="file-name">
                                     <input type="text" v-model="item.filename" @blur="updateFileName(item)"
-                                        placeholder="请输入文件名">
+                                        placeholder="请输入文件名" :disabled="disabled">
                                     <span class="time">上传于{{ formatTime(item.uploadTime) }}</span>
                                 </div>
                             </div>
-                            <el-dropdown>
+                            <el-dropdown v-if="!disabled">
                                 <img src="@/assets/images/更多_icon@2x.png" class="more">
                                 <template #dropdown>
                                     <el-dropdown-menu>
@@ -57,6 +56,7 @@
                                     </el-dropdown-menu>
                                 </template>
                             </el-dropdown>
+                            <img v-else src="@/assets/images/更多_icon@2x.png" class="more disabled-more">
                         </div>
                     </div>
                 </div>
@@ -67,8 +67,7 @@
             <div class="title">隐私设置</div>
             <div class="column-item">
                 <div class="item">
-                    <!-- <el-select v-model="privacyLevel" placeholder="请选择项目信息的可见级别"> -->
-                    <el-select v-model="form.privacy" placeholder="请选择项目信息的可见级别">
+                    <el-select v-model="form.privacy" placeholder="请选择项目信息的可见级别" :disabled="disabled">
                         <el-option label="公开" value="public"></el-option>
                         <el-option label="仅投资人可见" value="investors"></el-option>
                         <el-option label="私密" value="private"></el-option>
@@ -78,6 +77,7 @@
         </div>
     </div>
 </template>
+
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -86,7 +86,12 @@ import WordPic from '@/assets/images/word  icon@2x.png'
 import PPTPic from '@/assets/images/ppt  icon@2x.png'
 import UploadOnePic from './UploadOnePic.vue'
 import { uploadFile } from '@/apis/space'
+
 const form = defineModel()
+const props = defineProps({
+    disabled: { type: Boolean, default: false }
+})
+
 const fileInput = ref(null)
 const uploadError = ref('')
 const privacyLevel = ref('public')
@@ -110,11 +115,14 @@ const getFilePicType = (fileType) => {
     }
     return typeMap[fileType] || '#'
 }
+
 //logo图片
 const newImage = (e) => {
+    if (props.disabled) return; // 禁用状态下不执行
     form.value.logoFile = e
     console.log("logo图片", e)
 } 
+
 // 计算属性
 const imgList = computed(() => {
     return form.value.files.filter(item =>
@@ -132,11 +140,14 @@ const documentList = computed(() => {
 
 // 触发文件选择
 const triggerFileInput = () => {
+    if (props.disabled) return; // 禁用状态下不执行
     fileInput.value?.click()
 }
 
 // 处理文件选择
 const handleFileSelect = async (event) => {
+    if (props.disabled) return; // 禁用状态下不执行
+    
     const files = Array.from(event.target.files)
 
     if (files.length === 0) return
@@ -151,12 +162,7 @@ const handleFileSelect = async (event) => {
         try {
             const fileData = await processFile(file)
             console.log("单文件", fileData)
-            // uploadFile(fileData.rawFile).then((res)=>{
-            //     console.log("上传成功", res)
-            // }).catch((err)=>{
-                
-            // })
-             form.value.files.push(fileData)
+            form.value.files.push(fileData)
             ElMessage.success(`文件 ${file.name} 上传成功`)
             console.log("上传", form.value.files)
         } catch (error) {
@@ -230,12 +236,14 @@ const processFile = (file) => {
 
 // 删除文件
 const delItem = (item) => {
+    if (props.disabled) return; // 禁用状态下不执行
     form.value.files = form.value.files.filter(i => i.id !== item.id)
     ElMessage.success('文件已删除')
 }
 
 // 更新文件名
 const updateFileName = (item) => {
+    if (props.disabled) return; // 禁用状态下不执行
     if (!item.filename.trim()) {
         item.filename = '未命名文件'
         ElMessage.warning('文件名不能为空')
@@ -273,15 +281,10 @@ const formatFileSize = (bytes) => {
     return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i]
 }
 
-// 下一步
-const next = async () => {
-    form.files = form.value.files
-    step.value = 5
-}
-
 // 服务器上传函数（预留）
 const uploadFilesToServer = async () => {
-
+    if (props.disabled) return; // 禁用状态下不执行
+    
     for (const file of form.value.files) {
         if (file.rawFile) {
             const formData = new FormData()
@@ -289,37 +292,74 @@ const uploadFilesToServer = async () => {
             formData.append('filename', file.filename)
             formData.append('type', file.type)
             console.log("formData:", formData)
-            // 实际调用API
-            // const response = await fetch('/api/upload', {
-            //     method: 'POST',
-            //     body: formData
-            // })
-
-            // if (!response.ok) {
-            //     throw new Error('上传失败')
-            // }
-
-            // const result = await response.json()
-            // file.serverPath = result.path // 保存服务器返回的路径
         }
     }
 }
 </script>
 
 <style lang="scss" scoped>
-.upload-box {
-    cursor: pointer;
-    transition: all 0.3s ease;
-
-    &:hover {
-        background: #e8e8e8 !important;
-    }
-}
-
 .column-box {
     display: flex;
     flex-direction: column;
     gap: 24px;
+
+    &.is-disabled {
+        .upload-box {
+            background: #f5f5f5 !important;
+            cursor: not-allowed;
+
+            span {
+                color: #bfbfbf !important;
+            }
+
+            img {
+                opacity: 0.5;
+            }
+
+            &:hover {
+                background: #f5f5f5 !important;
+            }
+        }
+
+        .pic-item {
+            .del-btn {
+                display: none !important;
+            }
+
+            .pic-title input[type="text"] {
+                background: #f5f5f5 !important;
+                border-color: #d9d9d9 !important;
+                color: #bfbfbf !important;
+                cursor: not-allowed;
+            }
+        }
+
+        .file-item {
+            .file-name input[type="text"] {
+                background: #f5f5f5 !important;
+                border-color: #d9d9d9 !important;
+                color: #bfbfbf !important;
+                cursor: not-allowed;
+            }
+
+            .disabled-more {
+                opacity: 0.3;
+                cursor: not-allowed;
+            }
+        }
+
+        .el-select {
+            :deep(.el-input__inner) {
+                background: #f5f5f5;
+                color: #bfbfbf;
+                cursor: not-allowed;
+            }
+
+            :deep(.el-input__suffix) {
+                opacity: 0.3;
+            }
+        }
+    }
 
     &::-webkit-scrollbar {
         display: none;
@@ -356,8 +396,26 @@ const uploadFilesToServer = async () => {
                     height: 113px;
                     background: #f2f2f2;
                     border-radius: 20px;
-
                     gap: 4px;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+
+                    &.disabled {
+                        background: #f5f5f5 !important;
+                        cursor: not-allowed;
+
+                        span {
+                            color: #bfbfbf !important;
+                        }
+
+                        img {
+                            opacity: 0.5;
+                        }
+
+                        &:hover {
+                            background: #f5f5f5 !important;
+                        }
+                    }
 
                     span {
                         font-size: 16px;
@@ -366,6 +424,10 @@ const uploadFilesToServer = async () => {
 
                     img {
                         width: 40px;
+                    }
+
+                    &:hover {
+                        background: #e8e8e8 !important;
                     }
                 }
 
@@ -399,8 +461,8 @@ const uploadFilesToServer = async () => {
                             height: 28px;
                             background-color: #ffffffc0;
                             border-radius: 0 16px 0 16px;
+                            cursor: pointer;
                         }
-
 
                         .pic-title {
                             input[type="text"] {
@@ -412,6 +474,13 @@ const uploadFilesToServer = async () => {
                                 color: #000;
                                 background-color: #ecda88b7;
                                 border: 2px dashed #666666;
+
+                                &:disabled {
+                                    background: #f5f5f5 !important;
+                                    border-color: #d9d9d9 !important;
+                                    color: #bfbfbf !important;
+                                    cursor: not-allowed;
+                                }
                             }
                         }
                     }
@@ -453,6 +522,13 @@ const uploadFilesToServer = async () => {
                                     outline: none;
                                     background-color: #ecda88b7;
                                     border: 2px dashed #666666;
+
+                                    &:disabled {
+                                        background: #f5f5f5 !important;
+                                        border-color: #d9d9d9 !important;
+                                        color: #bfbfbf !important;
+                                        cursor: not-allowed;
+                                    }
                                 }
 
                                 span {
@@ -460,12 +536,17 @@ const uploadFilesToServer = async () => {
                                     color: #4c4c4c;
                                 }
                             }
-
                         }
 
                         img.more {
                             width: 20px;
                             height: 20px;
+                            cursor: pointer;
+                        }
+
+                        .disabled-more {
+                            opacity: 0.3;
+                            cursor: not-allowed;
                         }
                     }
                 }
