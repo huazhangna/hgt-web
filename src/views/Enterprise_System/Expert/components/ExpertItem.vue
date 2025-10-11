@@ -35,10 +35,10 @@
             </div>
         </div>
         <div class="bottom">
-            <div class="btn white">
+            <div class="btn white" @click="$emit('getResume', 1)">
                 <span>看简历</span>
             </div>
-            <div class="btn gold">
+            <div class="btn gold" @click="$emit('getChat', 1)">
                 <span>发消息</span>
             </div>
         </div>
@@ -46,7 +46,8 @@
 </template>
 
 <script setup>
-
+const prop = defineProps([])
+const emit = defineEmits(['getResume', 'getChat'])
 </script>
 
 <style lang="scss" scoped>

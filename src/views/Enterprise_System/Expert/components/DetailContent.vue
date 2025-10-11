@@ -380,6 +380,7 @@ const imgList = ref([Img1, Img2, Img3])
                 }
 
                 .img-ctx {
+                    overflow: hidden;
                     display: flex;
                     flex-direction: column;
                     gap: 8px;

@@ -35,7 +35,7 @@
             </div>
         </div>
         <div class="expert-list-content">
-            <ExpertItem v-for="item in 8"></ExpertItem>
+            <ExpertItem v-for="item in 8" @getResume="openDetailFn($event)"></ExpertItem>
         </div>
     </div>
     <DetailDrawer v-model="openDrawer"></DetailDrawer>
@@ -48,7 +48,11 @@ import SelectItem from './components/SelectItem.vue';
 import ExpertItem from './components/ExpertItem.vue';
 import DetailDrawer from './components/DetailDrawer.vue';
 
-const openDrawer = ref(true)
+const openDrawer = ref(false)
+
+const openDetailFn = (id)=>{
+    openDrawer.value = true
+}
 
 const cityList = ref([
     { label: '全国', value: '' },
