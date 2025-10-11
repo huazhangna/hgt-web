@@ -19,6 +19,7 @@
                     </RouterLink>
                     <RouterLink class="item dialogue" to="/compsystem/dialogue">
                         <span>正在沟通</span>
+                        <b class="num">1</b>
                     </RouterLink>
                     <RouterLink class="item together" to="/compsystem/together">
                         <span>共创合作</span>
@@ -182,9 +183,20 @@ const logoutFn = () => {
                     font-size: 16px;
                     align-items: center;
                     height: 66px;
-                    align-items: center;
                     gap: 5px;
                     background-color: var(--themeBlack-enterprise-backagecolor);
+
+                    b.num {
+                        color: #fff;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 20px;
+                        height: 20px;
+                        font-size: 10px;
+                        background-color: #FF5F57;
+                        border-radius: 50%;
+                    }
 
                     &::before {
                         display: block;
