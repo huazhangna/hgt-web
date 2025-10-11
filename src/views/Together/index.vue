@@ -45,8 +45,8 @@
             </div>
         </div>
     </div>
-    <TogetherProjectDrawer v-model="createProjectModel"></TogetherProjectDrawer>
-    <TogetherMyDrawer v-model="myProjectModel"></TogetherMyDrawer>
+    <!-- <TogetherProjectDrawer v-model="createProjectModel"></TogetherProjectDrawer>
+    <TogetherMyDrawer v-model="myProjectModel"></TogetherMyDrawer> -->
 </template>
 
 <script setup>
