@@ -9,6 +9,7 @@
             <div :class="{ item: true, select: false }"><span>周边合作</span></div>
             <div :class="{ item: true, select: false }"><span>其他合作</span></div> -->
         </div>
+        
         <div class="content">
             <div class="left">
                 <ProjectItem @projects="projects"  v-if="projectsList.length > 0" :projectsList="projectsList"></ProjectItem>
@@ -35,7 +36,7 @@ import ProjectDetail from './components/ProjectDetail.vue';
 import ProjectItem from './components/ProjectItem.vue';
 import { ref, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router'; 
-import { getTypies, getProjectsLists } from '@/apis/together';
+import { getTypies, getProjectsLists, getProjectsListsByTitle } from '@/apis/together';
 const typeList = ref([])
 const currentIndex = ref()
 currentIndex.value=-1
@@ -66,6 +67,12 @@ watch(
   (newQuery) => {
     console.log('查询参数变化：', newQuery);
     // 例如：重新加载数据
+    getProjectsListsByTitle(newQuery.keyword).then((res)=>{
+        console.log("查查", res)
+        projectsList.value = res.data
+    }).catch((err)=>{
+        
+    })
 
   },
   { deep: true } // 深度监听对象变化

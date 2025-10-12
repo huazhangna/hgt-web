@@ -12,6 +12,13 @@ export const getProjectsLists = (name) => {
     return http.post('/entrepreneurial/projects/getProjectsList',{name:name})
 }
 
+/** 根据项目标题搜索 */
+export const getProjectsListsByTitle = (name) => {
+    console.log("nname", name)
+    return http.post('/entrepreneurial/projects/getProjectsListByTitle',{keyword:name})
+}
+
+
 /** 获取合作项目列表 */
 export const getProjectsListsByUserId = (userId) => {
   //  console.log("nname", name)
@@ -28,6 +35,7 @@ export const getProjectOverviewLists = (name) => {
     
     return http.post('/entrepreneurial/overview/getProjectOverviewList',{name:name})
 }
+
 
 /** 获取我的创业空间列表 */
 export const getProjectOverviewListsByUserId = (userId) => {

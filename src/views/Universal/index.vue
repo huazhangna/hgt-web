@@ -103,6 +103,7 @@
     </GeneralModel>
     <LoginModel v-model="modelRef"></LoginModel>
     <ChatDrawer v-model="chatRef"></ChatDrawer>
+
 </template>
 
 <script setup>
@@ -138,6 +139,10 @@ const getUnreadCount = async () => {
         totalUnreadCount.value = 0;
     }
 };
+
+const chats = (e) => {
+        console.log("获取聊天信息", e)
+}
 
 // 打开聊天抽屉
 const openChat = () => {
