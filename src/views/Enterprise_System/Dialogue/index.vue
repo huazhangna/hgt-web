@@ -70,7 +70,6 @@
 </template>
 
 <script setup>
-import SelectBar from '@/components/SelectBar.vue';
 import { onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Avatar1 from '@/assets/images/头像@2x.png'
