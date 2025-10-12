@@ -41,7 +41,7 @@
         </div>
         <div class="together-router-box">
             <div class="w">
-                <router-view></router-view>
+                <RouterView></RouterView>
             </div>
         </div>
     </div>
