@@ -26,7 +26,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed, onMounted, watch } from 'vue';
+import { reactive, ref, computed, onMounted, watch,inject } from 'vue';
 import { ElMessage } from 'element-plus';
 import ProjectItem from './components/ProjectItem.vue';
 import { open } from '@/apis/cooperation';

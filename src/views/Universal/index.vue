@@ -3,7 +3,7 @@
         <div class="nav-bar w">
             <div class="left-nav">
                 <div class="logo-container">
-                    <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/')" alt="和光通" class="logo">
+                    <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/home')" alt="和光通" class="logo">
                 </div>
                 <div class="nav-links">
                     <RouterLink to="/home">首页</RouterLink>
@@ -25,9 +25,65 @@
                             {{ totalUnreadCount > 99 ? '99+' : totalUnreadCount }}
                         </a>
                     </span>
-                    <div class="user" @click="logoutModel = true">
+                    <div class="user" @click.stop="userControl = !userControl">
                         <span>{{ userStore.userInfo.nickname || '用户' }}</span>
-                        <img src="@/assets/images/头像7_1@2x.png" alt="" class="pic">
+                        <img src="@/assets/images/头像7_1@2x.png" class="pic">
+                        <div class="user-control-bar" v-show="userControl" v-click-outside="() => userControl = false">
+                            <div class="control-item" @click="gotoUser">
+                                <div class="control-item-left">
+                                    <img src="@/assets/images/_个人中心icon hover@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/个人中心icon hover@2x.png" class="control-icon golden" />
+                                    <span>个人中心</span>
+                                </div>
+                                <div class="control-item-right">
+                                    <img src="@/assets/images/arrow _ chevron_right@2x.png">
+                                </div>
+                            </div>
+                            <div class="control-item" @click="$router.push({ path: '/home/safety' })">
+                                <div class="control-item-left">
+                                    <img src="@/assets/images/账号与安全 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/_账号与安全 icon@2x.png" class="control-icon golden" />
+                                    <span>账号与安全</span>
+                                </div>
+                                <div class="control-item-right">
+                                    <img src="@/assets/images/arrow _ chevron_right@2x.png">
+                                </div>
+                            </div>
+                            <div class="control-item" @click="$router.push({ path: '/home/privacy' })">
+                                <div class="control-item-left">
+                                    <img src="@/assets/images/隐私保护 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/_隐私保护 icon@2x.png" class="control-icon golden" />
+                                    <span>隐私保护</span>
+                                </div>
+                                <div class="control-item-right">
+                                    <img src="@/assets/images/arrow _ chevron_right@2x.png">
+                                </div>
+                            </div>
+                            <div class="control-item" @click="$router.push({ path: '/home/notice' })">
+                                <div class="control-item-left">
+                                    <img src="@/assets/images/消息通知 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/_消息通知 icon@2x.png" class="control-icon golden" />
+                                    <span>消息通知</span>
+                                </div>
+                                <div class="control-item-right">
+                                    <img src="@/assets/images/arrow _ chevron_right@2x.png">
+                                </div>
+                            </div>
+                            <div class="control-item" @click="gotoEnterprise">
+                                <div class="control-item-left">
+                                    <img src="@/assets/images/切换为招聘者 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/_切换为招聘者 icon@2x.png" class="control-icon golden" />
+                                    <span>切换为招聘者</span>
+                                </div>
+                            </div>
+                            <div class="control-item" @click="logout">
+                                <div class="control-item-left">
+                                    <img src="@/assets/images/退出登录 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/_退出登录 icon@2x.png" class="control-icon golden" />
+                                    <span class="exit">退出登录</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </template>
             </div>
@@ -62,26 +118,26 @@ import { chatAPI } from '@/apis/chat';
 const modelRef = ref(false) // 登录
 const chatRef = ref(false) // 聊天
 const totalUnreadCount = ref(0) // 总未读消息数量
-
+const userControl = ref(false)
 const router = useRouter()
 const logoutModel = ref(false)
 const userStore = useUserStore()
 
 // 获取未读消息数量
 const getUnreadCount = async () => {
-  if (!userStore.userInfo) {
-    totalUnreadCount.value = 0;
-    return;
-  }
-  
-  try {
-    const response = await chatAPI.getUnreadCount();
-    totalUnreadCount.value = response.data || 0;
-    console.log('Universal - 获取未读消息数量:', totalUnreadCount.value);
-  } catch (error) {
-    console.error('Universal - 获取未读消息数量失败:', error);
-    totalUnreadCount.value = 0;
-  }
+    if (!userStore.userInfo) {
+        totalUnreadCount.value = 0;
+        return;
+    }
+
+    try {
+        const response = await chatAPI.getUnreadCount();
+        totalUnreadCount.value = response.data || 0;
+        console.log('Universal - 获取未读消息数量:', totalUnreadCount.value);
+    } catch (error) {
+        console.error('Universal - 获取未读消息数量失败:', error);
+        totalUnreadCount.value = 0;
+    }
 };
 
 const chats = (e) => {
@@ -90,8 +146,8 @@ const chats = (e) => {
 
 // 打开聊天抽屉
 const openChat = () => {
-  console.log('点击消息按钮，打开聊天抽屉');
-  chatRef.value = true;
+    console.log('点击消息按钮，打开聊天抽屉');
+    chatRef.value = true;
 };
 
 // 模拟登出
@@ -107,7 +163,7 @@ const gotoEnterprise = () => {
 }
 
 const gotoUser = () => {
-    const _route = router.resolve({ path: '/user' })
+    const _route = router.resolve({ path: '/home/my' })
     window.open(_route.href, '_blank')
 }
 
@@ -126,20 +182,20 @@ provide('chatCtx', {
 
 // 监听全局未读消息数量变化事件
 const handleUnreadCountUpdate = (event) => {
-  console.log('Universal - 收到未读消息数量更新事件:', event.detail);
-  totalUnreadCount.value = event.detail.count || 0;
+    console.log('Universal - 收到未读消息数量更新事件:', event.detail);
+    totalUnreadCount.value = event.detail.count || 0;
 };
 
 // 组件挂载时获取未读消息数量
 onMounted(() => {
-  getUnreadCount();
-  // 监听全局未读消息数量变化事件
-  window.addEventListener('unreadCountUpdate', handleUnreadCountUpdate);
+    getUnreadCount();
+    // 监听全局未读消息数量变化事件
+    window.addEventListener('unreadCountUpdate', handleUnreadCountUpdate);
 });
 
 // 组件卸载时清理事件监听
 onUnmounted(() => {
-  window.removeEventListener('unreadCountUpdate', handleUnreadCountUpdate);
+    window.removeEventListener('unreadCountUpdate', handleUnreadCountUpdate);
 });
 
 // 路由切换更新回调
@@ -238,6 +294,7 @@ onBeforeRouteUpdate(async (to) => {
             }
 
             .user {
+                position: relative;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -247,6 +304,90 @@ onBeforeRouteUpdate(async (to) => {
                     border-radius: 50%;
                     width: 40px;
                     height: 40px;
+                }
+
+                .user-control-bar {
+                    position: absolute;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                    padding: 10px 0;
+                    font-size: 18px;
+                    z-index: 2;
+                    top: 60px;
+                    right: 0;
+                    width: 240px;
+                    overflow: hidden;
+                    background-color: rgba(255, 255, 255, 0.70);
+                    backdrop-filter: blur(12px);
+                    border-radius: 12px;
+                    box-shadow: 1px 4px 17px 5px rgba(0, 0, 0, 0.05);
+
+                    .control-item {
+                        display: flex;
+                        justify-content: space-between;
+                        padding: 0 22px;
+                        align-items: center;
+                        height: 42px;
+
+                        &:hover {
+                            .control-item-left {
+                                img.control-icon {
+                                    &.dark {
+                                        display: none;
+                                    }
+
+                                    &.golden {
+                                        display: block;
+                                    }
+                                }
+
+                                span,
+                                span.exit {
+                                    font-weight: 800;
+                                    color: transparent !important;
+                                    background-clip: text;
+                                    -webkit-background-clip: text;
+                                    background-image: var(--background-golden);
+                                }
+                            }
+                        }
+
+                        .control-item-left {
+                            display: flex;
+                            align-items: center;
+                            gap: 4px;
+
+                            img.control-icon {
+                                width: 18px;
+                                height: 18px;
+
+                                &.dark {
+                                    display: block;
+                                }
+
+                                &.golden {
+                                    display: none;
+                                }
+                            }
+
+                            span {
+                                font-size: 16px;
+                                color: #000 !important;
+
+                                &.exit {
+                                    color: #9E9E9E !important;
+                                }
+                            }
+                        }
+
+                        .control-item-right {
+                            img {
+                                width: 20px;
+                                height: 20px;
+                            }
+                        }
+                    }
                 }
             }
 

@@ -6,10 +6,15 @@
             <div class="item">视频</div>
             <div class="item">转发</div>
         </div>
+        <div class="work-list-box">
+            <WorkItem v-for="item in 6"></WorkItem>
+        </div>
     </div>
 </template>
 
 <script setup>
+import WorkItem from './components/WorkItem.vue';
+
 
 </script>
 
@@ -19,8 +24,10 @@
     flex-direction: column;
     height: 100%;
     padding: 24px 40px;
+    gap: 24px;
 
     .type-bar-box {
+        flex-shrink: 0;
         display: flex;
         gap: 24px;
 
@@ -34,6 +41,19 @@
                 color: #fff;
                 background-image: var(--background-golden);
             }
+        }
+    }
+
+    .work-list-box {
+        flex: 1;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        overflow: auto;
+
+        &::-webkit-scrollbar {
+            display: none;
         }
     }
 }

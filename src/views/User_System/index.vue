@@ -49,7 +49,7 @@
                     <div class="btn golden">
                         <span>发动态</span>
                     </div>
-                    <div class="btn dark">
+                    <div class="btn dark" @click="$router.push('/user')">
                         <span>在线简历</span>
                     </div>
                 </div>

@@ -69,13 +69,13 @@
               </td>
               <td>
                 <div class="item iconBox">
-                  <div class="icon"></div>
-                  <div class="icon"></div>
+                  <div class="icon phone" :class="{ exist: false }"></div>
+                  <div class="icon wechat" :class="{ exist: false }"></div>
                 </div>
               </td>
               <td>
                 <div class="item iconBox">
-                  <div class="icon"></div>
+                  <div class="icon resume" :class="{ exist: false }"></div>
                 </div>
               </td>
               <td>
@@ -371,15 +371,46 @@ const recordLsit = ref([
         }
 
         .icon {
+          position: relative;
           width: 36px;
           height: 36px;
           background: #f2f2f2;
           border-radius: 36px;
           overflow: hidden;
 
-          img {
+          &::before {
+            position: absolute;
+            display: flex;
             width: 100%;
             height: 100%;
+            content: '';
+            background-size: 100% 100%;
+          }
+
+          &.phone::before {
+            background-image: url('@/assets/images/未获取电话 icon@2x.png');
+          }
+
+          &.wechat::before {
+            background-image: url('@/assets/images/未获取微信 icon@2x.png');
+          }
+
+          &.resume::before {
+            background-image: url('@/assets/images/未获取简历 icon@2x.png');
+          }
+
+          &.exist {
+            &.phone::before {
+              background-image: url('@/assets/images/已获取电话 icon@2x.png');
+            }
+
+            &.wechat::before {
+              background-image: url('@/assets/images/已获取微信 icon@2x.png');
+            }
+
+            &.resume::before {
+              background-image: url('@/assets/images/已获取简历 icon@2x.png');
+            }
           }
         }
 

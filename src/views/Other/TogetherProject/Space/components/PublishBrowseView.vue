@@ -10,7 +10,7 @@
                     <div class="menuText">
                         项目名称
                     </div>
-                    <el-input placeholder="请选择职位名称" v-model="form.project_name"></el-input>
+                    <el-input disabled class="white" placeholder="请选择职位名称" v-model="form.project_name"></el-input>
                 </div>
             </div>
             <div class="ctxBox">
@@ -18,29 +18,13 @@
                     <div class="menuText">
                         项目类型
                     </div>
-                    <el-cascader
-                    style="width: 100%;"
-                     v-model="form.project_type" 
-                     :options="treeDatas" 
-                     @change="handleChange"
-                     :props="{
-                        value: 'name',    // 根据实际字段名调整
-                        label: 'name',  // 根据实际字段名调整
-                        children: 'children'  // 根据实际字段名调整
-                      }" />
-                    <!-- <el-select placeholder="请选择职位名称" v-model="form.project_type"></el-select> -->
+                    <el-select disabled placeholder="请选择职位名称" class="white" v-model="form.project_type"></el-select>
                 </div>
                 <div>
                     <div class="menuText">
                         项目地点
                     </div>
-                    <el-cascader
-                    style="width: 100%;"
-                     v-model="form.address" 
-                     :options="cityList" 
-                     @change="handleChange"
-                     :props="props" />
-                    <!-- <el-select placeholder="请选择职位名称" v-model="form.address"></el-select> -->
+                    <el-select disabled placeholder="请选择职位名称" class="white" v-model="form.address"></el-select>
                 </div>
             </div>
             <div class="ctxBox one">
@@ -48,7 +32,7 @@
                     <div class="menuText">
                         项目详细地址
                     </div>
-                    <TextareaBox v-model="form.detail1" :max-len="500"></TextareaBox>
+                    <TextareaBox disabled v-model="form.detail1" :max-len="500"></TextareaBox>
                 </div>
             </div>
             <div class="ctxBox one">
@@ -56,7 +40,7 @@
                     <div class="menuText">
                         项目详情
                     </div>
-                    <TextareaBox v-model="form.detail" :max-len="500"></TextareaBox>
+                    <TextareaBox disabled v-model="form.detail" :max-len="500"></TextareaBox>
                 </div>
             </div>
         </div>
@@ -70,7 +54,7 @@
                     <div class="menuText">
                         创始人介绍(选填)
                     </div>
-                    <TextareaBox v-model="form.introduction" :max-len="500"></TextareaBox>
+                    <TextareaBox disabled class="white" v-model="form.introduction" :max-len="500"></TextareaBox>
                 </div>
             </div>
             <div class="ctxBox one">
@@ -78,7 +62,7 @@
                     <div class="menuText">
                         现有团队(选填)
                     </div>
-                    <TextareaBox v-model="form.team" :max-len="500"></TextareaBox>
+                    <TextareaBox disabled class="white" v-model="form.team" :max-len="500"></TextareaBox>
                 </div>
             </div>
             <div class="ctxBox one">
@@ -86,7 +70,7 @@
                     <div class="menuText">
                         寻找角色
                     </div>
-                    <el-select v-model="form.want_role" multiple style="margin-bottom: 16px;"></el-select>
+                    <el-select disabled class="white" v-model="form.want_role" multiple style="margin-bottom: 16px;"></el-select>
                     <!-- <TextareaBox v-model="form.team" :max-len="500"></TextareaBox> -->
                 </div>
             </div>
@@ -101,7 +85,7 @@
                     <div class="menuText">
                         项目优势(选填)
                     </div>
-                    <TextareaBox v-model="form.project_advantage" :max-len="500"></TextareaBox>
+                    <TextareaBox disabled v-model="form.project_advantage" :max-len="500"></TextareaBox>
                 </div>
             </div>
             <div class="ctxBox one">
@@ -109,7 +93,7 @@
                     <div class="menuText">
                         融资需求(选填)
                     </div>
-                    <TextareaBox v-model="form.financing_needs" :max-len="500"></TextareaBox>
+                    <TextareaBox disabled v-model="form.financing_needs" :max-len="500"></TextareaBox>
                 </div>
             </div>
         </div>
@@ -117,9 +101,8 @@
             <div class="num">4</div>
             <h3>上传更多</h3>
         </div>
-        <UploadCtxView v-model="form"></UploadCtxView>
+        <UploadCtxView disabled v-model="form"></UploadCtxView>
         <div class="subBtn">
-            
             <span>发布信息即表示遵守《和光通35职位信息发布规则》，如果违反规则则可能导致您的账号异常</span>
             <div class="btn del">删除</div>
             <div class="btn submit useBtn" @click="save">确认</div>

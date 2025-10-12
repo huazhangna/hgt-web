@@ -24,6 +24,21 @@ import MySystemCreation from '@/views/User_System/Creation/index.vue'
 import MySystemCollection from '@/views/User_System/Collection/index.vue'
 import MySystemFollow from '@/views/User_System/Follow/index.vue'
 
+// 隐私保护
+import PrivacyHome from '@/views/User_System/Privacy/index.vue'
+import PrivacyBlockCompany from '@/views/User_System/Privacy/BlockCompany/index.vue'
+import PrivacyViewPermissions from '@/views/User_System/Privacy/ViewPermissions/index.vue'
+
+// 消息通知
+import NoticeHome from '@/views/User_System/Notice/index.vue'
+import NoticeQuickReplies from '@/views/User_System/Notice/QuickReplies/index.vue'
+import NoticeGreetings from '@/views/User_System/Notice/Greetings/index.vue'
+import NoticeReminders from '@/views/User_System/Notice/Reminder/index.vue'
+
+// 账号安全
+import SafetyHome from '@/views/User_System/Safety/index.vue'
+import SafetySystem from '@/views/User_System/Safety/System/index.vue'
+
 // 企业端路由
 import EnterprisePosition from '@/views/Enterprise_System/Position/index.vue'
 import EnterpriseExpert from '@/views/Enterprise_System/Expert/index.vue'
@@ -73,6 +88,10 @@ import CooperationView from '@/views/Together/Cooperation/index.vue'
 import ExcellentView from '@/views/Together/Excellent/index.vue'
 import BusinessView from '@/views/Together/Business/index.vue'
 
+// 企业 共创界面
+import Enterprise_CooperationView from '@/views/Enterprise_System/Together/Cooperation/index.vue'
+import Enterprise_BusinessView from '@/views/Enterprise_System/Together/Business/index.vue'
+
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   routes: [
@@ -89,12 +108,12 @@ const router = createRouter({
             },
             {
               path: '/home',
-              name: 'home',
               component: HomeIndex,
               meta: { theme: 'white' },
               children: [
                 {
                   path: '',
+                  name: 'home',
                   meta: { theme: 'white', title: '首页' },
                   component: HomeView
                 },
@@ -136,6 +155,78 @@ const router = createRouter({
                       name: 'my_follow',
                       meta: { theme: 'white', title: '我的关注' },
                       component: MySystemFollow
+                    }
+                  ]
+                },
+                {
+                  path: 'privacy',
+                  meta: { theme: 'white', title: '隐私保护' },
+                  component: PrivacyHome,
+                  children: [
+                    {
+                      path: '',
+                      name: 'privacy_home',
+                      redirect: { name: 'block_company' }
+                    },
+                    {
+                      path: 'block',
+                      name: 'block_company',
+                      meta: { theme: 'white' },
+                      component: PrivacyBlockCompany
+                    },
+                    {
+                      path: 'view',
+                      name: 'view_permissions',
+                      meta: { theme: 'white' },
+                      component: PrivacyViewPermissions
+                    }
+                  ]
+                },
+                {
+                  path: 'notice',
+                  meta: { theme: 'white', title: '消息通知' },
+                  component: NoticeHome,
+                  children: [
+                    {
+                      path: '',
+                      name: 'notice_home',
+                      redirect: { name: 'notice_quick-replies' }
+                    },
+                    {
+                      path: 'quick-replies',
+                      name: 'notice_quick-replies',
+                      meta: { theme: 'white' },
+                      component: NoticeQuickReplies
+                    },
+                    {
+                      path: 'greetings',
+                      name: 'notice_greetings',
+                      meta: { theme: 'white' },
+                      component: NoticeGreetings
+                    },
+                    {
+                      path: 'reminders',
+                      name: 'notice_reminders',
+                      meta: { theme: 'white' },
+                      component: NoticeReminders
+                    }
+                  ]
+                },
+                {
+                  path: 'safety',
+                  meta: { theme: 'white' },
+                  component: SafetyHome,
+                  children: [
+                    {
+                      path: '',
+                      name: 'safety_home',
+                      redirect: { name: 'safety_home_system' }
+                    },
+                    {
+                      path: 'system',
+                      name: 'safety_home_system',
+                      meta: { theme: 'white' },
+                      component: SafetySystem
                     }
                   ]
                 }
@@ -375,7 +466,21 @@ const router = createRouter({
           path: 'together',
           name: 'enterprise_together',
           meta: { theme: 'black', title: '共创合作' },
-          component: EnterpriseTogether
+          component: EnterpriseTogether,
+          children: [
+            {
+              path: '',
+              name: 'together-cooperation',
+              meta: { theme: 'black', title: '项目合作' },
+              component: Enterprise_CooperationView
+            },
+            {
+              path: 'business',
+              name: 'together-business',
+              meta: { theme: 'black', title: '创业项目' },
+              component: Enterprise_BusinessView
+            }
+          ]
         },
         {
           path: 'square',

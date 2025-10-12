@@ -1,0 +1,215 @@
+<template>
+    <div class="expert-item-box">
+        <div class="top">
+            <div class="content">
+                <div class="avatar-box">
+                    <img src="@/assets/images/头像444@2x.png" alt="" class="avatar">
+                    <span>8-13K</span>
+                </div>
+                <div class="sub-box">
+                    <div class="sub-top">
+                        <h3>高奇强</h3>
+                        <span>3分钟前在线</span>
+                    </div>
+                    <div class="sub-info">
+                        10年以上 | 大专 | 离职-随时到岗
+                    </div>
+                    <div class="sub-text">
+                        有较强业务敏感度，能在接受完培训后掌握服务技巧；通过热线、在线等服务方式快速、准确地提在线等服务方式快速、准确地提在线等服务方式快速、准确地提...
+                    </div>
+                </div>
+                <div class="want-box">
+                    <div class="item">
+                        <span class="sub">期望城市</span>
+                        <span>西安</span>
+                    </div>
+                    <div class="item">
+                        <span class="sub">期望职位</span>
+                        <span>客服经理</span>
+                    </div>
+                    <div class="item">
+                        <span class="sub">毕业院校</span>
+                        <span>清华大学·工商管理</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="bottom">
+            <div class="btn white" @click="$emit('getResume', 1)">
+                <span>看简历</span>
+            </div>
+            <div class="btn gold" @click="$emit('getChat', 1)">
+                <span>发消息</span>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+const prop = defineProps([])
+const emit = defineEmits(['getResume', 'getChat'])
+</script>
+
+<style lang="scss" scoped>
+.expert-item-box {
+    display: flex;
+    flex-direction: column;
+    height: 244px;
+    background: #ffffff;
+    border-radius: 20px;
+
+    .top {
+        padding: 32px;
+
+        .content {
+            display: flex;
+            height: 100%;
+
+            .avatar-box {
+                flex-shrink: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 4px;
+
+                img.avatar {
+                    height: 60px;
+                    width: 60px;
+                    border-radius: 50%;
+                    overflow: hidden;
+                }
+
+                span {
+                    font-size: 18px;
+                    padding: 4px 12px;
+                    background: #f2f2f2;
+                    border-radius: 55px;
+                }
+            }
+
+            .sub-box {
+                flex: 2;
+                flex-shrink: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 7px;
+                margin-left: 13px;
+                padding-right: 34px;
+                border-right: 1px solid #f2f2f2;
+
+                .sub-top {
+                    flex-shrink: 0;
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
+
+                    h3 {
+                        font-size: 24px;
+                    }
+
+                    span {
+                        padding: 2px 10px;
+                        font-size: 14px;
+                        background-color: #f2f2f2;
+                        border-radius: 8px;
+                    }
+                }
+
+                .sub-info {
+                    flex-shrink: 0;
+                    font-size: 16px;
+                    margin-bottom: 7px;
+                }
+
+                .sub-text {
+                    flex: 1;
+                    flex-shrink: 0;
+                    font-size: 16px;
+                    display: -webkit-box;
+                    line-clamp: 2;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+            }
+
+            .want-box {
+                padding: 8px 0;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                flex: 1.3;
+                flex-shrink: 0;
+                padding-left: 33px;
+                font-size: 16px;
+
+                .item {
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+
+                    span.sub {
+                        color: #494949;
+                    }
+                }
+            }
+        }
+    }
+
+    .bottom {
+        flex: 1;
+        flex-shrink: 0;
+        border-top: 1px solid #f2f2f2;
+        padding: 0 32px;
+        display: flex;
+        align-items: center;
+        justify-content: end;
+        gap: 24px;
+
+        .btn {
+            font-size: 14px;
+            padding: 8px 32px;
+            border-radius: 8px;
+
+            &.white {
+                z-index: 1;
+                position: relative;
+                background-image: var(--background-lightGolden);
+
+                &::before {
+                    content: '';
+                    position: absolute;
+                    z-index: -1;
+                    top: -0.5px;
+                    left: -0.5px;
+                    right: -0.5px;
+                    bottom: -0.5px;
+                    background: linear-gradient(90deg, #b58542, #dfbd81);
+                    border-radius: 8px;
+                    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                    mask-composite: exclude;
+                    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                    -webkit-mask-composite: xor;
+                    padding: 1px;
+                }
+
+                span {
+                    color: transparent;
+                    background-clip: text;
+                    -webkit-background-clip: text;
+                    background-image: var(--background-golden);
+                }
+            }
+
+            &.gold {
+                background-image: var(--background-golden);
+
+                span {
+                    color: #fff;
+                }
+            }
+        }
+    }
+}
+</style>

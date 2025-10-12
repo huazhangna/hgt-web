@@ -4,7 +4,7 @@
         <div class="nav-enterprise-title" :class="{ 'nav-theme-black': $route.meta.theme === 'black' }">
             <div class="nav-bar">
                 <div class="logo-container">
-                    <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/')" alt="和光通" class="logo">
+                    <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/home')" alt="和光通" class="logo">
                 </div>
                 <div class="nav-links">
                     <RouterLink class="item home" to="/compsystem/home">
@@ -19,6 +19,7 @@
                     </RouterLink>
                     <RouterLink class="item dialogue" to="/compsystem/dialogue">
                         <span>正在沟通</span>
+                        <b class="num">1</b>
                     </RouterLink>
                     <RouterLink class="item together" to="/compsystem/together">
                         <span>共创合作</span>
@@ -182,9 +183,20 @@ const logoutFn = () => {
                     font-size: 16px;
                     align-items: center;
                     height: 66px;
-                    align-items: center;
                     gap: 5px;
                     background-color: var(--themeBlack-enterprise-backagecolor);
+
+                    b.num {
+                        color: #fff;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 20px;
+                        height: 20px;
+                        font-size: 10px;
+                        background-color: #FF5F57;
+                        border-radius: 50%;
+                    }
 
                     &::before {
                         display: block;
@@ -448,6 +460,10 @@ const logoutFn = () => {
         .router-content {
             height: calc(100% - 64px);
             overflow: auto;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
         }
     }
 }

@@ -18,7 +18,8 @@
             <TeamRecruitmentView v-show="step == 2" v-model="form" v-model:step="step"></TeamRecruitmentView>
             <AdvantageView v-show="step == 3" v-model="form" v-model:step="step"></AdvantageView>
             <UploadMoreView v-show="step == 4" v-model="form" v-model:step="step"></UploadMoreView>
-            <PublishBrowseView @formDatas="formDatas" v-show="step == 5" v-model="form" v-model:step="step"></PublishBrowseView>
+            <PublishBrowseView @formDatas="formDatas" v-show="step == 5" v-model="form" v-model:step="step">
+            </PublishBrowseView>
         </div>
     </div>
 </template>
@@ -69,7 +70,7 @@ const form = reactive({
     logp:"",
     logoName:"",
     privacy: '',
-    attachment:[]
+    attachment: []
 })
 
 // 清除数据
@@ -91,7 +92,7 @@ const clearData = () => {
         logo:"",
         logoName:"",
         privacy: '',
-        attachmentList:[]
+        attachmentList: []
     })
 }
 
@@ -108,7 +109,7 @@ const closeFn = () => {
             }
         })
 }
-const formDatas = ()=>{
+const formDatas = () => {
     //Object.assign(form, e);
     // form = e
     console.log("filesss", form.logoFile.file, form.files.length)
@@ -139,7 +140,7 @@ const formDatas = ()=>{
             ElMessage({
                 message: ress.message,
                 type: 'success',
-            }) 
+            })
             console.log("保存创业空间", ress)
         }).catch((err)=>{
             
