@@ -20,7 +20,8 @@
             </template>
         </div>
         <div class="favorite-list-box">
-            <FavoriteItem :show-select="openSelect" v-for="item in favoriteList" :favorite-item="item" @select-change="selectChange" @cancel-follow="cancelFollowFn"
+            <FavoriteItem :show-select="openSelect" v-for="item in favoriteList" :favorite-item="item"
+                @select-change="selectChange" @cancel-follow="cancelFollowFn"
                 :is-select="currentSelect.includes(item.id)" />
         </div>
     </div>
@@ -31,7 +32,7 @@ import { ref } from 'vue';
 import FavoriteItem from './components/FavoriteItem.vue';
 
 const openSelect = ref(false) // 是否显示选中框
-const currentSelect = ref([]) // 当前被选中的关注id列表
+const currentSelect = ref([]) // 当前被选中的收藏id列表
 
 const favoriteList = ref(Array(20).fill().map((item, index) => ({
     id: index + 1,

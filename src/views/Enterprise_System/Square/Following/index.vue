@@ -33,7 +33,7 @@ import { ref } from 'vue';
 import FollowItem from './components/FollowItem.vue';
 
 const openSelect = ref(false) // 是否显示选中框
-const currentSelect = ref([]) // 当前被选中的收藏id列表
+const currentSelect = ref([]) // 当前被选中的关注id列表
 
 const followList = ref(Array(20).fill().map((item, index) => ({
     id: index + 1,
