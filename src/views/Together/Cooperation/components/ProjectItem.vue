@@ -36,6 +36,7 @@ const props = defineProps({
     select: { default: false, type: Boolean },
     projectsList: { default: ()=>[], type: Array }
 })
+
 //const projectsList = props.projectsList
 // 使用计算属性处理数据，避免直接修改props
 const processedProjects = computed(() => {

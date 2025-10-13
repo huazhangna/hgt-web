@@ -187,16 +187,21 @@
 </template>
 
 <script setup>
-import TextareaBox from '@/components/TextareaBox.vue';
-import { computed, ref, watch, reactive, onMounted } from 'vue';
-import { GetTypiesList } from '@/apis/typies'
 
+import TextareaBox from '@/components/TextareaBox.vue';
+import { computed, ref, watch, reactive, onMounted, inject } from 'vue';
+import { GetTypiesList } from '@/apis/typies'
+const {  openEditFn,  currentId  } = inject('edit-model')
 import cityList from '@/assets/address.json'
 const isAdding = ref(false)
 const isAdding1 = ref(false)
 const optionName = ref('')
 const optionName1 = ref('')
-
+const propss = defineProps({
+    openEdit1: { type: Array, default: [] }
+})
+console.log("currentId", currentId.value)
+console.log("open-edit", propss.openEdit1)
 const form = defineModel({
     default: {
         project_title: '',
@@ -216,6 +221,11 @@ const step = defineModel('step')
 const formRef = ref(null)
 const treeDatas = ref([])
 
+const getProjectsInfo = async()  =>{
+ //   console.log("currentId", currentId.value)
+  const projectInfo = await openEditFn(currentId)
+  console.log("projectInfo", projectInfo)
+} 
 const rules = reactive({
     budget: [
         { required: true, message: '请选择预算范围', trigger: 'blur' }
@@ -273,6 +283,7 @@ const validateForm = () => {
 }
 onMounted(() => {
     getTypiesLists()
+    getProjectsInfo()
 })
 const getTypiesLists = async () => {
     try {

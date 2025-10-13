@@ -71,13 +71,26 @@
 
 <script setup>
 import SelectBar from '@/components/SelectBar.vue';
-import { onMounted, reactive, ref } from 'vue';
+import { onMounted, reactive, ref, inject } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useUserStore } from '@/stores/user';
 import Avatar1 from '@/assets/images/头像@2x.png'
 import Avatar2 from '@/assets/images/头像2@2x.png'
 import Avatar3 from '@/assets/images/头像3@2x.png'
 import Avatar4 from '@/assets/images/头像4@2x.png'
 
+const userStore = useUserStore()
+const globalChat = inject('chat');
+const { getConversationsList } = globalChat; 
+
+
+const getConversList = async() => {
+   const rees = await getConversationsList(userStore.userInfo.id)
+   console.log("rees", rees)
+}
+onMounted(()=>{
+    getConversList()
+})
 const academicList = ref([
     { label: '学历', value: '', disabled: true },
     { label: '不限', value: '' },

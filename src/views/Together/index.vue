@@ -61,14 +61,17 @@ const myProjectModel = ref(false)
 // 点击编辑后,弹出窗口
 const editModel = ref(false)
 const currentId = ref(0)
+const projectItems = ref({})
 const currentType = ref('cooperation') // 类型决定:cooperation/space
 
 const openEditFn = (id) => {
+    console.log("openEditFn", id)
     currentId.value = id
-    editModel.value = true
+    editModel.value = true,
+    projectItems.value = id
 }
 
-provide('edit-model', { openEditFn, currentId, currentType })
+provide('edit-model', { openEditFn, currentId, currentType, projectItems })
 
 onMounted(() => {
     // getTypiess()

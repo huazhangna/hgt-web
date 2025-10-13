@@ -107,14 +107,14 @@
         <MakeResMsgModel v-model="showMakeReaume" @success="openReaume = true"></MakeResMsgModel>
         <ReaumeDrawer v-model="openReaume"></ReaumeDrawer>
         <RealnameDrawer v-model="openRealname"></RealnameDrawer>
-        <ChatDrawer v-model="chatRef"></ChatDrawer>
+       
         <FooterView></FooterView>
     </div>
 
 </template>
 
 <script setup>
-import { onMounted, ref, computed, watch } from 'vue';
+import { onMounted, ref, computed, watch, inject } from 'vue';
 import JobDetail from '@/components/JobDetail.vue';
 import JobTagItem from '@/components/JobTagItem.vue';
 import TouristCode from './components/TouristCode.vue';
@@ -128,56 +128,44 @@ import MakeResMsgModel from '@/components/MakeResMsgModel.vue';
 import { getPositionListAPI } from '@/apis/position';
 import JobTagItemTemplate from '@/components/JobTagItemTemplate.vue';
 import RealnameDrawer from '@/views/Other/Realname/RealnameDrawer.vue';
-import ChatDrawer from '@/views/Other/Chat/ChatDrawer.vue';
+
 import useAddressMap from '@/utils/address';
-import { chatAPI } from '@/apis/chat';
-
-const chatRef = ref(false) 
-
+const globalChat = inject('chat');
+const { chatWithHr, currentConversationId } = globalChat; 
 
 
 const userStore = useUserStore()
 
 const route = useRoute()
 
+const chat = async (e) => {
+   
+  // 校验职位选中状态
+//   if (!select_positonItem?.id) {
+//     alert('请先选择一个职位');
+//     return;
+//   }
+//   // 校验登录状态
+//   if (!userStore.userInfo) {
+//     alert('请先登录后再发起聊天');
+//     return;
+//   }
+//   // 调用全局方法创建会话并打开抽屉
+  try {
+    await chatWithHr(e.userId);
+  } catch (error) {
+    console.error('发起聊天失败：', error);
+    alert('聊天会话创建失败，请稍后重试');
+  }
+};
+
 onMounted(() => {
     query.value.keyword = route.query.keyword || ''
 })
-// 获取未读消息数量
-const getUnreadCount = async () => {
-  if (!userStore.userInfo) {
-    totalUnreadCount.value = 0;
-    return;
-  }
-  
-  try {
-    const response = await chatAPI.getUnreadCount();
-    totalUnreadCount.value = response.data || 0;
-    console.log('Universal - 获取未读消息数量:', totalUnreadCount.value);
-  } catch (error) {
-    console.error('Universal - 获取未读消息数量失败:', error);
-    totalUnreadCount.value = 0;
-  }
-};
 
-const chats = (e) => {
-        console.log("获取聊天信息", e)
-}
-// 打开聊天抽屉
-const openChat = () => {
-  console.log('点击消息按钮，打开聊天抽屉');
-  chatRef.value = true;
-};
 
-const chat = (e) => {
-    console.log("立即沟通", e, e.hrId, userStore.userInfo, userStore.userInfo.id)
-    chatAPI.getOrCreateConversation(userStore.userInfo.id, e.hrId).then((res)=>{
-        openChat()
-        console.log("聊天", res)
-    }).catch((err)=>{
-        
-    })
-}
+
+
 const openReaume = ref(false)
 const openRealname = ref(false)
 const showMakeReaume = ref(false)

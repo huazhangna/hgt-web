@@ -1,5 +1,6 @@
 <template>
     <div class="base-box">
+      
         <div class="select-nav">
             <div :class="{ item: true, select: currentIndex == -1 }" @click="btn(-1)"><span>全部项目</span></div>
             <div v-for="(item, index) in typeList" :key="index" :class="{ item: true, select: currentIndex == index }" @click="bttn(item,index)"><span>{{item.name}}</span></div>
