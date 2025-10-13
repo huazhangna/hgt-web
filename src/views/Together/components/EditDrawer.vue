@@ -5,8 +5,8 @@
             <h3 style="padding: 10px 32px;border-bottom: 1px solid #666666;">编辑</h3>
         </template>
         <template #default>
-            <PublishCooperationView v-if="type = 'cooperation'"></PublishCooperationView>
-            <PublishSpaceView v-else></PublishSpaceView>
+            <PublishCooperationView ></PublishCooperationView>
+            <!-- <PublishSpaceView v-else></PublishSpaceView> -->
         </template>
     </el-drawer>
 </template>

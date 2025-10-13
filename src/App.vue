@@ -1,17 +1,21 @@
 <template>
   <div class="base-content">
     <el-config-provider :locale="zhCn">
+      <ChatDrawer v-model="chatRef"  ></ChatDrawer>
       <RouterView></RouterView>
     </el-config-provider>
   </div>
 </template>
 
 <script setup>
+import { ref, provide, onMounted } from 'vue';
 import { ElConfigProvider } from 'element-plus';
 
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import { useUserStore } from './stores/user';
 import { GetUserDetailAPI } from './apis/user';
+import { chatAPI } from './apis/chat';
+import ChatDrawer from '@/views/Other/Chat/ChatDrawer.vue';
 const userStore = useUserStore()
 if (userStore.getToken()) {
   GetUserDetailAPI().then((res) => {
@@ -19,6 +23,73 @@ if (userStore.getToken()) {
     userStore.setInfo({ ...userStore.userInfo, ...res.data.user })
   })
 }
+// 全局状态
+const totalUnreadCount = ref(0);
+const chatRef = ref(false);
+const currentConversationId = ref('');
+
+
+
+// 获取未读消息数量
+const getUnreadCount = async () => {
+  if (!userStore.userInfo) {
+    totalUnreadCount.value = 0;
+    return;
+  }
+  
+  try {
+    const response = await chatAPI.getUnreadCount();
+    totalUnreadCount.value = response.data || 0;
+    console.log('全局 - 获取未读消息数量:', totalUnreadCount.value);
+  } catch (error) {
+    console.error('全局 - 获取未读消息数量失败:', error);
+    totalUnreadCount.value = 0;
+  }
+};
+
+// 打开聊天抽屉
+const openChat = () => {
+  console.log('点击消息按钮，打开聊天抽屉');
+  chatRef.value = true;
+};
+
+// 与指定HR发起聊天
+const chatWithHr = async (userId) => {
+  console.log("hrIdd", userId)
+  if (!userStore.userInfo || !userId) return;
+  
+  try {
+    const res = await chatAPI.getOrCreateConversation(
+      userStore.userInfo.id, 
+      userId
+    );
+    currentConversationId.value = res.data.conversationId; // 假设接口返回会话ID
+    openChat();
+    console.log("创建/获取会话成功", res);
+  } catch (err) {
+    console.error("创建/获取会话失败", err);
+  }
+};
+
+//获取会话列表
+const getConversationsList = async (userId) => {
+  console.log('userId', userId)
+    const res =  await chatAPI.getConversations(userId)
+    console.log("会话列表", res)
+}
+// 初始化时获取未读消息
+onMounted(() => {
+  getUnreadCount();
+  // 定时刷新未读消息数量（每30秒）
+  setInterval(getUnreadCount, 30000);
+});
+// 提供给子组件的方法和状态
+provide('chat', {
+  openChat,
+  chatWithHr,
+  getConversationsList,
+  totalUnreadCount
+});
 </script>
 
 <style lang="scss" scoped>

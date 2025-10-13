@@ -161,14 +161,18 @@
 </template>
 
 <script setup>
-
+import { inject } from 'vue';
 const props = defineProps({
     projectItem: { default: {}, type: Object }
 })
 const emit = defineEmits(['open-edit', 'open-detail', 'start-del', 'openn', 'close'])
+const {  openEditFn, currentId, currentType  } = inject('edit-model')
 console.log("propps", props.projectItem)
-const openEdit = () => {
-    emit('open-edit', props.projectItem.id)
+const openEdit = async() => {
+   const proRes =  await openEditFn(props.projectItem.id)
+        console.log('projectItem', proRes, props.projectItem)
+
+    emit('openEdit1', props.projectItem.id)
 }
 const openDetail = () => {
     emit('open-detail', props.projectItem.id)

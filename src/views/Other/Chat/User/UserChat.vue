@@ -1207,7 +1207,7 @@ onUnmounted(() => {
                         flex-direction: row-reverse;
                         
                         .message-content {
-                            background: #007bff;
+                          background: linear-gradient(90deg,#b58542, #dfbd81 100%);
                             color: white;
                         }
                     }
@@ -1238,7 +1238,8 @@ onUnmounted(() => {
                     .message-content {
                         max-width: 70%;
                         padding: 8px 12px;
-                        border-radius: 8px;
+                        border-radius: 8px 0px 8px 8px;
+                        /*border-radius: 8px;*/
                         box-shadow: 0 1px 2px rgba(0,0,0,0.1);
                         
                         .message-header {

@@ -470,13 +470,13 @@ const router = createRouter({
           children: [
             {
               path: '',
-              name: 'together-cooperation',
+              name: 'together_cooperation',
               meta: { theme: 'black', title: '项目合作' },
               component: Enterprise_CooperationView
             },
             {
               path: 'business',
-              name: 'together-business',
+              name: 'together_business',
               meta: { theme: 'black', title: '创业项目' },
               component: Enterprise_BusinessView
             }
