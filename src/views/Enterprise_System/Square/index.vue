@@ -15,9 +15,9 @@
                     <el-menu-item index="/compsystem/square/sub/like"><span>点赞管理</span></el-menu-item>
                 </el-sub-menu>
 
-                <el-menu-item index="/compsystem/square/data">
+                <!-- <el-menu-item index="/compsystem/square/data">
                     <span>数据中心</span>
-                </el-menu-item>
+                </el-menu-item> -->
 
                 <el-menu-item index="/compsystem/square/favorites">
                     <span>我的收藏</span>
@@ -27,9 +27,9 @@
                     <span>我的关注</span>
                 </el-menu-item>
 
-                <el-menu-item index="/compsystem/square/support">
+                <!-- <el-menu-item index="/compsystem/square/support">
                     <span>客服帮助</span>
-                </el-menu-item>
+                </el-menu-item> -->
 
                 <el-menu-item index="/compsystem/square/settings">
                     <span>设 置</span>

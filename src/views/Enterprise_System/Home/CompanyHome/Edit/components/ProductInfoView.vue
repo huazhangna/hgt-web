@@ -45,6 +45,8 @@
                             <div class="edit-item">
                                 <div class="title">产品相关图片
                                     <span>上传注意事项</span>
+                                    <img style="width: 13px;vertical-align: middle;margin-left: 1px"
+                                        src="@/assets/images/提示 icon3@2x.png" class="tip-icon">
                                 </div>
                                 <div class="item">
                                     <el-form-item>
@@ -55,13 +57,135 @@
                         </div>
                     </el-tab-pane>
                     <el-tab-pane label="实体产品">
-
+                        <div class="tabs-box">
+                            <div class="edit-item">
+                                <div class="title">产品名称</div>
+                                <div class="item">
+                                    <el-form-item>
+                                        <el-input placeholder="请输入您的产品名称"></el-input>
+                                    </el-form-item>
+                                </div>
+                            </div>
+                            <div class="edit-item">
+                                <div class="title">产品介绍</div>
+                                <div class="item">
+                                    <el-form-item>
+                                        <TextareaBox placeholder="请输入您的产品介绍" class="textCtx" :show-ai="true"
+                                            :max-len="1000"></TextareaBox>
+                                    </el-form-item>
+                                </div>
+                            </div>
+                            <div class="edit-item">
+                                <div class="title">产品链接</div>
+                                <div class="item">
+                                    <el-form-item>
+                                        <el-input placeholder="请输入您的产品链接，用户可跳转到产品页面"></el-input>
+                                    </el-form-item>
+                                </div>
+                            </div>
+                            <div class="edit-item">
+                                <div class="title">产品相关图片
+                                    <span>上传注意事项</span>
+                                    <img style="width: 13px;vertical-align: middle;margin-left: 1px"
+                                        src="@/assets/images/提示 icon3@2x.png" class="tip-icon">
+                                </div>
+                                <div class="item">
+                                    <el-form-item>
+                                        <UploadOnePic />
+                                    </el-form-item>
+                                </div>
+                            </div>
+                        </div>
                     </el-tab-pane>
                     <el-tab-pane label="服务方案">
-
+                        <div class="tabs-box">
+                            <div class="edit-item">
+                                <div class="title">服务名称</div>
+                                <div class="item">
+                                    <el-form-item>
+                                        <el-input placeholder="请输入您的服务名称"></el-input>
+                                    </el-form-item>
+                                </div>
+                            </div>
+                            <div class="edit-item">
+                                <div class="title">服务介绍</div>
+                                <div class="item">
+                                    <el-form-item>
+                                        <TextareaBox placeholder="请输入您的服务介绍" class="textCtx" :show-ai="true"
+                                            :max-len="1000"></TextareaBox>
+                                    </el-form-item>
+                                </div>
+                            </div>
+                            <div class="edit-item">
+                                <div class="title">服务链接</div>
+                                <div class="item">
+                                    <el-form-item>
+                                        <el-input placeholder="请输入您的服务链接，用户可跳转到服务页面"></el-input>
+                                    </el-form-item>
+                                </div>
+                            </div>
+                            <div class="edit-item">
+                                <div class="title">服务案例图片
+                                    <span>上传注意事项</span>
+                                    <img style="width: 13px;vertical-align: middle;margin-left: 1px"
+                                        src="@/assets/images/提示 icon3@2x.png" class="tip-icon">
+                                </div>
+                                <div class="item">
+                                    <el-form-item>
+                                        <UploadOnePic />
+                                    </el-form-item>
+                                </div>
+                            </div>
+                        </div>
                     </el-tab-pane>
                     <el-tab-pane label="自定义">
-
+                        <div class="tabs-box">
+                            <div class="edit-item">
+                                <div class="title">添加板块名称</div>
+                                <div class="item">
+                                    <el-form-item>
+                                        <el-input placeholder="请输入您需要的自定义名称"></el-input>
+                                    </el-form-item>
+                                </div>
+                            </div>
+                            <div class="edit-item">
+                                <div class="title">添加名称</div>
+                                <div class="item">
+                                    <el-form-item>
+                                        <el-input placeholder="请输入您需要的自定义名称"></el-input>
+                                    </el-form-item>
+                                </div>
+                            </div>
+                            <div class="edit-item">
+                                <div class="title">添加介绍</div>
+                                <div class="item">
+                                    <el-form-item>
+                                        <TextareaBox placeholder="请输入您的产品介绍" class="textCtx" :show-ai="true"
+                                            :max-len="1000"></TextareaBox>
+                                    </el-form-item>
+                                </div>
+                            </div>
+                            <div class="edit-item">
+                                <div class="title">添加链接</div>
+                                <div class="item">
+                                    <el-form-item>
+                                        <el-input placeholder="请输入您的产品链接，用户可跳转到产品页面"></el-input>
+                                    </el-form-item>
+                                </div>
+                            </div>
+                            <div class="edit-item">
+                                <div class="title">添加图片
+                                    <span>上传注意事项</span>
+                                    <img style="width: 13px;vertical-align: middle;margin-left: 1px"
+                                        src="@/assets/images/提示 icon3@2x.png" class="tip-icon">
+                                </div>
+                                <div class="item">
+                                    <el-form-item>
+                                        <UploadOnePic />
+                                    </el-form-item>
+                                </div>
+                            </div>
+                        </div>
                     </el-tab-pane>
                 </el-tabs>
             </el-form>
