@@ -313,7 +313,7 @@ onBeforeRouteUpdate(async (to) => {
                     gap: 12px;
                     padding: 10px 0;
                     font-size: 18px;
-                    z-index: 2;
+                    z-index: 9999;
                     top: 60px;
                     right: 0;
                     width: 240px;
