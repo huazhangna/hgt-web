@@ -34,7 +34,7 @@
                 <RouterLink to="/home/my/dynamic">动态</RouterLink>
                 <RouterLink to="/home/my/hunting">我的求职</RouterLink>
                 <RouterLink to="/home/my/creation">共创项目</RouterLink>
-                <RouterLink to="/home/my/collection">我的收藏</RouterLink>
+                <!-- <RouterLink to="/home/my/collection">我的收藏</RouterLink> -->
                 <RouterLink to="/home/my/follow">我的关注</RouterLink>
             </div>
         </div>

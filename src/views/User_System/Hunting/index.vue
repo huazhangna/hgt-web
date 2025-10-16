@@ -1,6 +1,6 @@
 <template>
     <div class="jobWant-box">
-        <div class="menu-box">
+        <!-- <div class="menu-box">
             <div class="item select">
                 <span>正在沟通 102</span>
             </div>
@@ -10,7 +10,7 @@
             <div class="item">
                 <span>感兴趣 10</span>
             </div>
-        </div>
+        </div> -->
         <div class="jobHunting-content">
             <JobHuntingItem v-for="item in 6"></JobHuntingItem>
         </div>
