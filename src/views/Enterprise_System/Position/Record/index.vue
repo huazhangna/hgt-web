@@ -11,7 +11,7 @@
     </div>
     <div class="content">
       <div class="navBar">
-        <div class="type-box">
+        <!-- <div class="type-box">
           <div :class="{ item: true, select: query.type == 'seeme' }" @click="query.type = 'seeme'">看过我</div>
           <div :class="{ item: true, select: query.type == 'dialog' }" @click="query.type = 'dialog'">沟通过</div>
           <div :class="{ item: true, select: query.type == 'wait' }" @click="query.type = 'wait'">感兴趣</div>
@@ -25,7 +25,7 @@
             <img src="@/assets/images/筛选 icon@2x.png">
           </div>
           <div @click="resetQuery" class="item">重置</div>
-        </div>
+        </div> -->
       </div>
       <div class="box-card">
         <table class="record-content">

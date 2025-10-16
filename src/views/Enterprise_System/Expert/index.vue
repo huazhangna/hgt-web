@@ -14,7 +14,7 @@
                 <div class="btn">搜索</div>
             </div>
         </div>
-        <div class="expert-list-box">
+        <!-- <div class="expert-list-box">
             <div class="left">
                 <div class="list-top-select">
                     <SelectItem placeholder="选择区" :options="addressList"></SelectItem>
@@ -33,7 +33,7 @@
             <div class="right">
                 清空
             </div>
-        </div>
+        </div> -->
         <div class="expert-list-content">
             <ExpertItem v-for="item in 8" @getResume="openDetailFn($event)"></ExpertItem>
         </div>
@@ -164,6 +164,7 @@ const addressList = ref([
     }
 
     .expert-list-content {
+        margin-top: 24px;
         flex: 1;
         flex-shrink: 0;
         overflow: auto;

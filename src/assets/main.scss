@@ -141,6 +141,14 @@ a {
   }
 }
 
+div.btn:hover {
+  opacity: .8;
+}
+
+.tag:hover {
+  opacity: .8;
+}
+
 // 金色主题勾选框
 input[type="checkbox"].golden {
   appearance: none;

@@ -6,7 +6,7 @@
                 {{ positionItem.sub }}
             </div>
         </div>
-        <div class="record">
+        <!-- <div class="record">
             <div @click="$router.push('/compsystem/position/record/2?qt=seeme')">
                 <h3>{{ positionItem.seeMe }}</h3>
                 <span class="uselink">看过我</span>
@@ -19,7 +19,7 @@
                 <h3>{{ positionItem.wait }}</h3>
                 <span class="uselink">感兴趣</span>
             </div>
-        </div>
+        </div> -->
         <template v-if="positionItem.status !== undefined">
             <div v-if="positionItem.status == 0" class="status wait">
                 待开放

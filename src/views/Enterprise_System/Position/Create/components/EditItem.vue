@@ -66,7 +66,7 @@
         </div>
         <div class="top">
             <div class="num">2</div>
-            <h3>职位要求</h3>
+            <h3>职位信息</h3>
             <span>为了帮助您精准推荐更合适的人才，请填写具体要求</span>
         </div>
         <div class="job-box">

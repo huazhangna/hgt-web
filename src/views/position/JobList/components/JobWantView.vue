@@ -11,7 +11,7 @@
                     </div>
                 </div>
                 <div class="item">
-                    <span class="title">求职期望</span>
+                    <span class="title">职位类型</span>
                     <div class="content">
                         <el-input v-model="form.want" placeholder="选择期望的职业"></el-input>
                     </div>

@@ -44,7 +44,7 @@
                                 <option value="">职位类型</option>
                             </select>
                         </div>
-                        <div class="select-item">
+                        <!-- <div class="select-item">
                             <select class="search-select">
                                 <option value="西安">6k-7k</option>
                             </select>
@@ -63,7 +63,7 @@
                             <select class="search-select">
                                 <option value="西安">容易入职</option>
                             </select>
-                        </div>
+                        </div> -->
                         <div class="sx">
                             <span>筛选</span>
                             <img src="@/assets/images/筛选 icon@2x.png" alt="">
@@ -97,7 +97,7 @@
         <el-drawer size="60%" class="roundedDrawer removeTitle" v-model="huntingModel">
             <template #default>
                 <span class="colse" @click="huntingModel = false">
-                    <img src="../../../assets/images/close_5@2x.png" alt="">
+                    <img src="@/assets/images/close_5@2x.png" alt="">
                 </span>
                 <div class="drawer-content">
                     <ResumeCatalog v-if="drawerCtx == 'job-want'"></ResumeCatalog>
@@ -288,9 +288,9 @@ onMounted(() => {
         height: 41px;
 
         .select-box {
-            width: 998px;
             display: flex;
-            justify-content: space-between;
+            justify-content: start;
+            gap: 24px;
             align-items: center;
 
             .select-item {

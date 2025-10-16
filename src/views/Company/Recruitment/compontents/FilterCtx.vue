@@ -14,7 +14,7 @@
         <div class="selectList">
             <SelectBar v-model="selectLabel.city" :select-list="cityList"></SelectBar>
             <SelectBar v-model="selectLabel.type" :select-list="typeList"></SelectBar>
-            <SelectBar v-model="selectLabel.salary" :select-list="salaryList"></SelectBar>
+            <!-- <SelectBar v-model="selectLabel.salary" :select-list="salaryList"></SelectBar>
             <SelectBar v-model="selectLabel.exp" :select-list="expList"></SelectBar>
             <div class="filterBox">
                 <span>筛选</span>
@@ -27,7 +27,7 @@
                 <div class="btn" @click="$emit('submit')">
                     <span>搜索</span>
                 </div>
-            </div>
+            </div> -->
             <div class="clearBtn uselink" @click="clearFn">
                 <span>清空</span>
             </div>

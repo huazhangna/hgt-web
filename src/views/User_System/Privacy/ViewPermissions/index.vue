@@ -13,10 +13,10 @@
                 <div>对老板隐藏求职偏好</div>
                 <el-switch></el-switch>
             </div>
-            <div class="item">
+            <!-- <div class="item">
                 <div>仅对中介/猎头等经纪人隐藏简历</div>
                 <el-switch></el-switch>
-            </div>
+            </div> -->
         </div>
     </div>
 </template>

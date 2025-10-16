@@ -13,8 +13,8 @@
                             <th>姓名</th>
                             <th>基本信息</th>
                             <th>最近工作经历</th>
-                            <th>联系方式</th>
-                            <th>附件简历</th>
+                            <!-- <th>联系方式</th>
+                            <th>附件简历</th> -->
                             <th>操作</th>
                         </tr>
                     </thead>
@@ -42,7 +42,7 @@
                             <td>
                                 <div class="item">{{ item.exp }}</div>
                             </td>
-                            <td>
+                            <!-- <td>
                                 <div class="item iconBox">
                                     <div class="icon phone" :class="{ exist: false }"></div>
                                     <div class="icon wechat" :class="{ exist: false }"></div>
@@ -52,12 +52,12 @@
                                 <div class="item iconBox">
                                     <div class="icon resume" :class="{ exist: false }"></div>
                                 </div>
-                            </td>
+                            </td> -->
                             <td>
                                 <div class="item operation">
                                     <span class="uselink">继续沟通</span>
-                                    <span class="uselink">约面试</span>
-                                    <span class="uselink">看简历</span>
+                                    <!-- <span class="uselink">约面试</span>
+                                    <span class="uselink">看简历</span> -->
                                     <span class="uselink">···</span>
                                 </div>
                             </td>

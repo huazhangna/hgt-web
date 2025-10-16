@@ -40,7 +40,7 @@
             </div>
         </div>
         <div class="title">
-            职位要求
+            职位信息
         </div>
         <div class="detail-content">
             <div class="column">
