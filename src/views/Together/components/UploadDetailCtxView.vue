@@ -1,0 +1,492 @@
+<template>
+    <div class="column-box">
+        <!-- 上传文件区域 -->
+        <!-- <div class="column-item">
+            <div class="title">上传附件(选填)</div>
+            <div class="option-item" style="flex-direction: row;">
+                <div class="item" style="flex: 2;">
+                    <input type="file" style="display: none;" ref="fileInput" @change="handleFileSelect" multiple
+                        accept=".jpg,.jpeg,.png,.gif,.doc,.docx,.ppt,.pptx">
+                    <div class="upload-box" @click="triggerFileInput">
+                        <img src="@/assets/images/上传 icon@2x.png" alt="">
+                        <span>上传项目文档或项目图片</span>
+                    </div>
+                </div>
+                <div class="item" style="flex: 1;">
+                    <UploadOnePic />
+                </div>
+
+            </div>
+        </div> -->
+        <!-- 文件展示区域 -->
+        <div class="column-item">
+          
+            <div class="option-item" v-if="imgList">
+          
+                <!-- 图片展示区域 -->
+                <div class="item" v-if="imgList.length > 0">
+                    <div class="title">图片文件</div>
+                    <div class="imgList">
+                        <div class="pic-item" v-for="(item, index) in imgList" :key="index"
+                            :style="{ backgroundImage: `url(${item.attachment})` }">
+                            <div class="del-btn" @click="delItem(item)">×</div>
+                            <div class="pic-title">
+                                <input type="text" v-model="item.fileName" @blur="updateFileName(item)"
+                                    placeholder="请输入文件名">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 文件展示区域 -->
+                <div class="item" v-if="documentList.length > 0">
+                    <div class="title">文档文件</div>
+                    <div class="fileList">
+                        <div class="file-item" v-for="(item, index) in documentList" :key="index">
+                            <div class="file-info">
+                                <img :src="getFilePicType(item.attachment)" class="file-pic">
+                                <div class="file-name">
+                                    <input type="text" v-model="item.fileName" @blur="updateFileName(item)"
+                                        placeholder="请输入文件名">
+                                    <span class="time">上传于{{ formatTime(item.uploadTime) }}</span>
+                                </div>
+                            </div>
+                            <el-dropdown>
+                                <img src="@/assets/images/更多_icon@2x.png" class="more">
+                                <template #dropdown>
+                                    <el-dropdown-menu>
+                                        <el-dropdown-item @click="delItem(item)">删除</el-dropdown-item>
+                                        <el-dropdown-item @click="downloadFile(item)">下载</el-dropdown-item>
+                                    </el-dropdown-menu>
+                                </template>
+                            </el-dropdown>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- 隐私设置 -->
+        <div class="column-item">
+            <div class="title">隐私设置</div>
+            <div class="column-item">
+                <div class="item" v-if="form != undefined">
+                    <!-- <el-select v-model="privacyLevel" placeholder="请选择项目信息的可见级别"> -->
+                    <el-select v-model="form.privacy" placeholder="请选择项目信息的可见级别">
+                        <el-option label="公开" value="public"></el-option>
+                        <el-option label="仅投资人可见" value="investors"></el-option>
+                        <el-option label="私密" value="private"></el-option>
+                    </el-select>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+<script setup>
+import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { ElMessage } from 'element-plus'
+
+import WordPic from '@/assets/images/word  icon@2x.png'
+import PPTPic from '@/assets/images/ppt  icon@2x.png'
+import UploadOnePic from './UploadOnePic.vue'
+
+//const form = defineModel()
+const fileInput = ref(null)
+const uploadError = ref('')
+const privacyLevel = ref('public')
+
+// 支持的文件类型
+const SUPPORTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif']
+const SUPPORTED_DOC_TYPES = [
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+]
+const props = defineProps({
+    form:{
+        default:  () => ({}), 
+        type: Object
+    }
+})
+console.log("propsww", props, props.form.attachmentVOList)
+let fileIdCounter = 0
+const getFilePicType = (fileType) => {
+    const typeMap = {
+        'doc': WordPic,
+        'docx': WordPic,
+        'ppt': PPTPic,
+        'pptx': PPTPic
+    }
+    return typeMap[fileType] || '#'
+}
+
+// 计算属性
+const imgList = computed(() => {
+    if( props.form != undefined &&  props.form.attachmentVOList != undefined){
+        return  props.form.attachmentVOList.filter(item => {
+            const fileExt = item.attachment.split('.').pop()?.toLowerCase();
+            return ['png', 'jpg', 'jpeg', 'gif'].includes(fileExt);
+        });
+    }
+});
+
+const documentList = computed(() => {
+    if( props.form != undefined &&  props.form.attachmentVOList != undefined){
+        return  props.form.attachmentVOList.filter(item => {
+            const fileExt = item.attachment.split('.').pop()?.toLowerCase();
+            return ['doc', 'docx', 'ppt', 'pptx'].includes(fileExt);
+        });
+    }
+});
+
+// const imgList = computed(() => {
+//     return form.value.files.filter(item =>
+//         SUPPORTED_IMAGE_TYPES.some(type => item.rawFile?.type === type) ||
+//         ['png', 'jpg', 'jpeg', 'gif'].includes(item.type)
+//     )
+// })
+
+// const documentList = computed(() => {
+//     return form.value.files.filter(item =>
+//         SUPPORTED_DOC_TYPES.some(type => item.rawFile?.type === type) ||
+//         ['doc', 'docx', 'ppt', 'pptx'].includes(item.type)
+//     )
+// })
+
+// 触发文件选择
+const triggerFileInput = () => {
+    fileInput.value?.click()
+}
+
+// 处理文件选择
+const handleFileSelect = async (event) => {
+    const files = Array.from(event.target.files)
+
+    if (files.length === 0) return
+
+    uploadError.value = ''
+
+    for (const file of files) {
+        if (!validateFile(file)) {
+            continue
+        }
+
+        try {
+            const fileData = await processFile(file)
+            form.value.files.push(fileData)
+            ElMessage.success(`文件 ${file.name} 上传成功`)
+            console.log("上传", form.value.files)
+        } catch (error) {
+            ElMessage.error(`文件 ${file.name} 上传失败: ${error.message}`)
+        }
+    }
+
+    // 清空输入框
+    event.target.value = ''
+}
+
+// 验证文件
+const validateFile = (file) => {
+    const maxSize = 10 * 1024 * 1024 // 10MB
+    const allowedTypes = [...SUPPORTED_IMAGE_TYPES, ...SUPPORTED_DOC_TYPES]
+
+    if (!allowedTypes.some(type => file.type === type)) {
+        uploadError.value = `不支持的文件类型: ${file.name}`
+        ElMessage.error(uploadError.value)
+        return false
+    }
+
+    if (file.size > maxSize) {
+        uploadError.value = `文件 ${file.name} 大小超过限制 (10MB)`
+        ElMessage.error(uploadError.value)
+        return false
+    }
+
+    return true
+}
+
+// 处理文件
+const processFile = (file) => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = (e) => {
+            const fileExtension = file.name.split('.').pop().toLowerCase()
+            const isImage = SUPPORTED_IMAGE_TYPES.includes(file.type)
+
+            const fileData = {
+                id: fileIdCounter++,
+                filename: file.name.replace(/\.[^/.]+$/, ""), // 去除扩展名
+                type: fileExtension,
+                path: isImage ? e.target.result : '', // 只有图片需要预览
+                size: file.size,
+                uploadTime: new Date(),
+                rawFile: file
+            }
+            resolve(fileData)
+        }
+        reader.onerror = () => {
+            reject(new Error('文件读取失败'))
+        }
+
+        if (SUPPORTED_IMAGE_TYPES.includes(file.type)) {
+            reader.readAsDataURL(file) // 图片读取为DataURL
+        } else {
+            reader.readAsArrayBuffer(file) // 文档文件
+            setTimeout(() => resolve({
+                id: fileIdCounter++,
+                filename: file.name.replace(/\.[^/.]+$/, ""),
+                type: file.name.split('.').pop().toLowerCase(),
+                path: '',
+                size: file.size,
+                uploadTime: new Date(),
+                rawFile: file
+            }), 100)
+        }
+    })
+}
+
+// 删除文件
+const delItem = (item) => {
+    form.value.files = form.value.files.filter(i => i.id !== item.id)
+    ElMessage.success('文件已删除')
+}
+
+// 更新文件名
+const updateFileName = (item) => {
+    if (!item.filename.trim()) {
+        item.filename = '未命名文件'
+        ElMessage.warning('文件名不能为空')
+    }
+}
+
+// 下载文件
+const downloadFile = (item) => {
+    if (!item.rawFile) {
+        ElMessage.warning('无法下载该文件')
+        return
+    }
+
+    const url = URL.createObjectURL(item.rawFile)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = item.filename + '.' + item.type
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+}
+
+// 格式化时间
+const formatTime = (time) => {
+    return new Date(time).toLocaleString('zh-CN')
+}
+
+// 格式化文件大小
+const formatFileSize = (bytes) => {
+    if (bytes === 0) return '0 B'
+    const k = 1024
+    const sizes = ['B', 'KB', 'MB', 'GB']
+    const i = Math.floor(Math.log(bytes) / Math.log(k))
+    return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i]
+}
+
+// 下一步
+const next = async () => {
+    form.files = form.value.files
+    step.value = 5
+}
+
+// 服务器上传函数（预留）
+const uploadFilesToServer = async () => {
+
+    for (const file of form.value.files) {
+        if (file.rawFile) {
+            const formData = new FormData()
+            formData.append('file', file.rawFile)
+            formData.append('filename', file.filename)
+            formData.append('type', file.type)
+            console.log("formData:", formData)
+            // 实际调用API
+            // const response = await fetch('/api/upload', {
+            //     method: 'POST',
+            //     body: formData
+            // })
+
+            // if (!response.ok) {
+            //     throw new Error('上传失败')
+            // }
+
+            // const result = await response.json()
+            // file.serverPath = result.path // 保存服务器返回的路径
+        }
+    }
+}
+</script>
+
+<style lang="scss" scoped>
+.upload-box {
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    &:hover {
+        background: #e8e8e8 !important;
+    }
+}
+
+.column-box {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    .column-item {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        .subMsg {
+            font-size: 16px;
+            color: #666666;
+        }
+
+        .title {
+            font-size: 18px;
+            color: #666666;
+        }
+
+        .option-item {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+
+            .item {
+                flex: 1;
+
+                .upload-box {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    height: 113px;
+                    background: #f2f2f2;
+                    border-radius: 20px;
+
+                    gap: 4px;
+
+                    span {
+                        font-size: 16px;
+                        color: #666666;
+                    }
+
+                    img {
+                        width: 40px;
+                    }
+                }
+
+                .imgList {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    gap: 17px;
+
+                    .pic-item {
+                        position: relative;
+                        display: flex;
+                        align-items: end;
+                        padding: 8px;
+                        height: 87px;
+                        border-radius: 16px;
+                        background-color: #f2f2f2;
+                        background-size: cover;
+                        background-position: center center;
+
+                        .del-btn {
+                            position: absolute;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            z-index: 99;
+                            font-size: 18px;
+                            font-weight: 800;
+                            top: 0;
+                            right: 0;
+                            width: 28px;
+                            height: 28px;
+                            background-color: #ffffffc0;
+                            border-radius: 0 16px 0 16px;
+                        }
+
+
+                        .pic-title {
+                            input[type="text"] {
+                                width: 70%;
+                                font-size: 16px;
+                                padding: 2px 10px;
+                                border-radius: 2px;
+                                outline: none;
+                                color: #000;
+                                background-color: #ecda88b7;
+                                border: 2px dashed #666666;
+                            }
+                        }
+                    }
+                }
+
+                .fileList {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 16px;
+
+                    .file-item {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        padding: 0 16px;
+                        height: 56px;
+                        border-radius: 8px;
+                        background-color: #f2f2f2;
+
+                        .file-info {
+                            display: flex;
+                            align-items: center;
+                            gap: 8px;
+
+                            img.file-pic {
+                                width: 40px;
+                                height: 40px;
+                            }
+
+                            .file-name {
+                                display: flex;
+                                flex-direction: column;
+
+                                input[type="text"] {
+                                    font-size: 16px;
+                                    width: 100%;
+                                    padding: 2px 10px;
+                                    border-radius: 2px;
+                                    outline: none;
+                                    background-color: #ecda88b7;
+                                    border: 2px dashed #666666;
+                                }
+
+                                span {
+                                    font-size: 14px;
+                                    color: #4c4c4c;
+                                }
+                            }
+
+                        }
+
+                        img.more {
+                            width: 20px;
+                            height: 20px;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+</style>

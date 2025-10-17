@@ -1,23 +1,33 @@
 <template>
     <el-drawer :close-on-click-modal="false" size="50%" :class="{ roundedDrawer: true }" v-model="openDrawer"
-        @before-close="closeFn">
+        @close="closeFn">
         <template #title>
             <h3 style="padding: 10px 32px;border-bottom: 1px solid #666666;">编辑</h3>
         </template>
         <template #default>
-            <PublishCooperationView ></PublishCooperationView>
-            <!-- <PublishSpaceView v-else></PublishSpaceView> -->
+            <PublishCooperationView v-if="id>0" :id="id"></PublishCooperationView>
+            <PublishSpaceView v-else :id="id"></PublishSpaceView>
         </template>
     </el-drawer>
 </template>
 
 <script setup>
-import { reactive, ref, computed } from 'vue';
+import { reactive, ref, computed, watch, inject } from 'vue';
 import PublishCooperationView from './PublishCooperationView.vue';
 import PublishSpaceView from './PublishSpaceView.vue';
-
+const { closeEditFn } = inject('edit-model');
 const openDrawer = defineModel()
-const currentId = defineProps(['id', 'type'])
+const props = defineProps(['id'])
+
+watch(
+  () => props.id,
+  (newVal, oldVal) => {
+    console.log('id变化了：', '新值:', newVal, '旧值:', oldVal);
+    // 可以在这里处理id变化后的逻辑，比如重新加载数据
+  },
+  { immediate: true } // 初始化时立即执行一次
+)
+
 
 // 关闭前提示
 const closeFn = () => {
@@ -26,6 +36,7 @@ const closeFn = () => {
             openDrawer.value = false
         })
 }
+
 </script>
 
 <style lang="scss" scoped>

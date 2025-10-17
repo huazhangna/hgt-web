@@ -49,7 +49,7 @@ const typeList = ref([
     { label: '全部', value: '' },
     { label: '项目合作', value: '项目合作' },
     { label: '创业空间', value: '创业空间' },
-    { label: '我的收藏', value: '我的收藏' }
+    // { label: '我的收藏', value: '我的收藏' }
 ])
 
 onMounted(()=>{

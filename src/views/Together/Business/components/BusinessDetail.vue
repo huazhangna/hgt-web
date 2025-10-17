@@ -9,7 +9,7 @@
                     <div class="more goldenBorder">
                         <img src="@/assets/images/更多 icon@2x.png">
                     </div>
-                    <div  v-if="flag==false" @click="adds(projects1)"  class="collect goldenBorder">
+                    <!-- <div  v-if="flag==false" @click="adds(projects1)"  class="collect goldenBorder">
                         <img src="@/assets/images/未收藏 icon@2x.png">
                         <span>
                             收藏
@@ -20,7 +20,7 @@
                         <span>
                             取消收藏
                         </span>
-                    </div>
+                    </div> -->
                     <div class="fast-sub"><span>一键投递</span></div>
                     <div class="communication">立即沟通</div>
                 </div>

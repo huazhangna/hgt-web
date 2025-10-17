@@ -10,7 +10,7 @@
                     <div class="menuText">
                         项目名称
                     </div>
-                    <el-input placeholder="请选择职位名称" v-model="form.project_name"></el-input>
+                    <el-input placeholder="请选择职位名称" v-model="form.name"></el-input>
                 </div>
             </div>
             <div class="ctxBox">
@@ -18,7 +18,7 @@
                     <div class="menuText">
                         项目类型
                     </div>
-                    <el-cascader style="width: 100%;" v-model="form.project_type" :options="treeDatas"
+                    <el-cascader style="width: 100%;" v-model="form.typeArr" :options="treeDatas"
                         @change="handleChange" :props="{
                             value: 'name',    // 根据实际字段名调整
                             label: 'name',  // 根据实际字段名调整
@@ -30,11 +30,12 @@
                     <div class="menuText">
                         项目地点
                     </div>
-                    <el-cascader style="width: 100%;" v-model="form.address" :options="cityList" @change="handleChange"
+                    <el-cascader style="width: 100%;" v-model="form.address" :options="cityList" @change="handleChange1"
                         :props="props" />
                     <!-- <el-select placeholder="请选择职位名称" v-model="form.address"></el-select> -->
                 </div>
             </div>
+            
             <div class="ctxBox one">
                 <div>
                     <div class="menuText">
@@ -78,7 +79,7 @@
                     <div class="menuText">
                         寻找角色
                     </div>
-                    <el-select v-model="form.want_role" multiple style="margin-bottom: 16px;"></el-select>
+                    <el-select v-model="form.lookingTeamsArr" multiple style="margin-bottom: 16px;"></el-select>
                     <!-- <TextareaBox v-model="form.team" :max-len="500"></TextareaBox> -->
                 </div>
             </div>
@@ -109,7 +110,7 @@
             <div class="num">4</div>
             <h3>上传更多</h3>
         </div>
-        <UploadCtxView v-model="form"></UploadCtxView>
+        <UploadCtxView  :form="form"></UploadCtxView>
         <div class="subBtn">
 
             <span>发布信息即表示遵守《和光通35职位信息发布规则》，如果违反规则则可能导致您的账号异常</span>
@@ -125,12 +126,53 @@ import TextareaBox from '@/components/TextareaBox.vue';
 import { computed, ref, watch, onMounted } from 'vue';
 import UploadCtxView from './UploadCtxView.vue';
 import { GetTypiesList } from '@/apis/typies'
+import { getSpaceById } from '@/apis/space'
 import cityList from '@/assets/address.json'
+const propss = defineProps({
+  openEdit1: { // 原有的 openEdit1 对象（若父组件传递该参数）
+    type: Object,
+    default: () => ({}) // 对象类型默认值建议用函数，避免引用共享
+  },
+  id: { // 接收父组件传递的 id（数字类型）
+    type: [Number, String], // 兼容数字/字符串 ID（实际按后端类型调整）
+    default: 0 // 默认值（避免 undefined）
+  },
+  currentId: { // 接收父组件传递的 currentId
+    type: [Number, String],
+    default: 0
+  }
+})
+watch(
+  // 监听 id 或 currentId（根据父组件实际传递的参数选择）
+  () => propss.id, // 若父组件传的是 currentId，则改为 () => propss.currentId
+  async (newId, oldId) => {
+    console.log('接收的项目ID变化：', '新ID:', newId, '旧ID:', oldId);
+    // 新ID有效时，加载项目数据
+     if(newId < 0){
+        const id =  Math.abs(newId)
+        console.log("小于0：", id)
+         const res = await getSpaceById(id)
+         form.value = res.data
+         console.log("newId < 0", form)
+         form.value["typeArr"] =  form.value.type.split(",")
+    //     // form.value["capacityArr"] =  form.value.capacityTags.split(",")
+          form.value['address'] =  form.value.place.split(",")
+          form.value["lookingTeamsArr"] =  form.value.teamRecruitmentVO.lookingTeamsTags.split(",")
+          form.value.team = form.value.teamRecruitmentVO.existingTeam
+          form.value.introduction = form.value.teamRecruitmentVO.chuang,
+          form.value.project_advantage = form.value.advantages,
+          form.value.financing_needs = form.value.financingNeeds
+         
+     }
+  },
+  { immediate: true } // 初始化时立即执行（第一次打开编辑也加载数据）
+);
 const form = defineModel({
     default: {
+        address:[],
         project_name: '',
         project_type: '',
-        address: '',
+        
         detail: '',
         detail1: '',
         introduction: '',
@@ -173,6 +215,10 @@ const props = {
     children: 'children'  // 根据实际字段名调整 
 }
 const handleChange = (e) => {
+    console.log("ee", e)
+}
+
+const handleChange1 = (e) => {
     console.log("ee", e)
 }
 

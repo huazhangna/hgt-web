@@ -20,16 +20,18 @@
         </div>
         <!-- 文件展示区域 -->
         <div class="column-item">
-            <div class="option-item">
+          
+            <div class="option-item" v-if="imgList">
+          
                 <!-- 图片展示区域 -->
                 <div class="item" v-if="imgList.length > 0">
                     <div class="title">图片文件</div>
                     <div class="imgList">
-                        <div class="pic-item" v-for="(item, index) in imgList" :key="item.id"
-                            :style="{ backgroundImage: `url(${item.path})` }">
+                        <div class="pic-item" v-for="(item, index) in imgList" :key="index"
+                            :style="{ backgroundImage: `url(${item.attachment})` }">
                             <div class="del-btn" @click="delItem(item)">×</div>
                             <div class="pic-title">
-                                <input type="text" v-model="item.filename" @blur="updateFileName(item)"
+                                <input type="text" v-model="item.fileName" @blur="updateFileName(item)"
                                     placeholder="请输入文件名">
                             </div>
                         </div>
@@ -39,11 +41,11 @@
                 <div class="item" v-if="documentList.length > 0">
                     <div class="title">文档文件</div>
                     <div class="fileList">
-                        <div class="file-item" v-for="(item, index) in documentList" :key="item.id">
+                        <div class="file-item" v-for="(item, index) in documentList" :key="index">
                             <div class="file-info">
-                                <img :src="getFilePicType(item.type)" class="file-pic">
+                                <img :src="getFilePicType(item.attachment)" class="file-pic">
                                 <div class="file-name">
-                                    <input type="text" v-model="item.filename" @blur="updateFileName(item)"
+                                    <input type="text" v-model="item.fileName" @blur="updateFileName(item)"
                                         placeholder="请输入文件名">
                                     <span class="time">上传于{{ formatTime(item.uploadTime) }}</span>
                                 </div>
@@ -66,7 +68,7 @@
         <div class="column-item">
             <div class="title">隐私设置</div>
             <div class="column-item">
-                <div class="item">
+                <div class="item" v-if="form != undefined">
                     <!-- <el-select v-model="privacyLevel" placeholder="请选择项目信息的可见级别"> -->
                     <el-select v-model="form.privacy" placeholder="请选择项目信息的可见级别">
                         <el-option label="公开" value="public"></el-option>
@@ -86,7 +88,7 @@ import WordPic from '@/assets/images/word  icon@2x.png'
 import PPTPic from '@/assets/images/ppt  icon@2x.png'
 import UploadOnePic from './UploadOnePic.vue'
 
-const form = defineModel()
+//const form = defineModel()
 const fileInput = ref(null)
 const uploadError = ref('')
 const privacyLevel = ref('public')
@@ -99,7 +101,13 @@ const SUPPORTED_DOC_TYPES = [
     'application/vnd.ms-powerpoint',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation'
 ]
-
+const props = defineProps({
+    form:{
+        default:  () => ({}), 
+        type: Object
+    }
+})
+console.log("propsww", props, props.form.attachmentVOList)
 let fileIdCounter = 0
 const getFilePicType = (fileType) => {
     const typeMap = {
@@ -113,18 +121,36 @@ const getFilePicType = (fileType) => {
 
 // 计算属性
 const imgList = computed(() => {
-    return form.value.files.filter(item =>
-        SUPPORTED_IMAGE_TYPES.some(type => item.rawFile?.type === type) ||
-        ['png', 'jpg', 'jpeg', 'gif'].includes(item.type)
-    )
-})
+    if( props.form != undefined &&  props.form.attachmentVOList != undefined){
+        return  props.form.attachmentVOList.filter(item => {
+            const fileExt = item.attachment.split('.').pop()?.toLowerCase();
+            return ['png', 'jpg', 'jpeg', 'gif'].includes(fileExt);
+        });
+    }
+});
 
 const documentList = computed(() => {
-    return form.value.files.filter(item =>
-        SUPPORTED_DOC_TYPES.some(type => item.rawFile?.type === type) ||
-        ['doc', 'docx', 'ppt', 'pptx'].includes(item.type)
-    )
-})
+    if( props.form != undefined &&  props.form.attachmentVOList != undefined){
+        return  props.form.attachmentVOList.filter(item => {
+            const fileExt = item.attachment.split('.').pop()?.toLowerCase();
+            return ['doc', 'docx', 'ppt', 'pptx'].includes(fileExt);
+        });
+    }
+});
+
+// const imgList = computed(() => {
+//     return form.value.files.filter(item =>
+//         SUPPORTED_IMAGE_TYPES.some(type => item.rawFile?.type === type) ||
+//         ['png', 'jpg', 'jpeg', 'gif'].includes(item.type)
+//     )
+// })
+
+// const documentList = computed(() => {
+//     return form.value.files.filter(item =>
+//         SUPPORTED_DOC_TYPES.some(type => item.rawFile?.type === type) ||
+//         ['doc', 'docx', 'ppt', 'pptx'].includes(item.type)
+//     )
+// })
 
 // 触发文件选择
 const triggerFileInput = () => {

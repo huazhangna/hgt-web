@@ -6,19 +6,19 @@
         </div>
         <div class="project-box">
             <div class="ctxBox one">
-                <el-form-item prop="project_title">
+                <el-form-item prop="title">
                     <div class="menuText">
                         项目名称
                     </div>
-                    <el-input placeholder="请选择职位名称" v-model="form.project_title"></el-input>
+                    <el-input placeholder="请选择职位名称" v-model="form.title"></el-input>
                 </el-form-item>
             </div>
             <div class="ctxBox one">
-                <el-form-item prop="type">
+                <el-form-item prop="typeArr">
                     <div class="menuText">
                         项目类型
                     </div>
-                    <el-cascader style="width: 100%;" v-model="form.type" :options="treeDatas" :props="{
+                    <el-cascader style="width: 100%;" v-model="form.typeArr" :options="treeDatas" :props="{
                         value: 'name',    // 根据实际字段名调整
                         label: 'name',  // 根据实际字段名调整
                         children: 'children'  // 根据实际字段名调整
@@ -27,11 +27,11 @@
                 </el-form-item>
             </div>
             <div class="ctxBox one">
-                <el-form-item prop="ability_tag">
+                <el-form-item prop="capacityArr">
                     <div class="menuText">
                         能力标签
                     </div>
-                    <el-select multiple="" placeholder="请选择能力标签" v-model="form.ability_tag"></el-select>
+                    <el-select multiple="" placeholder="请选择能力标签" v-model="form.capacityArr"></el-select>
                 </el-form-item>
             </div>
         </div>
@@ -45,12 +45,12 @@
                     <div class="menuText">
                         合作方式
                     </div>
-                    <div class="btn-box">
-                        <div :class="{ btn: true, select: form.cooperation_mode == '小时制工作' }" @click="chage('小时制工作')">
+                    <div class="btn-box" v-if="form.budgetVO != undefined">
+                        <div  :class="{ btn: true, select: form.budgetVO.cooperate == '小时制工作' }" @click="chage('小时制工作')">
                             <img src="@/assets/images/小时制-选中 icon@2x.png" style="width: 15px;">
                             <span>小时制工作</span>
                         </div>
-                        <div :class="{ btn: true, select: form.cooperation_mode == '项目制工作' }" @click="chage('项目制工作')">
+                        <div :class="{ btn: true, select: form.budgetVO.cooperate == '项目制工作' }" @click="chage('项目制工作')">
                             <img src="@/assets/images/项目制 icon@2x.png" style="width: 15px;">
                             <span>项目制工作</span>
                         </div>
@@ -58,11 +58,11 @@
                 </div>
             </div>
             <div class="ctxBox one">
-                <el-form-item prop="budget">
+                <el-form-item prop="budgetVO.budgetRange" v-if="form.budgetVO != undefined">
                     <div class="menuText">
                         预算金额范围
                     </div>
-                    <el-select placeholder="请选择预算金额范围" v-model="form.budget">
+                    <el-select placeholder="请选择预算金额范围" v-model="form.budgetVO.budgetRange">
                         <el-option v-for="(item, index) in cities" :key="index" :label="item.label"
                             :value="item.value" />
 
@@ -83,16 +83,16 @@
                 </el-form-item>
             </div>
             <div class="ctxBox one">
-                <el-form-item prop="pay_type">
+                <el-form-item prop="budgetVO.settlement" v-if="form.budgetVO != undefined">
                     <div class="menuText">
                         结算方式
                     </div>
-                    <el-select v-if="form.cooperation_mode == '小时制工作'" v-model="form.pay_type" placeholder="请选择项目结算方式">
+                    <el-select v-if="form.budgetVO.cooperate == '小时制工作'" v-model="form.budgetVO.settlement" placeholder="请选择项目结算方式">
                         <el-option label="按小时结算" value="按小时结算" />
                         <el-option label="按日结算" value="按日结算" />
                         <el-option label="结算方式可协商" value="结算方式可协商" />
                     </el-select>
-                    <el-select v-if="form.cooperation_mode == '项目制工作'" v-model="form.pay_type" placeholder="请选择项目结算方式">
+                    <el-select v-if="form.budgetVO.cooperate == '项目制工作'" v-model="form.budgetVO.settlement" placeholder="请选择项目结算方式">
                         <el-option label="按任务结算" value="按任务结算" />
 
                         <el-option label="结算方式可协商" value="结算方式可协商" />
@@ -100,12 +100,12 @@
                     <!-- <el-select placeholder="请选择结算方式" v-model="form.pay_type"></el-select> -->
                 </el-form-item>
             </div>
-            <div class="ctxBox one" v-show="form.cooperation_mode == '小时制工作'">
-                <el-form-item prop="time">
+            <div v-if="form.budgetVO != undefined" class="ctxBox one" v-show="form.budgetVO.cooperate == '小时制工作'">
+                <el-form-item prop="budgetVO.workHours">
                     <div class="menuText">
                         工作时长
                     </div>
-                    <el-select v-model="form.time" placeholder="请选择或填写每日工作时长">
+                    <el-select v-model="form.budgetVO.workHours" placeholder="请选择或填写每日工作时长">
                         <el-option v-for="(item, index) in workHours" :key="index" :label="item.label"
                             :value="item.value" />
 
@@ -128,11 +128,11 @@
                 </el-form-item>
             </div>
             <div class="ctxBox one">
-                <el-form-item prop="exp">
+                <el-form-item prop="budgetVO.workExperience" v-if="form.budgetVO != undefined">
                     <div class="menuText">
                         工作经验
                     </div>
-                    <el-select placeholder="请选择工作经验" v-model="form.exp">
+                    <el-select placeholder="请选择工作经验" v-model="form.budgetVO.workExperience">
                         <el-option label="0~3年经验" value="0~3年经验" />
                         <el-option label="3~5年经验" value="3~5年经验" />
                         <el-option label="5~10年经验" value="5~10年经验" />
@@ -147,17 +147,17 @@
         </div>
         <div class="project-box">
             <div class="ctxBox one">
-                <el-form-item prop="address">
+                <el-form-item prop="placeArr">
                     <div class="menuText">
                         工作地点
                     </div>
-                    <el-cascader style="width: 100%;" v-model="form.address" :options="cityList" @change="handleChange"
+                    <el-cascader style="width: 100%;" v-model="form.placeArr" :options="cityList" @change="handleChange"
                         :props="props" />
                     <!-- <el-select placeholder="请选择工作地点" v-model="form.address"></el-select> -->
                 </el-form-item>
             </div>
             <div class="ctxBox one">
-                <el-form-item prop="detail">
+                <el-form-item prop="detail1">
                     <div class="menuText">
                         详细地址
                     </div>
@@ -165,11 +165,11 @@
                 </el-form-item>
             </div>
             <div class="ctxBox one">
-                <el-form-item prop="detail">
+                <el-form-item prop="description">
                     <div class="menuText">
                         项目描述
                     </div>
-                    <TextareaBox v-model="form.detail" placeholder="可填写项目内容和任职要求" :max-len="300"></TextareaBox>
+                    <TextareaBox v-model="form.description" placeholder="可填写项目内容和任职要求" :max-len="300"></TextareaBox>
                 </el-form-item>
             </div>
         </div>
@@ -191,31 +191,63 @@
 import TextareaBox from '@/components/TextareaBox.vue';
 import { computed, ref, watch, reactive, onMounted, inject } from 'vue';
 import { GetTypiesList } from '@/apis/typies'
-const {  openEditFn,  currentId  } = inject('edit-model')
+import { getProjectsById, updProjectsById } from '@/apis/cooperation'
+const {  openEditFn} = inject('edit-model')
+
 import cityList from '@/assets/address.json'
 const isAdding = ref(false)
 const isAdding1 = ref(false)
 const optionName = ref('')
 const optionName1 = ref('')
+const form  = ref({})
+
 const propss = defineProps({
-    openEdit1: { type: Array, default: [] }
+  openEdit1: { // 原有的 openEdit1 对象（若父组件传递该参数）
+    type: Object,
+    default: () => ({}) // 对象类型默认值建议用函数，避免引用共享
+  },
+  id: { // 接收父组件传递的 id（数字类型）
+    type: [Number, String], // 兼容数字/字符串 ID（实际按后端类型调整）
+    default: 0 // 默认值（避免 undefined）
+  },
+  currentId: { // 接收父组件传递的 currentId
+    type: [Number, String],
+    default: 0
+  }
 })
-console.log("currentId", currentId.value)
-console.log("open-edit", propss.openEdit1)
-const form = defineModel({
-    default: {
-        project_title: '',
-        project_type: '',
-        ability_tag: ['全栈开发', '后端技术', 'JAVA'],
-        cooperation_mode: '小时制工作',
-        budget: '',
-        pay_type: '',
-        time: '',
-        exp: '',
-        address: '',
-        detail: ''
+watch(
+  // 监听 id 或 currentId（根据父组件实际传递的参数选择）
+  () => propss.id, // 若父组件传的是 currentId，则改为 () => propss.currentId
+  async (newId, oldId) => {
+    console.log('接收的项目ID变化：', '新ID:', newId, '旧ID:', oldId);
+    // 新ID有效时，加载项目数据
+    if(newId > 0){
+        const res = await getProjectsById(newId)
+        form.value = res.data
+        form.value["typeArr"] =  form.value.type.split(",")
+        form.value["capacityArr"] =  form.value.capacityTags.split(",")
+        form.value["placeArr"] =  form.value.place.split(",")
+        console.log("newId > 0", form)
     }
-})
+  },
+  { immediate: true } // 初始化时立即执行（第一次打开编辑也加载数据）
+);
+// console.log("currentId", propss.currentId)
+console.log("open-edit", propss.openEdit1)
+// const form = defineModel({
+//     default: {
+//         project_title: '',
+//         project_type: '',
+//         ability_tag: ['全栈开发', '后端技术', 'JAVA'],
+//         cooperation_mode: '小时制工作',
+//         budget: '',
+//         pay_type: '',
+//         time: '',
+//         exp: '',
+//         address: '',
+//         detail: ''
+//     }
+// })
 const emit = defineEmits(['sumit'])
 const step = defineModel('step')
 const formRef = ref(null)
@@ -223,43 +255,49 @@ const treeDatas = ref([])
 
 const getProjectsInfo = async()  =>{
  //   console.log("currentId", currentId.value)
-  const projectInfo = await openEditFn(currentId)
-  console.log("projectInfo", projectInfo)
+ // const projectInfo = await openEditFn(currentId.value)
+  //console.log("projectInfo", projectInfo)
 } 
+const handleChange = () =>{
+
+}
 const rules = reactive({
-    budget: [
+    "budgetVO.budgetRange": [
         { required: true, message: '请选择预算范围', trigger: 'blur' }
     ],
-    pay_type: [
+    "budgetVO.settlement": [
         { required: true, message: '请选择结算方式', trigger: 'blur' }
     ],
-    time: [{
+    "budgetVO.workHours": [{
         validator: (rule, value, callback) => {
-            if (form.value.cooperation_mode == '小时制工作' && value?.trim() == '') {
+            if (form.value.budgetVO.cooperate== '小时制工作' && value?.trim() == '') {
                 callback(new Error('请输入工作时长'))
                 return
             }
             callback()
         }, trigger: 'blur'
     }],
-    exp: [
-        { required: true, message: '请选择项目地点', trigger: 'blur' }
+    "budgetVO.workExperience": [
+        { required: true, message: '请选择工作经验', trigger: 'blur' }
     ],
-    project_title: [
+    title: [
         { required: true, message: '项目名称不能为空', trigger: 'blur' },
         { min: 3, message: '项目名称至少需要3个字符', trigger: 'blur' },
         { max: 100, message: '项目名称不能超过40个字符', trigger: 'blur' }
     ],
-    type: [
+    typeArr: [
         { required: true, message: '请选择项目类型', trigger: 'change' }
     ],
-    ability_tag: [
-        { required: true, message: '请选择项目地点', trigger: 'blur' }
+    capacityArr: [
+        { required: true, message: '请选择能力标签', trigger: 'change' }
     ],
-    address: [
+    detail1: [
+        { required: true, message: '详细地址不能为空', trigger: 'blur' }
+    ],
+    placeArr: [
         { required: true, message: '请选择工作地点', trigger: 'change' }
     ],
-    detail: [
+    description: [
         { required: true, message: '项目名称不能为空', trigger: 'blur' },
         { min: 3, message: '项目名称至少需要3个字符', trigger: 'blur' },
         { max: 300, message: '项目名称不能超过300个字符', trigger: 'blur' }
@@ -391,8 +429,11 @@ const props = {
     label: 'name',  // 根据实际字段名调整
     children: 'children'  // 根据实际字段名调整 
 }
-const subb = () => {
-    emit("smit", form)
+const subb = async() => {
+  const res = updProjectsById(form)
+        console.log("修改项目合作", res)
+
+  //  emit("smit", form)
 }
 </script>
 
