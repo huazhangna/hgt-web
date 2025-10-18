@@ -13,7 +13,7 @@
                     </div>
                 </div>
                 <div class="item" style="flex: 1;">
-                    <UploadOnePic />
+                    <UploadOnePic :form="form" />
                 </div>
 
             </div>
@@ -172,9 +172,11 @@ const handleFileSelect = async (event) => {
 
         try {
             const fileData = await processFile(file)
-            form.value.files.push(fileData)
+            if (props.form && props.form.files) {
+                props.form.files.push(fileData)
+            }
             ElMessage.success(`文件 ${file.name} 上传成功`)
-            console.log("上传", form.value.files)
+            console.log("上传", props.form.files)
         } catch (error) {
             ElMessage.error(`文件 ${file.name} 上传失败: ${error.message}`)
         }
@@ -246,16 +248,19 @@ const processFile = (file) => {
 
 // 删除文件
 const delItem = (item) => {
-    form.value.files = form.value.files.filter(i => i.id !== item.id)
+    props.form.files = props.form.files.filter(i => i.id !== item.id)
     ElMessage.success('文件已删除')
 }
 
 // 更新文件名
 const updateFileName = (item) => {
-    if (!item.filename.trim()) {
-        item.filename = '未命名文件'
-        ElMessage.warning('文件名不能为空')
+    if(item.filename){
+        if (!item.filename.trim()) {
+            item.filename = '未命名文件'
+            ElMessage.warning('文件名不能为空')
+        }        
     }
+
 }
 
 // 下载文件
@@ -298,7 +303,7 @@ const next = async () => {
 // 服务器上传函数（预留）
 const uploadFilesToServer = async () => {
 
-    for (const file of form.value.files) {
+    for (const file of props.form.files) {
         if (file.rawFile) {
             const formData = new FormData()
             formData.append('file', file.rawFile)

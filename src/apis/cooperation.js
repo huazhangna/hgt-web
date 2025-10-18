@@ -87,9 +87,12 @@ export const updProjectsById = (form) => {
         description:rawData.value.description,
         capacityTags:(rawData.value.capacityArr).toString(),
         budgetDTO:{
+            id:rawData.value.budgetVO.id,
+            userId:rawData.value.budgetVO.userId,
+            pid:rawData.value.budgetVO.pid,
             cooperate:rawData.value.budgetVO.cooperate,
             budgetRange:rawData.value.budgetVO.budgetRange,
-            settlement:rawData.value.budgetVO.budgetRange,
+            settlement:rawData.value.budgetVO.settlement,
             workHours:rawData.value.budgetVO.workHours,
             workExperience:rawData.value.budgetVO.workExperience
         }

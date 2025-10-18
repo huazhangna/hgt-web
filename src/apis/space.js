@@ -93,3 +93,32 @@ export const openSpace = (projectItem) =>{
 export const getSpaceById = (id) =>{
     return http.get(`/entrepreneurial/overview/${id}`)
 }
+
+//根据id修改创业空间
+export const updateSpaceById = (form) =>{
+    const rawData = toRaw(form);
+    console.log("rawData", rawData.value)
+    const formData = {
+        id : rawData.value.id,
+        name : rawData.value.name,
+        type : (rawData.value.typeArr).toString(),
+        place : (rawData.value.address).toString(),
+        detail1 : rawData.value.detail1,
+        detail : rawData.value.detail,
+        
+        advantages : rawData.value.project_advantage,
+        financingNeeds:rawData.value.financing_needs,
+        privacy : rawData.value.privacy,
+        isOpen : rawData.value.isOpen,
+        logoUrl : rawData.value.logoUrl,
+        logoName : rawData.value.logoName,
+        teamRecruitment:{
+           id : rawData.value.teamRecruitmentVO.id,
+           chuang : rawData.value.introduction,
+           lookingTeamsTags:(rawData.value.lookingTeamsArr).toString(),
+           existingTeam:rawData.value.team
+        },
+        attachmentList:rawData.value.attachmentVOList
+    }
+    return http.put(`/entrepreneurial/overview/update/${rawData.value.id}`, formData)
+}

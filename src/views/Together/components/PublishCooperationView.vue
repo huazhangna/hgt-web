@@ -200,7 +200,7 @@ const isAdding1 = ref(false)
 const optionName = ref('')
 const optionName1 = ref('')
 const form  = ref({})
-
+const rees = ref({})
 const propss = defineProps({
   openEdit1: { // 原有的 openEdit1 对象（若父组件传递该参数）
     type: Object,
@@ -430,8 +430,12 @@ const props = {
     children: 'children'  // 根据实际字段名调整 
 }
 const subb = async() => {
-  const res = updProjectsById(form)
-        console.log("修改项目合作", res)
+  rees.value = await updProjectsById(form)
+  ElMessage({
+                message: rees.value.message,
+                type: 'success',
+            })  
+        console.log("修改项目合作", rees, rees.value.message)
 
   //  emit("smit", form)
 }

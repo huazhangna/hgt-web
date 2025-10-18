@@ -126,7 +126,7 @@ import TextareaBox from '@/components/TextareaBox.vue';
 import { computed, ref, watch, onMounted } from 'vue';
 import UploadCtxView from './UploadCtxView.vue';
 import { GetTypiesList } from '@/apis/typies'
-import { getSpaceById } from '@/apis/space'
+import { getSpaceById, updateSpaceById } from '@/apis/space'
 import cityList from '@/assets/address.json'
 const propss = defineProps({
   openEdit1: { // 原有的 openEdit1 对象（若父组件传递该参数）
@@ -221,10 +221,17 @@ const handleChange = (e) => {
 const handleChange1 = (e) => {
     console.log("ee", e)
 }
-
-const save = (() => {
-    emit('formDatas', form);
-})
+//根据id修改创业空间
+const save = async() => {
+    const res  = await updateSpaceById(form)
+    console.log("修改创业空间", res)
+    ElMessage({
+                message: res.message,
+                type: 'success',
+            }) 
+    
+    // emit('formDatas', form);
+}
 </script>
 
 <style lang="scss" scoped>
