@@ -79,6 +79,7 @@ export const updProjectsById = (form) => {
     const rawData = toRaw(form);
     console.log("rawData", rawData.value)
     const formData = {
+        id : rawData.value.id,
         title:rawData.value.title,
         type:(rawData.value.typeArr).toString(),
         place:(rawData.value.placeArr).toString(),
