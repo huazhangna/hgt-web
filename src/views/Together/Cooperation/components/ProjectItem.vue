@@ -32,6 +32,7 @@ import { ref, onMounted, computed, watch } from 'vue';
 const currentIndex1 = ref(0)
 const emit = defineEmits(['projects']);
 
+
 const props = defineProps({
     select: { default: false, type: Boolean },
     projectsList: { default: ()=>[], type: Array }

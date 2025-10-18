@@ -161,21 +161,42 @@
 </template>
 
 <script setup>
-import { inject } from 'vue';
+import { provide, inject, ref } from 'vue';
+const projectid = ref(0)
 const props = defineProps({
     projectItem: { default: {}, type: Object }
 })
-const emit = defineEmits(['open-edit', 'open-detail', 'start-del', 'openn', 'close'])
+const emit = defineEmits(['openEdit1', 'open-detail', 'start-del', 'openn', 'close'])
 const {  openEditFn, currentId, currentType  } = inject('edit-model')
+const {  openDetailFn } = inject('detail-model')
 console.log("propps", props.projectItem)
 const openEdit = async() => {
-   const proRes =  await openEditFn(props.projectItem.id)
-        console.log('projectItem', proRes, props.projectItem)
+ //   emit('openEdit1',projectid.value) 
+    try {
+   // const proRes = await openEditFn(props.projectItem.id)
+   
+    if( props.projectItem.title != undefined && props.projectItem.name==undefined){
+        await openEditFn(props.projectItem.id)
+        projectid.value = props.projectItem.id
+    }
+    if( props.projectItem.title == undefined && props.projectItem.name!=undefined){
+        await openEditFn(-props.projectItem.id)
+        projectid.value =  -props.projectItem.id
+    }
+  } catch (error) {
+    console.error('openEditFn 执行出错:', error) // 捕获错误
+  }
 
-    emit('openEdit1', props.projectItem.id)
 }
-const openDetail = () => {
-    emit('open-detail', props.projectItem.id)
+const openDetail = async() => {
+    if(props.projectItem.title != undefined && props.projectItem.name == undefined){
+        await openDetailFn(props.projectItem.id)
+    }
+    if(props.projectItem.title == undefined && props.projectItem.name != undefined){
+        await openDetailFn(-props.projectItem.id)
+    }
+    
+  //  emit('open-detail', props.projectItem.id)
 }
 const delItem = () => {
     emit('start-del', props.projectItem.id)

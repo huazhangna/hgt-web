@@ -88,3 +88,8 @@ export const openSpace = (projectItem) =>{
     console.log("rawData",rawData, projectItem)
    return http.put(`/entrepreneurial/overview/${rawData.id}`, projectItem)
 } 
+
+//根据id查询创业空间
+export const getSpaceById = (id) =>{
+    return http.get(`/entrepreneurial/overview/${id}`)
+}

@@ -73,5 +73,10 @@ export const chatAPI = {
     // 获取聊天统计信息
     getChatStats: (userId) => 
       http.get(`/communication/chat/stats/${userId}`),
+
+    //企业端获取在线用户会话列表
+    getConversationsList:(userId) =>
+      http.get(`/enterprise/communication/conversations`),
+    
   };
   

@@ -23,6 +23,11 @@ export const saveCooperation = (form) => {
     return http.post("/entrepreneurial/projects/save", formData)
 }
 
+//根据id查询项目合作
+export const getProjectsById = (id) =>{
+    return http.get(`/entrepreneurial/projects/${id}`)
+}
+
 /*查看是否加入收藏*/
 export const isCollectionProjects = (projects) =>{
     const rawData = toRaw(projects);
@@ -68,3 +73,27 @@ export const open = (projectItem) =>{
     console.log("rawData",rawData, projectItem)
    return http.put(`/entrepreneurial/projects/${rawData.id}`, projectItem)
 } 
+
+/** 修改项目合作 */
+export const updProjectsById = (form) => {
+    const rawData = toRaw(form);
+    console.log("rawData", rawData.value)
+    const formData = {
+        id : rawData.value.id,
+        title:rawData.value.title,
+        type:(rawData.value.typeArr).toString(),
+        place:(rawData.value.placeArr).toString(),
+        detail1:rawData.value.detail1,
+        description:rawData.value.description,
+        capacityTags:(rawData.value.capacityArr).toString(),
+        budgetDTO:{
+            cooperate:rawData.value.budgetVO.cooperate,
+            budgetRange:rawData.value.budgetVO.budgetRange,
+            settlement:rawData.value.budgetVO.budgetRange,
+            workHours:rawData.value.budgetVO.workHours,
+            workExperience:rawData.value.budgetVO.workExperience
+        }
+    }
+
+    return http.put(`/entrepreneurial/projects/update/${rawData.value.id}`, formData)
+}

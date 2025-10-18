@@ -26,7 +26,7 @@
                             style="width: 100%;"
                              v-model="form.type" 
                              :options="treeDatas" 
-                          
+                            @change="chage"
                              :props="{
                                 value: 'name',    // 根据实际字段名调整
                                 label: 'name',  // 根据实际字段名调整
@@ -88,7 +88,9 @@ const rules = reactive({
         { required: true, message: '请选择项目地点', trigger: 'blur' }
     ]
 })
-
+const chage = (e) =>{
+    console.log("ed", e)
+}
 const validateForm = () => {
     return new Promise((resolve, reject) => {
         if (!formRef.value) {

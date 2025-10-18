@@ -47,7 +47,14 @@
     </div>
     <TogetherProjectDrawer v-model="createProjectModel"></TogetherProjectDrawer>
     <TogetherMyDrawer v-model="myProjectModel"></TogetherMyDrawer>
-    <EditDrawer v-model="editModel" :id="currentId" :type="currentType"></EditDrawer>
+   <EditDrawer v-model="editModel" :id="currentId" :type="currentType"></EditDrawer>
+   <el-drawer size="55%" class="roundedDrawer" v-model="detailModel" :before-close="handleDrawerClose">
+    <DetailDrawer :everyId="currentId1"></DetailDrawer>
+   </el-drawer>
+   <el-drawer size="55%" class="roundedDrawer" v-model="detailModel1" :before-close="handleDrawerClose1">
+    <DetailDrawer1 :everyId="currentId1"></DetailDrawer1>
+   </el-drawer> 
+    
 </template>
 
 <script setup>
@@ -55,23 +62,66 @@ import { ref, onMounted, provide } from 'vue';
 import TogetherProjectDrawer from '../Other/TogetherProject/TogetherProjectDrawer.vue';
 import TogetherMyDrawer from '../Other/TogetherMy/TogetherMyDrawer.vue';
 import EditDrawer from './components/EditDrawer.vue';
+import DetailDrawer from './components/DetailDrawer.vue';
+import DetailDrawer1 from './components/SpaceDetailDrawer.vue';
 const createProjectModel = ref(false)
 const myProjectModel = ref(false)
+const emit = defineEmits(['curId']);
 
 // 点击编辑后,弹出窗口
 const editModel = ref(false)
+const detailModel = ref(false)
+const detailModel1 = ref(false)
 const currentId = ref(0)
+const currentId1 = ref(0)
+
 const projectItems = ref({})
 const currentType = ref('cooperation') // 类型决定:cooperation/space
-
+//打开编辑窗口
 const openEditFn = (id) => {
     console.log("openEditFn", id)
     currentId.value = id
     editModel.value = true,
     projectItems.value = id
+
 }
 
+//打开详情窗口
+const openDetailFn = (id) => {
+    console.log("openDetailFn", id)
+    if(id > 0){
+      detailModel.value = true
+    }
+    if(id < 0){
+      detailModel1.value = true  
+    }
+    currentId1.value = id
+    projectItems.value = id
+
+}
+// 关闭详情窗口
+const handleDrawerClose = () => {
+    console.log("关闭")
+    detailModel.value = false;
+  // 清空ID，避免下次打开时保留旧值
+   currentId.value = 0;
+};
+
+const handleDrawerClose1 = () => {
+    console.log("关闭")
+    detailModel1.value = false;
+  // 清空ID，避免下次打开时保留旧值
+   currentId.value = 0;
+};
+
+//关闭编辑窗口
+// const closeEditFn = () => {
+//     currentId.value = 0
+//     console.log("currentId", currentId)
+// }
+
 provide('edit-model', { openEditFn, currentId, currentType, projectItems })
+provide('detail-model', { openDetailFn })
 
 onMounted(() => {
     // getTypiess()
