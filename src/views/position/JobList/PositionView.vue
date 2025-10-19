@@ -89,7 +89,8 @@
                     </div>
                     <div class="right">
                         <TouristCode v-if="!userStore.userInfo"></TouristCode>
-                        <JobDetail @chat="chat" v-if="select_positonItem?.id" :positionItem="select_positonItem"></JobDetail>
+                        <JobDetail @chat="chat" v-if="select_positonItem?.id" :positionItem="select_positonItem">
+                        </JobDetail>
                     </div>
                 </div>
             </div>
@@ -104,10 +105,10 @@
                 </div>
             </template>
         </el-drawer>
-        <MakeResMsgModel v-model="showMakeReaume" @success="openReaume = true"></MakeResMsgModel>
+        <MakeResMsgModel v-model="showMakeReaume" @success="() => openReaume = true"></MakeResMsgModel>
         <ReaumeDrawer v-model="openReaume"></ReaumeDrawer>
-        <RealnameDrawer v-model="openRealname"></RealnameDrawer>
-       
+        <!-- <RealnameDrawer v-model="openRealname"></RealnameDrawer> -->
+
         <FooterView></FooterView>
     </div>
 
@@ -131,7 +132,7 @@ import RealnameDrawer from '@/views/Other/Realname/RealnameDrawer.vue';
 
 import useAddressMap from '@/utils/address';
 const globalChat = inject('chat');
-const { chatWithHr, currentConversationId } = globalChat; 
+const { chatWithHr, currentConversationId } = globalChat;
 
 
 const userStore = useUserStore()
@@ -139,24 +140,24 @@ const userStore = useUserStore()
 const route = useRoute()
 
 const chat = async (e) => {
-   
-  // 校验职位选中状态
-//   if (!select_positonItem?.id) {
-//     alert('请先选择一个职位');
-//     return;
-//   }
-//   // 校验登录状态
-//   if (!userStore.userInfo) {
-//     alert('请先登录后再发起聊天');
-//     return;
-//   }
-//   // 调用全局方法创建会话并打开抽屉
-  try {
-    await chatWithHr(e.userId);
-  } catch (error) {
-    console.error('发起聊天失败：', error);
-    alert('聊天会话创建失败，请稍后重试');
-  }
+
+    // 校验职位选中状态
+    //   if (!select_positonItem?.id) {
+    //     alert('请先选择一个职位');
+    //     return;
+    //   }
+    //   // 校验登录状态
+    //   if (!userStore.userInfo) {
+    //     alert('请先登录后再发起聊天');
+    //     return;
+    //   }
+    //   // 调用全局方法创建会话并打开抽屉
+    try {
+        await chatWithHr(e.userId);
+    } catch (error) {
+        console.error('发起聊天失败：', error);
+        alert('聊天会话创建失败，请稍后重试');
+    }
 };
 
 onMounted(() => {
