@@ -22,7 +22,13 @@
                     <div class="title">你的期望职位是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="expectedPosition">
-                            <el-select class="dark" v-model="form.expectedPosition" placeholder="选择期望职位"></el-select>
+                            <el-cascader style="width: 100%;" placeholder="选择期望职位" v-model="form.expectedPosition" :options="expectedWorkPositonList"
+                            @change="handleChange" :props="{
+                                value: 'name',    // 根据实际字段名调整
+                                label: 'name',  // 根据实际字段名调整
+                                children: 'children'  // 根据实际字段名调整
+                            }" />
+                            <!-- <el-select class="dark" v-model="form.expectedPosition" placeholder="选择期望职位"></el-select> -->
                         </el-form-item>
                     </div>
                 </div>
@@ -66,6 +72,7 @@ watch(() => form.value.introduction, (newVal) => {
 onMounted(()=>{
     getExpectedWorkCity()
     getExpectedWorkPosition()
+    
 })
 // 表单校验
 const rules = reactive({
@@ -104,6 +111,10 @@ const validateForm = () => {
     })
 }
 
+const handleChange = (e) => {
+    console.log("ee", e)
+}
+
 const next = async () => {
     // await validateForm()
     step.value = 6
@@ -118,8 +129,8 @@ const getExpectedWorkCity = ()=>{
 }
 const getExpectedWorkPosition = ()=>{
     GetExpectedPosition().then((res)=>{
-        expectedWorkPositonList.value = res
-        console.log("职位", res)
+        expectedWorkPositonList.value = res.data
+        console.log("职位", expectedWorkPositonList)
     }).catch((err)=>{
         
     }) 

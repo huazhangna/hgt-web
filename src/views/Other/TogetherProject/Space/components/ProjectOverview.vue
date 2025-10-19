@@ -178,7 +178,9 @@ const getTypiesLists=async()=>{
                 arr.push(res[i])
             }
         }
+        console.log("arrrr", arr)
     treeDatas.value = arr; // 赋值给treeDatas
+    console.log(treeDatas)
   } catch (error) {
     console.error('获取数据失败：', error);
   }

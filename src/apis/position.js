@@ -89,3 +89,8 @@ export const updPositionItemAPI = (form) => {
 export const delPositionItemAPI = (id) => {
     return http.delete(`/recruitment/position/${id}`)
 }
+
+/**获取期望职位*/
+export const getHopePosition = () =>{
+    return http.get("/public/position-categories/tree")
+}

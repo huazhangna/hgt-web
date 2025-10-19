@@ -29,10 +29,16 @@
                     <div class="menuText">
                         工作地址
                     </div>
-                    <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.location">
+                    <el-cascader style="width: 100%;" v-model="form.address" :options="cityList" @change="handleChange1"
+                    :props="{
+                        value: 'name',    // 根据实际字段名调整
+                        label: 'name',  // 根据实际字段名调整
+                        children: 'children'  // 根据实际字段名调整
+                    }" />
+                    <!-- <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.location">
                         <el-option v-for="(item, index) in addressList" :key="index" :label="item.label"
                             :value="item.value" />
-                    </el-select>
+                    </el-select> -->
                 </div>
             </div>
             <div class="ctxBox one">
@@ -143,6 +149,7 @@
 import { computed, ref, onBeforeMount, watch } from 'vue';
 import { getPositionItemAPI, updPositionItemAPI } from '@/apis/position';
 import PositionInput from '@/components/PositionInput.vue';
+import cityList from '@/assets/address.json'
 
 const props = defineProps({
    // id: { type: Number, default: null }

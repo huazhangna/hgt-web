@@ -73,7 +73,7 @@ export const SaveResume = (form) => {
         workExperience:rawData.workExperiences,
         educationInfo:rawData.educationInfoDTOs,
         expectedWorkCity:rawData.expectedWorkCity,
-        expectedPosition:rawData.expectedPosition,
+        expectedPosition:(rawData.expectedPosition).toString(),
         expectedSalaryMin:rawData.expectedSalaryMin,
         expectedSalaryMax:rawData.expectedSalaryMax,
         personalAdvantage:rawData.personalAdvantage,
