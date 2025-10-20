@@ -13,7 +13,7 @@
             <img src="@/assets/images/下拉icon@2x.png" class="more-icon" />
         </div>
     </div>
-    <PositionListModel :positionList="positionList" v-model:open="openModel" v-model="tags"></PositionListModel>
+    <PositionListModel :positionList="positionList" @confirm="confirm" v-model:open="openModel" v-model="tags"></PositionListModel>
 </template>
 
  
@@ -42,8 +42,10 @@ const openModell = async() =>{
 
 }   
 
-
-
+//关闭
+const confirm =()=>{
+    openModel.value = false
+}
 
 
 </script>

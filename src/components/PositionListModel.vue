@@ -22,8 +22,8 @@
                         </div>
                     </div>
                     <div class="btn-ctx">
-                        <div class="btn useBtn">重选</div>
-                        <div class="btn golden useBtn">确认</div>
+                        <div class="btn useBtn" @click="reSelect">重选</div>
+                        <div class="btn golden useBtn" @click="confirm">确认</div>
                     </div>
                 </div>
                 <div class="search-content">
@@ -162,7 +162,7 @@ import { ref, onMounted, inject } from 'vue';
 const showPositionModel = defineModel('open')
 const tags = defineModel({ default: [] })
 const getPositionTags = inject("getPositionTags")
-const emit = defineEmits(['success'])
+const emit = defineEmits(['success', "confirm"])
 const current1 = ref(1210000)
 const flag1 = ref(false)
 const selectedTags = ref([]);
@@ -187,6 +187,10 @@ const toggleTag = (itm) => {
 
 };
 
+const reSelect = () =>{
+    selectedTags.value = []
+    getPositionTags(selectedTags.value)
+}
 //  判断标签是否选中（用于动态绑定样式）
 const isSelected = (itm) => {
   return selectedTags.value.some(tag => tag.code === itm.code);
@@ -195,6 +199,10 @@ const isSelected = (itm) => {
 const selectOneCatogary = (item) =>{
     current1.value = item.code
    // flag1 = true
+}
+//确认
+const confirm = ()=>{
+    emit("confirm", confirm)
 }
 
 </script>
