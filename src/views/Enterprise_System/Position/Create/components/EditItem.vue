@@ -108,7 +108,10 @@
                     <div class="menuText">
                         岗位关键词
                     </div>
-                    <PositionInput v-model="form.positionTags"></PositionInput>
+                  
+                      <PositionInput  v-model="form.positionTags"   ></PositionInput>  
+                  
+                    
                 </div>
             </div>
         </div>
@@ -121,14 +124,19 @@
 
 <script setup>
 import PositionInput from '@/components/PositionInput.vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch, provide } from 'vue';
 import cityList from '@/assets/address.json'
 import { addPositionItemAPI } from '@/apis/position';
 
+const positionList = ref([])
+const emit = defineEmits(['positionList']);
 const props = defineProps({
     id: { type: Number, default: null }
 })
 
+const handleChange1 = (e) =>{
+    console.log(e)
+}
 
 const jobNameList = ref([
     { label: "客服经理", value: '客服经理' },
@@ -222,9 +230,15 @@ const form = ref({
     salaryDown: '',
     salaryUp: '',
     salaryUnit: '',
-    positionTags: ['java', '全栈工程师']
+    positionTags: []
 })
-
+const getPositionTags = (newVal)=>{
+  // 提取 newVal 中的所有 name，并用 Set 去重
+  const uniqueNames = [...new Set(newVal.map(item => item.name))];
+  // 直接赋值给 positionTags
+  form.value.positionTags = uniqueNames;
+}
+provide("getPositionTags", getPositionTags)
 const maxLen = ref(5000)
 watch(() => form.value.description, (newVal) => {
     if (newVal.length > maxLen.value) {

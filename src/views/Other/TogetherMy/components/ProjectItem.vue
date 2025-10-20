@@ -171,9 +171,8 @@ const {  openEditFn, currentId, currentType  } = inject('edit-model')
 const {  openDetailFn } = inject('detail-model')
 console.log("propps", props.projectItem)
 const openEdit = async() => {
- //   emit('openEdit1',projectid.value) 
+
     try {
-   // const proRes = await openEditFn(props.projectItem.id)
    
     if( props.projectItem.title != undefined && props.projectItem.name==undefined){
         await openEditFn(props.projectItem.id)

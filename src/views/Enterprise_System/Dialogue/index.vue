@@ -28,12 +28,12 @@
                             <td>
                                 <div class="item">
                                     <div class="pic">
-                                        <img :src="item.pic">
+                                        <img :src="item.avatar">
                                         <span class="gender"
-                                            :class="{ man: item.gender == '男', woman: item.gender == '女' }"></span>
+                                            :class="{ man: item.gender == 'MALE', woman: item.gender == 'FEMALE' }"></span>
                                     </div>
-                                    <span>{{ item.name }}</span>
-                                    <span class="salary">{{ item.salary }}</span>
+                                    <span>{{ item.username }}</span>
+                                    <span class="salary">{{ item.expectedSalaryRange }}</span>
                                 </div>
                             </td>
                             <td>
@@ -82,11 +82,17 @@ import Avatar4 from '@/assets/images/头像4@2x.png'
 
 const userStore = useUserStore()
 const globalChat = inject('chat');
-const { getConversationsList } = globalChat; 
+const { getConversationsList } = globalChat;
+const recordLsit = ref([]) 
 
 
 const getConversList = async() => {
    const rees = await chatAPI.getConversationsList(userStore.userInfo.id)
+   recordLsit.value = rees.data.records
+   for(let i=0; i<recordLsit.value.length; i++){
+    recordLsit.value[i].info = recordLsit.value[i].highestEducation
+    recordLsit.value[i].exp = recordLsit.value[i].recentPosition+ "  "+  recordLsit.value[i].recentCompany
+   }
    console.log("rees", rees)
 }
 onMounted(()=>{
@@ -138,72 +144,72 @@ const gotoJobDetail = () => {
 }
 
 // 模拟请求数据
-const recordLsit = ref([
-    {
-        pic: Avatar1,
-        name: '钱小多',
-        salary: '8-12K',
-        info: '10年以上 |  大专 | 离职-随时到岗',
-        exp: '产品经理   西安迅程园林绿化',
-        gender: '男'
-    },
-    {
-        pic: Avatar2,
-        name: '李二妮',
-        salary: '8-12K',
-        info: '10年以上 |  大专 | 离职-随时到岗',
-        exp: '大客户经理   西安亿鑫汇硕科技',
-        gender: '女'
-    },
-    {
-        pic: Avatar3,
-        name: '赵飞翔',
-        salary: '8-12K',
-        info: '10年以上 |  大专 | 离职-随时到岗',
-        exp: '前端工程师   西安迅程园林绿化',
-        gender: '男'
-    },
-    {
-        pic: Avatar4,
-        name: '周晓明',
-        salary: '9-15K',
-        info: '10年以上 |  大专 | 离职-随时到岗',
-        exp: '大客户经理   西安亿鑫汇硕科技',
-        gender: '男'
-    },
-    {
-        pic: Avatar1,
-        name: '钱小多',
-        salary: '8-12K',
-        info: '10年以上 |  大专 | 离职-随时到岗',
-        exp: '产品经理   西安迅程园林绿化',
-        gender: '男'
-    },
-    {
-        pic: Avatar2,
-        name: '李二妮',
-        salary: '8-12K',
-        info: '10年以上 |  大专 | 离职-随时到岗',
-        exp: '大客户经理   西安亿鑫汇硕科技',
-        gender: '女'
-    },
-    {
-        pic: Avatar3,
-        name: '赵飞翔',
-        salary: '8-12K',
-        info: '10年以上 |  大专 | 离职-随时到岗',
-        exp: '前端工程师   西安迅程园林绿化',
-        gender: '男'
-    },
-    {
-        pic: Avatar4,
-        name: '周晓明',
-        salary: '9-15K',
-        info: '10年以上 |  大专 | 离职-随时到岗',
-        exp: '大客户经理   西安亿鑫汇硕科技',
-        gender: '男'
-    }
-])
+// const recordLsit = ref([
+//     {
+//         pic: Avatar1,
+//         name: '钱小多',
+//         salary: '8-12K',
+//         info: '10年以上 |  大专 | 离职-随时到岗',
+//         exp: '产品经理   西安迅程园林绿化',
+//         gender: '男'
+//     },
+//     {
+//         pic: Avatar2,
+//         name: '李二妮',
+//         salary: '8-12K',
+//         info: '10年以上 |  大专 | 离职-随时到岗',
+//         exp: '大客户经理   西安亿鑫汇硕科技',
+//         gender: '女'
+//     },
+//     {
+//         pic: Avatar3,
+//         name: '赵飞翔',
+//         salary: '8-12K',
+//         info: '10年以上 |  大专 | 离职-随时到岗',
+//         exp: '前端工程师   西安迅程园林绿化',
+//         gender: '男'
+//     },
+//     {
+//         pic: Avatar4,
+//         name: '周晓明',
+//         salary: '9-15K',
+//         info: '10年以上 |  大专 | 离职-随时到岗',
+//         exp: '大客户经理   西安亿鑫汇硕科技',
+//         gender: '男'
+//     },
+//     {
+//         pic: Avatar1,
+//         name: '钱小多',
+//         salary: '8-12K',
+//         info: '10年以上 |  大专 | 离职-随时到岗',
+//         exp: '产品经理   西安迅程园林绿化',
+//         gender: '男'
+//     },
+//     {
+//         pic: Avatar2,
+//         name: '李二妮',
+//         salary: '8-12K',
+//         info: '10年以上 |  大专 | 离职-随时到岗',
+//         exp: '大客户经理   西安亿鑫汇硕科技',
+//         gender: '女'
+//     },
+//     {
+//         pic: Avatar3,
+//         name: '赵飞翔',
+//         salary: '8-12K',
+//         info: '10年以上 |  大专 | 离职-随时到岗',
+//         exp: '前端工程师   西安迅程园林绿化',
+//         gender: '男'
+//     },
+//     {
+//         pic: Avatar4,
+//         name: '周晓明',
+//         salary: '9-15K',
+//         info: '10年以上 |  大专 | 离职-随时到岗',
+//         exp: '大客户经理   西安亿鑫汇硕科技',
+//         gender: '男'
+//     }
+// ])
 </script>
 
 <style lang="scss" scoped>

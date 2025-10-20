@@ -1,7 +1,7 @@
 <template>
-    <div class="base-box" @click="openModel = true">
+    <div class="base-box" @click="openModell">
         <div class="tags-box">
-            
+           
                 <div v-if="tags!==undefined" class="tag" v-for="(tag, index) in tags" :key="index" @click.stop="() => null">
                     <span>{{ tag }}</span>
                     <img src="@/assets/images/关闭 icon@2x.png" class="del" @click.stop="delTagItem(tag)">
@@ -13,19 +13,39 @@
             <img src="@/assets/images/下拉icon@2x.png" class="more-icon" />
         </div>
     </div>
-    <PositionListModel v-model:open="openModel" v-model="tags"></PositionListModel>
+    <PositionListModel :positionList="positionList" v-model:open="openModel" v-model="tags"></PositionListModel>
 </template>
 
+ 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted, inject } from 'vue';
 import PositionListModel from './PositionListModel.vue';
 
+import { GetExpectedPosition } from '@/apis/user';
+const emit = defineEmits(['positionList']);
 const openModel = ref(false)
 const tags = defineModel()
-
+const positionList = ref([])
+const props = defineProps({
+    positionList: { default: ()=>[], type: Array }
+})
 const delTagItem = (item) => {
     tags.value = tags.value.filter((i) => i !== item)
 }
+
+ 
+const openModell = async() =>{
+    const res = await GetExpectedPosition()
+    positionList.value = res.data
+   console.log("ppppppp", res) 
+    openModel.value = true
+
+}   
+
+
+
+
+
 </script>
 
 <style lang="scss" scoped>
