@@ -30,11 +30,11 @@
                         工作地址
                     </div>
                     <el-cascader style="width: 100%;" v-model="form.address" :options="cityList" @change="handleChange1"
-                    :props="{
-                        value: 'name',    // 根据实际字段名调整
-                        label: 'name',  // 根据实际字段名调整
-                        children: 'children'  // 根据实际字段名调整
-                    }" />
+                        :props="{
+                            value: 'name',    // 根据实际字段名调整
+                            label: 'name',  // 根据实际字段名调整
+                            children: 'children'  // 根据实际字段名调整
+                        }" />
                     <!-- <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.location">
                         <el-option v-for="(item, index) in addressList" :key="index" :label="item.label"
                             :value="item.value" />
@@ -56,6 +56,23 @@
                 <div>
                     <div class="menuText">
                         职位详情
+                    </div>
+                    <div class="textBox">
+                        <div class="tip">
+                            <div class="len">
+                                <span>{{ form.description.length }}</span><span class="max">{{ maxLen }}</span>
+                            </div>
+                            <div class="useAi uselink">Ai帮填</div>
+                        </div>
+                        <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
+                            v-model="form.description" class="textCtx"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="ctxBox one">
+                <div>
+                    <div class="menuText">
+                        任职要求
                     </div>
                     <div class="textBox">
                         <div class="tip">
@@ -103,13 +120,75 @@
                     </el-select>
                 </div>
             </div>
-            <div class="ctxBox">
-                <div>
-                    <div class="menuText">
-                        岗位关键词
+            <template v-if="form.type == '全职'">
+                <div class="ctxBox">
+                    <div>
+                        <div class="menuText">
+                            学历要求
+                        </div>
+                        <el-select popper-class="select-item" placeholder="请选择学历">
+                        </el-select>
                     </div>
-                    <PositionInput v-model="form.positionTags"></PositionInput>
+                    <div>
+                        <div class="menuText">
+                            工作年限
+                        </div>
+                        <el-select popper-class="select-item" placeholder="请选择工作年限要求">
+                        </el-select>
+                    </div>
                 </div>
+            </template>
+            <template v-else>
+                <div class="ctxBox">
+                    <div>
+                        <div class="menuText">
+                            人数
+                        </div>
+                        <el-select popper-class="select-item" placeholder="职位招聘人数">
+                        </el-select>
+                    </div>
+                    <div>
+                        <div class="menuText">
+                            工资结算方式
+                        </div>
+                        <el-select popper-class="select-item" placeholder="请选择工资结算方式">
+                        </el-select>
+                    </div>
+                </div>
+                <div class="ctxBox">
+                    <div>
+                        <div class="menuText">
+                            学历要求
+                        </div>
+                        <el-select popper-class="select-item" placeholder="请选择学历">
+                        </el-select>
+                    </div>
+                    <div>
+                        <div class="menuText">
+                            工作年限
+                        </div>
+                        <el-select popper-class="select-item" placeholder="请选择工作年限要求">
+                        </el-select>
+                    </div>
+                </div>
+            </template>
+            <div class="ctxBox">
+                <template v-if="form.type == '全职'">
+                    <div>
+                        <div class="menuText">
+                            岗位关键词
+                        </div>
+                        <PositionInput v-model="form.positionTags"></PositionInput>
+                    </div>
+                </template>
+                <template v-else>
+                    <div>
+                        <div class="menuText">
+                            工资待遇
+                        </div>
+                        <el-select props-class="select-item" multiple></el-select>
+                    </div>
+                </template>
             </div>
         </div>
         <div class="subBtn">
@@ -234,14 +313,14 @@ watch(() => form.value.description, (newVal) => {
 
 })
 
-const subb = ()=>{
-    addPositionItemAPI(form).then((res)=>{
+const subb = () => {
+    addPositionItemAPI(form).then((res) => {
         ElMessage({
-                message: res.message,
-                type: 'success',
-            })  
-    }).catch((err)=>{
-        
+            message: res.message,
+            type: 'success',
+        })
+    }).catch((err) => {
+
     })
 }
 

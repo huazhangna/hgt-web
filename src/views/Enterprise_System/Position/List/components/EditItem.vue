@@ -30,11 +30,11 @@
                         工作地址
                     </div>
                     <el-cascader style="width: 100%;" v-model="form.address" :options="cityList" @change="handleChange1"
-                    :props="{
-                        value: 'name',    // 根据实际字段名调整
-                        label: 'name',  // 根据实际字段名调整
-                        children: 'children'  // 根据实际字段名调整
-                    }" />
+                        :props="{
+                            value: 'name',    // 根据实际字段名调整
+                            label: 'name',  // 根据实际字段名调整
+                            children: 'children'  // 根据实际字段名调整
+                        }" />
                     <!-- <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.location">
                         <el-option v-for="(item, index) in addressList" :key="index" :label="item.label"
                             :value="item.value" />
@@ -124,17 +124,75 @@
                     </el-select>
                 </div>
             </div>
-            <div class="ctxBox">
-                <div>
-                    <div class="menuText">
-                        岗位关键词
+            <template v-if="form.type == '全职'">
+                <div class="ctxBox">
+                    <div>
+                        <div class="menuText">
+                            学历要求
+                        </div>
+                        <el-select popper-class="select-item" placeholder="请选择学历">
+                        </el-select>
                     </div>
-                    <PositionInput v-model="form.positionArr"></PositionInput>
-                    <!-- <el-select popper-class="select-item" multiple placeholder="请选择职位名称" v-model="form.positionTags">
-                        <el-option v-for="(item, index) in jobNameList" :key="index" :label="item.label"
-                            :value="item.value" />
-                    </el-select> -->
+                    <div>
+                        <div class="menuText">
+                            工作年限
+                        </div>
+                        <el-select popper-class="select-item" placeholder="请选择工作年限要求">
+                        </el-select>
+                    </div>
                 </div>
+            </template>
+            <template v-else>
+                <div class="ctxBox">
+                    <div>
+                        <div class="menuText">
+                            人数
+                        </div>
+                        <el-select popper-class="select-item" placeholder="职位招聘人数">
+                        </el-select>
+                    </div>
+                    <div>
+                        <div class="menuText">
+                            工资结算方式
+                        </div>
+                        <el-select popper-class="select-item" placeholder="请选择工资结算方式">
+                        </el-select>
+                    </div>
+                </div>
+                <div class="ctxBox">
+                    <div>
+                        <div class="menuText">
+                            学历要求
+                        </div>
+                        <el-select popper-class="select-item" placeholder="请选择学历">
+                        </el-select>
+                    </div>
+                    <div>
+                        <div class="menuText">
+                            工作年限
+                        </div>
+                        <el-select popper-class="select-item" placeholder="请选择工作年限要求">
+                        </el-select>
+                    </div>
+                </div>
+            </template>
+            <div class="ctxBox">
+                <template v-if="form.type == '全职'">
+                    <div>
+                        <div class="menuText">
+                            岗位关键词
+                        </div>
+                        <PositionInput v-model="form.positionTags"></PositionInput>
+                    </div>
+                </template>
+                <template v-else>
+                    <div>
+                        <div class="menuText">
+                            工资待遇
+                        </div>
+                        <el-select props-class="select-item" multiple></el-select>
+                    </div>
+                </template>
             </div>
         </div>
         <div class="subBtn">
@@ -152,20 +210,20 @@ import PositionInput from '@/components/PositionInput.vue';
 import cityList from '@/assets/address.json'
 
 const props = defineProps({
-   // id: { type: Number, default: null }
-   everyId: {
-    type: [String, Number],
-    required: true,
-    validator: (value) => {
-      // 简单验证：确保ID有效
-      return value !== null && value !== undefined && value !== '';
-    }
-  },
+    // id: { type: Number, default: null }
+    everyId: {
+        type: [String, Number],
+        required: true,
+        validator: (value) => {
+            // 简单验证：确保ID有效
+            return value !== null && value !== undefined && value !== '';
+        }
+    },
     // 新增：接收抽屉是否显示的状态
     visible: {
-    type: Boolean,
-    default: false
-  }
+        type: Boolean,
+        default: false
+    }
 })
 
 //const form = ref({})
@@ -219,63 +277,63 @@ const form = ref({
 //const maxLen = ref(2500)
 
 
-const getEveryId = (id)=>{
+const getEveryId = (id) => {
     console.log("everyId", props.everyId)
-    getPositionItemAPI(id).then((res)=>{
+    getPositionItemAPI(id).then((res) => {
         form.value = res.data
         form.value.positionArr = res.data.positionTags.split(",")
         console.log("详情11", res, form)
-    }).catch((err)=>{
-        
+    }).catch((err) => {
+
     })
-    
+
 }
-onBeforeMount(()=>{
-    
+onBeforeMount(() => {
+
     getEveryId(props.everyId)
 })
 const maxLen = ref(2500)
 
 // 监听 description 长度
 watch(
-  () => form.value.description, 
-  (newVal) => {
-    if (newVal && newVal.length > maxLen.value) {
-      form.value.description = newVal.slice(0, maxLen.value)
+    () => form.value.description,
+    (newVal) => {
+        if (newVal && newVal.length > maxLen.value) {
+            form.value.description = newVal.slice(0, maxLen.value)
+        }
+        console.log(form.value.description);
     }
-    console.log(form.value.description);
-  }
 )
 
 // 监听 requirement 长度
 watch(
-  () => form.value.requirement, 
-  (newVal1) => {
-    if (newVal1 && newVal1.length > maxLen.value) {
-      form.value.requirement = newVal1.slice(0, maxLen.value)
+    () => form.value.requirement,
+    (newVal1) => {
+        if (newVal1 && newVal1.length > maxLen.value) {
+            form.value.requirement = newVal1.slice(0, maxLen.value)
+        }
+        console.log(form.value.requirement);
     }
-    console.log(form.value.requirement);
-  }
 )
 
 // 监听 everyId 和 visible 变化
 watch(
-  [() => props.everyId, () => props.visible],
-  ([newId, newVisible], [oldId, oldVisible]) => {
-    console.log("newVisible:", newVisible, newId)
-    if (newVisible && newId) {
-      console.log("新的everyId", newId);
-      getEveryId(newId);  // ID变化时重新加载数据
-    }
-  },
-  { immediate: true }  // 初始化时执行一次
+    [() => props.everyId, () => props.visible],
+    ([newId, newVisible], [oldId, oldVisible]) => {
+        console.log("newVisible:", newVisible, newId)
+        if (newVisible && newId) {
+            console.log("新的everyId", newId);
+            getEveryId(newId);  // ID变化时重新加载数据
+        }
+    },
+    { immediate: true }  // 初始化时执行一次
 )
 
-const subb = () =>{
-    updPositionItemAPI(form).then((res)=>{
+const subb = () => {
+    updPositionItemAPI(form).then((res) => {
         console.log("发布", res)
-    }).catch((err)=>{
-        
+    }).catch((err) => {
+
     })
 }
 </script>
