@@ -1,10 +1,12 @@
 <template>
     <PromptModel v-model="showPositionModel" :notPadding="true">
+        
         <template #title>
             <div class="top-title">
-                <h3 class="tip">选择职位名称</h3>
+           
+                <h3  class="tip">选择职位名称</h3>
                 <div class="search-ctx">
-                    <input type="text" placeholder="搜索岗位名称">
+                    <input type="text"  @keydown.enter="handleEnter" v-model="keyword" placeholder="搜索岗位名称">
                     <img src="@/assets/images/搜索 icon@2x.png" alt="" class="search-icon">
                 </div>
             </div>
@@ -20,186 +22,47 @@
                         </div>
                     </div>
                     <div class="btn-ctx">
-                        <div class="btn useBtn">重选</div>
-                        <div class="btn golden useBtn">确认</div>
+                        <div class="btn useBtn" @click="reSelect">重选</div>
+                        <div class="btn golden useBtn" @click="confirm">确认</div>
                     </div>
                 </div>
                 <div class="search-content">
                     <div class="nav-bar-box">
                         <div class="menu-box">
-                            <div class="item">
-                                <span>为你推荐</span>
+                            <div class="item" v-for="(item, index) in positionList" :key="index" :class="{'select': current1==item.code}" @click="selectOneCatogary(item)">
+                                <span  >{{ item.name }}</span>
                             </div>
-                            <div class="item select">
-                                <span>互联网/AI<a><i>4</i></a></span>
-                            </div>
-                            <div class="item">
-                                <span>服务业</span>
-                            </div>
-
-                            <div class="item">
-                                <span class="use">汽车业<a><i>1</i></a></span>
-                            </div>
-                            <div class="item">
-                                <span>金融业</span>
-                            </div>
-                            <div class="item">
-                                <span>教育培训</span>
-                            </div>
-                            <div class="item">
-                                <span>专业服务</span>
-                            </div>
-                            <div class="item">
-                                <span>房地产/建筑</span>
-                            </div>
-                            <div class="item">
-                                <span>消费品/批发零售</span>
-                            </div>
-                            <div class="item">
-                                <span>能源/光伏/风电</span>
-                            </div>
-                            <div class="item">
-                                <span>英语类</span>
-                            </div>
-                            <div class="item">
-                                <span>英语类</span>
-                            </div>
-                            <div class="item">
-                                <span>英语类</span>
-                            </div>
+                            
                         </div>
                     </div>
-                    <div class="content">
-                        <div class="item">
-                            <div class="title">后端开发</div>
-                            <div class="tags">
-                                <div class="tag select">
-                                    <span>JAVA</span>
+                    <div class="content" v-if="searchPositionList.length==0">
+                        <div :class="{'unselect':current1!=item.code}"  v-for="(item, index) in positionList" :key="index">
+                       
+                            <div v-for="(ittem, indx) in item.children" :key="indx">
+                                <div class="item" v-if="ittem.parentCode == current1">
+                                    <div class="title">{{ittem.name}}</div>
+                                    <div class="tags">
+                                        <div class="tag"   v-for="(itm, ind) in ittem.children" :key="ind"  @click="toggleTag(itm)" :class="{ select: isSelected(itm)}">
+                                            <span>{{itm.name}}</span>
+                                        </div>
+                                    </div>                                       
                                 </div>
-                                <div class="tag">
-                                    <span>C/C++</span>
-                                </div>
-                                <div class="tag">
-                                    <span>PHP</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Python</span>
-                                </div>
-                                <div class="tag">
-                                    <span>C#</span>
-                                </div>
-                                <div class="tag">
-                                    <span>.NET</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Golang</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Node.js</span>
-                                </div>
-                                <div class="tag">
-                                    <span>语音/视频/图像开发</span>
-                                </div>
+                             
                             </div>
+
                         </div>
+                    </div>
+                    <div class="content " v-if="searchPositionList.length>0">
                         <div class="item">
-                            <div class="title">前端移动开发</div>
+                            <div></div>
                             <div class="tags">
-                                <div class="tag">
-                                    <span>前端开发工程师</span>
+                                <div class="tag"   v-for="(itm, ind) in searchPositionList" :key="ind"  @click="toggleTag(itm)" :class="{ select: isSelected(itm)}">
+                                    <span>{{itm.name}}</span>
                                 </div>
-                                <div class="tag">
-                                    <span>Android</span>
-                                </div>
-                                <div class="tag">
-                                    <span>ios</span>
-                                </div>
-                                <div class="tag">
-                                    <span>U3D</span>
-                                </div>
-                                <div class="tag">
-                                    <span>UE4</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Cocos</span>
-                                </div>
-                                <div class="tag">
-                                    <span>技术美术</span>
-                                </div>
-                            </div>
+                            </div>                            
                         </div>
-                        <div class="item">
-                            <div class="title">测试</div>
-                            <div class="tags">
-                                <div class="tag">
-                                    <span>测试工程师</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="item">
-                            <div class="title">后端开发</div>
-                            <div class="tags">
-                                <div class="tag select">
-                                    <span>JAVA</span>
-                                </div>
-                                <div class="tag">
-                                    <span>C/C++</span>
-                                </div>
-                                <div class="tag">
-                                    <span>PHP</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Python</span>
-                                </div>
-                                <div class="tag">
-                                    <span>C#</span>
-                                </div>
-                                <div class="tag">
-                                    <span>.NET</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Golang</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Node.js</span>
-                                </div>
-                                <div class="tag">
-                                    <span>语音/视频/图像开发</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="item">
-                            <div class="title">后端开发</div>
-                            <div class="tags">
-                                <div class="tag select">
-                                    <span>JAVA</span>
-                                </div>
-                                <div class="tag">
-                                    <span>C/C++</span>
-                                </div>
-                                <div class="tag">
-                                    <span>PHP</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Python</span>
-                                </div>
-                                <div class="tag">
-                                    <span>C#</span>
-                                </div>
-                                <div class="tag">
-                                    <span>.NET</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Golang</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Node.js</span>
-                                </div>
-                                <div class="tag">
-                                    <span>语音/视频/图像开发</span>
-                                </div>
-                            </div>
-                        </div>
+                                       
+        
                     </div>
                 </div>
             </div>
@@ -209,14 +72,62 @@
 
 <script setup>
 import PromptModel from '@/components/PromptModel.vue';
-
+import { ref, onMounted, inject } from 'vue';
 const showPositionModel = defineModel('open')
 const tags = defineModel({ default: [] })
-const emit = defineEmits(['success'])
-
+const getPositionTags = inject("getPositionTags")
+const emit = defineEmits(['success', "confirm", "keyword"])
+const keyword = ref("")
+const current1 = ref(1210000)
+const flag1 = ref(false)
+const selectedTags = ref([]);
 const delTagItem = (tag) => {
     tags.value = tags.value.filter((item) => item !== tag)
 }
+const props = defineProps({
+    positionList: { default: ()=>[], type: Array },
+    searchPositionList:{ default: ()=>[], type: Array }
+})
+
+    console.log("searchPositionList",props.searchPositionList.length)
+
+// 切换标签选中状态
+const toggleTag = (itm) => {
+  // 查找当前标签是否已选中（用 id 判断更可靠，若无 id 可用 name）
+  const index = selectedTags.value.findIndex(tag => tag.code === itm.code); 
+  // 若已选中则移除，未选中则添加
+  if (index > -1) {
+    selectedTags.value.splice(index, 1); // 取消选中
+  } else {
+    selectedTags.value.push(itm); // 选中
+  }
+  getPositionTags(selectedTags.value)
+
+};
+
+const reSelect = () =>{
+    selectedTags.value = []
+    getPositionTags(selectedTags.value)
+}
+//  判断标签是否选中（用于动态绑定样式）
+const isSelected = (itm) => {
+  return selectedTags.value.some(tag => tag.code === itm.code);
+};
+//选择一级分类
+const selectOneCatogary = (item) =>{
+    current1.value = item.code
+   // flag1 = true
+}
+//确认
+const confirm = ()=>{
+    emit("confirm", confirm)
+}
+/**职位搜索*/
+const handleEnter =() =>{
+    console.log("keyword", keyword)
+    emit("keyword", keyword.value)
+}
+
 </script>
 
 <style lang="scss" scoped>
@@ -349,7 +260,9 @@ const delTagItem = (tag) => {
         }
     }
 }
-
+.unselect{
+    display: none;
+}
 .search-content {
     flex: 1;
     display: flex;

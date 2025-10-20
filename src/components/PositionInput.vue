@@ -1,7 +1,7 @@
 <template>
-    <div class="base-box" @click="openModel = true">
+    <div class="base-box" @click="openModell">
         <div class="tags-box">
-            
+           
                 <div v-if="tags!==undefined" class="tag" v-for="(tag, index) in tags" :key="index" @click.stop="() => null">
                     <span>{{ tag }}</span>
                     <img src="@/assets/images/关闭 icon@2x.png" class="del" @click.stop="delTagItem(tag)">
@@ -13,19 +13,50 @@
             <img src="@/assets/images/下拉icon@2x.png" class="more-icon" />
         </div>
     </div>
-    <PositionListModel v-model:open="openModel" v-model="tags"></PositionListModel>
+    <PositionListModel :searchPositionList="searchPositionList" :positionList="positionList" @confirm="confirm" @keyword="keyword" v-model:open="openModel" v-model="tags"></PositionListModel>
 </template>
 
+ 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted, inject } from 'vue';
 import PositionListModel from './PositionListModel.vue';
 
+import { GetExpectedPosition } from '@/apis/user';
+import { searchPosition } from '@/apis/position';
+const emit = defineEmits(['positionList, searchPositionList']);
 const openModel = ref(false)
 const tags = defineModel()
-
+const positionList = ref([])
+const searchPositionList = ref([])
+const props = defineProps({
+    positionList: { default: ()=>[], type: Array }
+})
 const delTagItem = (item) => {
     tags.value = tags.value.filter((i) => i !== item)
 }
+
+ 
+const openModell = async() =>{
+    const res = await GetExpectedPosition()
+    positionList.value = res.data
+   console.log("ppppppp", res) 
+    openModel.value = true
+
+}   
+
+//关闭
+const confirm =()=>{
+    openModel.value = false
+}
+
+//搜索
+const keyword = async(e) =>{
+    const rees = await searchPosition(e);
+    console.log("搜索", rees, e)
+    searchPositionList.value = rees.data
+    emit("searchPositionList", searchPositionList)
+}
+
 </script>
 
 <style lang="scss" scoped>

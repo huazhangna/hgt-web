@@ -94,3 +94,8 @@ export const delPositionItemAPI = (id) => {
 export const getHopePosition = () =>{
     return http.get("/public/position-categories/tree")
 }
+
+/**搜索职位分类*/
+export const searchPosition = (keyword) =>{
+    return http.get("/public/position-categories/search?keyword="+keyword)
+}
