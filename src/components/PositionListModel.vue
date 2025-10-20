@@ -3,10 +3,10 @@
         
         <template #title>
             <div class="top-title">
-             
-                <h3 @click="getPosition" class="tip">选择职位名称</h3>
+           
+                <h3  class="tip">选择职位名称</h3>
                 <div class="search-ctx">
-                    <input type="text" placeholder="搜索岗位名称">
+                    <input type="text"  @keydown.enter="handleEnter" v-model="keyword" placeholder="搜索岗位名称">
                     <img src="@/assets/images/搜索 icon@2x.png" alt="" class="search-icon">
                 </div>
             </div>
@@ -32,17 +32,17 @@
                             <div class="item" v-for="(item, index) in positionList" :key="index" :class="{'select': current1==item.code}" @click="selectOneCatogary(item)">
                                 <span  >{{ item.name }}</span>
                             </div>
-
+                            
                         </div>
                     </div>
-                    <div class="content">
+                    <div class="content" v-if="searchPositionList.length==0">
                         <div :class="{'unselect':current1!=item.code}"  v-for="(item, index) in positionList" :key="index">
                        
                             <div v-for="(ittem, indx) in item.children" :key="indx">
                                 <div class="item" v-if="ittem.parentCode == current1">
                                     <div class="title">{{ittem.name}}</div>
                                     <div class="tags">
-                                        <div class="tag"  v-for="(itm, ind) in ittem.children" :key="ind"  @click="toggleTag(itm)" :class="{ select: isSelected(itm)}">
+                                        <div class="tag"   v-for="(itm, ind) in ittem.children" :key="ind"  @click="toggleTag(itm)" :class="{ select: isSelected(itm)}">
                                             <span>{{itm.name}}</span>
                                         </div>
                                     </div>                                       
@@ -51,104 +51,18 @@
                             </div>
 
                         </div>
-                        <!-- <div class="item">
-                            <div class="title">前端移动开发</div>
-                            <div class="tags">
-                                <div class="tag">
-                                    <span>前端开发工程师</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Android</span>
-                                </div>
-                                <div class="tag">
-                                    <span>ios</span>
-                                </div>
-                                <div class="tag">
-                                    <span>U3D</span>
-                                </div>
-                                <div class="tag">
-                                    <span>UE4</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Cocos</span>
-                                </div>
-                                <div class="tag">
-                                    <span>技术美术</span>
-                                </div>
-                            </div>
-                        </div>
+                    </div>
+                    <div class="content " v-if="searchPositionList.length>0">
                         <div class="item">
-                            <div class="title">测试</div>
+                            <div></div>
                             <div class="tags">
-                                <div class="tag">
-                                    <span>测试工程师</span>
+                                <div class="tag"   v-for="(itm, ind) in searchPositionList" :key="ind"  @click="toggleTag(itm)" :class="{ select: isSelected(itm)}">
+                                    <span>{{itm.name}}</span>
                                 </div>
-                            </div>
+                            </div>                            
                         </div>
-                        <div class="item">
-                            <div class="title">后端开发</div>
-                            <div class="tags">
-                                <div class="tag select">
-                                    <span>JAVA</span>
-                                </div>
-                                <div class="tag">
-                                    <span>C/C++</span>
-                                </div>
-                                <div class="tag">
-                                    <span>PHP</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Python</span>
-                                </div>
-                                <div class="tag">
-                                    <span>C#</span>
-                                </div>
-                                <div class="tag">
-                                    <span>.NET</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Golang</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Node.js</span>
-                                </div>
-                                <div class="tag">
-                                    <span>语音/视频/图像开发</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="item">
-                            <div class="title">后端开发</div>
-                            <div class="tags">
-                                <div class="tag select">
-                                    <span>JAVA</span>
-                                </div>
-                                <div class="tag">
-                                    <span>C/C++</span>
-                                </div>
-                                <div class="tag">
-                                    <span>PHP</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Python</span>
-                                </div>
-                                <div class="tag">
-                                    <span>C#</span>
-                                </div>
-                                <div class="tag">
-                                    <span>.NET</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Golang</span>
-                                </div>
-                                <div class="tag">
-                                    <span>Node.js</span>
-                                </div>
-                                <div class="tag">
-                                    <span>语音/视频/图像开发</span>
-                                </div>
-                            </div>
-                        </div> -->
+                                       
+        
                     </div>
                 </div>
             </div>
@@ -162,7 +76,8 @@ import { ref, onMounted, inject } from 'vue';
 const showPositionModel = defineModel('open')
 const tags = defineModel({ default: [] })
 const getPositionTags = inject("getPositionTags")
-const emit = defineEmits(['success', "confirm"])
+const emit = defineEmits(['success', "confirm", "keyword"])
+const keyword = ref("")
 const current1 = ref(1210000)
 const flag1 = ref(false)
 const selectedTags = ref([]);
@@ -170,8 +85,11 @@ const delTagItem = (tag) => {
     tags.value = tags.value.filter((item) => item !== tag)
 }
 const props = defineProps({
-    positionList: { default: ()=>[], type: Array }
+    positionList: { default: ()=>[], type: Array },
+    searchPositionList:{ default: ()=>[], type: Array }
 })
+
+    console.log("searchPositionList",props.searchPositionList.length)
 
 // 切换标签选中状态
 const toggleTag = (itm) => {
@@ -203,6 +121,11 @@ const selectOneCatogary = (item) =>{
 //确认
 const confirm = ()=>{
     emit("confirm", confirm)
+}
+/**职位搜索*/
+const handleEnter =() =>{
+    console.log("keyword", keyword)
+    emit("keyword", keyword.value)
 }
 
 </script>

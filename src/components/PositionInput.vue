@@ -13,7 +13,7 @@
             <img src="@/assets/images/下拉icon@2x.png" class="more-icon" />
         </div>
     </div>
-    <PositionListModel :positionList="positionList" @confirm="confirm" v-model:open="openModel" v-model="tags"></PositionListModel>
+    <PositionListModel :searchPositionList="searchPositionList" :positionList="positionList" @confirm="confirm" @keyword="keyword" v-model:open="openModel" v-model="tags"></PositionListModel>
 </template>
 
  
@@ -22,10 +22,12 @@ import { ref, onMounted, inject } from 'vue';
 import PositionListModel from './PositionListModel.vue';
 
 import { GetExpectedPosition } from '@/apis/user';
-const emit = defineEmits(['positionList']);
+import { searchPosition } from '@/apis/position';
+const emit = defineEmits(['positionList, searchPositionList']);
 const openModel = ref(false)
 const tags = defineModel()
 const positionList = ref([])
+const searchPositionList = ref([])
 const props = defineProps({
     positionList: { default: ()=>[], type: Array }
 })
@@ -47,6 +49,13 @@ const confirm =()=>{
     openModel.value = false
 }
 
+//搜索
+const keyword = async(e) =>{
+    const rees = await searchPosition(e);
+    console.log("搜索", rees, e)
+    searchPositionList.value = rees.data
+    emit("searchPositionList", searchPositionList)
+}
 
 </script>
 
