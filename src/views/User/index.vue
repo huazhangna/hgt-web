@@ -36,8 +36,8 @@
                         </div>
                     </div>
                     <div class="content">
-                        <UserSubView id="_sub" v-model="userInfo" />
-                        <UserAdvView id="_adv" v-model="userAdv" />
+                        <UserSubView id="_sub" @update = "update" v-model="userInfo" />
+                        <UserAdvView id="_adv" @update = "update" v-model="userAdv" />
                         <UserWantJobView id="_wantJob" v-model="userWantJob" />
                         <UserJobExperienceView id="_jobExperience" v-model="jobExperience" />
                         <UserProjectExperienceView id="_projectExperience" v-model="projectExperience" />
@@ -58,7 +58,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, reactive, onUnmounted } from 'vue';
 import UserSubView from './components/UserSubView.vue';
 import UserAdvView from './components/UserAdvView.vue';
 import UserWantJobView from './components/UserWantJobView.vue';
@@ -66,6 +66,18 @@ import UserJobExperienceView from './components/UserJobExperienceView.vue';
 import UserProjectExperienceView from './components/UserProjectExperienceView.vue';
 import UserEducationalView from './components/UserEducationalView.vue';
 import UserCertificateView from './components/UserCertificateView.vue';
+import { GetResumeAPI, UpdateResumeAPI } from '@/apis/user'
+const userInfo = ref({})
+import { useUserStore } from '@/stores/user';
+const userStore = useUserStore()
+console.log("userStore", userStore)
+const userAdv = reactive({
+    content : ""
+})
+// if(userStore){
+//     userInfo.value = userStore.userInfo
+//         console.log("存在", userStore, userStore.userInfo)
+// }
 
 // 图片素材
 import work_1 from '@/assets/images/作品图1@2x.png'
@@ -108,46 +120,50 @@ const jumpTo = (id) => {
 }
 // 获取每个下标的位置区域
 const getDomScrollLocal = (val) => {
-    const offsetInfo = setRefTo.map((keys) => {
-        return {
-            name: keys,
-            offset: document.querySelector(`#${keys}`).offsetTop
-        }
+  
+    const offsetInfo = setRefTo.map((keys) => {       
+            return {
+                name: keys,
+                offset: document.querySelector(`#${keys}`).offsetTop
+            }            
+        
     })
     const data = offsetInfo.reverse().find((item) => val + 10 > item.offset)
-    if (selectItem.value == data.name) return
-    selectItem.value = data.name
+    if(data != null){
+        if (selectItem.value == data.name) return
+        selectItem.value = data.name        
+    }
+
 }
 
 onMounted(() => {
+
     if (baseCtx.value) {
         baseCtx.value.addEventListener('scroll', function (e) {
             if (jumpIng.value) return
             getDomScrollLocal(this.scrollTop)
         });
     }
+    GetResumeInfo()
 })
+//获取简历信息
+const GetResumeInfo = async() => {
+    console.log("个人", userStore.userInfo)
+    const res = await GetResumeAPI(userStore.userInfo.id)
+    userInfo.value = res.data.records[0]
+    userAdv.content = userInfo.value.personalAdvantage
+    userAdv.resumeId = userInfo.value.resumeId
+    console.log("个人简历", res, userInfo)
+}
 onUnmounted(() => {
     if (baseCtx.value) {
         baseCtx.value.removeEventListener('scroll');
     }
 })
 
-const userInfo = ref({
-    // name: '赵飞详',
-    // jobStatus: '离职-随时到岗',
-    // gender: '男',
-    // identity: '职场人',
-    // startJobTime: '2015-01-28',
-    // phone: '13833412378',
-    // vx: '316213357',
-    // email: '72123488@163.com',
-    // education: '本科'
-})
-
-const userAdv = ref({
-    content: '拥有10年的企业管理经验，具有良好的接受能力和学习能力，以及较强的解决问题的能力。有团结精神，能吃苦，有上进心。'
-})
+// const userAdv = ref({
+//     content: GetResumeInfo().userInfo.value.personalAdvantage
+// })
 
 const userWantJob = ref([
     {
@@ -159,6 +175,18 @@ const userWantJob = ref([
         city: ''
     }
 ])
+
+//更新个人信息
+const update = async(e) =>{
+    console.log("更新11", e)
+    const res = await UpdateResumeAPI(e)
+    console.log("更新", res, e)
+    ElMessage({
+                message: res.message,
+                type: 'success'
+            })
+    
+}
 
 const jobExperience = ref([
     {

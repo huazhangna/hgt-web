@@ -15,15 +15,20 @@
             </div>
             <div class="item">
                 <img src="@/assets/images/学历 icon@2x.png">
-                <span>{{ form.education }}</span>
+                <span>{{ form.highestEducation }}</span>
             </div>
             <div class="item">
                 <img src="@/assets/images/当前状态@2x.png">
-                <span>{{ form.jobStatus }}</span>
+                <span>
+                    <span v-if="form.jobStatusOptions=== 'immediately'">离职-随时到岗</span>
+                    <span v-if="form.jobStatusOptions=== 'open_to_opportunities'">在职-考虑机会</span>
+                    <span v-if="form.jobStatusOptions=== 'one_month'">在职-月内到岗</span>
+                    <span v-if="form.jobStatusOptions=== 'not_looking'">在职-暂不考虑</span>
+                </span>
             </div>
             <div class="item">
                 <img src="@/assets/images/性别@2x.png">
-                <span>{{ form.gender }}</span>
+                <span>{{form.sex==="MALE" ? '男' : '女'}}</span>
             </div>
             <div class="item">
                 <img src="@/assets/images/电话 icon@2x.png">
@@ -47,16 +52,23 @@
             <div class="column-item">
                 <div class="title">当前求职状态</div>
                 <div class="item">
-                    <el-select class="white" v-model="form.jobStatus"></el-select>
+                    <el-select class="white" v-model="form.jobStatusOptions" @change="chageOption">
+                        <el-option 
+                        v-for="(item, index) in options" 
+                        :key="index" :value="item.value" 
+                        :label="item.label">
+                        {{ item.name }}
+                    </el-option>
+                    </el-select>
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">性别</div>
                 <div class="item">
-                    <div :class="{ btn: true, select: form_temp.gender == '男' }" @click="form_temp.gender = '男'">
+                    <div :class="{ btn: true, select: form.sex == 'MALE' }" @click="form.sex = 'MALE'">
                         <span>男</span>
                     </div>
-                    <div :class="{ btn: true, select: form_temp.gender == '女' }" @click="form_temp.gender = '女'">
+                    <div :class="{ btn: true, select: form.sex == 'FEMALE' }" @click="form.sex = 'FEMALE'">
                         <span>女</span>
                     </div>
                 </div>
@@ -64,55 +76,77 @@
             <div class="column-item">
                 <div class="title">我的人才身份</div>
                 <div class="item">
-                    <el-select class="white" v-model="form_temp.identity"></el-select>
+                    <el-select class="white" v-model="form.identity"></el-select>
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">参加工作时间</div>
                 <div class="item">
-                    <el-date-picker class="white" v-model="form_temp.startJobTime" style="width: 100%;height: 52px;"
-                        type="date" placeholder="请选择出生年月日" />
+                    <el-date-picker class="white" v-model="form.workStartTime" @change="changeWorkTime" style="width: 100%;height: 52px;"
+                        type="date" value-format="YYYY-MM-DD" placeholder="请选择出生年月日" />
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">电话</div>
                 <div class="item">
-                    <el-input class="white" v-model="form_temp.phone"></el-input>
+                    <el-input class="white" v-model="form.phone"></el-input>
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">微信号(选填)</div>
                 <div class="item">
-                    <el-input class="white" v-model="form_temp.vx"></el-input>
+                    <el-input class="white" v-model="form.wechat"></el-input>
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">邮箱(选填)</div>
                 <div class="item">
-                    <el-input class="white" v-model="form_temp.email"></el-input>
+                    <el-input class="white" v-model="form.email"></el-input>
                 </div>
             </div>
         </div>
         <div class="sub-box">
             <div class="btn" @click="cancel">取消</div>
-            <div class="btn sub" @click="submit">保存</div>
+            <div class="btn sub" @click="save">保存</div>
         </div>
     </div>
     <!-- 二次确认弹窗 -->
-    <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
+    <SecondConfirm v-model="confirmModel" @success="confirm"></SecondConfirm>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, reactive } from 'vue'
 import SecondConfirm from './SecondConfirm.vue'
 import deepEqual from './general/deepequal'
 
 const props = defineProps(['id'])
 const startEdit = ref(false)
 const form = defineModel()
+console.log("ffffff", form)
 const form_temp = ref(JSON.parse(JSON.stringify(form.value)))
 const confirmModel = ref(false)
-
+const options = reactive({
+    0:{
+        name:"离职-随时到岗",
+        label:"离职-随时到岗",
+        value:"immediately"
+    },
+    1:{
+        name:"在职-考虑机会",
+        label:"在职-考虑机会",
+        value:"open_to_opportunities"
+    },
+    2:{
+        name:"在职-月内到岗",
+        label:"在职-月内到岗",
+        value:"one_month"
+    },
+    3:{
+        name:"在职-暂不考虑",
+        label:"在职-暂不考虑",
+        value:"not_looking"
+    }
+})
 const emit = defineEmits(['update'])
 
 // 取消
@@ -122,15 +156,34 @@ const cancel = () => {
         confirmModel.value = true
         return
     }
-    form_temp.value = JSON.parse(JSON.stringify(form.value))
+ ///   form_temp.value = JSON.parse(JSON.stringify(form.value))
+    startEdit.value = false
+}
+// 二次确认的确定按钮
+const confirm = () => {
+        console.log("确认", startEdit)
+        startEdit.value = false
+}
+// 提交
+const save = () => {
+   // form.value = JSON.parse(JSON.stringify(form_temp.value))
+  
+    emit('update', form.value)
     startEdit.value = false
 }
 
-// 提交
-const submit = () => {
-    form.value = JSON.parse(JSON.stringify(form_temp.value))
-    emit('update', form.value)
-    startEdit.value = false
+//当前求职状态
+const chageOption = (e) => {
+    console.log("状态", e)
+}
+
+// 修改参加工作时间
+const changeWorkTime = (e) =>{
+    console.log("参加工作", e) 
+    const formattedDate = e.replace(/=/g, '-');
+    form.value.workStartTime = formattedDate
+   
+
 }
 
 /**

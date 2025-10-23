@@ -29,7 +29,7 @@
                     <div class="menuText">
                         工作地址
                     </div>
-                    <el-cascader style="width: 100%;" v-model="form.address" :options="cityList" @change="handleChange1"
+                    <el-cascader style="width: 100%;" v-model="form.location" :options="cityList" @change="handleChange1"
                         :props="{
                             value: 'name',    // 根据实际字段名调整
                             label: 'name',  // 根据实际字段名调整
@@ -182,7 +182,7 @@
                         <div class="menuText">
                             岗位关键词
                         </div>
-                        <PositionInput v-model="form.positionTags"></PositionInput>
+                        <PositionInput v-model="form.positionArr"></PositionInput>
                     </div>
                 </template>
                 <template v-else>
@@ -204,7 +204,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onBeforeMount, watch } from 'vue';
+import { computed, ref, onBeforeMount, watch, provide } from 'vue';
 import { getPositionItemAPI, updPositionItemAPI } from '@/apis/position';
 import PositionInput from '@/components/PositionInput.vue';
 import cityList from '@/assets/address.json'
@@ -328,9 +328,19 @@ watch(
     },
     { immediate: true }  // 初始化时执行一次
 )
-
+const getPositionTags = (newVal)=>{
+  // 提取 newVal 中的所有 name，并用 Set 去重
+  const uniqueNames = [...new Set(newVal.map(item => item.name))];
+  // 直接赋值给 positionTags
+  form.value.positionArr = uniqueNames;
+}
+provide("getPositionTags", getPositionTags)
 const subb = () => {
     updPositionItemAPI(form).then((res) => {
+        ElMessage({
+            message: res.message,
+            type: 'success',
+        })
         console.log("发布", res)
     }).catch((err) => {
 

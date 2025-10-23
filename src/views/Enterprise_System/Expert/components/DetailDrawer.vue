@@ -2,8 +2,9 @@
     <el-drawer @before-close="closeFn" size="70%" class="roundedDrawer removeTitle" v-model="openDrawer">
         <template #default>
             <div class="base-drawer-box">
+                
                 <div class="left">
-                    <DetailContent></DetailContent>
+                    <DetailContent :details="details"></DetailContent>
                 </div>
                 <div class="right">
                     <div class="right-content-top">
@@ -105,6 +106,14 @@
 import DetailContent from './DetailContent.vue';
 
 const openDrawer = defineModel()
+const props = defineProps({
+    details:{
+        default: {}, type: Object
+    }
+})
+const closeFn = (e)=>{
+    console.log(e)
+}
 </script>
 
 <style lang="scss" scoped>

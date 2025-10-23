@@ -1,19 +1,26 @@
 <template>
     <div class="user-card">
         <div class="content">
+            
             <div class="user-sub">
                 <div class="sub-top">
-                    <h3>高奇强</h3>
+                    <h3>{{detail.name}}</h3>
                     <span>3分钟前在线</span>
                 </div>
                 <div class="info-tag-box">
-                    <div class="item gender">男</div>
+                    <div class="item gender" >{{detail.sex==="MALE" ? '男' : '女'}}</div>
                     <div class="item exp">10年以上</div>
-                    <div class="item academic">本科</div>
-                    <div class="item status">离职-随时到岗</div>
+                    <div class="item academic">{{detail.highestEducation}}</div>
+                    <div class="item status">
+                        <span v-if="detail.jobStatusOptions=== 'immediately'">离职-随时到岗</span>
+                        <span v-if="detail.jobStatusOptions=== 'open_to_opportunities'">在职-考虑机会</span>
+                        <span v-if="detail.jobStatusOptions=== 'one_month'">在职-月内到岗</span>
+                        <span v-if="detail.jobStatusOptions=== 'not_looking'">在职-暂不考虑</span>
+                    </div>
                 </div>
-                <div class="text">
-                    有较强业务敏感度，能在接受完培训后掌握服务技巧；通过热线、在线等服务方式快速、准确地提解决方案，拥有10年的企业管理经验，具有良好的接受能力和学习能力，以及较强的解决问题的能力。有团结精神，能吃苦。
+                <div class="text" v-if="detail.workExperienceVOs!=null || detail.workExperienceVOs != undefined">
+                    {{ detail.workExperienceVOs[0].description }}
+                    <!-- 有较强业务敏感度，能在接受完培训后掌握服务技巧；通过热线、在线等服务方式快速、准确地提解决方案，拥有10年的企业管理经验，具有良好的接受能力和学习能力，以及较强的解决问题的能力。有团结精神，能吃苦。 -->
                 </div>
             </div>
             <div class="column-box">
@@ -138,13 +145,29 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
+import { getSearchDetail } from '@/apis/expert';
 import ExpandBox_Shrink from '@/components/ExpandBox_Shrink.vue';
 import Img1 from '@/assets/images/作品图1.png'
 import Img2 from '@/assets/images/作品图2.png'
 import Img3 from '@/assets/images/作品图3.png'
 
 const imgList = ref([Img1, Img2, Img3])
+const detail = ref({})
+const props = defineProps({
+    details:{
+        default: {}, type: Object
+    }
+})
+onMounted(()=>{
+    getDetails(props.details.userId, props.details.resumeId)
+})
+
+const getDetails = async(userId, resumeId) => {
+   const res = await getSearchDetail(userId, resumeId)
+   detail.value = res.data
+   console.log("情", detail)
+}
 
 </script>
 
