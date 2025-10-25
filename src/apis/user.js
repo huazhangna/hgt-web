@@ -1,5 +1,6 @@
 import http from "@/utils/http";
 import { toRaw } from 'vue';
+
 /** 登录模块 - 发送验证码 */
 export const SetPhoneCodeAPI = ({ phone = '', }) => {
     return http.post('/system/auth/send-sms-code', { phone, type: "login" }
@@ -93,4 +94,30 @@ export const RealnameAPI = ( form) => {
     }
     console.log(formData)
     return http.post('/user/realname', formData)
+}
+
+/**根据用户id查询简历*/
+export const GetResumeAPI = (userId) => {
+    return http.get(`/user/resume/get/${userId}`)
+}
+
+/**根据用户id更新简历和基本简历信息*/
+export const UpdateResumeAPI = (e) => {
+    const rawData = toRaw(e);
+    // console.log("rawData", e, rawData)
+    // const formattedDate = e.replace(/=/g, '-');
+
+    // rawData.workStartTime = formattedDate
+    console.log("workStartTime", rawData.workStartTime)
+    const formData = {
+        id:rawData.userId,
+        resumeId:rawData.resumeId,
+        jobStatusOptions:rawData.jobStatusOptions,
+        personalAdvantage:rawData.content,
+        sex:rawData.sex,
+        workStartTime:rawData.workStartTime,
+        wechat:rawData.wechat,
+        email:rawData.email,
+    }
+    return http.put(`/user/resume/${formData.resumeId}`, formData)
 }

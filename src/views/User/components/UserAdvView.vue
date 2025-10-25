@@ -14,9 +14,9 @@
         <h3>编辑个人优势</h3>
         <div class="column-box">
             <div class="column-item">
-                <div class="title">求职类型</div>
+                <!-- <div class="title">求职类型</div> -->
                 <div class="item">
-                    <TextareaBox v-model="form_temp.content"></TextareaBox>
+                    <TextareaBox v-model="form.content"></TextareaBox>
                 </div>
             </div>
         </div>
@@ -51,6 +51,7 @@ const cancel = () => {
 }
 const submit = () => {
     form.value = JSON.parse(JSON.stringify(form_temp.value))
+    console.log(form.value)
     emit('update', form.value)
     startEdit.value = false
 }

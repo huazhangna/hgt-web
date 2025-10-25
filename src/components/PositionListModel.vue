@@ -3,7 +3,7 @@
         
         <template #title>
             <div class="top-title">
-           
+            
                 <h3  class="tip">选择职位名称</h3>
                 <div class="search-ctx">
                     <input type="text"  @keydown.enter="handleEnter" v-model="keyword" placeholder="搜索岗位名称">
@@ -16,8 +16,8 @@
                 <div class="searchBar-box">
                     <span class="get">已选择</span>
                     <div class="tags" v-drag-scroll>
-                        <div class="tag" v-for="tag in tags">
-                            <span>{{ tag }}</span>
+                        <div class="tag" v-if="tags.length>0">
+                            <span>{{ tags }}</span>
                             <div class="del" @click="delTagItem(tag)">×</div>
                         </div>
                     </div>
@@ -93,25 +93,28 @@ const props = defineProps({
 
 // 切换标签选中状态
 const toggleTag = (itm) => {
+    selectedTags.value = itm
   // 查找当前标签是否已选中（用 id 判断更可靠，若无 id 可用 name）
-  const index = selectedTags.value.findIndex(tag => tag.code === itm.code); 
-  // 若已选中则移除，未选中则添加
-  if (index > -1) {
-    selectedTags.value.splice(index, 1); // 取消选中
-  } else {
-    selectedTags.value.push(itm); // 选中
-  }
+//   const index = selectedTags.value.findIndex(tag => tag.code === itm.code); 
+//   // 若已选中则移除，未选中则添加
+//   if (index > -1) {
+//     selectedTags.value.splice(index, 1); // 取消选中
+//   } else {
+//     selectedTags.value.push(itm); // 选中
+//   }
   getPositionTags(selectedTags.value)
 
 };
 
 const reSelect = () =>{
-    selectedTags.value = []
-    getPositionTags(selectedTags.value)
+    selectedTags.value = null
+    getPositionTags([])
 }
 //  判断标签是否选中（用于动态绑定样式）
 const isSelected = (itm) => {
-  return selectedTags.value.some(tag => tag.code === itm.code);
+  
+    return selectedTags.value?.code === itm.code;
+// return selectedTags.value.some(tag => tag.code === itm.code);
 };
 //选择一级分类
 const selectOneCatogary = (item) =>{

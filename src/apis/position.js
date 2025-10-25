@@ -76,6 +76,7 @@ export const updPositionItemAPI = (form) => {
         name:rawData.value.name,
         location:rawData.value.location,
         title:rawData.value.title,
+        positionTags:(rawData.value.positionArr).toString(),
         description:rawData.value.description,
         salaryDown:rawData.value.salaryDown,
         salaryUp:rawData.value.salaryUp,

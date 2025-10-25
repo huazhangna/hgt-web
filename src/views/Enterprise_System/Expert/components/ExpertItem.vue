@@ -1,18 +1,23 @@
 <template>
-    <div class="expert-item-box">
+    <div class="expert-item-box"  v-for="(item, index) in searchPersonList" :key="index">
         <div class="top">
-            <div class="content">
+            <div class="content" >
                 <div class="avatar-box">
-                    <img src="@/assets/images/头像444@2x.png" alt="" class="avatar">
-                    <span>8-13K</span>
+                    <img :src="item.avatar" alt="" class="avatar">
+                    <span>{{item.expectedSalary}}</span>
                 </div>
                 <div class="sub-box">
                     <div class="sub-top">
-                        <h3>高奇强</h3>
+                        <h3>{{item.name}}</h3>
                         <span>3分钟前在线</span>
                     </div>
                     <div class="sub-info">
-                        10年以上 | 大专 | 离职-随时到岗
+                        10年以上 | {{ item.highestEducation }} |
+                        <span v-if="item.jobStatusOptions=== 'immediately'">离职-随时到岗</span>
+                        <span v-if="item.jobStatusOptions=== 'open_to_opportunities'">在职-考虑机会</span>
+                        <span v-if="item.jobStatusOptions=== 'one_month'">在职-月内到岗</span>
+                        <span v-if="item.jobStatusOptions=== 'not_looking'">在职-暂不考虑</span>
+                        
                     </div>
                     <div class="sub-text">
                         有较强业务敏感度，能在接受完培训后掌握服务技巧；通过热线、在线等服务方式快速、准确地提在线等服务方式快速、准确地提在线等服务方式快速、准确地提...
@@ -21,11 +26,11 @@
                 <div class="want-box">
                     <div class="item">
                         <span class="sub">期望城市</span>
-                        <span>西安</span>
+                        <span>{{item.expectedWorkCity}}</span>
                     </div>
                     <div class="item">
                         <span class="sub">期望职位</span>
-                        <span>客服经理</span>
+                        <span>{{ item.expectedPosition }}</span>
                     </div>
                     <div class="item">
                         <span class="sub">毕业院校</span>
@@ -35,7 +40,7 @@
             </div>
         </div>
         <div class="bottom">
-            <div class="btn white" @click="$emit('getResume', 1)">
+            <div class="btn white" @click="$emit('getResume', item)">
                 <span>看简历</span>
             </div>
             <div class="btn gold" @click="$emit('getChat', 1)">
@@ -46,8 +51,21 @@
 </template>
 
 <script setup>
+import { onMounted, ref } from 'vue';
+import { getSearch } from '@/apis/expert';
 const prop = defineProps([])
 const emit = defineEmits(['getResume', 'getChat'])
+const searchPersonList = ref([])
+
+onMounted(()=>{
+    getSearchPerson()
+})
+
+const getSearchPerson = async() =>{
+    const res = await getSearch()
+    searchPersonList.value = res.data.records
+    console.log("搜索牛人", searchPersonList, res)
+}
 </script>
 
 <style lang="scss" scoped>

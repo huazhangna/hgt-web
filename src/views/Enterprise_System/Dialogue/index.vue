@@ -55,7 +55,7 @@
                             </td> -->
                             <td>
                                 <div class="item operation">
-                                    <span class="uselink">继续沟通</span>
+                                    <span class="uselink" @click="goonChat(item)">继续沟通</span>
                                     <!-- <span class="uselink">约面试</span>
                                     <span class="uselink">看简历</span> -->
                                     <span class="uselink">···</span>
@@ -82,7 +82,7 @@ import Avatar4 from '@/assets/images/头像4@2x.png'
 
 const userStore = useUserStore()
 const globalChat = inject('chat');
-const { getConversationsList } = globalChat;
+const { getConversationsList, chatWithHr } = globalChat;
 const recordLsit = ref([]) 
 
 
@@ -98,6 +98,15 @@ const getConversList = async() => {
 onMounted(()=>{
     getConversList()
 })
+const goonChat = async(item) => {
+    console.log("iitteemm", item)
+    try {
+        await chatWithHr(item.userId);
+    } catch (error) {
+        console.error('发起聊天失败：', error);
+        alert('聊天会话创建失败，请稍后重试');
+    }
+}
 const academicList = ref([
     { label: '学历', value: '', disabled: true },
     { label: '不限', value: '' },

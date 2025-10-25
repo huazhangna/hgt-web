@@ -1,24 +1,64 @@
 <template>
     <div class="jobWant-box">
         <div class="menu-box">
-            <div class="item select">
-                <span>全部</span>
+            <div class="item" v-for="(item, index) in typeList" :key="index"  :class="{ tag: true, select: item.value == selectType }"
+            @click="selectOne(item.value)">
+                <span>{{ item.label }}</span>
             </div>
-            <div class="item">
-                <span>项目合作</span>
-            </div>
-            <div class="item">
-                <span>创业空间</span>
-            </div>
+
         </div>
         <div class="creation-content">
-            <CreationItem v-for="item in 6"></CreationItem>
+            <CreationItem :projectList = "projectList"></CreationItem>
         </div>
     </div>
 </template>
 
 <script setup>
+import {  ref, onMounted } from 'vue';
+import { useUserStore } from '@/stores/user';
+
 import CreationItem from './components/CreationItem.vue';
+import { open } from '@/apis/cooperation';
+import { openSpace } from '@/apis/space';
+import { allProjects, getMyCollections } from '@/apis/myPosts';
+import { getProjectsListsByUserId, getProjectOverviewListsByUserId } from '@/apis/together';
+const emit = defineEmits(['projectList'])
+const userStore = useUserStore()
+const selectType = ref('')
+const projectList = ref([])
+const userId = userStore.userInfo.id
+console.log("userStore", userStore.userInfo.id, userId)
+const typeList = ref([
+    { label: '全部', value: '' },
+    { label: '项目合作', value: '项目合作' },
+    { label: '创业空间', value: '创业空间' },
+    // { label: '我的收藏', value: '我的收藏' }
+])
+
+const selectOne = (value) => {
+    selectType.value = value
+}
+
+onMounted(()=>{
+    getAllProjects(userId)
+})
+
+const getAllProjects = (userId) =>{
+    allProjects(userId).then((res)=>{
+        projectList.value = res.data
+        for(let i = 0; i < projectList.value.length; i++){
+            if(projectList.value[i].capacityTags != undefined && projectList.value[i].teamRecruitmentDO==undefined){
+                projectList.value[i]["capacityArr"] = projectList.value[i].capacityTags.split(',')
+            }else if(projectList.value[i].capacityTags == undefined && projectList.value[i].teamRecruitmentDO.lookingTeamsTags!=undefined){
+                projectList.value[i].teamRecruitmentDO["lookingTeamsArr"] = projectList.value[i].teamRecruitmentDO.lookingTeamsTags.split(',')
+            }
+        }
+        emit("projectList", projectList)
+        console.log("全部", projectList, res)
+    }).catch((err)=>{
+        
+    })
+}
 
 </script>
 

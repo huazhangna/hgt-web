@@ -35,10 +35,10 @@
             </div>
         </div> -->
         <div class="expert-list-content">
-            <ExpertItem v-for="item in 8" @getResume="openDetailFn($event)"></ExpertItem>
+            <ExpertItem  @getResume="openDetailFn($event)"></ExpertItem>
         </div>
     </div>
-    <DetailDrawer v-model="openDrawer"></DetailDrawer>
+    <DetailDrawer :details = "details" v-model="openDrawer"></DetailDrawer>
 </template>
 
 <script setup>
@@ -47,10 +47,12 @@ import SelectBox from './components/SelectBox.vue';
 import SelectItem from './components/SelectItem.vue';
 import ExpertItem from './components/ExpertItem.vue';
 import DetailDrawer from './components/DetailDrawer.vue';
-
+const details = ref({})
 const openDrawer = ref(false)
 
-const openDetailFn = (id)=>{
+const openDetailFn = (item)=>{
+    details.value = item
+    console.log("opn", item)
     openDrawer.value = true
 }
 
