@@ -132,7 +132,7 @@ const clear = () => {
     }
 }
 
-const emit = defineEmits(['update'])
+const emit = defineEmits(['update', 'currentForm'])
 const addEducational = () => {
     clear()
     startEdit.value = true
@@ -156,18 +156,19 @@ const cancel = () => {
     startEdit.value = false
 }
 const submit = () => {
-    if (currentForm.value.id) {
-        const index = form.value.findIndex(item => item.id == currentForm.value.id)
-        console.log(index);
+    emit("currentForm", currentForm)
+    // if (currentForm.value.id) {
+    //     const index = form.value.findIndex(item => item.id == currentForm.value.id)
+    //     console.log(index);
 
-        if (index == -1) return startEdit.value = false
-        form.value[index] = currentForm.value
-    } else {
-        const ids = form.value.map((item) => item.id)
-        const maxid = Math.max(...ids)
-        currentForm.value.id = maxid + 1
-        form.value.push(currentForm.value)
-    }
+    //     if (index == -1) return startEdit.value = false
+    //     form.value[index] = currentForm.value
+    // } else {
+    //     const ids = form.value.map((item) => item.id)
+    //     const maxid = Math.max(...ids)
+    //     currentForm.value.id = maxid + 1
+    //     form.value.push(currentForm.value)
+    // }
     clear()
     startEdit.value = false
 }

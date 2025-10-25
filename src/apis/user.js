@@ -116,16 +116,12 @@ export const UpdateResumeAPI = (e) => {
         personalAdvantage:rawData.content,
         sex:rawData.sex,
         workStartTime:rawData.workStartTime,
-<<<<<<< HEAD
         highestEducation:rawData.highestEducation,
-=======
->>>>>>> 51ae129d204e94f5283eec36eaf9cc61a94d16cc
         wechat:rawData.wechat,
         email:rawData.email,
     }
     return http.put(`/user/resume/${formData.resumeId}`, formData)
 }
-<<<<<<< HEAD
 
 /**保存工作经历*/
 export const saveWorkExperiences = (resumeId, currentForm) =>{
@@ -216,5 +212,3 @@ export const delProjectExperiences = (id) =>{
 export const saveEducationExperiences = (resumeId, currentForm) => {
 
 }
-=======
->>>>>>> 51ae129d204e94f5283eec36eaf9cc61a94d16cc
