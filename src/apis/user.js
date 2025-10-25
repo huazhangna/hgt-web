@@ -210,5 +210,34 @@ export const delProjectExperiences = (id) =>{
 
 /**新增教育经历*/
 export const saveEducationExperiences = (resumeId, currentForm) => {
+    console.log("currentForm111", currentForm, resumeId)
+    const rawData = toRaw(currentForm);
+    console.log("rawData", rawData.value)
+    if(rawData.value.id==undefined){
+        const formData = [{
+            university:rawData.value.university,
+            educationLevel:rawData.value.educationLevel,
+            major:rawData.value.major,
+            graduationDate:rawData.value.graduationDate,
+            enrollmentDate:rawData.value.enrollmentDate,
+            campusExperience:rawData.value.campusExperience
+        }]
+        return http.post(`/user/resume/${resumeId}/education-experiences`, formData)        
+    }else{
+        const formData = {
+            id:rawData.value.id,
+            university:rawData.value.university,
+            educationLevel:rawData.value.educationLevel,
+            major:rawData.value.major,
+            graduationDate:rawData.value.graduationDate,
+            enrollmentDate:rawData.value.enrollmentDate,
+            campusExperience:rawData.value.campusExperience
+        }
+        return http.put(`/user/resume/education/update/${formData.id}`, formData)   
+    }
+}
 
+/** 根据简历id拿到所有教育经历 */
+export const  getAllEducations = (resumeId) => {
+    return http.get(`/user/resume/education/${resumeId}`)
 }

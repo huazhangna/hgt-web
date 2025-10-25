@@ -41,7 +41,7 @@
                         <UserWantJobView id="_wantJob" v-model="userWantJob" />
                         <UserJobExperienceView id="_jobExperience" @idd="idd" :jobExperienceList="jobExperienceList" @currentForm="currentForm" v-model="jobExperience" />
                         <UserProjectExperienceView id="_projectExperience" @idd="idd1" :projectExperienceList="projectExperienceList"  @currentForm="currentForm1" v-model="projectExperience" />
-                        <UserEducationalView id="_education" @currentForm="currentForm2" v-model="educationalList" />
+                        <UserEducationalView id="_education" :educationalLists="educationalLists" @currentForm="currentForm2" v-model="educationalList" />
                         <UserCertificateView id="_certificate" v-model="certificateList" />
                         <UserCustomView id="_custom" v-model="userCustomData" />
                     </div>
@@ -66,9 +66,11 @@ import UserJobExperienceView from './components/UserJobExperienceView.vue';
 import UserProjectExperienceView from './components/UserProjectExperienceView.vue';
 import UserEducationalView from './components/UserEducationalView.vue';
 import UserCertificateView from './components/UserCertificateView.vue';
-import { GetResumeAPI, UpdateResumeAPI, saveWorkExperiences, getResumeDetail, 
+import { GetResumeAPI, UpdateResumeAPI, 
+    saveWorkExperiences, getResumeDetail, 
     delWorkExperiences, saveProjectExperiences, 
-    getProjectDetail, delProjectExperiences } from '@/apis/user'
+    getProjectDetail, delProjectExperiences, 
+    saveEducationExperiences, getAllEducations } from '@/apis/user'
 const emit = defineEmits(['jobExperienceList'])
 const userInfo = ref({})
 import { useUserStore } from '@/stores/user';
@@ -81,6 +83,9 @@ const jobExperience = reactive({})
 const jobExperienceList = ref([])
 const projectExperienceList = ref([])
 const projectExperience = ref([])
+const educationalList  = ref([])
+const educationalLists  = ref([])
+
 // if(userStore){
 //     userInfo.value = userStore.userInfo
 //         console.log("存在", userStore, userStore.userInfo)
@@ -165,8 +170,10 @@ const GetResumeInfo = async() => {
         userAdv.resumeId = userInfo.value.resumeId
         jobExperience.resumeId = userInfo.value.resumeId
         projectExperience.resumeId = userInfo.value.resumeId
+        educationalList.resumeId = userInfo.value.resumeId
         GetJobExperience(jobExperience.resumeId)
-        GetProjectExperience(projectExperience.resumeId)     
+        GetProjectExperience(projectExperience.resumeId)  
+        GetAllEducationsList(educationalList.resumeId)   
     }
 
     console.log("个人简历", res, userInfo)
@@ -259,6 +266,26 @@ const idd1 = async(e) =>{
     GetProjectExperience(projectExperience.resumeId)
     console.log("删除项目经历", e)
 }
+
+//保存教育经历
+const currentForm2 = async(e) => {
+   const res = await saveEducationExperiences(educationalList.resumeId, e)
+   ElMessage({
+        message: res.message,
+        type: 'success',
+     })
+}
+//获取教育经历信息
+const GetAllEducationsList = async(resumeId) => {
+    const res = await getAllEducations(resumeId)
+    educationalLists.value = res.data
+    console.log("教育", educationalLists)
+    for(let i = 0; i < educationalLists.value.length; i++){
+        educationalLists.value[i].enrollmentDate = (educationalLists.value[i].enrollmentDate).substring(0,10)
+        educationalLists.value[i].graduationDate = (educationalLists.value[i].graduationDate).substring(0,10)
+    }
+    
+}
 // const jobExperience = ref([
 //     {
 //         id: 1,
@@ -305,17 +332,17 @@ const idd1 = async(e) =>{
 //     }
 // ])
 
-const educationalList = ref([
-    {
-        id: 1,
-        school: '武汉大学',
-        academic: '本科',
-        major: '产品设计',
-        startTime: '2015',
-        lastTime: '2018',
-        experience: '表现优良，参与了多个设计相关的比赛，其中米兰设计周命题赛道-天空盒的省份拟人化荣获全国一等奖'
-    }
-])
+// const educationalList = ref([
+//     {
+//         id: 1,
+//         school: '武汉大学',
+//         academic: '本科',
+//         major: '产品设计',
+//         startTime: '2015',
+//         lastTime: '2018',
+//         experience: '表现优良，参与了多个设计相关的比赛，其中米兰设计周命题赛道-天空盒的省份拟人化荣获全国一等奖'
+//     }
+// ])
 
 const certificateList = ref([
     { id: 1, name: '软件设计师' },
