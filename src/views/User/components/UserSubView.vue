@@ -76,9 +76,13 @@
             <div class="column-item">
                 <div class="title">最高学历</div>
                 <div class="item">
+<<<<<<< HEAD
                     <el-select class="white" v-model="form.highestEducation">
                         <el-option v-for="(item, index) in educationLevel" :key="index" :value="item.value">{{item.value}}</el-option>
                     </el-select>
+=======
+                    <el-select class="white" v-model="form.identity"></el-select>
+>>>>>>> 51ae129d204e94f5283eec36eaf9cc61a94d16cc
                 </div>
             </div>
             <div class="column-item">
@@ -149,6 +153,7 @@ const options = reactive({
         value:"not_looking"
     }
 })
+<<<<<<< HEAD
 const educationLevel = reactive({
     0:{
         key:1,
@@ -171,6 +176,8 @@ const educationLevel = reactive({
         value:"博士"
     },
 })
+=======
+>>>>>>> 51ae129d204e94f5283eec36eaf9cc61a94d16cc
 const emit = defineEmits(['update'])
 
 // 取消

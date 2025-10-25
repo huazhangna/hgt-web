@@ -66,10 +66,14 @@ import UserJobExperienceView from './components/UserJobExperienceView.vue';
 import UserProjectExperienceView from './components/UserProjectExperienceView.vue';
 import UserEducationalView from './components/UserEducationalView.vue';
 import UserCertificateView from './components/UserCertificateView.vue';
+<<<<<<< HEAD
 import { GetResumeAPI, UpdateResumeAPI, saveWorkExperiences, getResumeDetail, 
     delWorkExperiences, saveProjectExperiences, 
     getProjectDetail, delProjectExperiences } from '@/apis/user'
 const emit = defineEmits(['jobExperienceList'])
+=======
+import { GetResumeAPI, UpdateResumeAPI } from '@/apis/user'
+>>>>>>> 51ae129d204e94f5283eec36eaf9cc61a94d16cc
 const userInfo = ref({})
 import { useUserStore } from '@/stores/user';
 const userStore = useUserStore()
@@ -77,10 +81,13 @@ console.log("userStore", userStore)
 const userAdv = reactive({
     content : ""
 })
+<<<<<<< HEAD
 const jobExperience = reactive({})
 const jobExperienceList = ref([])
 const projectExperienceList = ref([])
 const projectExperience = ref([])
+=======
+>>>>>>> 51ae129d204e94f5283eec36eaf9cc61a94d16cc
 // if(userStore){
 //     userInfo.value = userStore.userInfo
 //         console.log("存在", userStore, userStore.userInfo)
@@ -153,13 +160,17 @@ onMounted(() => {
         });
     }
     GetResumeInfo()
+<<<<<<< HEAD
    
+=======
+>>>>>>> 51ae129d204e94f5283eec36eaf9cc61a94d16cc
 })
 //获取简历信息
 const GetResumeInfo = async() => {
     console.log("个人", userStore.userInfo)
     const res = await GetResumeAPI(userStore.userInfo.id)
     userInfo.value = res.data.records[0]
+<<<<<<< HEAD
     if(userInfo.value != null || userInfo.value != undefined){
         userAdv.content = userInfo.value.personalAdvantage
         userAdv.resumeId = userInfo.value.resumeId
@@ -185,6 +196,12 @@ const GetProjectExperience = async(resumeId) => {
     emit('projectExperienceList', projectExperienceList);
     console.log("项目经历", res)
 }
+=======
+    userAdv.content = userInfo.value.personalAdvantage
+    userAdv.resumeId = userInfo.value.resumeId
+    console.log("个人简历", res, userInfo)
+}
+>>>>>>> 51ae129d204e94f5283eec36eaf9cc61a94d16cc
 onUnmounted(() => {
     if (baseCtx.value) {
         baseCtx.value.removeEventListener('scroll');
@@ -217,6 +234,7 @@ const update = async(e) =>{
             })
     
 }
+<<<<<<< HEAD
 const currentForm = async(e) =>{
     console.log("经历", e)
    const res = await saveWorkExperiences(jobExperience.resumeId, e)
@@ -238,6 +256,31 @@ const currentForm1 = async(e) =>{
      GetProjectExperience(projectExperience.resumeId)
    console.log("res", res)
 }
+=======
+
+const jobExperience = ref([
+    {
+        id: 1,
+        company: '西安快小手科技有限公司',
+        job: '项目经理',
+        startTime: '2022-08',
+        lastTime: '今',
+        department: '',
+        content: '1.负责快小手相关业务用户体验设计工作\n2.参与项目前期需求分析，对产品需求有清晰准确的理 解和把握，能够完成重要复杂项目的界面设计并推动落地\n3.跟进用户诉求完成探索创新，把控落地的可行性\n4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识5.主动性强，对新事物有好奇心，善于运用各类设计方法解决用户体验问题',
+        performance: ''
+    },
+    {
+        id: 2,
+        company: '西安软通动刀科技有限公司',
+        job: '项目助理',
+        startTime: '2012-09',
+        lastTime: '2022-07',
+        department: '',
+        content: '1.辅助设计app相关业务用户体验设计工作:\n2.参与项目前期需求分析，对产品需求有清晰准确的理 解和把握，能够完成重要复杂项目的界面设计并推动落地\n3.跟进用户诉求完成探索创新，把控落地的可行性\n4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识',
+        performance: ''
+    }
+])
+>>>>>>> 51ae129d204e94f5283eec36eaf9cc61a94d16cc
 
 //删除工作经历
 const idd = async(e) =>{
