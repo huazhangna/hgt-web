@@ -20,7 +20,7 @@
                     <div class="menuText">
                         职位名称
                     </div>
-                    <PositionInput  v-model="form.positionTags"   ></PositionInput>                      
+                    <PositionInput  v-model="form.positionTags"></PositionInput>                      
    
                 </div>
                 <div>

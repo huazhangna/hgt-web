@@ -37,27 +37,31 @@
             <div class="column-item">
                 <div class="title">期望岗位</div>
                 <div class="item">
-                    <el-input class="white" v-model="currentForm.job" placeholder="选择期望职业" />
+                    <PositionInput class="white" v-model="currentForm.positionTags"></PositionInput>
+                    <!-- <el-input class="white" v-model="currentForm.job" placeholder="选择期望职业" /> -->
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">薪资要求</div>
                 <div class="item">
-                    <el-select class="white" v-model="currentForm.salaryDown" placeholder="选择薪资范围">
+                    <el-input type="number" class="white" v-model="currentForm.salaryDown" placeholder="选择薪资范围"></el-input>
+                    <!-- <el-select class="white" v-model="currentForm.salaryDown" placeholder="选择薪资范围">
                         <el-option></el-option>
-                    </el-select>
+                    </el-select> -->
                     <span>至</span>
-                    <el-select class="white" v-model="currentForm.salaryUp" placeholder="选择薪资范围">
+                    <el-input type="number" class="white" v-model="currentForm.salaryUp"  placeholder="选择薪资范围"></el-input>
+                    <!-- <el-select class="white" v-model="currentForm.salaryUp" placeholder="选择薪资范围">
                         <el-option></el-option>
-                    </el-select>
+                    </el-select> -->
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">工作城市</div>
                 <div class="item">
-                    <el-select class="white" v-model="currentForm.city" placeholder="选择工作城市">
+                    <el-input class="white" v-model="currentForm.city" placeholder="选择工作城市"></el-input>
+                    <!-- <el-select class="white" v-model="currentForm.city" placeholder="选择工作城市">
                         <el-option></el-option>
-                    </el-select>
+                    </el-select> -->
                 </div>
             </div>
         </div>
@@ -71,9 +75,10 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, provide } from 'vue'
 import SecondConfirm from './SecondConfirm.vue'
 import deepEqual from './general/deepequal'
+import PositionInput from '@/components/PositionInput.vue';
 
 const props = defineProps(['id'])
 const form = defineModel()
@@ -96,7 +101,8 @@ const clear = () => {
         job: '',
         salaryUp: '',
         salaryDown: '',
-        city: ''
+        city: '',
+        positionTags: []
     }
     beforForm.value = {
         id: undefined,
@@ -107,6 +113,16 @@ const clear = () => {
         city: ''
     }
 }
+
+const getPositionTags = (newVal)=>{
+    console.log("newVal", newVal)
+    currentForm.value.positionTags = newVal.name
+  // 提取 newVal 中的所有 name，并用 Set 去重
+//   const uniqueNames = [...new Set(newVal.map(item => item.name))];
+//   // 直接赋值给 positionTags
+//   form.value.positionTags = uniqueNames;
+}
+provide("getPositionTags", getPositionTags)
 
 const emit = defineEmits(['update'])
 const addWantJob = () => {

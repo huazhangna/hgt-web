@@ -1,5 +1,5 @@
 <template>
-    <div class="user-sub" v-show="!startEdit">
+    <div class="user-sub" v-show="!startEdit" v-if="form != null">
         <div class="username" :id="id">
             <h3>{{ form.name }}</h3>
             <div class="edit" @click="startEdit = true">
@@ -40,7 +40,7 @@
             </div>
         </div>
     </div>
-    <div class="editBox" v-show="startEdit">
+    <div class="editBox" v-show="startEdit" v-if="form != null">
         <h3>编辑个人信息</h3>
         <div class="column-box">
             <div class="column-item">
@@ -74,9 +74,11 @@
                 </div>
             </div>
             <div class="column-item">
-                <div class="title">我的人才身份</div>
+                <div class="title">最高学历</div>
                 <div class="item">
-                    <el-select class="white" v-model="form.identity"></el-select>
+                    <el-select class="white" v-model="form.highestEducation">
+                        <el-option v-for="(item, index) in educationLevel" :key="index" :value="item.value">{{item.value}}</el-option>
+                    </el-select>
                 </div>
             </div>
             <div class="column-item">
@@ -146,6 +148,28 @@ const options = reactive({
         label:"在职-暂不考虑",
         value:"not_looking"
     }
+})
+const educationLevel = reactive({
+    0:{
+        key:1,
+        value:"高中及以下"
+    },
+    1:{
+        key:2,
+        value:"大专"
+    },
+    2:{
+        key:3,
+        value:"本科"
+    },
+    3:{
+        key:4,
+        value:"硕士"
+    },    
+    4:{
+        key:5,
+        value:"博士"
+    },
 })
 const emit = defineEmits(['update'])
 

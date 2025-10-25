@@ -116,8 +116,99 @@ export const UpdateResumeAPI = (e) => {
         personalAdvantage:rawData.content,
         sex:rawData.sex,
         workStartTime:rawData.workStartTime,
+        highestEducation:rawData.highestEducation,
         wechat:rawData.wechat,
         email:rawData.email,
     }
     return http.put(`/user/resume/${formData.resumeId}`, formData)
+}
+
+/**保存工作经历*/
+export const saveWorkExperiences = (resumeId, currentForm) =>{
+    console.log("currentForm111", currentForm, resumeId)
+    const rawData = toRaw(currentForm);
+    console.log("rawData", rawData.value)
+    if(rawData.value.id==undefined){
+        const formData = [{
+            company:rawData.value.company,
+            position:rawData.value.position,
+            department:rawData.value.department,
+            description:rawData.value.description,
+            achievements:rawData.value.achievements,
+            startDate:rawData.value.startDate,
+            endDate:rawData.value.endDate,
+            isHideCurrentCompany:rawData.value.isHideCurrentCompany,
+        }]
+        return http.post(`/user/resume/${resumeId}/work-experiences`, formData)        
+    }else{
+        const formData = {
+            id:rawData.value.id,
+            company:rawData.value.company,
+            position:rawData.value.position,
+            department:rawData.value.department,
+            description:rawData.value.description,
+            achievements:rawData.value.achievements,
+            startDate:rawData.value.startDate,
+            endDate:rawData.value.endDate,
+            isHideCurrentCompany:rawData.value.isHideCurrentCompany,
+        }
+        return http.put(`/user/resume/work-experience/update`, formData)   
+    }
+
+}
+
+//获取工作经历
+export const getResumeDetail = (resumeId) => {
+    return http.get(`/user/resume/${resumeId}`)
+}
+
+/**删除工作经历*/
+export const delWorkExperiences = (id) =>{
+    return http.delete(`/user/resume/work-experience/${id}`)
+}
+
+/**保存项目经历*/
+export const saveProjectExperiences = (resumeId, currentForm) =>{
+    console.log("currentForm111", currentForm, resumeId)
+    const rawData = toRaw(currentForm);
+    console.log("rawData", rawData.value)
+    if(rawData.value.id==undefined){
+        const formData = [{
+            projectName:rawData.value.projectName,
+            role:rawData.value.role,
+            department:rawData.value.department,
+            projectDescription:rawData.value.projectDescription,
+            achievements:rawData.value.achievements,
+            startDate:rawData.value.startDate,
+            endDate:rawData.value.endDate
+        }]
+        return http.post(`/user/resume/${resumeId}/project-experiences`, formData)        
+    }else{
+        const formData = {
+            id:rawData.value.id,
+            projectName:rawData.value.projectName,
+            role:rawData.value.role,
+            department:rawData.value.department,
+            projectDescription:rawData.value.projectDescription,
+            achievements:rawData.value.achievements,
+            startDate:rawData.value.startDate,
+            endDate:rawData.value.endDate
+        }
+        return http.put(`/user/resume/project/update/${formData.id}`, formData)   
+    }
+}
+
+//获取项目经历
+export const getProjectDetail = (resumeId) => {
+    return http.get(`/user/resume/project-experience/${resumeId}`)
+}
+
+/**删除项目经历*/
+export const delProjectExperiences = (id) =>{
+    return http.delete(`/user/resume/work-experience/${id}`)
+}
+
+/**新增教育经历*/
+export const saveEducationExperiences = (resumeId, currentForm) => {
+
 }

@@ -31,16 +31,16 @@
                         <div class="navText">我的在线简历</div>
                         <div class="tip">
                             <span class="uselink">预览</span>
-                            <span>|</span>
-                            <span>导入现有简历</span>
+                            <!-- <span>|</span>
+                            <span>导入现有简历</span> -->
                         </div>
                     </div>
                     <div class="content">
                         <UserSubView id="_sub" @update = "update" v-model="userInfo" />
                         <UserAdvView id="_adv" @update = "update" v-model="userAdv" />
                         <UserWantJobView id="_wantJob" v-model="userWantJob" />
-                        <UserJobExperienceView id="_jobExperience" v-model="jobExperience" />
-                        <UserProjectExperienceView id="_projectExperience" v-model="projectExperience" />
+                        <UserJobExperienceView id="_jobExperience" @idd="idd" :jobExperienceList="jobExperienceList" @currentForm="currentForm" v-model="jobExperience" />
+                        <UserProjectExperienceView id="_projectExperience" @idd="idd1" :projectExperienceList="projectExperienceList"  @currentForm="currentForm1" v-model="projectExperience" />
                         <UserEducationalView id="_education" v-model="educationalList" />
                         <UserCertificateView id="_certificate" v-model="certificateList" />
                         <UserCustomView id="_custom" v-model="userCustomData" />
@@ -66,7 +66,10 @@ import UserJobExperienceView from './components/UserJobExperienceView.vue';
 import UserProjectExperienceView from './components/UserProjectExperienceView.vue';
 import UserEducationalView from './components/UserEducationalView.vue';
 import UserCertificateView from './components/UserCertificateView.vue';
-import { GetResumeAPI, UpdateResumeAPI } from '@/apis/user'
+import { GetResumeAPI, UpdateResumeAPI, saveWorkExperiences, getResumeDetail, 
+    delWorkExperiences, saveProjectExperiences, 
+    getProjectDetail, delProjectExperiences } from '@/apis/user'
+const emit = defineEmits(['jobExperienceList'])
 const userInfo = ref({})
 import { useUserStore } from '@/stores/user';
 const userStore = useUserStore()
@@ -74,6 +77,10 @@ console.log("userStore", userStore)
 const userAdv = reactive({
     content : ""
 })
+const jobExperience = reactive({})
+const jobExperienceList = ref([])
+const projectExperienceList = ref([])
+const projectExperience = ref([])
 // if(userStore){
 //     userInfo.value = userStore.userInfo
 //         console.log("存在", userStore, userStore.userInfo)
@@ -86,6 +93,7 @@ import work_3 from '@/assets/images/作品图3@2x.png'
 import UserCustomView from './components/userCustomView.vue';
 import AttachedAdd from './components/AttachedAdd.vue';
 import PrivacySettings from './components/PrivacySettings.vue';
+
 
 // 组件
 const baseCtx = ref(null)
@@ -145,15 +153,37 @@ onMounted(() => {
         });
     }
     GetResumeInfo()
+   
 })
 //获取简历信息
 const GetResumeInfo = async() => {
     console.log("个人", userStore.userInfo)
     const res = await GetResumeAPI(userStore.userInfo.id)
     userInfo.value = res.data.records[0]
-    userAdv.content = userInfo.value.personalAdvantage
-    userAdv.resumeId = userInfo.value.resumeId
+    if(userInfo.value != null || userInfo.value != undefined){
+        userAdv.content = userInfo.value.personalAdvantage
+        userAdv.resumeId = userInfo.value.resumeId
+        jobExperience.resumeId = userInfo.value.resumeId
+        projectExperience.resumeId = userInfo.value.resumeId
+        GetJobExperience(jobExperience.resumeId)
+        GetProjectExperience(projectExperience.resumeId)     
+    }
+
     console.log("个人简历", res, userInfo)
+}
+//工作经历
+const GetJobExperience = async(resumeId) => {
+    const res = await getResumeDetail(resumeId)
+    jobExperienceList.value = res.data
+    emit('jobExperienceList', jobExperienceList);
+    console.log("工作经历", res)
+}
+//项目经历
+const GetProjectExperience = async(resumeId) => {
+    const res = await getProjectDetail(resumeId)
+    projectExperienceList.value = res.data
+    emit('projectExperienceList', projectExperienceList);
+    console.log("项目经历", res)
 }
 onUnmounted(() => {
     if (baseCtx.value) {
@@ -187,52 +217,93 @@ const update = async(e) =>{
             })
     
 }
+const currentForm = async(e) =>{
+    console.log("经历", e)
+   const res = await saveWorkExperiences(jobExperience.resumeId, e)
+   ElMessage({
+        message: res.message,
+        type: 'success',
+     })
+     GetJobExperience(jobExperience.resumeId)
+   console.log("res", res)
+}
+//项目经历
+const currentForm1 = async(e) =>{
+    console.log("项目经历", e)
+   const res = await saveProjectExperiences(projectExperience.resumeId, e)
+   ElMessage({
+        message: res.message,
+        type: 'success',
+     })
+     GetProjectExperience(projectExperience.resumeId)
+   console.log("res", res)
+}
 
-const jobExperience = ref([
-    {
-        id: 1,
-        company: '西安快小手科技有限公司',
-        job: '项目经理',
-        startTime: '2022-08',
-        lastTime: '今',
-        department: '',
-        content: '1.负责快小手相关业务用户体验设计工作\n2.参与项目前期需求分析，对产品需求有清晰准确的理 解和把握，能够完成重要复杂项目的界面设计并推动落地\n3.跟进用户诉求完成探索创新，把控落地的可行性\n4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识5.主动性强，对新事物有好奇心，善于运用各类设计方法解决用户体验问题',
-        performance: ''
-    },
-    {
-        id: 2,
-        company: '西安软通动刀科技有限公司',
-        job: '项目助理',
-        startTime: '2012-09',
-        lastTime: '2022-07',
-        department: '',
-        content: '1.辅助设计app相关业务用户体验设计工作:\n2.参与项目前期需求分析，对产品需求有清晰准确的理 解和把握，能够完成重要复杂项目的界面设计并推动落地\n3.跟进用户诉求完成探索创新，把控落地的可行性\n4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识',
-        performance: ''
-    }
-])
+//删除工作经历
+const idd = async(e) =>{
+   const res = await delWorkExperiences(e)
+   ElMessage({
+                message: res.message,
+                type: 'success',
+            })
+            GetJobExperience(jobExperience.resumeId)
+    console.log("删除11", e)
+}
+//删除项目经历
+const idd1 = async(e) =>{
+   const res = await delProjectExperiences(e)
+   ElMessage({
+                message: res.message,
+                type: 'success',
+            })
+    GetProjectExperience(projectExperience.resumeId)
+    console.log("删除项目经历", e)
+}
+// const jobExperience = ref([
+//     {
+//         id: 1,
+//         company: '西安快小手科技有限公司',
+//         job: '项目经理',
+//         startTime: '2022-08',
+//         lastTime: '今',
+//         department: '',
+//         content: '1.负责快小手相关业务用户体验设计工作\n2.参与项目前期需求分析，对产品需求有清晰准确的理 解和把握，能够完成重要复杂项目的界面设计并推动落地\n3.跟进用户诉求完成探索创新，把控落地的可行性\n4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识5.主动性强，对新事物有好奇心，善于运用各类设计方法解决用户体验问题',
+//         performance: ''
+//     },
+//     {
+//         id: 2,
+//         company: '西安软通动刀科技有限公司',
+//         job: '项目助理',
+//         startTime: '2012-09',
+//         lastTime: '2022-07',
+//         department: '',
+//         content: '1.辅助设计app相关业务用户体验设计工作:\n2.参与项目前期需求分析，对产品需求有清晰准确的理 解和把握，能够完成重要复杂项目的界面设计并推动落地\n3.跟进用户诉求完成探索创新，把控落地的可行性\n4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识',
+//         performance: ''
+//     }
+// ])
 
-const projectExperience = ref([
-    {
-        id: 1,
-        company: '光明游侠',
-        role: '游戏ui设计',
-        startTime: '2022-08',
-        lastTime: '2024-06',
-        department: '',
-        content: '负责部分UI界面设计，绘制技能BOFF装备功能图标，参与游戏跑测，问题整理等；项目上线后获得千万用户的使用和喜爱，项目估值达1.2亿。',
-        performance: ''
-    },
-    {
-        id: 2,
-        company: '小小湾之守护',
-        role: 'MMO游戏',
-        startTime: '2018-05',
-        lastTime: '2019-08',
-        department: '',
-        content: '负责移动端二分之一的U界面设计，并为新功能提供创意以及设计方案，参与产品讨论，从用户角度提出建议以及解决方案，与策划程序沟通，共同创建完善游戏界面，绘制游戏主界面，装备，材料等图标；项目上线后获得日活百万游戏玩家的使用和喜爱，净利润达1200多万。',
-        performance: ''
-    }
-])
+// const projectExperience = ref([
+//     {
+//         id: 1,
+//         company: '光明游侠',
+//         role: '游戏ui设计',
+//         startTime: '2022-08',
+//         lastTime: '2024-06',
+//         department: '',
+//         content: '负责部分UI界面设计，绘制技能BOFF装备功能图标，参与游戏跑测，问题整理等；项目上线后获得千万用户的使用和喜爱，项目估值达1.2亿。',
+//         performance: ''
+//     },
+//     {
+//         id: 2,
+//         company: '小小湾之守护',
+//         role: 'MMO游戏',
+//         startTime: '2018-05',
+//         lastTime: '2019-08',
+//         department: '',
+//         content: '负责移动端二分之一的U界面设计，并为新功能提供创意以及设计方案，参与产品讨论，从用户角度提出建议以及解决方案，与策划程序沟通，共同创建完善游戏界面，绘制游戏主界面，装备，材料等图标；项目上线后获得日活百万游戏玩家的使用和喜爱，净利润达1200多万。',
+//         performance: ''
+//     }
+// ])
 
 const educationalList = ref([
     {

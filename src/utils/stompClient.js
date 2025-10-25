@@ -87,7 +87,7 @@ class StompWebSocketClient {
         heartbeat_delay: 25000, // 心跳延迟
         disconnect_delay: 5000 // 断开延迟
       };
-      
+      console.log("urlWithToken", urlWithToken, sockJSOptions)
       const socket = new SockJS(urlWithToken, null, sockJSOptions);
       console.log('STOMP - SockJS连接已创建，通过URL参数传递Token');
       

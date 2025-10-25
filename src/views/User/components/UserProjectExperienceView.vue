@@ -9,15 +9,15 @@
             </div>
         </div>
         <div class="item">
-            <div class="experience-item" v-for="(item, index) in form" :key="index">
+            <div class="experience-item" v-for="(item, index) in projectExperienceList" :key="index">
                 <div class="title">
                     <div class="project-name">
-                        <span>{{ item.company }}</span>·<span>{{ item.role }}</span>
+                        <span>{{ item.projectName }}</span>·<span>{{ item.role }}</span>
                     </div>
-                    <div class="time">{{ item.startTime }}至{{ item.lastTime }}</div>
+                    <div class="time">{{ item.startDate }}至{{ item.endDate }}</div>
                 </div>
                 <div class="detail">
-                    {{ item.content }}
+                    {{ item.projectDescription }}
                 </div>
                 <div class="edit">
                     <div class="btn" @click="changeProjectExperience(item)">
@@ -40,13 +40,13 @@
             <div class="column-item">
                 <div class="title">项目名称</div>
                 <div class="item">
-                    <el-input class="white" v-model="currentForm.company" placeholder="您开发的项目名称"></el-input>
+                    <el-input class="white" v-model="currentForm.projectName" placeholder="您开发的项目名称"></el-input>
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">项目角色</div>
                 <div class="item">
-                    <el-select class="white" v-model="currentForm.role" placeholder="您入职的项目角色"></el-select>
+                    <el-input class="white" v-model="currentForm.role" placeholder="您入职的项目角色"></el-input>
                 </div>
             </div>
             <div class="column-item">
@@ -58,19 +58,23 @@
             <div class="column-item">
                 <div class="title">项目开始时间</div>
                 <div class="item">
-                    <el-select class="white" v-model="currentForm.startTime" placeholder="选择年月">
+                    <el-date-picker class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
+                    type="date" value-format="YYYY-MM-DD" placeholder="选择年月" />
+                    <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择年月">
                         <el-option></el-option>
-                    </el-select>
+                    </el-select> -->
                     <span>至</span>
-                    <el-select class="white" v-model="currentForm.lastTime" placeholder="选择年月">
+                    <el-date-picker class="white" v-model="currentForm.endDate" @change="changeLastTime" style="width: 100%;height: 52px;"
+                    type="date" value-format="YYYY-MM-DD" placeholder="选择年月" />
+                    <!-- <el-select class="white" v-model="currentForm.lastTime" placeholder="选择年月">
                         <el-option></el-option>
-                    </el-select>
+                    </el-select> -->
                 </div>
             </div>
             <div class="column-item" style="grid-column: 3 / 1;">
                 <div class="title">项目描述</div>
                 <div class="item">
-                    <TextareaBox v-model="currentForm.content" :max-len="3000"
+                    <TextareaBox v-model="currentForm.projectDescription" :max-len="3000"
                         :placeholder="'介绍该项目，向面试官展示您的项目经验\n例如：\n1.项目描述...\n2.人员分工...\n3.我的分工...'">
                     </TextareaBox>
                 </div>
@@ -78,7 +82,7 @@
             <div class="column-item" style="grid-column: 3 / 1;">
                 <div class="title">工作业绩(选填)</div>
                 <div class="item">
-                    <TextareaBox v-model="currentForm.performance" :max-len="1000"
+                    <TextareaBox v-model="currentForm.achievements" :max-len="1000"
                         :placeholder="'展现您工作中取得的成绩\n如：\n1.获得了多少用户\n2.帮助了企业获得进步'"></TextareaBox>
                 </div>
             </div>
@@ -93,51 +97,55 @@
     </div>
     <!-- 二次确认弹窗 -->
     <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
+    <SecondConfirmDel v-model="confirmModel2" @success="submitDel()"></SecondConfirmDel>
 </template>
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
 import { ref, computed } from 'vue'
 import SecondConfirm from './SecondConfirm.vue'
+import SecondConfirmDel from './SecondConfirmDel.vue'
 import deepEqual from './general/deepequal'
 
-const props = defineProps(['id'])
+const props = defineProps(['id', 'projectExperienceList'])
 const form = defineModel()
+const idd = ref(0)
 const confirmModel = ref(false)
+const confirmModel2 =ref(false)
 const startEdit = ref(false)
 // 记录之前数据
 const beforForm = ref({})
 
 const currentForm = ref({
     id: undefined,
-    company: '',
+    projectName: '',
     role: '',
-    startTime: '',
-    lastTime: '',
+    startDate: '',
+    endDate: '',
     department: '',
-    content: '',
-    performance: ''
+    projectDescription: '',
+    achievements: ''
 })
 const clear = () => {
     currentForm.value = {
         id: undefined,
-        company: '',
+        projectName: '',
         role: '',
-        startTime: '',
-        lastTime: '',
+        startDate: '',
+        endDate: '',
         department: '',
-        content: '',
-        performance: ''
+        projectDescription: '',
+        achievements: ''
     }
     beforForm.value = {
         id: undefined,
-        company: '',
+        projectName: '',
         role: '',
-        startTime: '',
-        lastTime: '',
+        startDate: '',
+        endDate: '',
         department: '',
-        content: '',
-        performance: ''
+        projectDescription: '',
+        achievements: ''
     }
 }
 
@@ -152,7 +160,10 @@ const changeProjectExperience = (item) => {
     startEdit.value = true
 }
 const delProjectExperience = (item) => {
-    form.value = form.value.filter((i) => i.id !== item.id)
+   
+    idd.value = item.id
+    confirmModel2.value = true
+    //form.value = form.value.filter((i) => i.id !== item.id)
 }
 
 const cancel = () => {
@@ -164,19 +175,35 @@ const cancel = () => {
     clear()
     startEdit.value = false
 }
+
+const changeStartTime = (e) =>{
+    const formattedDate = e.replace(/=/g, '-');
+    currentForm.value.startTime = formattedDate
+}
+
+const changeLastTime = (e) =>{
+    const formattedDate = e.replace(/=/g, '-');
+    currentForm.value.lastTime = formattedDate
+}
+
 const submit = () => {
-    if (currentForm.value.id) {
-        const index = form.value.findIndex(item => item.id == currentForm.value.id)
-        if (index == -1) return startEdit.value = false
-        form.value[index] = currentForm.value
-    } else {
-        const ids = form.value.map((item) => item.id)
-        const maxid = Math.max(...ids)
-        currentForm.value.id = maxid + 1
-        form.value.push(currentForm.value)
-    }
+    emit("currentForm", currentForm)
+    // if (currentForm.value.id) {
+    //     const index = form.value.findIndex(item => item.id == currentForm.value.id)
+    //     if (index == -1) return startEdit.value = false
+    //     form.value[index] = currentForm.value
+    // } else {
+    //     const ids = form.value.map((item) => item.id)
+    //     const maxid = Math.max(...ids)
+    //     currentForm.value.id = maxid + 1
+    //     form.value.push(currentForm.value)
+    // }
     clear()
     startEdit.value = false
+}
+
+const submitDel = () => {
+    emit("idd", idd.value)
 }
 
 </script>
