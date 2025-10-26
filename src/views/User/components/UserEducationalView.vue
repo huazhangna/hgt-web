@@ -111,6 +111,7 @@ const form = defineModel()
 const startEdit = ref(false)
 const confirmModel = ref(false)
 const confirmModel3 = ref(false)
+const idd = ref(0)
 
 const beforForm = ref({})
 const currentForm = ref({
@@ -177,7 +178,9 @@ const changeEducational = (item) => {
     startEdit.value = true
 }
 const delEducational = (item) => {
-    form.value = form.value.filter((i) => i.id !== item.id)
+    idd.value = item.id
+    confirmModel3.value = true
+  //  form.value = form.value.filter((i) => i.id !== item.id)
 }
 
 const cancel = () => {
@@ -215,6 +218,10 @@ const submit = () => {
     // }
     clear()
     startEdit.value = false
+}
+
+const submitDel = () => {
+    emit("idd", idd.value)
 }
 
 </script>

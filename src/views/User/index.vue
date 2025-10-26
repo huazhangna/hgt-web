@@ -41,7 +41,7 @@
                         <UserWantJobView id="_wantJob" v-model="userWantJob" />
                         <UserJobExperienceView id="_jobExperience" @idd="idd" :jobExperienceList="jobExperienceList" @currentForm="currentForm" v-model="jobExperience" />
                         <UserProjectExperienceView id="_projectExperience" @idd="idd1" :projectExperienceList="projectExperienceList"  @currentForm="currentForm1" v-model="projectExperience" />
-                        <UserEducationalView id="_education" :educationalLists="educationalLists" @currentForm="currentForm2" v-model="educationalList" />
+                        <UserEducationalView id="_education" @idd="idd2" :educationalLists="educationalLists" @currentForm="currentForm2" v-model="educationalList" />
                         <UserCertificateView id="_certificate" v-model="certificateList" />
                         <UserCustomView id="_custom" v-model="userCustomData" />
                     </div>
@@ -70,7 +70,7 @@ import { GetResumeAPI, UpdateResumeAPI,
     saveWorkExperiences, getResumeDetail, 
     delWorkExperiences, saveProjectExperiences, 
     getProjectDetail, delProjectExperiences, 
-    saveEducationExperiences, getAllEducations } from '@/apis/user'
+    saveEducationExperiences, getAllEducations, delEducation } from '@/apis/user'
 const emit = defineEmits(['jobExperienceList'])
 const userInfo = ref({})
 import { useUserStore } from '@/stores/user';
@@ -283,8 +283,18 @@ const GetAllEducationsList = async(resumeId) => {
     for(let i = 0; i < educationalLists.value.length; i++){
         educationalLists.value[i].enrollmentDate = (educationalLists.value[i].enrollmentDate).substring(0,10)
         educationalLists.value[i].graduationDate = (educationalLists.value[i].graduationDate).substring(0,10)
-    }
-    
+    }  
+}
+
+//删除项目经历
+const idd2 = async(e) =>{
+   const res = await delEducation(e)
+   ElMessage({
+                message: res.message,
+                type: 'success',
+            })
+    GetAllEducationsList(educationalList.resumeId) 
+    console.log("删除项目经历", e)
 }
 // const jobExperience = ref([
 //     {

@@ -233,11 +233,16 @@ export const saveEducationExperiences = (resumeId, currentForm) => {
             enrollmentDate:rawData.value.enrollmentDate,
             campusExperience:rawData.value.campusExperience
         }
-        return http.put(`/user/resume/education/update/${formData.id}`, formData)   
+        return http.put(`/user/resume/education/update`, formData)   
     }
 }
 
 /** 根据简历id拿到所有教育经历 */
 export const  getAllEducations = (resumeId) => {
     return http.get(`/user/resume/education/${resumeId}`)
+}
+
+/**删除教育经历*/
+export const delEducation = (id) =>{
+    return http.delete(`/user/resume/education/${id}`)
 }

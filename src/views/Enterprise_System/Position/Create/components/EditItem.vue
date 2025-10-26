@@ -20,11 +20,7 @@
                     <div class="menuText">
                         职位名称
                     </div>
-<<<<<<< HEAD
                     <PositionInput  v-model="form.positionTags"></PositionInput>                      
-=======
-                    <PositionInput  v-model="form.positionTags"   ></PositionInput>                      
->>>>>>> 51ae129d204e94f5283eec36eaf9cc61a94d16cc
    
                 </div>
                 <div>
