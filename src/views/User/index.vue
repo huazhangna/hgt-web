@@ -30,7 +30,7 @@
                     <div class="title">
                         <div class="navText">我的在线简历</div>
                         <div class="tip">
-                            <span class="uselink">预览</span>
+                            <span class="uselink" @click="preview">预览</span>
                             <!-- <span>|</span>
                             <span>导入现有简历</span> -->
                         </div>
@@ -54,6 +54,9 @@
             </div>
         </div>
         <FooterView></FooterView>
+        <el-drawer size="50%" v-model="openDrawer">
+            <UserResume></UserResume>
+        </el-drawer>
     </div>
 </template>
 
@@ -66,6 +69,7 @@ import UserJobExperienceView from './components/UserJobExperienceView.vue';
 import UserProjectExperienceView from './components/UserProjectExperienceView.vue';
 import UserEducationalView from './components/UserEducationalView.vue';
 import UserCertificateView from './components/UserCertificateView.vue';
+import UserResume from './components/UserResumeDraswer.vue'
 import { GetResumeAPI, UpdateResumeAPI, 
     saveWorkExperiences, getResumeDetail, 
     delWorkExperiences, saveProjectExperiences, 
@@ -86,6 +90,7 @@ const projectExperience = ref([])
 const educationalList  = ref([])
 const educationalLists  = ref([])
 const userWantJob = ref({})
+const openDrawer = ref(false)
 // if(userStore){
 //     userInfo.value = userStore.userInfo
 //         console.log("存在", userStore, userStore.userInfo)
@@ -98,6 +103,7 @@ import work_3 from '@/assets/images/作品图3@2x.png'
 import UserCustomView from './components/userCustomView.vue';
 import AttachedAdd from './components/AttachedAdd.vue';
 import PrivacySettings from './components/PrivacySettings.vue';
+
 
 
 // 组件
@@ -160,6 +166,10 @@ onMounted(() => {
     GetResumeInfo()
    
 })
+//预览
+const preview = () => {
+    openDrawer.value = true 
+}
 //获取简历信息
 const GetResumeInfo = async() => {
     console.log("个人", userStore.userInfo)
@@ -276,7 +286,7 @@ const idd = async(e) =>{
 }
 //删除项目经历
 const idd1 = async(e) =>{
-   const res = await delProjectExperiences(e)
+   const res = await delProjectExperiences(projectExperience.resumeId)
    ElMessage({
                 message: res.message,
                 type: 'success',
@@ -292,6 +302,7 @@ const currentForm2 = async(e) => {
         message: res.message,
         type: 'success',
      })
+     GetAllEducationsList(educationalList.resumeId) 
 }
 //获取教育经历信息
 const GetAllEducationsList = async(resumeId) => {
@@ -304,9 +315,9 @@ const GetAllEducationsList = async(resumeId) => {
     }  
 }
 
-//删除项目经历
+//删除教育经历
 const idd2 = async(e) =>{
-   const res = await delEducation(e)
+   const res = await delEducation(educationalList.resumeId)
    ElMessage({
                 message: res.message,
                 type: 'success',

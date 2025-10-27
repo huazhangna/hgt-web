@@ -52,7 +52,7 @@
             <div class="column-item">
                 <div class="title">所属职位(选填)</div>
                 <div class="item">
-                    <el-input class="white" v-model="currentForm.department" placeholder="您所在的部门"></el-input>
+                    <el-input class="white" v-model="currentForm.position" placeholder="您所在的部门"></el-input>
                 </div>
             </div>
             <div class="column-item">

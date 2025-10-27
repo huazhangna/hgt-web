@@ -197,7 +197,7 @@ export const saveProjectExperiences = (resumeId, currentForm) =>{
         const formData = [{
             projectName:rawData.value.projectName,
             role:rawData.value.role,
-            department:rawData.value.department,
+            position:rawData.value.position,
             projectDescription:rawData.value.projectDescription,
             achievements:rawData.value.achievements,
             startDate:rawData.value.startDate,
@@ -209,7 +209,7 @@ export const saveProjectExperiences = (resumeId, currentForm) =>{
             id:rawData.value.id,
             projectName:rawData.value.projectName,
             role:rawData.value.role,
-            department:rawData.value.department,
+            position:rawData.value.position,
             projectDescription:rawData.value.projectDescription,
             achievements:rawData.value.achievements,
             startDate:rawData.value.startDate,
@@ -225,8 +225,10 @@ export const getProjectDetail = (resumeId) => {
 }
 
 /**删除项目经历*/
-export const delProjectExperiences = (id) =>{
-    return http.delete(`/user/resume/work-experience/${id}`)
+export const delProjectExperiences = (resumeId) =>{
+    const formData = []
+    return http.post(`/user/resume/${resumeId}/project-experiences`, formData) 
+   // return http.delete(`/user/resume/work-experience/${id}`)
 }
 
 /**新增教育经历*/
@@ -245,16 +247,16 @@ export const saveEducationExperiences = (resumeId, currentForm) => {
         }]
         return http.post(`/user/resume/${resumeId}/education-experiences`, formData)        
     }else{
-        const formData = {
-            id:rawData.value.id,
+        const formData = [{
+           
             university:rawData.value.university,
             educationLevel:rawData.value.educationLevel,
             major:rawData.value.major,
             graduationDate:rawData.value.graduationDate,
             enrollmentDate:rawData.value.enrollmentDate,
             campusExperience:rawData.value.campusExperience
-        }
-        return http.put(`/user/resume/education/update`, formData)   
+        }]
+        return http.post(`/user/resume/${resumeId}/education-experiences`, formData)   
     }
 }
 
@@ -264,6 +266,8 @@ export const  getAllEducations = (resumeId) => {
 }
 
 /**删除教育经历*/
-export const delEducation = (id) =>{
-    return http.delete(`/user/resume/education/${id}`)
+export const delEducation = (resumeId) =>{
+    const formData = []
+    return http.post(`/user/resume/${resumeId}/education-experiences`, formData)       
+ //   return http.delete(`/user/resume/education/${id}`)
 }
