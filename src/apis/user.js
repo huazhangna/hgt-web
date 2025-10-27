@@ -118,9 +118,30 @@ export const UpdateResumeAPI = (e) => {
         workStartTime:rawData.workStartTime,
         highestEducation:rawData.highestEducation,
         wechat:rawData.wechat,
+    
         email:rawData.email,
     }
     return http.put(`/user/resume/${formData.resumeId}`, formData)
+}
+
+/**根据用户id更新期望职位*/
+export const UpdatePositionAPI = (e) => {
+    const rawData = toRaw(e);
+     console.log("rawData", e, rawData)
+    // const formattedDate = e.replace(/=/g, '-');
+
+    // rawData.workStartTime = formattedDate
+    console.log("workStartTime", rawData.workStartTime)
+    const formData = {
+        id:rawData.value.userId,
+        resumeId:rawData.value.resumeId,
+        workType:rawData.value.workType,
+        expectedPosition:rawData.value.positionTags,
+        expectedSalaryMin:rawData.value.expectedSalaryMin,
+        expectedSalaryMax:rawData.value.expectedSalaryMax,
+        expectedWorkCity:rawData.value.expectedWorkCity
+    }
+   return http.put(`/user/resume/${formData.resumeId}`, formData)
 }
 
 /**保存工作经历*/

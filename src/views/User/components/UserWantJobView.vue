@@ -2,15 +2,17 @@
     <div class="user-column-box" v-show="!startEdit">
         <div class="nav-title" :id="id">
             <h3>期望职位</h3>
+            
             <div class="edit" @click="addWantJob">
                 <span>添加</span>
             </div>
         </div>
         <div class="item">
-            <div class="tag" v-for="(item, index) in form">
-                <span>{{ item.type }} | {{ item.job }} | {{ item.salaryDown }}-{{ item.salaryUp }}</span>
+            <!-- <div class="tag" v-for="(item, index) in form"> -->
+                <div class="tag">
+                <span>{{ form.workType  == 'FULL_TIME' ? '全职' : '兼职' }} | {{ form.expectedPosition }} | {{ form.expectedSalaryMin }}-{{ form.expectedSalaryMax }}</span>
                 <div class="edit">
-                    <div class="btn" @click="changeWantJob(item)">
+                    <div class="btn" @click="changeWantJob(form)">
                         <span>修改</span>
                     </div>
                     <div class="btn" @click="delWantJob(item)">
@@ -22,14 +24,15 @@
     </div>
     <div v-show="startEdit" class="editBox">
         <h3>添加求职期望</h3>
+       
         <div class="column-box">
             <div class="column-item">
                 <div class="title">求职类型</div>
                 <div class="item">
-                    <div :class="{ btn: true, select: currentForm.type == '全职' }" @click="currentForm.type = '全职'">
+                    <div :class="{ btn: true, select: currentForm.workType == 'FULL_TIME' }" @click="currentForm.workType = 'FULL_TIME'">
                         <span>全职</span>
                     </div>
-                    <div :class="{ btn: true, select: currentForm.type == '兼职' }" @click="currentForm.type = '兼职'">
+                    <div :class="{ btn: true, select: currentForm.workType == 'PART_TIME' }" @click="currentForm.workType = 'PART_TIME'">
                         <span>兼职</span>
                     </div>
                 </div>
@@ -44,12 +47,12 @@
             <div class="column-item">
                 <div class="title">薪资要求</div>
                 <div class="item">
-                    <el-input type="number" class="white" v-model="currentForm.salaryDown" placeholder="选择薪资范围"></el-input>
+                    <el-input type="number" class="white" v-model="currentForm.expectedSalaryMin" placeholder="选择薪资范围"></el-input>
                     <!-- <el-select class="white" v-model="currentForm.salaryDown" placeholder="选择薪资范围">
                         <el-option></el-option>
                     </el-select> -->
                     <span>至</span>
-                    <el-input type="number" class="white" v-model="currentForm.salaryUp"  placeholder="选择薪资范围"></el-input>
+                    <el-input type="number" class="white" v-model="currentForm.expectedSalaryMax"  placeholder="选择薪资范围"></el-input>
                     <!-- <el-select class="white" v-model="currentForm.salaryUp" placeholder="选择薪资范围">
                         <el-option></el-option>
                     </el-select> -->
@@ -58,7 +61,10 @@
             <div class="column-item">
                 <div class="title">工作城市</div>
                 <div class="item">
-                    <el-input class="white" v-model="currentForm.city" placeholder="选择工作城市"></el-input>
+                  
+                    <el-select class="white" v-model="currentForm.expectedWorkCity" placeholder="选择工作城市">
+                        <el-option v-for="(item, index) in cityList" :key="index" :value="item.itemLabel">{{item.itemLabel}}</el-option>
+                    </el-select>
                     <!-- <el-select class="white" v-model="currentForm.city" placeholder="选择工作城市">
                         <el-option></el-option>
                     </el-select> -->
@@ -75,20 +81,22 @@
 </template>
 
 <script setup>
-import { ref, computed, provide } from 'vue'
+import { ref, computed, provide, onMounted } from 'vue'
 import SecondConfirm from './SecondConfirm.vue'
 import deepEqual from './general/deepequal'
-import PositionInput from '@/components/PositionInput.vue';
+import PositionInput from '@/components/PositionInput1.vue';
+import { getWorkCitiesAPI } from '@/apis/common';
 
 const props = defineProps(['id'])
 const form = defineModel()
 const startEdit = ref(false)
 const confirmModel = ref(false)
-
+const cityList = ref([])
 const beforForm = ref({})
+console.log("want", form)
 const currentForm = ref({
     id: undefined,
-    type: '全职',
+    workType: '',
     job: '',
     salaryUp: '',
     salaryDown: '',
@@ -97,7 +105,7 @@ const currentForm = ref({
 const clear = () => {
     currentForm.value = {
         id: undefined,
-        type: '全职',
+        workType: '',
         job: '',
         salaryUp: '',
         salaryDown: '',
@@ -106,7 +114,7 @@ const clear = () => {
     }
     beforForm.value = {
         id: undefined,
-        type: '全职',
+        workType: '',
         job: '',
         salaryUp: '',
         salaryDown: '',
@@ -124,15 +132,25 @@ const getPositionTags = (newVal)=>{
 }
 provide("getPositionTags", getPositionTags)
 
-const emit = defineEmits(['update'])
+//工作城市
+const getWorkCities = async() =>{
+   const res = await getWorkCitiesAPI()
+   cityList.value=res
+   console.log("工作城市", cityList)
+}
+onMounted(()=>{
+   getWorkCities() 
+})
+const emit = defineEmits(['update', 'currentForm'])
 const addWantJob = () => {
     clear()
     startEdit.value = true
 }
-const changeWantJob = (item) => {
-    beforForm.value = item
-    currentForm.value = JSON.parse(JSON.stringify(item))
+const changeWantJob = (form) => {
+    beforForm.value = form
+    currentForm.value = JSON.parse(JSON.stringify(form))
     startEdit.value = true
+    
 }
 const delWantJob = (item) => {
     form.value = form.value.filter((i) => i.id !== item.id)
@@ -148,16 +166,17 @@ const cancel = () => {
     startEdit.value = false
 }
 const submit = () => {
-    if (currentForm.value.id) {
-        const index = form.value.findIndex(item => item.id == currentForm.value.id)
-        if (index == -1) return startEdit.value = false
-        form.value[index] = currentForm.value
-    } else {
-        const ids = form.value.map((item) => item.id)
-        const maxid = Math.max(...ids)
-        currentForm.value.id = maxid + 1
-        form.value.push(currentForm.value)
-    }
+    emit('currentForm', currentForm)
+    // if (currentForm.value.id) {
+    //     const index = form.value.findIndex(item => item.id == currentForm.value.id)
+    //     if (index == -1) return startEdit.value = false
+    //     form.value[index] = currentForm.value
+    // } else {
+    //     const ids = form.value.map((item) => item.id)
+    //     const maxid = Math.max(...ids)
+    //     currentForm.value.id = maxid + 1
+    //     form.value.push(currentForm.value)
+    // }
     startEdit.value = false
 }
 

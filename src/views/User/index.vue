@@ -38,7 +38,7 @@
                     <div class="content">
                         <UserSubView id="_sub" @update = "update" v-model="userInfo" />
                         <UserAdvView id="_adv" @update = "update" v-model="userAdv" />
-                        <UserWantJobView id="_wantJob" v-model="userWantJob" />
+                        <UserWantJobView id="_wantJob"  @currentForm="currentForm3" v-model="userWantJob" />
                         <UserJobExperienceView id="_jobExperience" @idd="idd" :jobExperienceList="jobExperienceList" @currentForm="currentForm" v-model="jobExperience" />
                         <UserProjectExperienceView id="_projectExperience" @idd="idd1" :projectExperienceList="projectExperienceList"  @currentForm="currentForm1" v-model="projectExperience" />
                         <UserEducationalView id="_education" @idd="idd2" :educationalLists="educationalLists" @currentForm="currentForm2" v-model="educationalList" />
@@ -70,7 +70,7 @@ import { GetResumeAPI, UpdateResumeAPI,
     saveWorkExperiences, getResumeDetail, 
     delWorkExperiences, saveProjectExperiences, 
     getProjectDetail, delProjectExperiences, 
-    saveEducationExperiences, getAllEducations, delEducation } from '@/apis/user'
+    saveEducationExperiences, getAllEducations, delEducation, UpdatePositionAPI } from '@/apis/user'
 const emit = defineEmits(['jobExperienceList'])
 const userInfo = ref({})
 import { useUserStore } from '@/stores/user';
@@ -85,7 +85,7 @@ const projectExperienceList = ref([])
 const projectExperience = ref([])
 const educationalList  = ref([])
 const educationalLists  = ref([])
-
+const userWantJob = ref({})
 // if(userStore){
 //     userInfo.value = userStore.userInfo
 //         console.log("存在", userStore, userStore.userInfo)
@@ -171,12 +171,20 @@ const GetResumeInfo = async() => {
         jobExperience.resumeId = userInfo.value.resumeId
         projectExperience.resumeId = userInfo.value.resumeId
         educationalList.resumeId = userInfo.value.resumeId
+        userWantJob.value.userId = userInfo.value.userId
+        userWantJob.value.resumeId = userInfo.value.resumeId
+        userWantJob.value.workType = userInfo.value.workType
+        userWantJob.value.expectedPosition = userInfo.value.expectedPosition
+        userWantJob.value.expectedSalaryMin = userInfo.value.expectedSalaryMin
+        userWantJob.value.expectedSalaryMax = userInfo.value.expectedSalaryMax
+        userWantJob.value.expectedWorkCity = userInfo.value.expectedWorkCity
+        userWantJob.value['positionTags'] = userInfo.value.expectedPosition
         GetJobExperience(jobExperience.resumeId)
         GetProjectExperience(projectExperience.resumeId)  
         GetAllEducationsList(educationalList.resumeId)   
     }
 
-    console.log("个人简历", res, userInfo)
+    console.log("个人简历", res, userInfo, userWantJob)
 }
 //工作经历
 const GetJobExperience = async(resumeId) => {
@@ -202,16 +210,16 @@ onUnmounted(() => {
 //     content: GetResumeInfo().userInfo.value.personalAdvantage
 // })
 
-const userWantJob = ref([
-    {
-        id: 1,
-        type: '全职',
-        job: '其他职业',
-        salaryUp: '15k',
-        salaryDown: '10k',
-        city: ''
-    }
-])
+// const userWantJob = ref([
+//     {
+//         id: 1,
+//         type: '全职',
+//         job: '其他职业',
+//         salaryUp: '15k',
+//         salaryDown: '10k',
+//         city: ''
+//     }
+// ])
 
 //更新个人信息
 const update = async(e) =>{
@@ -224,6 +232,16 @@ const update = async(e) =>{
             })
     
 }
+//更新期望职位
+const currentForm3 = async(e) => {
+   const res = await UpdatePositionAPI(e)
+   ElMessage({
+        message: res.message,
+        type: 'success',
+     })
+    GetResumeInfo()
+}
+//工作经历
 const currentForm = async(e) =>{
     console.log("经历", e)
    const res = await saveWorkExperiences(jobExperience.resumeId, e)

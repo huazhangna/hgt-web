@@ -1,6 +1,7 @@
 <template>
     <div v-if="modelValue" class="modal-overlay">
-        <div class="modal-container" :class="{ notPadding: notPadding }">
+    
+        <div class="modal-container" :class="{ notPadding: notPadding }" :style="{top:Top + 'vh', left: Left+'vw'}">
             <div class="title">
                 <slot name="title">
                     <div></div>
@@ -22,6 +23,7 @@
 </template>
 
 <script setup>
+import { ref, inject } from 'vue';
 const props = defineProps({
     modelValue: {
         type: Boolean,
@@ -30,26 +32,42 @@ const props = defineProps({
     notPadding: {
         type: Boolean,
         default: false
+    },
+    positionModel:{
+        type:Number,
+        default:-1
     }
 })
-
+const Top = ref(0)
+const Left = ref(0)
+if(props.positionModel==0){
+    Top.value = 26
+    Left.value=26
+}
+if(props.positionModel==1){
+    Top.value = 30
+    Left.value=6
+}
 const emit = defineEmits(['update:modelValue'])
 const closeModal = () => {
     emit('update:modelValue', false)
 }
+
+
+
 </script>
 
 <style scoped>
 /* 遮罩层样式 */
 .modal-overlay {
-    position: fixed;
+    position: relative;
     box-sizing: border-box;
-    padding: 15%;
+    /*padding: 15%;*/
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5);
+  /*  background-color: rgba(0, 0, 0, 0.5);*/
     display: flex;
     justify-content: center;
     align-items: start;
@@ -58,15 +76,16 @@ const closeModal = () => {
 
 /* 模态框容器 */
 .modal-container {
-    position: absolute;
-    background-image: linear-gradient(180deg, #f4e6c1 0%, #ffffff 100px);
-    top: 50%;
-    left: 50%;
+   position: absolute;
+    background-color: #fff;
+   /* background-image: linear-gradient(180deg, #f4e6c1 0%, #ffffff 100px);*/
+    /*top: 270px;
+    left: 506px;*/
     transform: translate(-50%, -50%);
     border-radius: 20px;
     padding: 32px;
     min-width: 448px;
-    max-width: 80%;
+  /*  max-width: 80%;*/
     min-height: 222px;
     max-height: 80vh;
     overflow-y: auto;

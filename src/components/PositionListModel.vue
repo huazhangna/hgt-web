@@ -1,7 +1,7 @@
 <template>
-    <PromptModel v-model="showPositionModel" :notPadding="true">
+    <PromptModel v-model="showPositionModel" :positionModel="positionModel" :notPadding="true">
         
-        <template #title>
+        <!-- <template #title>
             <div class="top-title">
             
                 <h3  class="tip">选择职位名称</h3>
@@ -10,10 +10,10 @@
                     <img src="@/assets/images/搜索 icon@2x.png" alt="" class="search-icon">
                 </div>
             </div>
-        </template>
+        </template> -->
         <template #default>
             <div class="showMakebox">
-                <div class="searchBar-box">
+                <!-- <div class="searchBar-box">
                     <span class="get">已选择</span>
                     <div class="tags" v-drag-scroll>
                         <div class="tag" v-if="tags.length>0">
@@ -25,7 +25,7 @@
                         <div class="btn useBtn" @click="reSelect">重选</div>
                         <div class="btn golden useBtn" @click="confirm">确认</div>
                     </div>
-                </div>
+                </div> -->
                 <div class="search-content">
                     <div class="nav-bar-box">
                         <div class="menu-box">
@@ -86,10 +86,11 @@ const delTagItem = (tag) => {
 }
 const props = defineProps({
     positionList: { default: ()=>[], type: Array },
-    searchPositionList:{ default: ()=>[], type: Array }
+    searchPositionList:{ default: ()=>[], type: Array },
+    positionModel:{default:-1, type:Number}
 })
 
-    console.log("searchPositionList",props.searchPositionList.length)
+    console.log("searchPositionList",props)
 
 // 切换标签选中状态
 const toggleTag = (itm) => {

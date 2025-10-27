@@ -15,12 +15,12 @@
             </div>
         </div>
         <div class="job-box">
-            <div class="ctxBox">
+            <div class="ctxBox" >
                 <div>
                     <div class="menuText">
                         职位名称
                     </div>
-                    <PositionInput  v-model="form.positionTags"></PositionInput>                      
+                    <PositionInput @positionModel="handleOpen"  v-model="form.positionTags"></PositionInput>                      
    
                 </div>
                 <div>
@@ -242,13 +242,25 @@ const value1 = ref([])
 const optionName = ref('')
 const positionList = ref([])
 const jobNameList = ref([])
+const Top = ref(0)
+const Left = ref(0)
+const flag = ref(-1)
+
 const emit = defineEmits(['positionList']);
 const props = defineProps({
     id: { type: Number, default: null }
 })
 
 const handleChange1 = (e) =>{
+    
     console.log(e)
+}
+
+
+const handleOpen = (e) =>{
+    flag.value = e.value
+
+    console.log("打开职位弹窗", e, flag)
 }
 
 // const jobNameList = ref([
@@ -371,7 +383,15 @@ const getPositionTags = (newVal)=>{
 //   // 直接赋值给 positionTags
 //   form.value.positionTags = uniqueNames;
 }
+//获取职位弹窗位置
+const getCreatePosition = () => {
+    if(flag.value == 0){
+        Top.value = 270
+        Left.value = 506
+    }
+}
 provide("getPositionTags", getPositionTags)
+provide("getCreatePosition", getCreatePosition)
 const maxLen = ref(5000)
 watch(() => form.value.description, (newVal) => {
     if (newVal.length > maxLen.value) {

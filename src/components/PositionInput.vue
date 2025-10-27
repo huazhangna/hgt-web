@@ -13,7 +13,7 @@
             <img src="@/assets/images/下拉icon@2x.png" class="more-icon" />
         </div>
     </div>
-    <PositionListModel :searchPositionList="searchPositionList" :positionList="positionList" @confirm="confirm" @keyword="keyword" v-model:open="openModel" v-model="tags"></PositionListModel>
+    <PositionListModel  :searchPositionList="searchPositionList" :positionList="positionList" :flag="flag" :positionModel="positionModel" @confirm="confirm" @keyword="keyword" v-model:open="openModel" v-model="tags"></PositionListModel>
 </template>
 
  
@@ -28,18 +28,23 @@ const openModel = ref(false)
 const tags = defineModel()
 const positionList = ref([])
 const searchPositionList = ref([])
+const positionModel = ref(0)
 const props = defineProps({
-    positionList: { default: ()=>[], type: Array }
+    positionList: { default: ()=>[], type: Array },
+    flag:{default:-1, type:Number}
 })
+
 const delTagItem = (item) => {
     tags.value = tags.value.filter((i) => i !== item)
 }
 
- 
 const openModell = async() =>{
     const res = await GetExpectedPosition()
+    console.log("fg", props.flag)
     positionList.value = res.data
    console.log("ppppppp", res) 
+   emit("positionModel", positionModel)
+
     openModel.value = true
 
 }   
@@ -67,10 +72,10 @@ const keyword = async(e) =>{
     width: 100%;
     min-height: 52px;
     padding: 0 16px;
-    background: #f2f2f2;
+    background: #ffffff;
     border-radius: 8px;
     font-size: 18px;
-    color: #b3b3b3;
+    color: #000000;
     border: 1.5px solid #dcdfe6;
     transition: border .3s;
 
