@@ -178,10 +178,7 @@
                         <div class="menuText">
                             岗位关键词
                         </div>
-                      
-                      <PositionInput  v-model="form.positionTags"   ></PositionInput>  
-                  
-                    
+                        <PositionInput v-model="form.positionTags"></PositionInput>
                     </div>
                 </template>
                 <template v-else>
@@ -213,7 +210,7 @@ const props = defineProps({
     id: { type: Number, default: null }
 })
 
-const handleChange1 = (e) =>{
+const handleChange1 = (e) => {
     console.log(e)
 }
 
@@ -311,11 +308,11 @@ const form = ref({
     salaryUnit: '',
     positionTags: []
 })
-const getPositionTags = (newVal)=>{
-  // 提取 newVal 中的所有 name，并用 Set 去重
-  const uniqueNames = [...new Set(newVal.map(item => item.name))];
-  // 直接赋值给 positionTags
-  form.value.positionTags = uniqueNames;
+const getPositionTags = (newVal) => {
+    // 提取 newVal 中的所有 name，并用 Set 去重
+    const uniqueNames = [...new Set(newVal.map(item => item.name))];
+    // 直接赋值给 positionTags
+    form.value.positionTags = uniqueNames;
 }
 provide("getPositionTags", getPositionTags)
 const maxLen = ref(5000)
