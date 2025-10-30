@@ -124,14 +124,16 @@
                         <div class="menuText">
                             学历要求
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择学历">
+                        <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
+                            <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
                     <div>
                         <div class="menuText">
                             工作年限
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择工作年限要求">
+                        <el-select popper-class="select-item"  v-model="form.worExkperience" placeholder="请选择工作年限要求">
+                            <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
                 </div>
@@ -149,6 +151,7 @@
                         <div class="menuText">
                             工资结算方式
                         </div>
+
                         <el-select popper-class="select-item" placeholder="请选择工资结算方式">
                         </el-select>
                     </div>
@@ -158,14 +161,16 @@
                         <div class="menuText">
                             学历要求
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择学历">
+                        <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
+                            <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
                     <div>
                         <div class="menuText">
                             工作年限
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择工作年限要求">
+                        <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
+                            <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
                 </div>
@@ -176,36 +181,12 @@
                         <div class="menuText">
                             岗位关键词
                         </div>
-                        <el-select
-                        v-model="value1"
+                        <el-input-tag
+                        v-model="form.positionTags"
                         multiple
-                        placeholder="请选择岗位关键词"
+                        placeholder="请填写岗位关键词"
                         popper-class="select-item"
-                      >
-                        <el-option
-                          v-for="item in jobNameList"
-                          :key="item.value"
-                          :label="item.label"
-                          :value="item.value"
-                        />
-                        <template #footer>
-                            <el-button v-if="!isAdding" text bg size="small" @click="onAddOption">
-                              新增岗位关键词
-                            </el-button>
-                            <template v-else>
-                              <el-input
-                                v-model="optionName"
-                                class="option-input"
-                                placeholder="请输入关键词名称"
-                                size="small"
-                              />
-                              <el-button type="primary" size="small" @click="onConfirm">
-                                确定
-                              </el-button>
-                              <el-button size="small" @click="clear">取消</el-button>
-                            </template>
-                          </template>
-                      </el-select>
+                      />
                         <!-- <el-select filterable popper-class="select-item" placeholder="请选择职位名称" v-model="form.name">
                             <el-option v-for="(item, index) in jobNameList" :key="index" :label="item.label"
                                 :value="item.value" />
@@ -220,7 +201,9 @@
                         <div class="menuText">
                             工资待遇
                         </div>
-                        <el-select props-class="select-item" multiple></el-select>
+                        <el-select props-class="select-item" v-model="form.benefits"  multiple>
+                            <el-option v-for="(item, index) in benefitsList" :key="index" :value="item.value">{{ item.label }}</el-option>
+                        </el-select>
                     </div>
                 </template>
             </div>
@@ -240,6 +223,7 @@ import { addPositionItemAPI } from '@/apis/position';
 const isAdding = ref(false)
 const value1 = ref([])
 const optionName = ref('')
+const workExperience = ref('')
 const positionList = ref([])
 const jobNameList = ref([])
 const Top = ref(0)
@@ -263,6 +247,72 @@ const handleOpen = (e) =>{
     console.log("打开职位弹窗", e, flag)
 }
 
+// 工作年限
+const workExperienceList = ref([
+    {
+        label:"1年以下",
+        value:"LT_1_YEAR"
+    },
+    {
+        label:"1~3年",
+        value:"ONE_TO_THREE"
+    },
+    {
+        label:"3~5年",
+        value:"THREE_TO_FIVE"
+    },
+    {
+        label:"5~8年",
+        value:"FIVE_TO_EIGHT"
+    },
+    {
+        label:"8~10年",
+        value:"EIGHT_TO_TEN"
+    },
+    {
+        label:"10年以上",
+        value:"GT_TEN"
+    },
+])
+//学历
+const educationLevel = ref([
+    {
+        label:"高中及以下",
+        value:"HIGH_SCHOOL"
+    },
+    {
+        label:"大专",
+        value:"JUNIOR_COLLEGE"
+    },
+    {
+        label:"本科",
+        value:"BACHELOR"
+    },
+    {
+        label:"硕士",
+        value:"MASTER"
+    },    
+    {
+        label:"博士",
+        value:"DOCTOR"
+    },
+])
+
+//福利待遇
+const benefitsList = ref([
+    {
+        label:"五险一金",
+        value:"五险一金"
+    },
+    {
+        label:"年终奖",
+        value:"年终奖"
+    },
+    {
+        label:"带薪年假",
+        value:"带薪年假"
+    }
+])
 // const jobNameList = ref([
 //     { label: "客服经理", value: '客服经理' },
 //     { label: "项目总监", value: '项目总监' },
@@ -349,6 +399,8 @@ const settlementList = ref([
 const form = ref({
     type: '全职',
     name: '',
+    positionTags:'',
+    workExperience:'',
     location: '',
     description: '',
     title: '',
@@ -420,7 +472,11 @@ const subb = () => {
     color: #666666;
     margin: 8px 0;
 }
-
+.el-input-tag{
+    height: 50px;
+    font-size: 20px;
+    border-radius: 10px;
+}
 .drawer-content {
     padding: 0 32px;
     padding-bottom: 48px;

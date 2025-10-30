@@ -77,16 +77,21 @@ export const open = (projectItem) =>{
 /** 修改项目合作 */
 export const updProjectsById = (form) => {
     const rawData = toRaw(form);
-    console.log("rawData", rawData.value)
-    const formData = {
-        id : rawData.value.id,
-        title:rawData.value.title,
-        type:(rawData.value.typeArr).toString(),
-        place:(rawData.value.placeArr).toString(),
-        detail1:rawData.value.detail1,
-        description:rawData.value.description,
-        capacityTags:(rawData.value.capacityArr).toString(),
-        budgetDTO:{
+    console.log("rawData", rawData.value, rawData.value.budgetVO)
+    let budgetDTO = {}
+    if(rawData.value.budgetVO==undefined && rawData.value.budgetDO != undefined){
+        budgetDTO = {
+            id:rawData.value.budgetDO.id,
+            userId:rawData.value.budgetDO.userId,
+            pid:rawData.value.budgetDO.pid,
+            cooperate:rawData.value.budgetDO.cooperate,
+            budgetRange:rawData.value.budgetDO.budgetRange,
+            settlement:rawData.value.budgetDO.settlement,
+            workHours:rawData.value.budgetDO.workHours,
+            workExperience:rawData.value.budgetDO.workExperience
+        } 
+    }else{
+        budgetDTO = {
             id:rawData.value.budgetVO.id,
             userId:rawData.value.budgetVO.userId,
             pid:rawData.value.budgetVO.pid,
@@ -96,6 +101,16 @@ export const updProjectsById = (form) => {
             workHours:rawData.value.budgetVO.workHours,
             workExperience:rawData.value.budgetVO.workExperience
         }
+    }
+    const formData = {
+        id : rawData.value.id,
+        title:rawData.value.title,
+        type:(rawData.value.typeArr).toString(),
+        place:(rawData.value.placeArr).toString(),
+        detail1:rawData.value.detail1,
+        description:rawData.value.description,
+        capacityTags:(rawData.value.capacityArr).toString(),
+        budgetDTO:budgetDTO
     }
 
     return http.put(`/entrepreneurial/projects/update/${rawData.value.id}`, formData)

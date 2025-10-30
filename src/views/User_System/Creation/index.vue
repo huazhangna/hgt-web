@@ -35,10 +35,6 @@ const typeList = ref([
     // { label: '我的收藏', value: '我的收藏' }
 ])
 
-const selectOne = (value) => {
-    selectType.value = value
-}
-
 onMounted(()=>{
     getAllProjects(userId)
 })
@@ -59,6 +55,44 @@ const getAllProjects = (userId) =>{
         
     })
 }
+
+const selectOne = (value) => {
+    selectType.value = value
+    if(selectType.value == "全部" || selectType.value == ""){
+        getAllProjects(userId) 
+    }else if(selectType.value == "项目合作"){
+        getProjectsListsByUserId(userId).then((res)=>{
+            projectList.value = res.data 
+            for(let i = 0; i < projectList.value.length; i++){
+            if(projectList.value[i].capacityTags != undefined && projectList.value[i].teamRecruitmentDO==undefined){
+                projectList.value[i]["capacityArr"] = projectList.value[i].capacityTags.split(',')
+            }else if(projectList.value[i].capacityTags == undefined && projectList.value[i].teamRecruitmentDO.lookingTeamsTags!=undefined){
+                projectList.value[i].teamRecruitmentDO["lookingTeamsArr"] = projectList.value[i].teamRecruitmentDO.lookingTeamsTags.split(',')
+            }
+        }
+           
+        }).catch((err)=>{
+            
+        })
+        console.log("项目合作")
+    }else if(selectType.value == "创业空间"){
+        getProjectOverviewListsByUserId(userId).then((res)=>{
+            projectList.value = res.data 
+            for(let i = 0; i < projectList.value.length; i++){
+            if(projectList.value[i].capacityTags != undefined && projectList.value[i].teamRecruitmentDO==undefined){
+                projectList.value[i]["capacityArr"] = projectList.value[i].capacityTags.split(',')
+            }else if(projectList.value[i].capacityTags == undefined && projectList.value[i].teamRecruitmentDO.lookingTeamsTags!=undefined){
+                projectList.value[i].teamRecruitmentDO["lookingTeamsArr"] = projectList.value[i].teamRecruitmentDO.lookingTeamsTags.split(',')
+            }
+        }
+
+        }).catch((err)=>{
+            
+        })
+        console.log("创业空间")
+    }
+}
+
 
 </script>
 

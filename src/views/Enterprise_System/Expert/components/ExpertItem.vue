@@ -34,7 +34,7 @@
                     </div>
                     <div class="item">
                         <span class="sub">毕业院校</span>
-                        <span>清华大学·工商管理</span>
+                        <span>{{item.university}}</span>
                     </div>
                 </div>
             </div>

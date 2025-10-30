@@ -54,7 +54,7 @@
             </div>
         </div>
         <FooterView></FooterView>
-        <el-drawer size="50%" v-model="openDrawer">
+        <el-drawer class="roundedDrawer" size="50%" v-model="openDrawer">
             <UserResume></UserResume>
         </el-drawer>
     </div>

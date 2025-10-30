@@ -1,12 +1,12 @@
 <template>
-    <el-drawer @before-close="closeFn" size="70%" class="roundedDrawer removeTitle" v-model="openDrawer">
+    <el-drawer @before-close="closeFn" size="45%" class="roundedDrawer removeTitle" @open="handleDrawerOpen"  v-model="openDrawer">
         <template #default>
             <div class="base-drawer-box">
                 
                 <div class="left">
-                    <DetailContent :details="details"></DetailContent>
+                    <DetailContent :detail="detail"></DetailContent>
                 </div>
-                <div class="right">
+                <!-- <div class="right">
                     <div class="right-content-top">
                         <div class="item-box">
                             <div class="item">
@@ -96,7 +96,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> -->
             </div>
         </template>
     </el-drawer>
@@ -104,13 +104,23 @@
 
 <script setup>
 import DetailContent from './DetailContent.vue';
-
+import { ref, inject } from 'vue';
 const openDrawer = defineModel()
+//const detail = ref({})
+const emit = defineEmits(['details']);
+const { openDetailFn } = inject("openDetailFn")
 const props = defineProps({
-    details:{
+    detail:{
         default: {}, type: Object
     }
 })
+
+// const handleDrawerOpen = async()  =>{
+//  //   const res = await openDetailFn()
+//     detail.value = props.detail
+//   console.log("抽屉", detail)  
+//   emit('detail', detail)
+// }
 const closeFn = (e)=>{
     console.log(e)
 }

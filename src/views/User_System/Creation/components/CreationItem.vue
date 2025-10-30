@@ -1,4 +1,5 @@
 <template>
+    
     <div class="creation-item-box"  v-for="(item, index) in projectList" :key="index">
        
         <div class="left">
@@ -15,15 +16,22 @@
             <span class="open" v-if="item.isOpen==0">开放中</span>
             <span class="close" v-if="item.isOpen==1">已关闭</span>
         </div>
-        <div class="right">
+        <div class="right" @click="openDrawers(item)">
             <div class="btn">
                 <span>管理</span>
             </div>
         </div>
+
     </div>
+ 
+        <Creation :projetDetail="projetDetail" v-model="openDraw"></Creation>
+   
 </template>
 
 <script setup>
+import { ref } from 'vue';
+import Creation from './CreationDrawer.vue'
+const emit = defineEmits(['projetDetail'])
 const props = defineProps({
     projectList:{
         type:Array,
@@ -31,6 +39,16 @@ const props = defineProps({
     }
 })
 console.log("props", props.projectList)
+
+const openDraw = ref(false)
+const projetDetail = ref([])
+//管理
+const openDrawers = (item) =>{
+    console.log("管理", item)
+    projetDetail.value = item
+    openDraw.value = true
+    emit('projetDetail', projetDetail)
+}
 </script>
 
 <style lang="scss" scoped>

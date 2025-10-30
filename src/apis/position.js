@@ -51,14 +51,17 @@ export const addPositionItemAPI = (form) => {
     const formData = {
         requirement:"全职",
         type:rawData.value.type,
-        name:rawData.value.name,
+        name:rawData.value.positionTags,
         location:rawData.value.location,
         title:rawData.value.title,
         description:rawData.value.description,
         salaryDown:rawData.value.salaryDown,
         salaryUp:rawData.value.salaryUp,
-        // salaryUnit:rawData.value.salaryUnit,
-        salaryUnit:"month",
+        salaryUnit:rawData.value.salaryUnit,
+        education:rawData.value.education,
+        workExperience:rawData.value.workExperience,
+        education:rawData.value.education,
+      //  salaryUnit:"month",
         positionTags:(rawData.value.positionTags).toString()
     }
     return http.post(`/recruitment/position`, formData)
