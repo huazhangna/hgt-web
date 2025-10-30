@@ -24,6 +24,17 @@ import MySystemCreation from '@/views/User_System/Creation/index.vue'
 import MySystemCollection from '@/views/User_System/Collection/index.vue'
 import MySystemFollow from '@/views/User_System/Follow/index.vue'
 
+// 广场
+import SquareHome from '@/views/Square/Home/index.vue'
+import SquareSubSystem from '@/views/Square/SubSystem/index.vue'
+import SquareMyFollow from '@/views/Square/MyFollow/index.vue'
+import SquareHelp from '@/views/Square/Help/index.vue'
+import SquareSettings from '@/views/Square/Settings/index.vue'
+import SquareSubSystemWorks from '@/views/Square/SubSystem/Home/index.vue'
+import SquareSubSystemComments from '@/views/Square/SubSystem/Comment/index.vue'
+import SquareSubSystemLikes from '@/views/Square/SubSystem/Like/index.vue'
+
+
 // 隐私保护
 import PrivacyHome from '@/views/User_System/Privacy/index.vue'
 import PrivacyBlockCompany from '@/views/User_System/Privacy/BlockCompany/index.vue'
@@ -324,7 +335,60 @@ const router = createRouter({
               path: 'square',
               name: 'square',
               component: SquareView,
-              meta: { theme: 'black' }
+              meta: { theme: 'black' },
+              children: [
+                {
+                  path: '',
+                  name: 'square-home',
+                  meta: { theme: 'black' },
+                  component: SquareHome
+                },
+                {
+                  path: 'sub',
+                  name: 'square-sub',
+                  meta: { theme: 'black' },
+                  component: SquareSubSystem,
+                  children: [
+                    {
+                      path: 'works',
+                      name: 'square-sub-works',
+                       meta: { theme: 'black' },
+                      component: SquareSubSystemWorks
+                    },
+                     {
+                      path: 'comments',
+                      name: 'square-sub-comments',
+                       meta: { theme: 'black' },
+                      component: SquareSubSystemComments
+                    },
+                     {
+                      path: 'likes',
+                      name: 'square-sub-likes',
+                       meta: { theme: 'black' },
+                      component: SquareSubSystemLikes
+                    }
+                  ]
+                },
+                {
+                  path: 'follow',
+                  name: 'square-myfollow',
+                  meta: { theme: 'black' },
+                  component: SquareMyFollow
+                },
+                {
+                  path: 'help',
+                  name: 'square-help',
+                  meta: { theme: 'black' },
+                  component: SquareHelp
+                },
+                {
+                  path: 'settings',
+                  name: 'square-settings',
+                  meta: { theme: 'black' },
+                  component: SquareSettings
+                }
+              ]
+
             }
           ]
         }

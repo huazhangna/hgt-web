@@ -15,25 +15,55 @@
                         <div class="btn master">招聘大师</div>
                         <div class="btn diligent">尽职认证</div>
                     </div>
+                    <div class="sub-btn" @click="$router.push('/square')">我的主页</div>
                 </div>
-                <div class="sub-management card">
-                    <div class="item">
-                        <p><img src="@/assets/images/发布管理 icon@2x.png" /> 发布管理</p>
-                        <img src="@/assets/images/arrow _ chevron_down@2x.png">
-                    </div>
-                    <div class="item">
-                        <p><img src="@/assets/images/我的关注 icon@2x.png" /> 我的关注</p>
-                        <div class="num">22</div>
-                    </div>
-                    <div class="item">
-                        <p><img src="@/assets/images/客服帮助 icon@2x.png" /> 帮助与客服</p>
 
-                    </div>
-                    <div class="item">
-                        <p><img src="@/assets/images/设 置 icon@2x.png" /> 我的设置</p>
-                        <div class="num">1</div>
-                    </div>
+                <!-- 替换为 el-menu -->
+                <div class="router-list card">
+                    <el-menu :default-active="activeMenu" class="custom-menu" @select="handleMenuSelect">
+                        <el-sub-menu index="1">
+                            <template #title>
+                                <div class="menu-item-content">
+                                    <img src="@/assets/images/发布管理 icon@2x.png" />
+                                    <span>发布管理</span>
+                                </div>
+                            </template>
+                            <el-menu-item index="1-1" @click="$router.push('/square/sub/works')">
+                                <div class="submenu-item">作品管理</div>
+                            </el-menu-item>
+                            <el-menu-item index="1-2" @click="$router.push('/square/sub/comments')">
+                                <div class="submenu-item">评论管理</div>
+                            </el-menu-item>
+                            <el-menu-item index="1-3" @click="$router.push('/square/sub/likes')">
+                                <div class="submenu-item">点赞管理</div>
+                            </el-menu-item>
+                        </el-sub-menu>
+
+                        <el-menu-item index="2" @click="$router.push('/square/follow')">
+                            <div class="menu-item-content">
+                                <img src="@/assets/images/我的关注 icon@2x.png" />
+                                <span>我的关注</span>
+                                <div class="num">22</div>
+                            </div>
+                        </el-menu-item>
+
+                        <el-menu-item index="3" @click="$router.push('/square/help')">
+                            <div class="menu-item-content">
+                                <img src="@/assets/images/客服帮助 icon@2x.png" />
+                                <span>帮助与客服</span>
+                            </div>
+                        </el-menu-item>
+
+                        <el-menu-item index="4" @click="$router.push('/square/settings')">
+                            <div class="menu-item-content">
+                                <img src="@/assets/images/设 置 icon@2x.png" />
+                                <span>我的设置</span>
+                                <div class="num">1</div>
+                            </div>
+                        </el-menu-item>
+                    </el-menu>
                 </div>
+
                 <div class="contact-box card">
                     <div class="top">
                         <h3>最近联系人</h3>
@@ -59,17 +89,31 @@
                 <div class="tip-box card"></div>
             </div>
             <div class="right">
-                <DynamicView></DynamicView>
+                <router-view></router-view>
             </div>
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import DynamicView from './components/DynamicView.vue';
+import { ref, computed } from 'vue'
+import { useRoute } from 'vue-router'
 
+const route = useRoute()
 
+// 计算当前激活的菜单项
+const activeMenu = computed(() => {
+    const path = route.path
+    if (path.includes('/square/sub')) return '1'
+    if (path.includes('/square/follow')) return '2'
+    if (path.includes('/square/help')) return '3'
+    if (path.includes('/square/settings')) return '4'
+    return ''
+})
+
+const handleMenuSelect = (index, indexPath) => {
+    console.log('菜单选择:', index, indexPath)
+}
 </script>
 
 <style lang="scss" scoped>
@@ -104,14 +148,13 @@ import DynamicView from './components/DynamicView.vue';
                 background: #ffffff;
                 border-radius: 30px;
                 box-shadow: 5px 6px 15.3px 0px #eaecf5;
-
             }
 
             .user-box {
                 display: flex;
                 flex-direction: column;
                 padding: 40px;
-                height: 365px;
+                // height: 365px;
                 background-image: url(@/assets/images/bj@2x.png);
                 background-size: contain;
                 background-repeat: no-repeat;
@@ -193,39 +236,93 @@ import DynamicView from './components/DynamicView.vue';
                         }
                     }
                 }
+
+                .sub-btn {
+                    margin-top: 24px;
+                    flex-shrink: 0;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    height: 60px;
+                    border-radius: 4px;
+                    background-color: #f7f7f7;
+                    font-size: 18px;
+                }
             }
 
-            .sub-management {
+            .router-list {
                 padding: 24px;
 
-                .item {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    padding: 16px;
+                :deep(.custom-menu) {
+                    border: none;
+                    background: transparent;
 
-                    img {
-                        width: 22px;
-                        height: 22px;
-                    }
-
-                    p {
+                    .el-menu-item,
+                    .el-sub-menu__title {
+                        height: 60px;
+                        line-height: 60px;
                         display: flex;
                         align-items: center;
-                        gap: 4px;
-                        font-size: 16px;
                     }
 
-                    .num {
+                    .el-menu-item.is-active {
+                        background-color: #fdf3e386;
+                        border-radius: 8px;
+
+                        span {
+                            font-weight: 800;
+                            color: transparent;
+                            background-clip: text;
+                            background-image: var(--background-golden);
+                        }
+                    }
+
+                    .menu-item-content {
                         display: flex;
-                        background-color: #ff5f57;
-                        border-radius: 50%;
-                        justify-content: center;
                         align-items: center;
-                        color: #fff;
-                        width: 22px;
-                        height: 22px;
-                        font-size: 12px;
+                        gap: 8px;
+                        width: 100%;
+
+                        img {
+                            width: 22px;
+                            height: 22px;
+                        }
+
+                        span {
+                            font-size: 16px;
+                            flex: 1;
+                        }
+
+                        .num {
+                            display: flex;
+                            background-color: #ff5f57;
+                            border-radius: 50%;
+                            justify-content: center;
+                            align-items: center;
+                            color: #fff;
+                            width: 22px;
+                            height: 22px;
+                            font-size: 12px;
+                        }
+                    }
+
+                    .submenu-item {
+                        padding-left: 30px;
+                        font-size: 14px;
+                    }
+
+                    .el-sub-menu {
+                        .el-sub-menu__title {
+                            .el-icon {
+                                color: #666;
+                            }
+                        }
+
+                        .el-menu-item {
+                            height: 50px;
+                            line-height: 50px;
+                            min-width: 0;
+                        }
                     }
                 }
             }
