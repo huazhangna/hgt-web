@@ -5,10 +5,10 @@
                 <div class="title">
                     <h3>推荐</h3>
                     <span class="change">切换行业</span>
-                    <div class="hunting" @click="openDrawer('job-want')">
+                    <!-- <div class="hunting" @click="openDrawer('job-want')">
                         <img src="@/assets/images/添加期望@2x.png" alt="">
                         <span>添加求职期望</span>
-                    </div>
+                    </div> -->
                 </div>
                 <div class="searchBar">
                     <div class="search-content">
@@ -39,11 +39,11 @@
                                 <option v-for="(item, index) in cityList" :key="index" :value="item.value">{{ item.label }}</option>
                             </select>
                         </div>
-                        <div class="select-item">
+                        <!-- <div class="select-item">
                             <select class="search-select" v-model="query.type">
                                 <option value="">职位类型</option>
                             </select>
-                        </div>
+                        </div> -->
                         <!-- <div class="select-item">
                             <select class="search-select">
                                 <option value="西安">6k-7k</option>
@@ -64,10 +64,10 @@
                                 <option value="西安">容易入职</option>
                             </select>
                         </div> -->
-                        <div class="sx">
+                        <!-- <div class="sx">
                             <span>筛选</span>
                             <img src="@/assets/images/筛选 icon@2x.png" alt="">
-                        </div>
+                        </div> -->
                     </div>
                     <span class="clear">清空</span>
                 </div>

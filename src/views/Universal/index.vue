@@ -8,7 +8,7 @@
                 <div class="nav-links">
                     <RouterLink to="/home">首页</RouterLink>
                     <RouterLink to="/position">职位</RouterLink>
-                    <RouterLink to="/talent">人才</RouterLink>
+                    <!-- <RouterLink to="/talent">人才</RouterLink> -->
                     <RouterLink to="/together">共创</RouterLink>
                     <RouterLink to="/square">广场</RouterLink>
                 </div>
