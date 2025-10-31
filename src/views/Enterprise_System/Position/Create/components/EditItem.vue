@@ -27,16 +27,27 @@
                     <div class="menuText">
                         工作地址
                     </div>
-                    <el-cascader style="width: 100%;" v-model="form.location" :options="cityList" @change="handleChange1"
-                        :props="{
-                            value: 'name',    // 根据实际字段名调整
-                            label: 'name',  // 根据实际字段名调整
-                            children: 'children'  // 根据实际字段名调整
-                        }" />
-                    <!-- <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.location">
-                        <el-option v-for="(item, index) in addressList" :key="index" :label="item.label"
-                            :value="item.value" />
-                    </el-select> -->
+                    <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.city">
+                        <el-option v-for="(item, index) in cityList" :key="index" :label="item.itemLabel"
+                            :value="item.itemLabel" />
+                    </el-select>
+                </div>
+            </div>
+            <div class="ctxBox one">
+                <div>
+                    <div class="menuText">
+                       详细地址
+                    </div>
+                    <div class="textBox">
+                        <div class="tip">
+                            <div class="len">
+                                <span>{{ form.location.length }}</span><span class="max">{{ maxLen }}</span>
+                            </div>
+                            <div class="useAi uselink">Ai帮填</div>
+                        </div>
+                        <textarea placeholder="请填写详细地址"
+                            v-model="form.location" class="textCtx"></textarea>
+                    </div>
                 </div>
             </div>
             <div class="ctxBox one">
@@ -75,12 +86,12 @@
                     <div class="textBox">
                         <div class="tip">
                             <div class="len">
-                                <span>{{ form.description.length }}</span><span class="max">{{ maxLen }}</span>
+                                <span>{{ form.requirement.length }}</span><span class="max">{{ maxLen }}</span>
                             </div>
                             <div class="useAi uselink">Ai帮填</div>
                         </div>
                         <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
-                            v-model="form.description" class="textCtx"></textarea>
+                            v-model="form.requirement" class="textCtx"></textarea>
                     </div>
                 </div>
             </div>
@@ -144,16 +155,17 @@
                         <div class="menuText">
                             人数
                         </div>
-                        <el-select popper-class="select-item" placeholder="职位招聘人数">
-                        </el-select>
+                        <el-input v-model="form.quantity" popper-class="select-item" placeholder="职位招聘人数" />
+                        <!-- <el-select popper-class="select-item" placeholder="职位招聘人数">
+                        </el-select> -->
                     </div>
                     <div>
                         <div class="menuText">
                             工资结算方式
                         </div>
-
-                        <el-select popper-class="select-item" placeholder="请选择工资结算方式">
-                        </el-select>
+                        <el-input v-model="form.salarySettlement" popper-class="select-item" placeholder="请选择工资结算方式" />
+                        <!-- <el-select popper-class="select-item" placeholder="请选择工资结算方式">
+                        </el-select> -->
                     </div>
                 </div>
                 <div class="ctxBox">
@@ -192,19 +204,18 @@
                                 :value="item.value" />
                         </el-select>
                        -->
-                  
-                    
                     </div>
-                </template>
-                <template v-else>
                     <div>
                         <div class="menuText">
-                            工资待遇
+                            福利待遇
                         </div>
                         <el-select props-class="select-item" v-model="form.benefits"  multiple>
                             <el-option v-for="(item, index) in benefitsList" :key="index" :value="item.value">{{ item.label }}</el-option>
                         </el-select>
                     </div>
+                </template>
+                <template v-else>
+
                 </template>
             </div>
         </div>
@@ -217,15 +228,17 @@
 
 <script setup>
 import PositionInput from '@/components/PositionInput.vue';
-import { computed, ref, watch, provide } from 'vue';
-import cityList from '@/assets/address.json'
+import { computed, ref, watch,  onMounted, provide } from 'vue';
+
 import { addPositionItemAPI } from '@/apis/position';
+import { getWorkCitiesAPI } from '@/apis/common';
 const isAdding = ref(false)
 const value1 = ref([])
 const optionName = ref('')
 const workExperience = ref('')
 const positionList = ref([])
 const jobNameList = ref([])
+const cityList = ref([])
 const Top = ref(0)
 const Left = ref(0)
 const flag = ref(-1)
@@ -234,6 +247,16 @@ const emit = defineEmits(['positionList']);
 const props = defineProps({
     id: { type: Number, default: null }
 })
+
+onMounted(()=>{
+    getCityList()
+})
+
+const getCityList = async() => {
+    const res = await getWorkCitiesAPI()
+    cityList.value = res
+    console.log("城市", res)
+}
 
 const handleChange1 = (e) =>{
     
@@ -401,13 +424,16 @@ const form = ref({
     name: '',
     positionTags:'',
     workExperience:'',
+    city:'',
     location: '',
     description: '',
     title: '',
     salaryDown: '',
     salaryUp: '',
     salaryUnit: '',
-    positionTags: []
+    positionTags: [],
+    benefits:"",
+    requirement:''
 })
 const onAddOption = () => {
   isAdding.value = true

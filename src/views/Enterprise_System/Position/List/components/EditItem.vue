@@ -20,7 +20,7 @@
                     <div class="menuText">
                         职位名称
                     </div>
-                    <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.name">
+                    <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.name" @change="changeAddress">
                         <el-option v-for="(item, index) in jobNameList" :key="index" :label="item.label"
                             :value="item.value" />
                     </el-select>
@@ -29,16 +29,11 @@
                     <div class="menuText">
                         工作地址
                     </div>
-                    <el-cascader style="width: 100%;" v-model="form.location" :options="cityList" @change="handleChange1"
-                        :props="{
-                            value: 'name',    // 根据实际字段名调整
-                            label: 'name',  // 根据实际字段名调整
-                            children: 'children'  // 根据实际字段名调整
-                        }" />
-                    <!-- <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.location">
-                        <el-option v-for="(item, index) in addressList" :key="index" :label="item.label"
-                            :value="item.value" />
-                    </el-select> -->
+                    <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.city" >
+                        <el-option v-for="(item, index) in cityList" :key="index" :label="item.itemLabel
+                        " 
+                            :value="item.itemLabel" />
+                    </el-select>
                 </div>
             </div>
             <div class="ctxBox one">
@@ -204,11 +199,12 @@
 </template>
 
 <script setup>
-import { computed, ref, onBeforeMount, watch, provide } from 'vue';
+import { computed, ref, onBeforeMount, onMounted, watch, provide } from 'vue';
 import { getPositionItemAPI, updPositionItemAPI } from '@/apis/position';
 import PositionInput from '@/components/PositionInput.vue';
-import cityList from '@/assets/address.json'
+import { getWorkCitiesAPI } from '@/apis/common';
 
+const cityList = ref([])
 const props = defineProps({
     // id: { type: Number, default: null }
     everyId: {
@@ -225,7 +221,15 @@ const props = defineProps({
         default: false
     }
 })
+onMounted(()=>{
+    getCityList()
+})
 
+const getCityList = async() => {
+    const res = await getWorkCitiesAPI()
+    cityList.value = res
+    console.log("城市", res)
+}
 //const form = ref({})
 
 const jobNameList = ref([

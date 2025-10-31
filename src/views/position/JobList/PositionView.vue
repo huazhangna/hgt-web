@@ -31,12 +31,12 @@
                     <div class="select-box">
                         <div class="select-item">
                             <select class="search-select" v-model="select_province">
-                                <option v-for="item in provinceList" :value="item.value">{{ item.label }}</option>
+                                <option v-for="(item, index) in provinceList" :key="index" :value="item.value">{{ item.label }}</option>
                             </select>
                         </div>
                         <div class="select-item">
                             <select class="search-select" v-model="query.urban">
-                                <option v-for="item in cityList" :value="item.value">{{ item.label }}</option>
+                                <option v-for="(item, index) in cityList" :key="index" :value="item.value">{{ item.label }}</option>
                             </select>
                         </div>
                         <div class="select-item">

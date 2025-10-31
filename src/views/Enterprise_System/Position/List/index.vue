@@ -63,14 +63,15 @@
 
 <script setup>
 import SelectBar from '@/components/SelectBar.vue';
-import { computed, ref, onMounted } from 'vue';
+import { computed, ref, onMounted, provide } from 'vue';
 import StatusItem from './components/StatusItem.vue';
 import PromptModel from '@/components/PromptModel.vue';
 import { ElMessage } from 'element-plus';
 import EditItem from './components/EditItem.vue';
 import DetailItem from './components/DetailItem.vue';
 import { getPositionListAPI, delPositionItemAPI } from '@/apis/position';
-
+import { getWorkCitiesAPI } from '@/apis/common';
+const cityList = ref([])
 const currentId = ref(null);
 const currentId1 = ref(null);
 const allJobList = ref([
@@ -108,8 +109,13 @@ const query = ref({
 
 onMounted(() => {
     getPositionListData()
+    getCityListData()
 })
-
+const getCityListData = async() =>  {
+    cityList.value = await getWorkCitiesAPI()
+    console.log("cityList", cityList)
+}
+provide("cityList", cityList)
 const drawerModel = ref(false)
 const drawerType = ref('')
 // 打开编辑页&详情页

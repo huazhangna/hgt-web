@@ -9,7 +9,7 @@
             </div>
         </div>
         <div class="item">
-            <div class="tag" v-for="(item, index) in form">
+            <div class="tag" v-for="(item, index) in form" :key="index">
                 {{ item.name }}
             </div>
             <div class="edit">

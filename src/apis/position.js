@@ -49,9 +49,10 @@ export const addPositionItemAPI = (form) => {
     console.log("rawData", rawData.value)
     console.log("positions", form)
     const formData = {
-        requirement:"全职",
+        requirement:rawData.value.requirement,
         type:rawData.value.type,
         name:rawData.value.positionTags,
+        city:rawData.value.city,
         location:rawData.value.location,
         title:rawData.value.title,
         description:rawData.value.description,
@@ -60,7 +61,7 @@ export const addPositionItemAPI = (form) => {
         salaryUnit:rawData.value.salaryUnit,
         education:rawData.value.education,
         workExperience:rawData.value.workExperience,
-        education:rawData.value.education,
+        benefits:(rawData.value.benefits).toString(),
       //  salaryUnit:"month",
         positionTags:(rawData.value.positionTags).toString()
     }
