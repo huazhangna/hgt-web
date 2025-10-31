@@ -6,7 +6,7 @@
         <template #default>
             <div class="drawer-box">
                 <div class="tags">
-                    <div v-for="item in typeList" :class="{ tag: true, select: item.value == selectType }"
+                    <div v-for="(item, index) in typeList" :key="index" :class="{ tag: true, select: item.value == selectType }"
                         @click="selectOne(item.value)">
                         <span>{{ item.label }}</span>
                     </div>
@@ -34,10 +34,13 @@ import { openSpace } from '@/apis/space';
 import { allProjects, getMyCollections } from '@/apis/myPosts';
 import { getProjectsListsByUserId, getProjectOverviewListsByUserId } from '@/apis/together';
 import { useUserStore } from '@/stores/user';
+
+const emit = defineEmits(['event-name']);
 const userStore = useUserStore()
 const openDrawer = defineModel()
 const loading = ref(false)
 const noMore = ref(false)
+const refreshProjectList = inject('refreshProjectList', () => {});
 const page = ref(1)
 const pageSize = 10
 const userId = userStore.userInfo.id
@@ -235,81 +238,125 @@ watch(openDrawer, (newVal) => {
         // getList()
     }
 })
-const openn = (projectItem) => {
-    console.log("pitm", projectItem)
-    if(projectItem.title != undefined && projectItem.name == undefined && projectItem.pid == undefined){
-        projectItem.isOpen = 0
-        open(projectItem).then((res)=>{
-        console.log(res) 
-        }).catch((err)=>{
-            
+
+const openn = async(projectItem) => {
+    console.log("pitm", projectItem);
+    // 统一获取当前项目的唯一 ID 和目标 isOpen 状态
+    let targetId, targetItem, updateKey = 'isOpen';
+    let apiFn, apiParams;
+
+    // 匹配不同类型的项目，提取关键信息
+    if (projectItem.title !== undefined && projectItem.name === undefined && projectItem.pid === undefined) {
+        targetId = projectItem.id;
+        targetItem = projectItem;
+        apiFn = open;
+        apiParams = { ...projectItem, isOpen: 0 };
+       
+    } else if (projectItem.title === undefined && projectItem.name === undefined && projectItem.pid > 0) {
+        targetId = projectItem.pid;
+        targetItem = projectItem.projectsDO;
+        updateKey = 'projectsDO.isOpen'; // 嵌套字段的更新路径
+        apiFn = open;
+        apiParams = { ...projectItem.projectsDO, id: targetId, isOpen: 0 };
+    } else if (projectItem.title === undefined && projectItem.name === undefined && projectItem.sid > 0) {
+        targetId = projectItem.sid;
+        targetItem = projectItem.projectOverviewDO;
+        updateKey = 'projectOverviewDO.isOpen';
+        apiFn = openSpace;
+        apiParams = { ...projectItem.projectOverviewDO, id: targetId, isOpen: 0 };
+    } else if (projectItem.title === undefined && projectItem.name !== undefined) {
+        targetId = projectItem.id;
+        targetItem = projectItem;
+        apiFn = openSpace;
+        apiParams = { ...projectItem, isOpen: 0 };
+    }
+    
+    // 执行接口请求并更新本地数据
+    apiFn(apiParams)
+        .then((res) => {
+            console.log(res);
+            ElMessage.success('操作成功');
+            // 找到 projectList 中对应的项，更新 isOpen 状态
+            const index = projectList.value.findIndex(item => {
+                // 匹配不同类型项目的 ID
+                if (item.id === targetId) return true;
+                if (item.pid === targetId) return true;
+                if (item.sid === targetId) return true;
+                return false;
+            });
+            if (index !== -1) {
+                // 根据更新路径修改状态（支持嵌套字段）
+                if (updateKey.includes('.')) {
+                    const [parentKey, childKey] = updateKey.split('.');
+                    projectList.value[index][parentKey][childKey] = 0;
+                } else {
+                    projectList.value[index][updateKey] = 0;
+                }
+            }
         })
-    }
-    if(projectItem.title == undefined && projectItem.name == undefined && projectItem.pid > 0){
-        projectItem.projectsDO.id = projectItem.pid
-        projectItem.projectsDO.isOpen = 0
-        open(projectItem.projectsDO).then((res)=>{
-        console.log(res) 
-        }).catch((err)=>{
-            
-        })
-    }
-    if(projectItem.title == undefined && projectItem.name == undefined && projectItem.sid > 0){
-        projectItem.projectOverviewDO.id = projectItem.sid
-        projectItem.projectOverviewDO.isOpen = 0
-        openSpace(projectItem.projectOverviewDO).then((res)=>{
-        console.log(res) 
-        }).catch((err)=>{
-            
-        })
-    }
-    if(projectItem.title == undefined && projectItem.name != undefined){
-        projectItem.isOpen = 0
-        openSpace(projectItem).then((res)=>{
-            console.log(res) 
-        }).catch((err)=>{
-            
-        })        
-    }
-}
+        refreshProjectList()
+        .catch((err) => {
+            console.error('操作失败', err);
+            ElMessage.error('操作失败，请重试');
+        });
+};
+
 const close = (projectItem) => {
-    console.log("projectItem", projectItem)
-    if(projectItem.title != undefined && projectItem.name == undefined){
-        projectItem.isOpen = 1
-        open(projectItem).then((res)=>{
-            console.log(res) 
-        }).catch((err)=>{
-            
-        })        
-    }
-    if(projectItem.title == undefined && projectItem.name == undefined && projectItem.pid > 0){
-        projectItem.projectsDO.id = projectItem.pid
-        projectItem.projectsDO.isOpen = 1
-        open(projectItem.projectsDO).then((res)=>{
-        console.log(res) 
-        }).catch((err)=>{
-            
-        })
-    }
-    if(projectItem.title == undefined && projectItem.name == undefined && projectItem.sid > 0){
-        projectItem.projectOverviewDO.id = projectItem.sid
-        projectItem.projectOverviewDO.isOpen = 1
-        openSpace(projectItem.projectOverviewDO).then((res)=>{
-        console.log(res) 
-        }).catch((err)=>{
-            
-        })
-    }
-    if(projectItem.title == undefined && projectItem.name != undefined){
-        projectItem.isOpen = 1
-        openSpace(projectItem).then((res)=>{
-            console.log(res) 
-        }).catch((err)=>{
-            
-        })        
+    console.log("projectItem", projectItem);
+    let targetId, targetItem, updateKey = 'isOpen';
+    let apiFn, apiParams;
+
+    if (projectItem.title !== undefined && projectItem.name === undefined) {
+        targetId = projectItem.id;
+        targetItem = projectItem;
+        apiFn = open;
+        apiParams = { ...projectItem, isOpen: 1 };
+    } else if (projectItem.title === undefined && projectItem.name === undefined && projectItem.pid > 0) {
+        targetId = projectItem.pid;
+        targetItem = projectItem.projectsDO;
+        updateKey = 'projectsDO.isOpen';
+        apiFn = open;
+        apiParams = { ...projectItem.projectsDO, id: targetId, isOpen: 1 };
+    } else if (projectItem.title === undefined && projectItem.name === undefined && projectItem.sid > 0) {
+        targetId = projectItem.sid;
+        targetItem = projectItem.projectOverviewDO;
+        updateKey = 'projectOverviewDO.isOpen';
+        apiFn = openSpace;
+        apiParams = { ...projectItem.projectOverviewDO, id: targetId, isOpen: 1 };
+    } else if (projectItem.title === undefined && projectItem.name !== undefined) {
+        targetId = projectItem.id;
+        targetItem = projectItem;
+        apiFn = openSpace;
+        apiParams = { ...projectItem, isOpen: 1 };
     }
 
-}
+    apiFn(apiParams)
+        .then((res) => {
+            console.log(res);
+            ElMessage.success('操作成功');
+            const index = projectList.value.findIndex(item => {
+                if (item.id === targetId) return true;
+                if (item.pid === targetId) return true;
+                if (item.sid === targetId) return true;
+                return false;
+            });
+        
+            if (index !== -1) {
+                if (updateKey.includes('.')) {
+                    const [parentKey, childKey] = updateKey.split('.');
+                    projectList.value[index][parentKey][childKey] = 1;
+                } else {
+                    projectList.value[index][updateKey] = 1;
+                }
+            }
+        })
+        refreshProjectList()
+        .catch((err) => {
+            console.error('操作失败', err);
+            ElMessage.error('操作失败，请重试');
+        });
+};
+
 </script>
 
 <style lang="scss" scoped>

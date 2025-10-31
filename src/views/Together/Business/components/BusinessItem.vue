@@ -1,7 +1,9 @@
 <template>
+    
     <div class="project-item" v-for="(item, index) in processedProjects" :key="index" :class="{ select: currentIndex1==index }" @click="btn(item, index)">
-        <div class="project-item-top">
+        <div class="project-item-top" v-if="item != null ">
             <div class="title">
+                
                 <h3 :class="{ select: currentIndex1==index  }">{{item.name}}</h3>
                 <!-- <h3 class="salary">{{item.budgetDO.budgetRange}}</h3> -->
             </div>
@@ -30,7 +32,7 @@
                 </div>
             </div> -->
         </div>
-        <div class="project-item-buttom">
+        <div class="project-item-buttom" v-if="item != null">
             <div class="for">
                 <img :src="item.userDO.avatar" alt="">
                 <span>{{item.userDO.nickname}}</span>
@@ -65,6 +67,7 @@
 import { useRouter } from 'vue-router';
 import { ref, onMounted, computed, watch } from 'vue';
 const currentIndex1 = ref(0)
+
 const emit = defineEmits(['projects']);
 
 const props = defineProps({
@@ -75,6 +78,7 @@ const props = defineProps({
 const processedProjects = computed(() => {
     return props.projectOverviewList.map(project => {
       //  处理技能标签数组
+      if(project.teamRecruitmentDO != null || project.teamRecruitmentDO != undefined){
         const capacityArr = project.teamRecruitmentDO.lookingTeamsTags 
             ? project.teamRecruitmentDO.lookingTeamsTags.split(',').filter(Boolean) 
             : [];
@@ -82,7 +86,9 @@ const processedProjects = computed(() => {
         return {
             ...project,
             capacityArr
-        };
+        };        
+      }
+
     });
 });
 

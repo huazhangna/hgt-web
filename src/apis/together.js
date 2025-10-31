@@ -13,9 +13,14 @@ export const getProjectsLists = (name) => {
 }
 
 /** 根据项目标题搜索 */
-export const getProjectsListsByTitle = (name) => {
+export const getProjectsListsByTitle = (name,type) => {
     console.log("nname", name)
-    return http.post('/entrepreneurial/projects/getProjectsListByTitle',{keyword:name})
+    if(type == "cooperation"){
+        return http.post('/entrepreneurial/projects/getProjectsListByTitle',{keyword:name})
+    }
+    if(type == "business"){
+        return http.post('/entrepreneurial/overview/getProjectOverviewListByName',{keyword:name})
+    }
 }
 
 

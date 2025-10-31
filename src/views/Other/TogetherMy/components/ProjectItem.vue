@@ -4,8 +4,7 @@
             <div class="info" v-if="projectItem.title==undefined && projectItem.name!=undefined">
                 <h3 >{{ projectItem.name }}</h3>
                 <div class="sub-box">
-                    <div class="sub" v-for="item in projectItem.teamRecruitmentDO.lookingTeamsArr
-">
+                    <div class="sub" v-for="(item, index) in projectItem.teamRecruitmentDO.lookingTeamsArr" :key="index">
                         {{ item }}
                     </div>
                 </div>
@@ -13,7 +12,7 @@
             <div class="info" v-if="projectItem.title!=undefined && projectItem.name==undefined">
                 <h3 >{{ projectItem.title }}</h3>
                 <div class="sub-box">
-                    <div class="sub" v-for="item in projectItem.capacityArr">
+                    <div class="sub" v-for="(item, index) in projectItem.capacityArr" :key="index">
                         {{ item }}
                     </div>
                 </div>
@@ -62,7 +61,7 @@
                 <h3 v-if="projectItem.title==null">{{ projectItem.projectsDO.title }}</h3>
                 
                 <div class="sub-box">
-                    <div class="sub" v-for="item in projectItem.projectsDO.capacityArr">
+                    <div class="sub" v-for="(ProjectItem, index) in projectItem.projectsDO.capacityArr" :key="index">
                         {{ item }}
                     </div>
                 </div>
@@ -112,7 +111,7 @@
                 <h3 v-if="projectItem.title==null">{{ projectItem.projectOverviewDO.name }}</h3>
                 
                 <div class="sub-box">
-                    <div class="sub" v-for="item in projectItem.teamRecruitmentDO.lookingTeamsArr">
+                    <div class="sub" v-for="(item, index) in projectItem.teamRecruitmentDO.lookingTeamsArr" :key="index">
                         {{ item }}
                     </div>
                 </div>

@@ -144,15 +144,25 @@
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue';
 import CalendarCtx from './components/CalendarCtx.vue';
 import DynamicView from './components/DynamicView.vue';
-import { ref } from 'vue';
+import { getHomeInfoAPI } from '@/apis/enterpriseHome';
+
 
 const highlightedDates = ref([
     '2025-09-15',
     '2025-09-20',
     '2025-09-25'
 ])
+onMounted(()=>{
+    getHomeInfo()
+})
+
+const getHomeInfo = async() => {
+    const res = await getHomeInfoAPI()
+    console.log("企业端首页信息", res)
+}
 
 </script>
 

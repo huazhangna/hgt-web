@@ -1,9 +1,10 @@
 <template>
     <div class="project-item"  v-for="(item, index) in processedProjects" :key="index" :class="{ select: currentIndex1==index }" @click="btn(item, index)">
-        <div class="project-item-top">
-            <div class="title">
-                <h3 :class="{ select: currentIndex1==index  }">{{item.title}}</h3>
-                <h3 class="salary">{{item.budgetDO.budgetRange}}</h3>
+        <div class="project-item-top" >
+            <div class="title" >
+                <h3 v-if="item.title != undefined && item.name==undefined" :class="{ select: currentIndex1==index  }">{{item.title}}</h3>
+                <h3 v-if="item.title == undefined && item.name!=undefined" :class="{ select: currentIndex1==index  }">{{item.name}}</h3>
+                <h3 v-if="item.budgetDO != undefined" class="salary">{{item.budgetDO.budgetRange}}</h3>
             </div>
             <div class="tagbox">
                 <span class="tag" v-for="(itm, idx) in item.capacityArr" :key="idx">
@@ -32,25 +33,36 @@ import { ref, onMounted, computed, watch } from 'vue';
 const currentIndex1 = ref(0)
 const emit = defineEmits(['projects']);
 
-
 const props = defineProps({
     select: { default: false, type: Boolean },
     projectsList: { default: ()=>[], type: Array }
 })
-
+console.log("共创", props.projectsList)
 //const projectsList = props.projectsList
 // 使用计算属性处理数据，避免直接修改props
 const processedProjects = computed(() => {
     return props.projectsList.map(project => {
         // 处理技能标签数组
-        const capacityArr = project.capacityTags 
-            ? project.capacityTags.split(',').filter(Boolean) 
-            : [];
+        if(project.capacityTags != undefined){
+                const capacityArr = project.capacityTags 
+                    ? project.capacityTags.split(',').filter(Boolean) 
+                    : [];
+            return {
+                ...project,
+                capacityArr
+            };                    
+        }
+        if(project.capacityTags == undefined){
+                const capacityArr = project.teamRecruitmentDO.lookingTeamsTags 
+                    ? project.teamRecruitmentDO.lookingTeamsTags.split(',').filter(Boolean) 
+                    : [];
+            return {
+                ...project,
+                capacityArr
+            };                    
+        }
             
-        return {
-            ...project,
-            capacityArr
-        };
+
     });
 });
 
@@ -68,10 +80,11 @@ watch(
 //     projectsList[i]["capacityArr"] = projectsList[i].capacityTags.split(",") 
 // }
 //console.log("projectsList:", projectsList)
-const btn = (item, index) => {
+const btn = async(item, index) => {
     currentIndex1.value = index
+  
     emit('projects', item);
-    console.log("item", item, item.id)
+    console.log("itemmm", item, item.id)
 }
 </script>
 
