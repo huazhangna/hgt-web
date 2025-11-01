@@ -65,7 +65,7 @@
 import SelectBar from '@/components/SelectBar.vue';
 import { computed, ref, onMounted, provide } from 'vue';
 import StatusItem from './components/StatusItem.vue';
-import PromptModel from '@/components/PromptModel.vue';
+import PromptModel from '@/components/PromptModel_white.vue';
 import { ElMessage } from 'element-plus';
 import EditItem from './components/EditItem.vue';
 import DetailItem from './components/DetailItem.vue';
@@ -144,9 +144,10 @@ const handleDrawerClose = () => {
 const openPrompt = ref(false)
 const currentDel_id = ref(null) // 记录当前待删除 id
 const startDel = (id) => {
-  
+    console.log("startDel", id)
     currentDel_id.value = id
     openPrompt.value = true
+    console.log("删", openPrompt)
 }
 // 确认删除
 const delItem = () => {

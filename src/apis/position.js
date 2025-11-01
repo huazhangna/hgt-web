@@ -51,13 +51,15 @@ export const addPositionItemAPI = (form) => {
     const formData = {
         requirement:rawData.value.requirement,
         type:rawData.value.type,
-        name:rawData.value.positionTags,
+        name:rawData.value.name,
         city:rawData.value.city,
         location:rawData.value.location,
         title:rawData.value.title,
         description:rawData.value.description,
         salaryDown:rawData.value.salaryDown,
         salaryUp:rawData.value.salaryUp,
+        quantity:rawData.value.quantity,
+        salarySettlement:rawData.value.salarySettlement,
         salaryUnit:rawData.value.salaryUnit,
         education:rawData.value.education,
         workExperience:rawData.value.workExperience,
@@ -74,10 +76,11 @@ export const updPositionItemAPI = (form) => {
     console.log("rawData", rawData.value)
     console.log("positions", form)
     const formData = {
-        requirement:"全职",
+        requirement:rawData.value.requirement,
         id:rawData.value.id,
         type:rawData.value.type,
         name:rawData.value.name,
+        city:rawData.value.city,
         location:rawData.value.location,
         title:rawData.value.title,
         positionTags:(rawData.value.positionArr).toString(),
@@ -85,7 +88,10 @@ export const updPositionItemAPI = (form) => {
         salaryDown:rawData.value.salaryDown,
         salaryUp:rawData.value.salaryUp,
         salaryUnit:rawData.value.salaryUnit,
-        positionTags:(rawData.value.positionTags).toString()
+       // positionTags:(rawData.value.positionTags).toString(),
+        education:rawData.value.education,
+        workExperience:rawData.value.workExperience,
+        benefits:(rawData.value.benefitsArr).toString(),
     }
     return http.put(`/recruitment/position/${formData.id}`, formData)
 }

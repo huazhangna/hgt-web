@@ -16,7 +16,7 @@
                         <span class="sub">修改手机号后，聊天时“交换电话”的手机号码将变为新号码，同时可以使用新号码登录职畅35+</span>
                     </div>
                 </div>
-                <div class="right">
+                <div class="right" @click="openPhoneUpdate">
                     <div class="btn golden">
                         <span>修改</span>
                     </div>
@@ -54,12 +54,17 @@
                 </div>
             </div>
         </div>
+        <safetyConfirm v-model="phoneModel"></safetyConfirm>
     </div>
 </template>
 
 <script setup>
 import { ref } from 'vue';
-
+import safetyConfirm from '@/components/safetyConfirm.vue'
+const phoneModel = ref(false)
+const openPhoneUpdate = () =>{
+    phoneModel.value = true 
+}
 </script>
 
 <style lang="scss" scoped>

@@ -25,17 +25,21 @@
                     <div class="item-title">职位详情</div>
                     <div class="item-text">
                         {{ userInfo.description }}
-                        <!-- 1.负责物业客户的日常沟通与服务管理；<br />2.处理客户咨询，解决客户在物业管理服务中遇到的问题；<br />3.监督服务质量，确保客户满意度；<br />4.协调内部资源，提高服务效率。<br /><br /> -->
-                        任职要求：<br />
-                        {{userInfo.requirement}}
-                        <!-- 1.具备良好的沟通能力和服务意识；<br />2.能够处理客户投诉和问题；<br />3.具有团队合作精神，能与团队成员有效沟通；<br />4.具备基本的物业管理和服务知识。 -->
                     </div>
                 </div>
             </div>
+             <div class="column one">
+                <div class="item">                         <!-- 1.负责物业客户的日常沟通与服务管理；<br />2.处理客户咨询，解决客户在物业管理服务中遇到的问题；<br />3.监督服务质量，确保客户满意度；<br />4.协调内部资源，提高服务效率。<br /><br /> -->
+                    <div class="item-title"> 任职要求：</div>
+                     <div class="item-text">{{userInfo.requirement}}</div>
+                        <!-- 1.具备良好的沟通能力和服务意识；<br />2.能够处理客户投诉和问题；<br />3.具有团队合作精神，能与团队成员有效沟通；<br />4.具备基本的物业管理和服务知识。 -->
+                    </div>
+                    </div>
+       
             <div class="column">
                 <div class="item">
                     <div class="item-title">工作地址</div>
-                    <div class="item-text">{{userInfo.location}}</div>
+                    <div class="item-text">{{userInfo.city}}-{{userInfo.location}}</div>
                 </div>
             </div>
         </div>

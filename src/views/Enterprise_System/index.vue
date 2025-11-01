@@ -27,9 +27,9 @@
                     <RouterLink class="item square" to="/compsystem/square">
                         <span>经验广场</span>
                     </RouterLink>
-                    <RouterLink class="item management" to="/compsystem/management">
+                    <!-- <RouterLink class="item management" to="/compsystem/management">
                         <span>公司管理</span>
-                    </RouterLink>
+                    </RouterLink> -->
                 </div>
             </div>
         </div>

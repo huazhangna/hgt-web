@@ -20,7 +20,7 @@
                     <div class="menuText">
                         职位名称
                     </div>
-                    <PositionInput @positionModel="handleOpen"  v-model="form.positionTags"></PositionInput>                      
+                    <PositionInput @positionModel="handleOpen"  v-model="form.name"></PositionInput>                      
    
                 </div>
                 <div>
@@ -55,10 +55,11 @@
                     <div class="menuText">
                         职位标题
                     </div>
-                    <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.title">
+                    <el-input popper-class="select-item"  placeholder="请填写职位标题" v-model="form.title" />
+                    <!-- <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.title">
                         <el-option v-for="(item, index) in jobTitleList" :key="index" :label="item.label"
                             :value="item.value" />
-                    </el-select>
+                    </el-select> -->
                 </div>
             </div>
             <div class="ctxBox one">
@@ -143,7 +144,7 @@
                         <div class="menuText">
                             工作年限
                         </div>
-                        <el-select popper-class="select-item"  v-model="form.worExkperience" placeholder="请选择工作年限要求">
+                        <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
                             <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
@@ -263,7 +264,7 @@ const handleChange1 = (e) =>{
     console.log(e)
 }
 
-
+//打开弹窗
 const handleOpen = (e) =>{
     flag.value = e.value
 
@@ -422,7 +423,7 @@ const settlementList = ref([
 const form = ref({
     type: '全职',
     name: '',
-    positionTags:'',
+    // positionTags:'',
     workExperience:'',
     city:'',
     location: '',
@@ -455,7 +456,7 @@ const clear = () => {
 }
 const getPositionTags = (newVal)=>{
     console.log("newVal", newVal)
-    form.value.positionTags = newVal.name
+    form.value.name = newVal.name
   // 提取 newVal 中的所有 name，并用 Set 去重
 //   const uniqueNames = [...new Set(newVal.map(item => item.name))];
 //   // 直接赋值给 positionTags

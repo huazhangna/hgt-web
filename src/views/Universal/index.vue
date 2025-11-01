@@ -39,6 +39,16 @@
                                     <img src="@/assets/images/arrow _ chevron_right@2x.png">
                                 </div>
                             </div>
+                            <div class="control-item" @click="$router.push({ path: '/user' })">
+                                <div class="control-item-left">
+                                    <img src="@/assets/images/未获取简历 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/未获取简历 icon@2x.png" class="control-icon golden" />
+                                    <span>我的简历</span>
+                                </div>
+                                <div class="control-item-right">
+                                    <img src="@/assets/images/arrow _ chevron_right@2x.png">
+                                </div>
+                            </div>
                             <div class="control-item" @click="$router.push({ path: '/home/safety' })">
                                 <div class="control-item-left">
                                     <img src="@/assets/images/账号与安全 icon@2x.png" class="control-icon dark" />

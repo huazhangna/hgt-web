@@ -20,10 +20,11 @@
                     <div class="menuText">
                         职位名称
                     </div>
-                    <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.name" @change="changeAddress">
+                    <PositionInput @positionModel="handleOpen"  v-model="form.name"></PositionInput>  
+                    <!-- <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.name" @change="changeAddress">
                         <el-option v-for="(item, index) in jobNameList" :key="index" :label="item.label"
                             :value="item.value" />
-                    </el-select>
+                    </el-select> -->
                 </div>
                 <div>
                     <div class="menuText">
@@ -39,12 +40,30 @@
             <div class="ctxBox one">
                 <div>
                     <div class="menuText">
+                       详细地址
+                    </div>
+                    <div class="textBox" v-if="form.location != undefined && form.location != null">
+                        <div class="tip">
+                            <div class="len">
+                                <span>{{ form.location.length }}</span><span class="max">{{ maxLen }}</span>
+                            </div>
+                            <div class="useAi uselink">Ai帮填</div>
+                        </div>
+                        <textarea placeholder="请填写详细地址"
+                            v-model="form.location" class="textCtx"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="ctxBox one">
+                <div>
+                    <div class="menuText">
                         职位标题
                     </div>
-                    <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.title">
+                    <el-input popper-class="select-item"  placeholder="请填写职位标题" v-model="form.title" />
+                    <!-- <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.title">
                         <el-option v-for="(item, index) in jobTitleList" :key="index" :label="item.label"
                             :value="item.value" />
-                    </el-select>
+                    </el-select> -->
                 </div>
             </div>
             <div class="ctxBox one">
@@ -125,14 +144,16 @@
                         <div class="menuText">
                             学历要求
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择学历">
+                        <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
+                            <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
                     <div>
                         <div class="menuText">
                             工作年限
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择工作年限要求">
+                        <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
+                            <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
                 </div>
@@ -143,15 +164,17 @@
                         <div class="menuText">
                             人数
                         </div>
-                        <el-select popper-class="select-item" placeholder="职位招聘人数">
-                        </el-select>
+                        <el-input v-model="form.quantity" popper-class="select-item" placeholder="职位招聘人数" />
+                        <!-- <el-select popper-class="select-item" placeholder="职位招聘人数">
+                        </el-select> -->
                     </div>
                     <div>
                         <div class="menuText">
                             工资结算方式
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择工资结算方式">
-                        </el-select>
+                        <el-input v-model="form.salarySettlement" popper-class="select-item" placeholder="请选择工资结算方式" />
+                        <!-- <el-select popper-class="select-item" placeholder="请选择工资结算方式">
+                        </el-select> -->
                     </div>
                 </div>
                 <div class="ctxBox">
@@ -159,14 +182,16 @@
                         <div class="menuText">
                             学历要求
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择学历">
+                        <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
+                            <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
                     <div>
                         <div class="menuText">
                             工作年限
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择工作年限要求">
+                        <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
+                            <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
                 </div>
@@ -177,17 +202,24 @@
                         <div class="menuText">
                             岗位关键词
                         </div>
-                        <PositionInput v-model="form.positionArr"></PositionInput>
+                        <el-input-tag
+                        v-model="form.positionArr"
+                        multiple
+                        placeholder="请填写岗位关键词"
+                        popper-class="select-item"
+                      />
+                        <!-- <PositionInput v-model="form.positionArr"></PositionInput> -->
                     </div>
-                </template>
-                <template v-else>
                     <div>
                         <div class="menuText">
-                            工资待遇
+                            福利待遇
                         </div>
-                        <el-select props-class="select-item" multiple></el-select>
+                        <el-select props-class="select-item" v-model="form.benefitsArr"  multiple>
+                            <el-option v-for="(item, index) in benefitsList" :key="index" :value="item.value">{{ item.label }}</el-option>
+                        </el-select>
                     </div>
                 </template>
+
             </div>
         </div>
         <div class="subBtn">
@@ -205,6 +237,7 @@ import PositionInput from '@/components/PositionInput.vue';
 import { getWorkCitiesAPI } from '@/apis/common';
 
 const cityList = ref([])
+const flag = ref(-1)
 const props = defineProps({
     // id: { type: Number, default: null }
     everyId: {
@@ -225,6 +258,28 @@ onMounted(()=>{
     getCityList()
 })
 
+//打开弹窗
+const handleOpen = (e) =>{
+    flag.value = e.value
+
+    console.log("打开职位弹窗", e, flag)
+}
+const getPositionTags = (newVal)=>{
+    console.log("newVal", newVal)
+    form.value.name = newVal.name
+  // 提取 newVal 中的所有 name，并用 Set 去重
+//   const uniqueNames = [...new Set(newVal.map(item => item.name))];
+//   // 直接赋值给 positionTags
+//   form.value.positionTags = uniqueNames;
+}
+//获取职位弹窗位置
+const getCreatePosition = () => {
+    if(flag.value == 0){
+        Top.value = 270
+        Left.value = 506
+    }
+}
+provide("getPositionTags", getPositionTags)
 const getCityList = async() => {
     const res = await getWorkCitiesAPI()
     cityList.value = res
@@ -266,6 +321,72 @@ const settlementList = ref([
     { label: "元/日", value: '元/日' }
 ])
 
+// 工作年限
+const workExperienceList = ref([
+    {
+        label:"1年以下",
+        value:"LT_1_YEAR"
+    },
+    {
+        label:"1~3年",
+        value:"ONE_TO_THREE"
+    },
+    {
+        label:"3~5年",
+        value:"THREE_TO_FIVE"
+    },
+    {
+        label:"5~8年",
+        value:"FIVE_TO_EIGHT"
+    },
+    {
+        label:"8~10年",
+        value:"EIGHT_TO_TEN"
+    },
+    {
+        label:"10年以上",
+        value:"GT_TEN"
+    },
+])
+//学历
+const educationLevel = ref([
+    {
+        label:"高中及以下",
+        value:"HIGH_SCHOOL"
+    },
+    {
+        label:"大专",
+        value:"JUNIOR_COLLEGE"
+    },
+    {
+        label:"本科",
+        value:"BACHELOR"
+    },
+    {
+        label:"硕士",
+        value:"MASTER"
+    },    
+    {
+        label:"博士",
+        value:"DOCTOR"
+    },
+])
+
+//福利待遇
+const benefitsList = ref([
+    {
+        label:"五险一金",
+        value:"五险一金"
+    },
+    {
+        label:"年终奖",
+        value:"年终奖"
+    },
+    {
+        label:"带薪年假",
+        value:"带薪年假"
+    }
+])
 const form = ref({
     // type: '社招全职',
     // jobName: '',
@@ -286,9 +407,10 @@ const getEveryId = (id) => {
     getPositionItemAPI(id).then((res) => {
         form.value = res.data
         form.value.positionArr = res.data.positionTags.split(",")
+        form.value.benefitsArr = res.data.benefits.split(",")
         console.log("详情11", res, form)
     }).catch((err) => {
-
+            console.log("err", err)
     })
 
 }
@@ -332,13 +454,13 @@ watch(
     },
     { immediate: true }  // 初始化时执行一次
 )
-const getPositionTags = (newVal)=>{
-  // 提取 newVal 中的所有 name，并用 Set 去重
-  const uniqueNames = [...new Set(newVal.map(item => item.name))];
-  // 直接赋值给 positionTags
-  form.value.positionArr = uniqueNames;
-}
-provide("getPositionTags", getPositionTags)
+// const getPositionTags = (newVal)=>{
+//   // 提取 newVal 中的所有 name，并用 Set 去重
+//   const uniqueNames = [...new Set(newVal.map(item => item.name))];
+//   // 直接赋值给 positionTags
+//   form.value.positionArr = uniqueNames;
+// }
+// provide("getPositionTags", getPositionTags)
 const subb = () => {
     updPositionItemAPI(form).then((res) => {
         ElMessage({
@@ -357,6 +479,12 @@ const subb = () => {
     font-size: 18px;
     color: #666666;
     margin: 8px 0;
+}
+
+.el-input-tag{
+    height: 50px;
+    font-size: 20px;
+    border-radius: 10px;
 }
 
 .drawer-content {
