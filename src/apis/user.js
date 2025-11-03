@@ -84,6 +84,27 @@ export const SaveResume = (form) => {
     return http.post('/user/resume/quick-create', formData)
 }
 
+//上传简历
+export const UploadResume = (form) => {
+
+    const rawData = toRaw(form);
+    console.log("fill;", rawData, )
+    const formData = new FormData();
+    formData.append("file", rawData.value.file) 
+    formData.append("resumeId", rawData.value.resumeId) 
+    formData.append("attachmentType", rawData.value.attachmentType) 
+    return http.post('/user/resume/attachment/upload', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      })
+}
+
+// 获取简历附件列表
+export const GetAttachListAPI = (resumeId) => {
+    return http.get(`/user/resume/attachment/list/${resumeId}`)
+} 
+
 /** 实名认证 */
 export const RealnameAPI = ( form) => {
     const rawData = toRaw(form);
@@ -270,4 +291,15 @@ export const delEducation = (resumeId) =>{
     const formData = []
     return http.post(`/user/resume/${resumeId}/education-experiences`, formData)       
  //   return http.delete(`/user/resume/education/${id}`)
+}
+
+// 获取我的求职
+export const getMyPosition = () =>{
+    return http.get(`/user/center/applied-positions?page=1&size=10`)
+}
+
+//修改手机号
+export const updatePhone = (phone) => {
+    console.log("phh",phone)
+     return http.put(`/user`, phone)
 }

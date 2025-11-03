@@ -49,7 +49,7 @@
                         </span>
                         <template #dropdown>
                             <el-dropdown-menu>
-                                <el-dropdown-item @click="delItem">删除</el-dropdown-item>
+                                <el-dropdown-item @click="delItem(projectItem, projectItem.id)">删除</el-dropdown-item>
                             </el-dropdown-menu>
                         </template>
                     </el-dropdown>
@@ -99,7 +99,7 @@
                         </span>
                         <template #dropdown>
                             <el-dropdown-menu>
-                                <el-dropdown-item @click="delItem">删除</el-dropdown-item>
+                                <el-dropdown-item @click="delItem(projectItem, projectItem.id)">删除</el-dropdown-item>
                             </el-dropdown-menu>
                         </template>
                     </el-dropdown>
@@ -148,7 +148,7 @@
                         </span>
                         <template #dropdown>
                             <el-dropdown-menu>
-                                <el-dropdown-item @click="delItem">删除</el-dropdown-item>
+                                <el-dropdown-item @click="delItem(projectItem.id)">删除</el-dropdown-item>
                             </el-dropdown-menu>
                         </template>
                     </el-dropdown>
@@ -161,11 +161,13 @@
 
 <script setup>
 import { provide, inject, ref } from 'vue';
+import { delProjectsById } from '@/apis/cooperation'
+import { delSpaceById } from '@/apis/space'
 const projectid = ref(0)
 const props = defineProps({
     projectItem: { default: {}, type: Object }
 })
-const emit = defineEmits(['openEdit1', 'open-detail', 'start-del', 'openn', 'close'])
+const emit = defineEmits(['openEdit1', 'open-detail', 'del', 'openn', 'close'])
 const {  openEditFn, currentId, currentType  } = inject('edit-model')
 const {  openDetailFn } = inject('detail-model')
 console.log("propps", props.projectItem)
@@ -196,8 +198,25 @@ const openDetail = async() => {
     
   //  emit('open-detail', props.projectItem.id)
 }
-const delItem = () => {
-    emit('start-del', props.projectItem.id)
+const delItem = async(projectItem, id) => {
+    if(props.projectItem.title != undefined && props.projectItem.name == undefined){
+        const res = await delProjectsById(id)
+        ElMessage({
+                message: res.message,
+                type: 'success',
+            })  
+         emit("del")     
+    }
+    if(props.projectItem.title == undefined && props.projectItem.name != undefined){
+        const rees = await delSpaceById(id)
+        ElMessage({
+                message: rees.message,
+                type: 'success',
+            }) 
+            emit("del")  
+    }
+
+ //   emit('start-del', props.projectItem.id)
 }
 const openn = (projectItem) => {
     emit("openn", projectItem)

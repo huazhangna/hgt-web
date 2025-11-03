@@ -13,7 +13,7 @@
                 </div>
                 <div class="scroll-container" v-infinite-scroll="getList" :infinite-scroll-distance="100">
                     <ul class="project-box">
-                        <ProjectItem @openn="openn" @close="close" class="project-item" v-for="item in projectList" :key="item.id"
+                        <ProjectItem @openn="openn" @close="close" @del="del" class="project-item" v-for="item in projectList" :key="item.id"
                             :projectItem="item" />
                     </ul>
                     <!-- 加载状态提示 -->
@@ -128,6 +128,10 @@ const selectOne = (value) => {
         })
     }
     console.log(value)
+}
+const del = () => {
+    selectOne(selectType.value)
+    console.log("selectType", selectType)
 }
 // 模拟数据
 // const projectList = ref([

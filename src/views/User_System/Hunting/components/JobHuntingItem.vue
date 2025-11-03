@@ -1,10 +1,11 @@
 <template>
-    <div class="jobHunting-item-box">
+    <div class="jobHunting-item-box" v-for="(item, index) in forms" :key="index">
         <div class="top">
             <div class="top-left">
-                <h3>电商客服经理</h3>
+                <h3>{{item.positionTitle}}</h3>
+      
                 <div class="sub">
-                    <h3 class="salary">7-12K</h3>
+                    <h3 class="salary">{{ item.salaryRange }}</h3>
                     <div class="tags-box">
                         <div class="tag">本科</div>
                         <div class="tag">全职</div>
@@ -13,13 +14,13 @@
                 </div>
             </div>
             <div class="top-right">
-                <img src="@/assets/images/logo icon.png" class="logo">
+                <img :src="item.companyLogo" class="logo">
                 <div class="company-info">
-                    <div class="company-name">爵冠口腔</div>
-                    <div class="tags-box">
+                    <div class="company-name">{{item.companyName}}</div>
+                    <!-- <div class="tags-box">
                         <div class="tag">医疗</div>
                         <div class="tag">20-99人</div>
-                    </div>
+                    </div> -->
                 </div>
             </div>
         </div>
@@ -34,7 +35,8 @@
 </template>
 
 <script setup>
-
+const forms = defineModel()
+console.log("forms", forms)
 </script>
 
 <style lang="scss" scoped>

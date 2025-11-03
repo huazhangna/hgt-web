@@ -49,11 +49,20 @@
             </div>
             <div class="right-fill"></div>
             <div class="more">
-                <AttachedAdd></AttachedAdd>
+                <AttachedAdd v-model="attachList"></AttachedAdd>
                 <PrivacySettings></PrivacySettings>
+        
+                
             </div>
         </div>
         <FooterView></FooterView>
+        <ResumeUploadModal 
+        @fileChange = "fileChange"
+        v-for="(item, index) in modalList" 
+        :key="index"
+        @close="handleClose(index)"
+        v-model="fileList"
+      />
         <el-drawer class="roundedDrawer" size="50%" v-model="openDrawer">
             <UserResume></UserResume>
         </el-drawer>
@@ -61,7 +70,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, reactive, onUnmounted } from 'vue';
+import { ref, onMounted, reactive, onUnmounted, provide } from 'vue';
 import UserSubView from './components/UserSubView.vue';
 import UserAdvView from './components/UserAdvView.vue';
 import UserWantJobView from './components/UserWantJobView.vue';
@@ -70,11 +79,14 @@ import UserProjectExperienceView from './components/UserProjectExperienceView.vu
 import UserEducationalView from './components/UserEducationalView.vue';
 import UserCertificateView from './components/UserCertificateView.vue';
 import UserResume from './components/UserResumeDraswer.vue'
+import ResumeUploadModal from './components/ResumeUploadModal.vue';
 import { GetResumeAPI, UpdateResumeAPI, 
     saveWorkExperiences, getResumeDetail, 
     delWorkExperiences, saveProjectExperiences, 
     getProjectDetail, delProjectExperiences, 
-    saveEducationExperiences, getAllEducations, delEducation, UpdatePositionAPI } from '@/apis/user'
+    saveEducationExperiences, getAllEducations,
+     delEducation, UpdatePositionAPI, UploadResume,
+     GetAttachListAPI} from '@/apis/user'
 const emit = defineEmits(['jobExperienceList'])
 const userInfo = ref({})
 import { useUserStore } from '@/stores/user';
@@ -89,8 +101,11 @@ const projectExperienceList = ref([])
 const projectExperience = ref([])
 const educationalList  = ref([])
 const educationalLists  = ref([])
+const attachList = ref([])
 const userWantJob = ref({})
 const openDrawer = ref(false)
+// 存储所有弹框的实例（数组长度即为弹框数量）
+const modalList = ref({});
 // if(userStore){
 //     userInfo.value = userStore.userInfo
 //         console.log("存在", userStore, userStore.userInfo)
@@ -104,8 +119,11 @@ import UserCustomView from './components/userCustomView.vue';
 import AttachedAdd from './components/AttachedAdd.vue';
 import PrivacySettings from './components/PrivacySettings.vue';
 
-
-
+const fileList = ref([]);
+const selectItem = ref('')
+const jumpIng = ref(false)
+let timer = null
+let offsetCount = 0;
 // 组件
 const baseCtx = ref(null)
 const setRefTo = [
@@ -119,9 +137,17 @@ const setRefTo = [
     '_custom'
 ]
 
-const selectItem = ref('')
-const jumpIng = ref(false)
-let timer = null
+//打开弹框
+const openNewModal = () =>{
+    console.log("打开")
+    modalList.value={ id: Date.now() }; // 用时间戳做唯一标识
+
+    console.log("modalList", modalList)
+}
+provide("openNewModal", openNewModal)
+const handleClose = (index) => {
+  modalList.value={};
+};
 // 实现目标跳转
 const jumpTo = (id) => {
     timer && clearTimeout(timer)
@@ -155,6 +181,7 @@ const getDomScrollLocal = (val) => {
 
 }
 
+
 onMounted(() => {
 
     if (baseCtx.value) {
@@ -164,6 +191,7 @@ onMounted(() => {
         });
     }
     GetResumeInfo()
+   
    
 })
 //预览
@@ -192,10 +220,77 @@ const GetResumeInfo = async() => {
         GetJobExperience(jobExperience.resumeId)
         GetProjectExperience(projectExperience.resumeId)  
         GetAllEducationsList(educationalList.resumeId)   
+        getAttachList(userInfo.value.resumeId)
     }
 
     console.log("个人简历", res, userInfo, userWantJob)
 }
+
+// 获取简历附件列表
+const getAttachList = async(resumeId) => {
+    const res = await GetAttachListAPI(resumeId)
+    attachList.value = res.data
+    console.log("附件列表", res, attachList)
+}
+
+//附件上传
+const fileChange = async(e) => {
+    console.log("图片上传", e)
+    const files = Array.from(e.target.files);
+    if (files.length === 0) return;
+
+    const maxSize = 20 * 1024 * 1024; // 20M限制
+    const maxTotal = 3; // 最多3个文件
+    const resumeId = userInfo.value.resumeId;
+ //   const file = e.target.files[0];
+ if (!resumeId) {
+        ElMessage.error('简历ID不存在，无法上传附件');
+        return;
+    }
+    for (const file of files) {
+        // 跳过已达上限的文件
+        if (attachList.value.length >= maxTotal) {
+            ElMessage.warning(`文件数量已达上限`); 
+            return
+        }
+        // 校验文件大小
+    if (file.size > maxSize) {
+      ElMessage.warning(`文件${file.name}大小超过20M，已跳过`);
+      e.target.value = ''; // 清空输入框
+      return;
+    }
+    // 为文件添加唯一标识（避免重复）和格式化大小
+    const fileInfo = {
+      id: Date.now(), // 用时间戳作为唯一ID
+      name: file.name,
+      size: formatFileSize(file.size), // 格式化文件大小（如1.2MB）
+      raw: file // 存储原始文件对象，用于后续上传
+    };
+    fileList.value.push(fileInfo); // 添加到文件列表
+    console.log('选择的文件：', file, fileList, userInfo); 
+    e.target.value = ''; // 清空输入框，支持重复选同一文件
+    const form = ref({
+        file:file,
+        resumeId:resumeId,
+        attachmentType:"RESUME"
+    })
+    const res = await UploadResume(form)
+    console.log(res)
+    ElMessage({
+                message: res.message,
+                type: 'success',
+            })
+    
+  }
+  getAttachList()
+}
+
+// 辅助函数：格式化文件大小
+const formatFileSize = (bytes) => {
+  if (bytes < 1024) return bytes + 'B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + 'KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + 'MB';
+};
 //工作经历
 const GetJobExperience = async(resumeId) => {
     const res = await getResumeDetail(resumeId)

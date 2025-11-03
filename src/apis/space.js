@@ -140,3 +140,8 @@ export const updateSpaceById = (form) =>{
     }
     return http.put(`/entrepreneurial/overview/update/${rawData.value.id}`, formData)
 }
+
+//根据id删除创业空间
+export const delSpaceById = (id) => {
+    return http.delete(`/entrepreneurial/overview/del/${id}`)
+}

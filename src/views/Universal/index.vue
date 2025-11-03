@@ -41,8 +41,8 @@
                             </div>
                             <div class="control-item" @click="$router.push({ path: '/user' })">
                                 <div class="control-item-left">
-                                    <img src="@/assets/images/未获取简历 icon@2x.png" class="control-icon dark" />
-                                    <img src="@/assets/images/未获取简历 icon@2x.png" class="control-icon golden" />
+                                    <img src="@/assets/images/我的简历 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/我的简历 icon@2x.png" class="control-icon golden" />
                                     <span>我的简历</span>
                                 </div>
                                 <div class="control-item-right">
