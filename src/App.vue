@@ -1,7 +1,8 @@
 <template>
   <div class="base-content">
     <el-config-provider :locale="zhCn">
-      <ChatDrawer v-model="chatRef"  ></ChatDrawer>
+      <ChatDrawer v-model="chatRef"></ChatDrawer>
+      <CustormerDrawer v-model="CustormerCtx"></CustormerDrawer>
       <RouterView></RouterView>
     </el-config-provider>
   </div>
@@ -16,6 +17,7 @@ import { useUserStore } from './stores/user';
 import { GetUserDetailAPI } from './apis/user';
 import { chatAPI } from './apis/chat';
 import ChatDrawer from '@/views/Other/Chat/ChatDrawer.vue';
+import CustormerDrawer from './views/Other/Feedback/Custormer/CustormerDrawer.vue';
 const userStore = useUserStore()
 if (userStore.getToken()) {
   GetUserDetailAPI().then((res) => {
@@ -36,7 +38,7 @@ const getUnreadCount = async () => {
     totalUnreadCount.value = 0;
     return;
   }
-  
+
   try {
     const response = await chatAPI.getUnreadCount();
     totalUnreadCount.value = response.data || 0;
@@ -57,10 +59,10 @@ const openChat = () => {
 const chatWithHr = async (userId) => {
   console.log("hrIdd", userId)
   if (!userStore.userInfo || !userId) return;
-  
+
   try {
     const res = await chatAPI.getOrCreateConversation(
-      userStore.userInfo.id, 
+      userStore.userInfo.id,
       userId
     );
     currentConversationId.value = res.data.conversationId; // 假设接口返回会话ID
@@ -74,8 +76,8 @@ const chatWithHr = async (userId) => {
 //获取会话列表
 const getConversationsList = async (userId) => {
   console.log('userId', userId)
-    const res =  await chatAPI.getConversations(userId)
-    console.log("会话列表", res)
+  const res = await chatAPI.getConversations(userId)
+  console.log("会话列表", res)
 }
 // 初始化时获取未读消息
 onMounted(() => {
@@ -90,6 +92,15 @@ provide('chat', {
   getConversationsList,
   totalUnreadCount
 });
+
+const CustormerCtx = ref(true)
+const openCustormer = () => {
+  CustormerCtx.value = true
+}
+provide('custormer', {
+  CustormerCtx,
+  openCustormer
+})
 </script>
 
 <style lang="scss" scoped>
