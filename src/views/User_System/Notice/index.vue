@@ -4,8 +4,8 @@
             <div class="left">
                 <h3 class="title-nav">消息通知</h3>
                 <div class="nav-box">
-                    <RouterLink to="/home/notice/quick-replies" class="item">常用语(6条)</RouterLink>
-                    <RouterLink to="/home/notice/greetings" class="item">设置打招呼语</RouterLink>
+                    <RouterLink to="/home/notice/quick-replies" class="item">常用语({{allNum}}条)</RouterLink>
+                    <!-- <RouterLink to="/home/notice/greetings" class="item">设置打招呼语</RouterLink> -->
                     <RouterLink to="/home/notice/reminders" class="item">消息提醒</RouterLink>
                 </div>
             </div>
@@ -17,9 +17,15 @@
 </template>
 
 <script setup>
+import { ref,provide } from 'vue'
 import { RouterLink, RouterView } from 'vue-router';
+const allNum = ref(0)
 
-
+const getAllNum = (num) => {
+    allNum.value = num
+    console.log("12333", allNum)
+}
+provide("getAllNum", getAllNum)
 </script>
 
 <style lang="scss" scoped>

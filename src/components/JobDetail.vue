@@ -11,14 +11,14 @@
                     <div class="more goldenBorder">
                         <img src="@/assets/images/更多 icon@2x.png">
                     </div>
-                    <div class="collect goldenBorder">
+                   <!--  <div class="collect goldenBorder">
                         <img src="@/assets/images/未收藏 icon@2x.png">
                         <span>
                             收藏
                         </span>
-                    </div>
+                    </div>-->
                     <div @click="chat" class="communication">立即沟通</div>
-                </div>
+                </div> 
             </div>
             <div class="bottom">
                 <div class="address">

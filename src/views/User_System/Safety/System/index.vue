@@ -70,7 +70,7 @@
                             <button class="get-code" @click="getCode" :disabled="!canGetCode">{{ codeText }}</button>
                         </div>
                     <div class="btnBox">
-                        <div class="btn goldenBorder close" @click="openPrompt = false">
+                        <div class="btn goldenBorder close" @click="phoneModel = false">
                             <span>取消</span>
                         </div>
                         <div class="btn suss" @click="submit">
@@ -82,7 +82,7 @@
         </safetyConfirm>
         <safetyConfirm v-model="wxModel">
             <template #title>
-                <h3 class="tip">请输入新的手机号</h3>
+                <h3 class="tip">请输入新的微信号</h3>
             </template>
             <template #default>
                 <div class="delbox">
@@ -93,7 +93,7 @@
                         <el-input placeholder="请输入新的手机号码" v-model="wx" /></div>
            
                     <div class="btnBox">
-                        <div class="btn goldenBorder close" @click="openPrompt = false">
+                        <div class="btn goldenBorder close" @click="phoneModel = false">
                             <span>取消</span>
                         </div>
                         <div class="btn suss" @click="submit">
@@ -107,7 +107,7 @@
 </template>
 
 <script setup>
-import { SetPhoneCodeAPI, updatePhone } from '@/apis/user'
+import { SetPhoneCodeAPI, updatePhone, updatePhoneCode } from '@/apis/user'
 import { ref, watch, computed } from 'vue';
 import { useUserStore } from '@/stores/user'
 import { useRoute, useRouter } from 'vue-router'
@@ -152,13 +152,20 @@ const canLogin = computed(() => {
 })
 
 // 获取验证码
-const getCode = () => {
+const getCode = async() => {
+    if(userInfo.value.phone==phoneNumber.value){
+        ElMessage.error({ message: '请用新的手机号' })
+        return
+    }
   if (!phoneNumber.value || !canGetCode.value) return
-  if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phone.value)) {
+  if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phoneNumber.value)) {
     ElMessage.error({ message: '手机号格式有误' })
     return
   }
-  SetPhoneCodeAPI({ phone: phoneNumber.value }).then(res => {
+  const form = {
+        newPhone : phoneNumber.value
+    }
+  const res = await updatePhoneCode(form)
     ElMessage.success({ message: res.message })
     canGetCode.value = false
     let countdown = res.data?.countdown || 30
@@ -173,7 +180,7 @@ const getCode = () => {
         canGetCode.value = true
       }
     }, 1000)
-  })
+ // })
 }
 
 const userSotre = useUserStore()
@@ -191,11 +198,19 @@ const submit = async() => {
     if(userInfo.value.phone==phoneNumber.value){
         ElMessage.error({ message: '请用新的手机号' })
     }else{
-        if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phone.value)) {
+        if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phoneNumber.value)) {
             ElMessage.error({ message: '手机号格式有误' })
             return
         }
-        const res =  await updatePhone(phoneNumber.value)
+        const form = {
+            newPhone:phoneNumber.value,
+            code:phoneCode.value
+        }
+        const res =  await updatePhone(form)
+        ElMessage({
+                message: res.message,
+                type: 'success',
+            })
         console.log("rres", res)
     }
 }

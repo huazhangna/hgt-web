@@ -298,8 +298,13 @@ export const getMyPosition = () =>{
     return http.get(`/user/center/applied-positions?page=1&size=10`)
 }
 
+//修改手机号，发送验证码
+export const updatePhoneCode = (form) => {
+    console.log("phh",form)
+    return http.post(`/user/change_phone/send_code?newPhone=`+form.newPhone)
+}
 //修改手机号
-export const updatePhone = (phone) => {
-    console.log("phh",phone)
-     return http.put(`/user`, phone)
+export const updatePhone = (form) => {
+    
+     return http.put(`/user/change_phone`, form)
 }

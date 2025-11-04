@@ -8,7 +8,7 @@
             </div>
         </div>
         <div class="greetings-list">
-            <div class="item" v-for="item in messageList">
+            <div class="item" v-for="(item, index) in messageList" :key="index">
                 <span class="text">{{ item }}</span>
                 <div class="btn-box">
                     <div class="btn">
@@ -24,25 +24,33 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-
-const messageList = ref([
-    '您好！很高兴认识您',
-    '早上好！祝您有美好的一天',
-    '下午好！希望您工作顺利',
-    '晚上好！忙碌一天辛苦了',
-    '嗨！最近怎么样？',
-    'Hello！很高兴与您联系',
-    '您好，我是[姓名]，很高兴认识您',
-    '您好！期待与您的合作',
-    'Hi there！有什么我可以帮助您的吗？',
-    '您好！在吗?',
-    '早上好！新的一天充满机会',
-    '下午好！希望您一切顺利',
-    '晚上好！放松一下，明天会更好',
-    '您好！感谢您的关注和支持',
-    '嗨！很高兴与您交流'
-])
+import { ref, onMounted } from 'vue';
+import { getGreetingList } from '@/apis/greeting';
+const messageList = ref([])
+onMounted(()=>{
+    getGreetingLists()
+})
+const getGreetingLists = async() => {
+    const res = await getGreetingList()
+    console.log("问候语", res)
+}
+// const messageList = ref([
+//     '您好！很高兴认识您',
+//     '早上好！祝您有美好的一天',
+//     '下午好！希望您工作顺利',
+//     '晚上好！忙碌一天辛苦了',
+//     '嗨！最近怎么样？',
+//     'Hello！很高兴与您联系',
+//     '您好，我是[姓名]，很高兴认识您',
+//     '您好！期待与您的合作',
+//     'Hi there！有什么我可以帮助您的吗？',
+//     '您好！在吗?',
+//     '早上好！新的一天充满机会',
+//     '下午好！希望您一切顺利',
+//     '晚上好！放松一下，明天会更好',
+//     '您好！感谢您的关注和支持',
+//     '嗨！很高兴与您交流'
+// ])
 
 </script>
 

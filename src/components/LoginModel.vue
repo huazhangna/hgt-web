@@ -175,12 +175,14 @@ const subLogin = () => {
     return
   }
 
+  console.log("usePassword:", usePassword)
+
   if (!usePassword.value) {
     // 手机验证码登录用户
     LoginByPhoneCodeAPI({ phone: phone.value, code: code.value }).then((res) => {
       ElMessage.success({ message: res.message })
       userSotre.setInfo({ token: res.data?.access_token })
-
+      console.log("2222", usePassword)
       // 获取用户信息详情
       GetUserDetailAPI().then((res) => {
         console.log(res);
@@ -189,20 +191,41 @@ const subLogin = () => {
         phone.value = ''
         code.value = ''
         emit('update:modelValue', false)
-        // 刷新路由
-        router.replace({
-          path: route.fullPath,
-          query: {
-            ...route.query,
-            refresh: Math.random().toString(36).substring(7)
-          }
-        }).then(() => {
-          if (route.query.refresh) {
-            const query = { ...route.query };
-            delete query.refresh;
-            router.replace({ ...route, query });
-          }
-        });
+        console.log("activeTab", activeTab)
+        if(activeTab.value == 'jobseeker'){
+          // 刷新路由
+          router.replace({
+            path: route.fullPath,
+            query: {
+              ...route.query,
+              refresh: Math.random().toString(36).substring(7)
+            }
+          }).then(() => {
+            if (route.query.refresh) {
+              const query = { ...route.query };
+              delete query.refresh;
+              router.replace({ ...route, query });
+            }
+          });
+        }
+        //跳转企业端
+        if(activeTab.value == 'recruiter'){
+          // 刷新路由
+          router.push({
+            path: '/compsystem/home',
+            query: {
+              ...route.query,
+              refresh: Math.random().toString(36).substring(7)
+            }
+          }).then(() => {
+            if (route.query.refresh) {
+              const query = { ...route.query };
+              delete query.refresh;
+              router.replace({ ...route, query });
+            }
+          });
+        }
+
       })
     })
   } else {
@@ -218,7 +241,9 @@ const subLogin = () => {
         phone.value = ''
         code.value = ''
         emit('update:modelValue', false)
+        console.log("fullPath", route)
         // 刷新路由
+        if(activeTab.value == 'jobseeker'){
         router.replace({
           path: route.fullPath,
           query: {
@@ -232,6 +257,25 @@ const subLogin = () => {
             router.replace({ ...route, query });
           }
         });
+        }
+        //跳转企业端
+        if(activeTab.value == 'recruiter'){
+          // 刷新路由
+          router.push({
+            path: '/compsystem/home',
+            query: {
+              ...route.query,
+              refresh: Math.random().toString(36).substring(7)
+            }
+          }).then(() => {
+            if (route.query.refresh) {
+              const query = { ...route.query };
+              delete query.refresh;
+              router.replace({ ...route, query });
+            }
+          });
+        }
+
       })
     })
   }
