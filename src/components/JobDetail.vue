@@ -11,21 +11,26 @@
                     <div class="more goldenBorder">
                         <img src="@/assets/images/更多 icon@2x.png">
                     </div>
-                    <div class="collect goldenBorder">
+                   <!--  <div class="collect goldenBorder">
                         <img src="@/assets/images/未收藏 icon@2x.png">
                         <span>
                             收藏
                         </span>
-                    </div>
+                    </div>-->
                     <div @click="chat" class="communication">立即沟通</div>
-                </div>
+                </div> 
             </div>
             <div class="bottom">
                 <div class="address">
                     {{ positionItem.city }}·{{ positionItem.location }}
                 </div>
                 <div class="jobTime">
-                    {{ positionItem.workExperience }}
+                    <span v-if="positionItem.workExperience =='LT_1_YEAR'" class="tag">1年以下</span>
+                    <span v-if="positionItem.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
+                    <span v-if="positionItem.workExperience =='THREE_TO_FIVE'" class="tag">3~5年</span>
+                    <span v-if="positionItem.workExperience =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
+                    <span v-if="positionItem.workExperience =='EIGHT_TO_TEN'" class="tag">8~10年</span>
+                    <span v-if="positionItem.workExperience =='GT_TEN'" class="tag">10年以上</span>
                 </div>
                 <div class="academic">
                     {{ positionItem.eduBack }}
@@ -45,7 +50,12 @@
             </div>
             <div class="tagbox">
                 <span v-if="positionItem.workExperience"  class="tag">
-                    {{ positionItem.workExperience }}
+                    <span v-if="positionItem.workExperience =='LT_1_YEAR'" class="tag">1年以下</span>
+                    <span v-if="positionItem.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
+                    <span v-if="positionItem.workExperience =='THREE_TO_FIVE'" class="tag">3~5年</span>
+                    <span v-if="positionItem.workExperience =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
+                    <span v-if="positionItem.workExperience =='EIGHT_TO_TEN'" class="tag">8~10年</span>
+                    <span v-if="positionItem.workExperience =='GT_TEN'" class="tag">10年以上</span>
                 </span>
                 <span v-if="positionItem.eduBack" class="tag">
                     {{ positionItem.eduBack }}

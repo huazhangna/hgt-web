@@ -3,19 +3,20 @@
         <div class="left">
             <div class="base-user-box">
                 <div class="user-info">
-                    <img src="@/assets/images/头像7@2x.png" class="pic">
+                    <!-- <img src="@/assets/images/头像7@2x.png" class="pic"> -->
+                    <img :src="userInfo.avatar" class="pic">
                     <div class="user-right-box">
                         <div class="user-info-top">
-                            <h3>钱小多</h3>
+                            <h3>{{userInfo.username}}</h3>
                             <div class="more-info">
                                 <span class="sub">成名在线教育 · HR</span>
                                 <img src="@/assets/images/认证icon@2x.png" class="rz">
                             </div>
                         </div>
                         <div class="user-info-buttom">
-                            <div class="item phone">138******66</div>
+                            <div class="item phone">{{userInfo.phone}}</div>
                             <div class="item wx">138******66</div>
-                            <div class="item email">155****@163.com</div>
+                            <div class="item email">{{ userInfo.email }}</div>
                         </div>
                     </div>
                 </div>
@@ -132,27 +133,38 @@
                     </div>
                 </div>
             </div>
-            <div class="calendar-box">
+            <!-- <div class="calendar-box">
                 <div class="nav-bar">
                     <h3>面试日历</h3>
                     <img src="@/assets/images/更多_icon@2x.png" class="more">
                 </div>
                 <CalendarCtx :highlighted-dates="highlightedDates"></CalendarCtx>
-            </div>
+            </div> -->
         </div>
     </div>
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue';
 import CalendarCtx from './components/CalendarCtx.vue';
 import DynamicView from './components/DynamicView.vue';
-import { ref } from 'vue';
+import { getHomeInfoAPI } from '@/apis/enterpriseHome';
+const userInfo = ref({});
 
 const highlightedDates = ref([
     '2025-09-15',
     '2025-09-20',
     '2025-09-25'
 ])
+onMounted(()=>{
+    getHomeInfo()
+})
+
+const getHomeInfo = async() => {
+    const res = await getHomeInfoAPI()
+    userInfo.value = res.data.userInfo
+    console.log("企业端首页信息", res, userInfo)
+}
 
 </script>
 

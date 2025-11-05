@@ -30,18 +30,18 @@
                     <div class="title">
                         <div class="navText">我的在线简历</div>
                         <div class="tip">
-                            <span class="uselink">预览</span>
-                            <span>|</span>
-                            <span>导入现有简历</span>
+                            <span class="uselink" @click="preview">预览</span>
+                            <!-- <span>|</span>
+                            <span>导入现有简历</span> -->
                         </div>
                     </div>
                     <div class="content">
-                        <UserSubView id="_sub" v-model="userInfo" />
-                        <UserAdvView id="_adv" v-model="userAdv" />
-                        <UserWantJobView id="_wantJob" v-model="userWantJob" />
-                        <UserJobExperienceView id="_jobExperience" v-model="jobExperience" />
-                        <UserProjectExperienceView id="_projectExperience" v-model="projectExperience" />
-                        <UserEducationalView id="_education" v-model="educationalList" />
+                        <UserSubView id="_sub" @update = "update" v-model="userInfo" />
+                        <UserAdvView id="_adv" @update = "update" v-model="userAdv" />
+                        <UserWantJobView id="_wantJob"  @currentForm="currentForm3" v-model="userWantJob" />
+                        <UserJobExperienceView id="_jobExperience" @idd="idd" :jobExperienceList="jobExperienceList" @currentForm="currentForm" v-model="jobExperience" />
+                        <UserProjectExperienceView id="_projectExperience" @idd="idd1" :projectExperienceList="projectExperienceList"  @currentForm="currentForm1" v-model="projectExperience" />
+                        <UserEducationalView id="_education" @idd="idd2" :educationalLists="educationalLists" @currentForm="currentForm2" v-model="educationalList" />
                         <UserCertificateView id="_certificate" v-model="certificateList" />
                         <UserCustomView id="_custom" v-model="userCustomData" />
                     </div>
@@ -49,16 +49,28 @@
             </div>
             <div class="right-fill"></div>
             <div class="more">
-                <AttachedAdd></AttachedAdd>
+                <AttachedAdd v-model="attachList"></AttachedAdd>
                 <PrivacySettings></PrivacySettings>
+        
+                
             </div>
         </div>
         <FooterView></FooterView>
+        <ResumeUploadModal 
+        @fileChange = "fileChange"
+        v-for="(item, index) in modalList" 
+        :key="index"
+        @close="handleClose(index)"
+        v-model="fileList"
+      />
+        <el-drawer class="roundedDrawer" size="50%" v-model="openDrawer">
+            <UserResume></UserResume>
+        </el-drawer>
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, reactive, onUnmounted, provide } from 'vue';
 import UserSubView from './components/UserSubView.vue';
 import UserAdvView from './components/UserAdvView.vue';
 import UserWantJobView from './components/UserWantJobView.vue';
@@ -66,6 +78,38 @@ import UserJobExperienceView from './components/UserJobExperienceView.vue';
 import UserProjectExperienceView from './components/UserProjectExperienceView.vue';
 import UserEducationalView from './components/UserEducationalView.vue';
 import UserCertificateView from './components/UserCertificateView.vue';
+import UserResume from './components/UserResumeDraswer.vue'
+import ResumeUploadModal from './components/ResumeUploadModal.vue';
+import { GetResumeAPI, UpdateResumeAPI, 
+    saveWorkExperiences, getResumeDetail, 
+    delWorkExperiences, saveProjectExperiences, 
+    getProjectDetail, delProjectExperiences, 
+    saveEducationExperiences, getAllEducations,
+     delEducation, UpdatePositionAPI, UploadResume,
+     GetAttachListAPI} from '@/apis/user'
+const emit = defineEmits(['jobExperienceList'])
+const userInfo = ref({})
+import { useUserStore } from '@/stores/user';
+const userStore = useUserStore()
+console.log("userStore", userStore)
+const userAdv = reactive({
+    content : ""
+})
+const jobExperience = reactive({})
+const jobExperienceList = ref([])
+const projectExperienceList = ref([])
+const projectExperience = ref([])
+const educationalList  = ref([])
+const educationalLists  = ref([])
+const attachList = ref([])
+const userWantJob = ref({})
+const openDrawer = ref(false)
+// 存储所有弹框的实例（数组长度即为弹框数量）
+const modalList = ref({});
+// if(userStore){
+//     userInfo.value = userStore.userInfo
+//         console.log("存在", userStore, userStore.userInfo)
+// }
 
 // 图片素材
 import work_1 from '@/assets/images/作品图1@2x.png'
@@ -75,6 +119,11 @@ import UserCustomView from './components/userCustomView.vue';
 import AttachedAdd from './components/AttachedAdd.vue';
 import PrivacySettings from './components/PrivacySettings.vue';
 
+const fileList = ref([]);
+const selectItem = ref('')
+const jumpIng = ref(false)
+let timer = null
+let offsetCount = 0;
 // 组件
 const baseCtx = ref(null)
 const setRefTo = [
@@ -88,9 +137,17 @@ const setRefTo = [
     '_custom'
 ]
 
-const selectItem = ref('')
-const jumpIng = ref(false)
-let timer = null
+//打开弹框
+const openNewModal = () =>{
+    console.log("打开")
+    modalList.value={ id: Date.now() }; // 用时间戳做唯一标识
+
+    console.log("modalList", modalList)
+}
+provide("openNewModal", openNewModal)
+const handleClose = (index) => {
+  modalList.value={};
+};
 // 实现目标跳转
 const jumpTo = (id) => {
     timer && clearTimeout(timer)
@@ -108,115 +165,318 @@ const jumpTo = (id) => {
 }
 // 获取每个下标的位置区域
 const getDomScrollLocal = (val) => {
-    const offsetInfo = setRefTo.map((keys) => {
-        return {
-            name: keys,
-            offset: document.querySelector(`#${keys}`).offsetTop
-        }
+  
+    const offsetInfo = setRefTo.map((keys) => {       
+            return {
+                name: keys,
+                offset: document.querySelector(`#${keys}`).offsetTop
+            }            
+        
     })
     const data = offsetInfo.reverse().find((item) => val + 10 > item.offset)
-    if (selectItem.value == data.name) return
-    selectItem.value = data.name
+    if(data != null){
+        if (selectItem.value == data.name) return
+        selectItem.value = data.name        
+    }
+
 }
 
+
 onMounted(() => {
+
     if (baseCtx.value) {
         baseCtx.value.addEventListener('scroll', function (e) {
             if (jumpIng.value) return
             getDomScrollLocal(this.scrollTop)
         });
     }
+    GetResumeInfo()
+   
+   
 })
+//预览
+const preview = () => {
+    openDrawer.value = true 
+}
+//获取简历信息
+const GetResumeInfo = async() => {
+    console.log("个人", userStore.userInfo)
+    const res = await GetResumeAPI(userStore.userInfo.id)
+    userInfo.value = res.data.records[0]
+    if(userInfo.value != null || userInfo.value != undefined){
+        userAdv.content = userInfo.value.personalAdvantage
+        userAdv.resumeId = userInfo.value.resumeId
+        jobExperience.resumeId = userInfo.value.resumeId
+        projectExperience.resumeId = userInfo.value.resumeId
+        educationalList.resumeId = userInfo.value.resumeId
+        userWantJob.value.userId = userInfo.value.userId
+        userWantJob.value.resumeId = userInfo.value.resumeId
+        userWantJob.value.workType = userInfo.value.workType
+        userWantJob.value.expectedPosition = userInfo.value.expectedPosition
+        userWantJob.value.expectedSalaryMin = userInfo.value.expectedSalaryMin
+        userWantJob.value.expectedSalaryMax = userInfo.value.expectedSalaryMax
+        userWantJob.value.expectedWorkCity = userInfo.value.expectedWorkCity
+        userWantJob.value['positionTags'] = userInfo.value.expectedPosition
+        GetJobExperience(jobExperience.resumeId)
+        GetProjectExperience(projectExperience.resumeId)  
+        GetAllEducationsList(educationalList.resumeId)   
+        getAttachList(userInfo.value.resumeId)
+    }
+
+    console.log("个人简历", res, userInfo, userWantJob)
+}
+
+// 获取简历附件列表
+const getAttachList = async(resumeId) => {
+    const res = await GetAttachListAPI(resumeId)
+    attachList.value = res.data
+    console.log("附件列表", res, attachList)
+}
+
+//附件上传
+const fileChange = async(e) => {
+    console.log("图片上传", e)
+    const files = Array.from(e.target.files);
+    if (files.length === 0) return;
+
+    const maxSize = 20 * 1024 * 1024; // 20M限制
+    const maxTotal = 3; // 最多3个文件
+    const resumeId = userInfo.value.resumeId;
+ //   const file = e.target.files[0];
+ if (!resumeId) {
+        ElMessage.error('简历ID不存在，无法上传附件');
+        return;
+    }
+    for (const file of files) {
+        // 跳过已达上限的文件
+        if (attachList.value.length >= maxTotal) {
+            ElMessage.warning(`文件数量已达上限`); 
+            return
+        }
+        // 校验文件大小
+    if (file.size > maxSize) {
+      ElMessage.warning(`文件${file.name}大小超过20M，已跳过`);
+      e.target.value = ''; // 清空输入框
+      return;
+    }
+    // 为文件添加唯一标识（避免重复）和格式化大小
+    const fileInfo = {
+      id: Date.now(), // 用时间戳作为唯一ID
+      name: file.name,
+      size: formatFileSize(file.size), // 格式化文件大小（如1.2MB）
+      raw: file // 存储原始文件对象，用于后续上传
+    };
+    fileList.value.push(fileInfo); // 添加到文件列表
+    console.log('选择的文件：', file, fileList, userInfo); 
+    e.target.value = ''; // 清空输入框，支持重复选同一文件
+    const form = ref({
+        file:file,
+        resumeId:resumeId,
+        attachmentType:"RESUME"
+    })
+    const res = await UploadResume(form)
+    console.log(res)
+    ElMessage({
+                message: res.message,
+                type: 'success',
+            })
+    
+  }
+  getAttachList()
+}
+
+// 辅助函数：格式化文件大小
+const formatFileSize = (bytes) => {
+  if (bytes < 1024) return bytes + 'B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + 'KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + 'MB';
+};
+//工作经历
+const GetJobExperience = async(resumeId) => {
+    const res = await getResumeDetail(resumeId)
+    jobExperienceList.value = res.data
+    emit('jobExperienceList', jobExperienceList);
+    console.log("工作经历", res)
+}
+//项目经历
+const GetProjectExperience = async(resumeId) => {
+    const res = await getProjectDetail(resumeId)
+    projectExperienceList.value = res.data
+    emit('projectExperienceList', projectExperienceList);
+    console.log("项目经历", res)
+}
 onUnmounted(() => {
     if (baseCtx.value) {
         baseCtx.value.removeEventListener('scroll');
     }
 })
 
-const userInfo = ref({
-    // name: '赵飞详',
-    // jobStatus: '离职-随时到岗',
-    // gender: '男',
-    // identity: '职场人',
-    // startJobTime: '2015-01-28',
-    // phone: '13833412378',
-    // vx: '316213357',
-    // email: '72123488@163.com',
-    // education: '本科'
-})
+// const userAdv = ref({
+//     content: GetResumeInfo().userInfo.value.personalAdvantage
+// })
 
-const userAdv = ref({
-    content: '拥有10年的企业管理经验，具有良好的接受能力和学习能力，以及较强的解决问题的能力。有团结精神，能吃苦，有上进心。'
-})
+// const userWantJob = ref([
+//     {
+//         id: 1,
+//         type: '全职',
+//         job: '其他职业',
+//         salaryUp: '15k',
+//         salaryDown: '10k',
+//         city: ''
+//     }
+// ])
 
-const userWantJob = ref([
-    {
-        id: 1,
-        type: '全职',
-        job: '其他职业',
-        salaryUp: '15k',
-        salaryDown: '10k',
-        city: ''
-    }
-])
+//更新个人信息
+const update = async(e) =>{
+    console.log("更新11", e)
+    const res = await UpdateResumeAPI(e)
+    console.log("更新", res, e)
+    ElMessage({
+                message: res.message,
+                type: 'success'
+            })
+    
+}
+//更新期望职位
+const currentForm3 = async(e) => {
+   const res = await UpdatePositionAPI(e)
+   ElMessage({
+        message: res.message,
+        type: 'success',
+     })
+    GetResumeInfo()
+}
+//工作经历
+const currentForm = async(e) =>{
+    console.log("经历", e)
+   const res = await saveWorkExperiences(jobExperience.resumeId, e)
+   ElMessage({
+        message: res.message,
+        type: 'success',
+     })
+     GetJobExperience(jobExperience.resumeId)
+   console.log("res", res)
+}
+//项目经历
+const currentForm1 = async(e) =>{
+    console.log("项目经历", e)
+   const res = await saveProjectExperiences(projectExperience.resumeId, e)
+   ElMessage({
+        message: res.message,
+        type: 'success',
+     })
+     GetProjectExperience(projectExperience.resumeId)
+   console.log("res", res)
+}
 
-const jobExperience = ref([
-    {
-        id: 1,
-        company: '西安快小手科技有限公司',
-        job: '项目经理',
-        startTime: '2022-08',
-        lastTime: '今',
-        department: '',
-        content: '1.负责快小手相关业务用户体验设计工作\n2.参与项目前期需求分析，对产品需求有清晰准确的理 解和把握，能够完成重要复杂项目的界面设计并推动落地\n3.跟进用户诉求完成探索创新，把控落地的可行性\n4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识5.主动性强，对新事物有好奇心，善于运用各类设计方法解决用户体验问题',
-        performance: ''
-    },
-    {
-        id: 2,
-        company: '西安软通动刀科技有限公司',
-        job: '项目助理',
-        startTime: '2012-09',
-        lastTime: '2022-07',
-        department: '',
-        content: '1.辅助设计app相关业务用户体验设计工作:\n2.参与项目前期需求分析，对产品需求有清晰准确的理 解和把握，能够完成重要复杂项目的界面设计并推动落地\n3.跟进用户诉求完成探索创新，把控落地的可行性\n4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识',
-        performance: ''
-    }
-])
+//删除工作经历
+const idd = async(e) =>{
+   const res = await delWorkExperiences(e)
+   ElMessage({
+                message: res.message,
+                type: 'success',
+            })
+            GetJobExperience(jobExperience.resumeId)
+    console.log("删除11", e)
+}
+//删除项目经历
+const idd1 = async(e) =>{
+   const res = await delProjectExperiences(projectExperience.resumeId)
+   ElMessage({
+                message: res.message,
+                type: 'success',
+            })
+    GetProjectExperience(projectExperience.resumeId)
+    console.log("删除项目经历", e)
+}
 
-const projectExperience = ref([
-    {
-        id: 1,
-        company: '光明游侠',
-        role: '游戏ui设计',
-        startTime: '2022-08',
-        lastTime: '2024-06',
-        department: '',
-        content: '负责部分UI界面设计，绘制技能BOFF装备功能图标，参与游戏跑测，问题整理等；项目上线后获得千万用户的使用和喜爱，项目估值达1.2亿。',
-        performance: ''
-    },
-    {
-        id: 2,
-        company: '小小湾之守护',
-        role: 'MMO游戏',
-        startTime: '2018-05',
-        lastTime: '2019-08',
-        department: '',
-        content: '负责移动端二分之一的U界面设计，并为新功能提供创意以及设计方案，参与产品讨论，从用户角度提出建议以及解决方案，与策划程序沟通，共同创建完善游戏界面，绘制游戏主界面，装备，材料等图标；项目上线后获得日活百万游戏玩家的使用和喜爱，净利润达1200多万。',
-        performance: ''
-    }
-])
+//保存教育经历
+const currentForm2 = async(e) => {
+   const res = await saveEducationExperiences(educationalList.resumeId, e)
+   ElMessage({
+        message: res.message,
+        type: 'success',
+     })
+     GetAllEducationsList(educationalList.resumeId) 
+}
+//获取教育经历信息
+const GetAllEducationsList = async(resumeId) => {
+    const res = await getAllEducations(resumeId)
+    educationalLists.value = res.data
+    console.log("教育", educationalLists)
+    for(let i = 0; i < educationalLists.value.length; i++){
+        educationalLists.value[i].enrollmentDate = (educationalLists.value[i].enrollmentDate).substring(0,10)
+        educationalLists.value[i].graduationDate = (educationalLists.value[i].graduationDate).substring(0,10)
+    }  
+}
 
-const educationalList = ref([
-    {
-        id: 1,
-        school: '武汉大学',
-        academic: '本科',
-        major: '产品设计',
-        startTime: '2015',
-        lastTime: '2018',
-        experience: '表现优良，参与了多个设计相关的比赛，其中米兰设计周命题赛道-天空盒的省份拟人化荣获全国一等奖'
-    }
-])
+//删除教育经历
+const idd2 = async(e) =>{
+   const res = await delEducation(educationalList.resumeId)
+   ElMessage({
+                message: res.message,
+                type: 'success',
+            })
+    GetAllEducationsList(educationalList.resumeId) 
+    console.log("删除项目经历", e)
+}
+// const jobExperience = ref([
+//     {
+//         id: 1,
+//         company: '西安快小手科技有限公司',
+//         job: '项目经理',
+//         startTime: '2022-08',
+//         lastTime: '今',
+//         department: '',
+//         content: '1.负责快小手相关业务用户体验设计工作\n2.参与项目前期需求分析，对产品需求有清晰准确的理 解和把握，能够完成重要复杂项目的界面设计并推动落地\n3.跟进用户诉求完成探索创新，把控落地的可行性\n4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识5.主动性强，对新事物有好奇心，善于运用各类设计方法解决用户体验问题',
+//         performance: ''
+//     },
+//     {
+//         id: 2,
+//         company: '西安软通动刀科技有限公司',
+//         job: '项目助理',
+//         startTime: '2012-09',
+//         lastTime: '2022-07',
+//         department: '',
+//         content: '1.辅助设计app相关业务用户体验设计工作:\n2.参与项目前期需求分析，对产品需求有清晰准确的理 解和把握，能够完成重要复杂项目的界面设计并推动落地\n3.跟进用户诉求完成探索创新，把控落地的可行性\n4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识',
+//         performance: ''
+//     }
+// ])
+
+// const projectExperience = ref([
+//     {
+//         id: 1,
+//         company: '光明游侠',
+//         role: '游戏ui设计',
+//         startTime: '2022-08',
+//         lastTime: '2024-06',
+//         department: '',
+//         content: '负责部分UI界面设计，绘制技能BOFF装备功能图标，参与游戏跑测，问题整理等；项目上线后获得千万用户的使用和喜爱，项目估值达1.2亿。',
+//         performance: ''
+//     },
+//     {
+//         id: 2,
+//         company: '小小湾之守护',
+//         role: 'MMO游戏',
+//         startTime: '2018-05',
+//         lastTime: '2019-08',
+//         department: '',
+//         content: '负责移动端二分之一的U界面设计，并为新功能提供创意以及设计方案，参与产品讨论，从用户角度提出建议以及解决方案，与策划程序沟通，共同创建完善游戏界面，绘制游戏主界面，装备，材料等图标；项目上线后获得日活百万游戏玩家的使用和喜爱，净利润达1200多万。',
+//         performance: ''
+//     }
+// ])
+
+// const educationalList = ref([
+//     {
+//         id: 1,
+//         school: '武汉大学',
+//         academic: '本科',
+//         major: '产品设计',
+//         startTime: '2015',
+//         lastTime: '2018',
+//         experience: '表现优良，参与了多个设计相关的比赛，其中米兰设计周命题赛道-天空盒的省份拟人化荣获全国一等奖'
+//     }
+// ])
 
 const certificateList = ref([
     { id: 1, name: '软件设计师' },

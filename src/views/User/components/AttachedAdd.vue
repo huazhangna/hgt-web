@@ -3,22 +3,24 @@
         <div class="title">
             <div class="left">
                 <h3>附件简历</h3>
-                <span>(3/3)</span>
+                <span>({{form.length}}/3)</span>
+            
             </div>
-            <img src="@/assets/images/添加 icon@2x.png" alt="" class="add">
+            <img src="@/assets/images/添加 icon@2x.png" alt="" class="add" @click="openNewModal1">
         </div>
+   
         <div class="content">
-            <div class="item">
+            <div class="item" v-for="(item, index) in form" :key="index">
                 <div class="info-box">
-                    <img src="@/assets/images/word  icon@2x.png" alt="" class="app">
+                    <img src="@/assets/images/jpg  icon@2x.png" alt="" class="app">
                     <div class="info">
-                        <h3>个人简历·2025版.word</h3>
-                        <span class="time">更新于2025-08-12 16:50</span>
+                        <h3>{{item.fileName}}</h3>
+                        <span class="time">更新于{{item.createTime}}</span>
                     </div>
                 </div>
                 <img src="@/assets/images/更多_icon@2x.png" alt="" class="more">
             </div>
-            <div class="item select">
+            <!-- <div class="item select">
                 <div class="info-box">
                     <img src="@/assets/images/jpg  icon@2x.png" alt="" class="app">
                     <div class="info">
@@ -37,13 +39,21 @@
                     </div>
                 </div>
                 <img src="@/assets/images/更多_icon@2x.png" alt="" class="more">
-            </div>
+            </div> -->
         </div>
     </div>
 </template>
 
 <script setup>
+import { inject } from 'vue';
 
+const openNewModal = inject("openNewModal")
+// 点击按钮时，向数组中添加新项，触发弹框渲染
+const openNewModal1 = async() => {
+    await openNewModal()
+};
+const form = defineModel()
+console.log("列", form)
 </script>
 
 <style lang="scss" scoped>

@@ -2,6 +2,7 @@
     <div class="user-column-box" v-show="!startEdit">
         <div class="nav-title" :id="id">
             <h3>工作经历</h3>
+            
             <div class="edit" @click="addJobExperience">
                 <img src="@/assets/images/添加 icon@2x.png"
                     style="height: 12px;vertical-align: middle;margin-right: 2px;">
@@ -9,16 +10,17 @@
             </div>
         </div>
         <div class="item">
-            <div class="experience-item" v-for="(item, index) in form" :key="index">
+          
+            <div class="experience-item" v-for="(item, index) in jobExperienceList.workExperienceVOs" :key="index">
                 <div class="title">
                     <div class="job-name">
                         <span>{{ item.company }}</span>
-                        <span>{{ item.job }}</span>
+                        <span>{{ item.position }}</span>
                     </div>
-                    <div class="time">{{ item.startTime }}至{{ item.lastTime }}</div>
+                    <div class="time">{{ item.startDate }}至{{ item.endDate }}</div>
                 </div>
                 <div class="detail">
-                    {{ item.content }}
+                    {{ item.description }}
                 </div>
                 <div class="edit">
                     <div class="btn" @click="changeJobExperience(item)">
@@ -46,7 +48,8 @@
             <div class="column-item">
                 <div class="title">职位名称</div>
                 <div class="item">
-                    <el-select class="white" v-model="currentForm.job" placeholder="您入职公司的名称"></el-select>
+                    <el-input class="white" v-model="currentForm.position" placeholder="您的职位名称"></el-input>
+                    <!-- <el-select class="white" v-model="currentForm.job" placeholder="您入职公司的名称"></el-select> -->
                 </div>
             </div>
             <div class="column-item">
@@ -58,19 +61,24 @@
             <div class="column-item">
                 <div class="title">在职时间</div>
                 <div class="item">
-                    <el-select class="white" v-model="currentForm.startTime" placeholder="选择入职时间">
+                  <el-date-picker class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
+                            type="date" value-format="YYYY-MM-DD" placeholder="选择入职时间" />
+                   
+                    <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择入职时间">
                         <el-option></el-option>
-                    </el-select>
+                    </el-select> -->
                     <span>至</span>
-                    <el-select class="white" v-model="currentForm.lastTime" placeholder="选择离职时间">
+                    <el-date-picker class="white" v-model="currentForm.endDate" @change="changeLastTime" style="width: 100%;height: 52px;"
+                    type="date" value-format="YYYY-MM-DD" placeholder="选择离职时间" />
+                    <!-- <el-select class="white" v-model="currentForm.lastTime" placeholder="选择离职时间">
                         <el-option></el-option>
-                    </el-select>
+                    </el-select> -->
                 </div>
             </div>
             <div class="column-item" style="grid-column: 3 / 1;">
                 <div class="title">工作内容</div>
                 <div class="item">
-                    <TextareaBox v-model="currentForm.content" :max-len="3000"
+                    <TextareaBox v-model="currentForm.description" :max-len="3000"
                         :placeholder="'1.为老客户在线解决异议问题，维护更新客户信息\n2.通知高客参加活动及活动礼品领取登记\n3.为公司养老、医养业务板块发展新客户'">
                     </TextareaBox>
                 </div>
@@ -78,14 +86,14 @@
             <div class="column-item" style="grid-column: 3 / 1;">
                 <div class="title">工作业绩(选填)</div>
                 <div class="item">
-                    <TextareaBox v-model="currentForm.performance" :max-len="1000"
+                    <TextareaBox v-model="currentForm.achievements" :max-len="1000"
                         :placeholder="'展现完整、有吸引力的业绩，吸引更多的老板的关注\n如：\n1.取得的成绩\n2.实现的突破\n3.获得的表彰'"></TextareaBox>
                 </div>
             </div>
         </div>
         <div class="sub-box">
             <div class="noneMe">
-                <input type="checkbox" class="golden">
+                <input v-model="isHidden" type="checkbox" @change="changeBox" class="golden">
                 <span>对该公司隐藏我的信息</span>
             </div>
             <div class="btnBox">
@@ -96,6 +104,7 @@
     </div>
      <!-- 二次确认弹窗 -->
     <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
+    <SecondConfirmDel v-model="confirmModel1" @success="submitDel()"></SecondConfirmDel>
 </template>
 
 <script setup>
@@ -103,47 +112,57 @@ import TextareaBox from '@/components/TextareaBox.vue'
 import { ref, computed } from 'vue'
 import deepEqual from './general/deepequal'
 import SecondConfirm from './SecondConfirm.vue'
+import SecondConfirmDel from './SecondConfirmDel.vue'
+import { addPositionItemAPI } from '@/apis/position';
+import { delProjectExperiences } from '@/apis/user';
+const emit = defineEmits(['currentForm', 'idd'])
 
-const props = defineProps(['id'])
+const props = defineProps(['id', 'jobExperienceList'])
 const form = defineModel()
 const startEdit = ref(false)
 const confirmModel =ref(false)
+const confirmModel1 =ref(false)
 const beforForm = ref({})
+const isHidden = ref(false)
+const idd = ref(0)
 
+console.log("formm", form.value, props.jobExperienceList)
 const currentForm = ref({
     id: undefined,
     company: '',
-    job: '',
-    startTime: '',
-    lastTime: '',
+    position: '',
+    startDate: '',
+    endDate: '',
     department: '',
-    content: '',
-    performance: ''
+    description: '',
+    achievements: '',
+    isHideCurrentCompany:0
 })
 const clear = () => {
     currentForm.value = {
         id: undefined,
         company: '',
-        job: '',
-        startTime: '',
-        lastTime: '',
+        position: '',
+        startDate: '',
+        endDate: '',
         department: '',
-        content: '',
-        performance: ''
+        description: '',
+        achievements: '',
+        isHideCurrentCompany:0
     }
     beforForm.value = {
         id: undefined,
         company: '',
-        job: '',
-        startTime: '',
-        lastTime: '',
+        position: '',
+        startDate: '',
+        endDate: '',
         department: '',
-        content: '',
-        performance: ''
+        description: '',
+        achievements: '',
+        isHideCurrentCompany:0
     }
 }
 
-const emit = defineEmits(['update'])
 const addJobExperience = () => {
     clear()
     startEdit.value = true
@@ -154,30 +173,45 @@ const changeJobExperience = (item) => {
     startEdit.value = true
 }
 const delJobExperience = (item) => {
-    form.value = form.value.filter((i) => i.id !== item.id)
+    idd.value = item.id
+    confirmModel1.value = true
 }
-
+const submitDel = () => {
+    emit("idd", idd.value)
+}
+//是否对公司隐藏我的信息
+const changeBox = (e) => {
+    if(isHidden==true){
+        currentForm.value.isHideCurrentCompany = 1
+    }else{
+        currentForm.value.isHideCurrentCompany = 0
+    }
+    console.log("隐藏", isHidden, e)
+}
 const cancel = () => {
     // 是否有未提交的数据
     if (!deepEqual(beforForm.value, currentForm.value)) {
         confirmModel.value = true
         return
     }
+
     clear()
     startEdit.value = false
 }
+
+const changeStartTime = (e) =>{
+    const formattedDate = e.replace(/=/g, '-');
+    currentForm.value.startDate = formattedDate
+}
+
+const changeLastTime = (e) =>{
+    const formattedDate = e.replace(/=/g, '-');
+    currentForm.value.endDate = formattedDate
+}
 const submit = () => {
-    if (currentForm.value.id) {
-        const index = form.value.findIndex(item => item.id == currentForm.value.id)
-        if (index == -1) return startEdit.value = false
-        form.value[index] = currentForm.value
-    } else {
-        const ids = form.value.map((item) => item.id)
-        const maxid = Math.max(...ids)
-        currentForm.value.id = maxid + 1
-        form.value.push(currentForm.value)
-    }
+    emit("currentForm", currentForm)
     startEdit.value = false
+
 }
 
 </script>

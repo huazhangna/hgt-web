@@ -4,8 +4,7 @@
             <div class="info" v-if="projectItem.title==undefined && projectItem.name!=undefined">
                 <h3 >{{ projectItem.name }}</h3>
                 <div class="sub-box">
-                    <div class="sub" v-for="item in projectItem.teamRecruitmentDO.lookingTeamsArr
-">
+                    <div class="sub" v-for="(item, index) in projectItem.teamRecruitmentDO.lookingTeamsArr" :key="index">
                         {{ item }}
                     </div>
                 </div>
@@ -13,7 +12,7 @@
             <div class="info" v-if="projectItem.title!=undefined && projectItem.name==undefined">
                 <h3 >{{ projectItem.title }}</h3>
                 <div class="sub-box">
-                    <div class="sub" v-for="item in projectItem.capacityArr">
+                    <div class="sub" v-for="(item, index) in projectItem.capacityArr" :key="index">
                         {{ item }}
                     </div>
                 </div>
@@ -50,7 +49,7 @@
                         </span>
                         <template #dropdown>
                             <el-dropdown-menu>
-                                <el-dropdown-item @click="delItem">删除</el-dropdown-item>
+                                <el-dropdown-item @click="delItem(projectItem, projectItem.id)">删除</el-dropdown-item>
                             </el-dropdown-menu>
                         </template>
                     </el-dropdown>
@@ -62,7 +61,7 @@
                 <h3 v-if="projectItem.title==null">{{ projectItem.projectsDO.title }}</h3>
                 
                 <div class="sub-box">
-                    <div class="sub" v-for="item in projectItem.projectsDO.capacityArr">
+                    <div class="sub" v-for="(ProjectItem, index) in projectItem.projectsDO.capacityArr" :key="index">
                         {{ item }}
                     </div>
                 </div>
@@ -100,7 +99,7 @@
                         </span>
                         <template #dropdown>
                             <el-dropdown-menu>
-                                <el-dropdown-item @click="delItem">删除</el-dropdown-item>
+                                <el-dropdown-item @click="delItem(projectItem, projectItem.id)">删除</el-dropdown-item>
                             </el-dropdown-menu>
                         </template>
                     </el-dropdown>
@@ -112,7 +111,7 @@
                 <h3 v-if="projectItem.title==null">{{ projectItem.projectOverviewDO.name }}</h3>
                 
                 <div class="sub-box">
-                    <div class="sub" v-for="item in projectItem.teamRecruitmentDO.lookingTeamsArr">
+                    <div class="sub" v-for="(item, index) in projectItem.teamRecruitmentDO.lookingTeamsArr" :key="index">
                         {{ item }}
                     </div>
                 </div>
@@ -149,7 +148,7 @@
                         </span>
                         <template #dropdown>
                             <el-dropdown-menu>
-                                <el-dropdown-item @click="delItem">删除</el-dropdown-item>
+                                <el-dropdown-item @click="delItem(projectItem.id)">删除</el-dropdown-item>
                             </el-dropdown-menu>
                         </template>
                     </el-dropdown>
@@ -162,11 +161,13 @@
 
 <script setup>
 import { provide, inject, ref } from 'vue';
+import { delProjectsById } from '@/apis/cooperation'
+import { delSpaceById } from '@/apis/space'
 const projectid = ref(0)
 const props = defineProps({
     projectItem: { default: {}, type: Object }
 })
-const emit = defineEmits(['openEdit1', 'open-detail', 'start-del', 'openn', 'close'])
+const emit = defineEmits(['openEdit1', 'open-detail', 'del', 'openn', 'close'])
 const {  openEditFn, currentId, currentType  } = inject('edit-model')
 const {  openDetailFn } = inject('detail-model')
 console.log("propps", props.projectItem)
@@ -197,8 +198,25 @@ const openDetail = async() => {
     
   //  emit('open-detail', props.projectItem.id)
 }
-const delItem = () => {
-    emit('start-del', props.projectItem.id)
+const delItem = async(projectItem, id) => {
+    if(props.projectItem.title != undefined && props.projectItem.name == undefined){
+        const res = await delProjectsById(id)
+        ElMessage({
+                message: res.message,
+                type: 'success',
+            })  
+         emit("del")     
+    }
+    if(props.projectItem.title == undefined && props.projectItem.name != undefined){
+        const rees = await delSpaceById(id)
+        ElMessage({
+                message: rees.message,
+                type: 'success',
+            }) 
+            emit("del")  
+    }
+
+ //   emit('start-del', props.projectItem.id)
 }
 const openn = (projectItem) => {
     emit("openn", projectItem)

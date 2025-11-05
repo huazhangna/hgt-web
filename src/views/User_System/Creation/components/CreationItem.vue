@@ -1,26 +1,54 @@
 <template>
-    <div class="creation-item-box">
+    
+    <div class="creation-item-box"  v-for="(item, index) in projectList" :key="index">
+       
         <div class="left">
-            <h3>成龙少儿编程</h3>
-            <div class="tags-box">
-                <div class="tag">少儿编程</div>
-                <div class="tag">AI+课堂</div>
-                <div class="tag">小投资大回报</div>
+            <h3 v-if="item.title==undefined && item.name != undefined">{{item.name}}</h3>
+            <h3 v-if="item.title!=undefined && item.name == undefined">{{item.title}}</h3>
+            <div class="tags-box" v-if="item.title==undefined && item.name != undefined">
+                <div class="tag" v-for="(itm, indx) in item.teamRecruitmentDO.lookingTeamsArr" :key="indx">{{ itm }}</div>
+            </div>
+            <div class="tags-box" v-if="item.title!=undefined && item.name == undefined">
+                <div class="tag" v-for="(itm, indx) in item.capacityArr" :key="indx">{{ itm }}</div>
             </div>
         </div>
         <div class="middle">
-            <span class="open">开放中</span>
+            <span class="open" v-if="item.isOpen==0">开放中</span>
+            <span class="close" v-if="item.isOpen==1">已关闭</span>
         </div>
-        <div class="right">
+        <div class="right" @click="openDrawers(item)">
             <div class="btn">
                 <span>管理</span>
             </div>
         </div>
+
     </div>
+ 
+        <Creation :projetDetail="projetDetail" v-model="openDraw"></Creation>
+   
 </template>
 
 <script setup>
+import { ref } from 'vue';
+import Creation from './CreationDrawer.vue'
+const emit = defineEmits(['projetDetail'])
+const props = defineProps({
+    projectList:{
+        type:Array,
+        default:()=>[]
+    }
+})
+console.log("props", props.projectList)
 
+const openDraw = ref(false)
+const projetDetail = ref([])
+//管理
+const openDrawers = (item) =>{
+    console.log("管理", item)
+    projetDetail.value = item
+    openDraw.value = true
+    emit('projetDetail', projetDetail)
+}
 </script>
 
 <style lang="scss" scoped>

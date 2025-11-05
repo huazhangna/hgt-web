@@ -9,23 +9,23 @@
             </div>
         </div>
         <div class="item">
-            <div class="school-item" v-for="(item, index) in form" :key="index">
+            <div class="school-item" v-for="(item, index) in educationalLists" :key="index">
                 <div class="school-info">
                     <img src="@/assets/images/学校 logo@2x.png" class="avatar">
                     <div class="info-box">
                         <div class="top">
-                            <h3>{{ item.school }}</h3>
-                            <span>{{ item.startTime }}-{{ item.lastTime }}</span>
+                            <h3>{{ item.university }}</h3>
+                            <span>{{ item.enrollmentDate }}-{{ item.graduationDate }}</span>
                         </div>
                         <div class="sub">
                             <span>{{ item.major }}</span>
-                            <span>{{ item.academic }}</span>
+                            <span>{{ item.educationLevel }}</span>
                         </div>
                     </div>
                 </div>
                 <div class="experience-box">
                     <h3>在校经历</h3>
-                    <span>{{ item.experience }}</span>
+                    <span>{{ item.campusExperience }}</span>
                 </div>
                 <div class="edit">
                     <div class="btn" @click="changeEducational(item)">
@@ -46,33 +46,41 @@
             <div class="column-item">
                 <div class="title">学校名称</div>
                 <div class="item">
-                    <el-input class="white" v-model="currentForm.school" placeholder="例如: 清华大学"></el-input>
+                    <el-input class="white" v-model="currentForm.university" placeholder="例如: 清华大学"></el-input>
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">学历</div>
                 <div class="item">
-                    <el-select class="white" v-model="currentForm.academic" placeholder="选择学历"></el-select>
+                    <el-select class="white" v-model="currentForm.educationLevel">
+                        <el-option v-for="(item, index) in educationLevel" :key="index" :value="item.value">{{item.value}}</el-option>
+                    </el-select>
+                    <!-- <el-select class="white" v-model="currentForm.academic" placeholder="选择学历"></el-select> -->
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">专业</div>
                 <div class="item">
-                    <el-select class="white" v-model="currentForm.major" placeholder="例如：数字媒体艺术"></el-select>
+                    <el-input class="white" v-model="currentForm.major" placeholder="例如：数字媒体艺术"></el-input>
+                    <!-- <el-select class="white" v-model="currentForm.major" placeholder="例如：数字媒体艺术"></el-select> -->
                 </div>
             </div>
             <div class="column-item">
                 <div class="title">时间段</div>
                 <div class="item">
-                    <el-select class="white" v-model="currentForm.startTime" placeholder="选择年份"></el-select>
+                    <el-date-picker class="white" v-model="currentForm.enrollmentDate" @change="changeStartTime" style="width: 100%;height: 52px;"
+                    type="date" value-format="YYYY-MM-DD" placeholder="选择年份" />
+                    <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择年份"></el-select> -->
                     <span>至</span>
-                    <el-select class="white" v-model="currentForm.lastTime" placeholder="选择年份"></el-select>
+                    <el-date-picker class="white" v-model="currentForm.graduationDate" @change="changeLastTime" style="width: 100%;height: 52px;"
+                    type="date" value-format="YYYY-MM-DD" placeholder="选择年月" />
+                    <!-- <el-select class="white" v-model="currentForm.lastTime" placeholder="选择年份"></el-select> -->
                 </div>
             </div>
             <div class="column-item" style="grid-column: 3 / 1;">
                 <div class="title">在校经历(选填)</div>
                 <div class="item">
-                    <TextareaBox v-model="currentForm.experience" :max-len="3000"
+                    <TextareaBox v-model="currentForm.campusExperience" :max-len="3000"
                         :placeholder="'1.在校获得的荣誉...\n2.所学的主要课程...\n3.在校担任的职位...'" :show-ai="true">
                     </TextareaBox>
                 </div>
@@ -88,51 +96,78 @@
     </div>
     <!-- 二次确认弹窗 -->
     <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
+    <SecondConfirmDel v-model="confirmModel3" @success="submitDel()"></SecondConfirmDel>
 </template>
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
-import { ref, computed } from 'vue'
+import { ref, computed, reactive } from 'vue'
 import deepEqual from './general/deepequal'
 import SecondConfirm from './SecondConfirm.vue'
+import SecondConfirmDel from './SecondConfirmDel.vue'
 
-const props = defineProps(['id'])
+const props = defineProps(['id', 'educationalLists'])
 const form = defineModel()
 const startEdit = ref(false)
 const confirmModel = ref(false)
+const confirmModel3 = ref(false)
+const idd = ref(0)
 
 const beforForm = ref({})
 const currentForm = ref({
     id: undefined,
-    school: '',
-    academic: '',
+    university: '',
+    educationLevel: '',
     major: '',
-    lastTime: '',
-    startTime: '',
-    experience: ''
+    graduationDate: '',
+    enrollmentDate: '',
+    campusExperience: ''
 })
 const clear = () => {
     currentForm.value = {
         id: undefined,
-        school: '',
-        academic: '',
+        university: '',
+        educationLevel: '',
         major: '',
-        lastTime: '',
-        startTime: '',
-        experience: ''
+        graduationDate: '',
+        enrollmentDate: '',
+        campusExperience: ''
     }
     beforForm.value = {
         id: undefined,
-        school: '',
-        academic: '',
+        university: '',
+        educationLevel: '',
         major: '',
-        lastTime: '',
-        startTime: '',
-        experience: ''
+        graduationDate: '',
+        enrollmentDate: '',
+        campusExperience: ''
     }
 }
 
-const emit = defineEmits(['update'])
+const educationLevel = reactive({
+    0:{
+        key:1,
+        value:"高中及以下"
+    },
+    1:{
+        key:2,
+        value:"大专"
+    },
+    2:{
+        key:3,
+        value:"本科"
+    },
+    3:{
+        key:4,
+        value:"硕士"
+    },    
+    4:{
+        key:5,
+        value:"博士"
+    },
+})
+
+const emit = defineEmits(['update', 'currentForm'])
 const addEducational = () => {
     clear()
     startEdit.value = true
@@ -143,7 +178,9 @@ const changeEducational = (item) => {
     startEdit.value = true
 }
 const delEducational = (item) => {
-    form.value = form.value.filter((i) => i.id !== item.id)
+    idd.value = item.id
+    confirmModel3.value = true
+  //  form.value = form.value.filter((i) => i.id !== item.id)
 }
 
 const cancel = () => {
@@ -155,21 +192,36 @@ const cancel = () => {
     clear()
     startEdit.value = false
 }
-const submit = () => {
-    if (currentForm.value.id) {
-        const index = form.value.findIndex(item => item.id == currentForm.value.id)
-        console.log(index);
+const changeStartTime = (e) =>{
+    const formattedDate = e.replace(/=/g, '-');
+    currentForm.value.enrollmentDate = formattedDate
+   
+}
 
-        if (index == -1) return startEdit.value = false
-        form.value[index] = currentForm.value
-    } else {
-        const ids = form.value.map((item) => item.id)
-        const maxid = Math.max(...ids)
-        currentForm.value.id = maxid + 1
-        form.value.push(currentForm.value)
-    }
+const changeLastTime = (e) =>{
+    const formattedDate = e.replace(/=/g, '-');
+    currentForm.value.graduationDate = formattedDate
+}
+const submit = () => {
+    emit("currentForm", currentForm)
+    // if (currentForm.value.id) {
+    //     const index = form.value.findIndex(item => item.id == currentForm.value.id)
+    //     console.log(index);
+
+    //     if (index == -1) return startEdit.value = false
+    //     form.value[index] = currentForm.value
+    // } else {
+    //     const ids = form.value.map((item) => item.id)
+    //     const maxid = Math.max(...ids)
+    //     currentForm.value.id = maxid + 1
+    //     form.value.push(currentForm.value)
+    // }
     clear()
     startEdit.value = false
+}
+
+const submitDel = () => {
+    emit("idd", idd.value)
 }
 
 </script>

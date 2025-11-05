@@ -15,30 +15,39 @@
             </div>
         </div>
         <div class="job-box">
-            <div class="ctxBox">
+            <div class="ctxBox" >
                 <div>
                     <div class="menuText">
                         职位名称
                     </div>
-                    <el-select filterable popper-class="select-item" placeholder="请选择职位名称" v-model="form.name">
-                        <el-option v-for="(item, index) in jobNameList" :key="index" :label="item.label"
-                            :value="item.value" />
-                    </el-select>
+                    <PositionInput @positionModel="handleOpen"  v-model="form.name"></PositionInput>                      
+   
                 </div>
                 <div>
                     <div class="menuText">
                         工作地址
                     </div>
-                    <el-cascader style="width: 100%;" v-model="form.address" :options="cityList" @change="handleChange1"
-                        :props="{
-                            value: 'name',    // 根据实际字段名调整
-                            label: 'name',  // 根据实际字段名调整
-                            children: 'children'  // 根据实际字段名调整
-                        }" />
-                    <!-- <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.location">
-                        <el-option v-for="(item, index) in addressList" :key="index" :label="item.label"
-                            :value="item.value" />
-                    </el-select> -->
+                    <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.city">
+                        <el-option v-for="(item, index) in cityList" :key="index" :label="item.itemLabel"
+                            :value="item.itemLabel" />
+                    </el-select>
+                </div>
+            </div>
+            <div class="ctxBox one">
+                <div>
+                    <div class="menuText">
+                       详细地址
+                    </div>
+                    <div class="textBox">
+                        <div class="tip">
+                            <div class="len">
+                                <span>{{ form.location.length }}</span><span class="max">{{ maxLen }}</span>
+                            </div>
+                            <div class="useAi uselink">Ai帮填</div>
+                        </div>
+                        <textarea placeholder="请填写详细地址"
+                            v-model="form.location" class="textCtx"></textarea>
+                    </div>
                 </div>
             </div>
             <div class="ctxBox one">
@@ -46,10 +55,11 @@
                     <div class="menuText">
                         职位标题
                     </div>
-                    <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.title">
+                    <el-input popper-class="select-item"  placeholder="请填写职位标题" v-model="form.title" />
+                    <!-- <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.title">
                         <el-option v-for="(item, index) in jobTitleList" :key="index" :label="item.label"
                             :value="item.value" />
-                    </el-select>
+                    </el-select> -->
                 </div>
             </div>
             <div class="ctxBox one">
@@ -77,12 +87,12 @@
                     <div class="textBox">
                         <div class="tip">
                             <div class="len">
-                                <span>{{ form.description.length }}</span><span class="max">{{ maxLen }}</span>
+                                <span>{{ form.requirement.length }}</span><span class="max">{{ maxLen }}</span>
                             </div>
                             <div class="useAi uselink">Ai帮填</div>
                         </div>
                         <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
-                            v-model="form.description" class="textCtx"></textarea>
+                            v-model="form.requirement" class="textCtx"></textarea>
                     </div>
                 </div>
             </div>
@@ -126,14 +136,16 @@
                         <div class="menuText">
                             学历要求
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择学历">
+                        <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
+                            <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
                     <div>
                         <div class="menuText">
                             工作年限
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择工作年限要求">
+                        <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
+                            <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
                 </div>
@@ -144,15 +156,17 @@
                         <div class="menuText">
                             人数
                         </div>
-                        <el-select popper-class="select-item" placeholder="职位招聘人数">
-                        </el-select>
+                        <el-input v-model="form.quantity" popper-class="select-item" placeholder="职位招聘人数" />
+                        <!-- <el-select popper-class="select-item" placeholder="职位招聘人数">
+                        </el-select> -->
                     </div>
                     <div>
                         <div class="menuText">
                             工资结算方式
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择工资结算方式">
-                        </el-select>
+                        <el-input v-model="form.salarySettlement" popper-class="select-item" placeholder="请选择工资结算方式" />
+                        <!-- <el-select popper-class="select-item" placeholder="请选择工资结算方式">
+                        </el-select> -->
                     </div>
                 </div>
                 <div class="ctxBox">
@@ -160,14 +174,16 @@
                         <div class="menuText">
                             学历要求
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择学历">
+                        <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
+                            <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
                     <div>
                         <div class="menuText">
                             工作年限
                         </div>
-                        <el-select popper-class="select-item" placeholder="请选择工作年限要求">
+                        <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
+                            <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
                 </div>
@@ -178,16 +194,33 @@
                         <div class="menuText">
                             岗位关键词
                         </div>
+<<<<<<< HEAD
+                        <el-input-tag
+                        v-model="form.positionTags"
+                        multiple
+                        placeholder="请填写岗位关键词"
+                        popper-class="select-item"
+                      />
+                        <!-- <el-select filterable popper-class="select-item" placeholder="请选择职位名称" v-model="form.name">
+                            <el-option v-for="(item, index) in jobNameList" :key="index" :label="item.label"
+                                :value="item.value" />
+                        </el-select>
+                       -->
+                    </div>
+                    <div>
+                        <div class="menuText">
+                            福利待遇
+                        </div>
+                        <el-select props-class="select-item" v-model="form.benefits"  multiple>
+                            <el-option v-for="(item, index) in benefitsList" :key="index" :value="item.value">{{ item.label }}</el-option>
+                        </el-select>
+=======
                         <PositionInput v-model="form.positionTags"></PositionInput>
+>>>>>>> aa646091449d27a942414626ec5844b554ba1063
                     </div>
                 </template>
                 <template v-else>
-                    <div>
-                        <div class="menuText">
-                            工资待遇
-                        </div>
-                        <el-select props-class="select-item" multiple></el-select>
-                    </div>
+
                 </template>
             </div>
         </div>
@@ -200,72 +233,166 @@
 
 <script setup>
 import PositionInput from '@/components/PositionInput.vue';
-import { computed, ref, watch, provide } from 'vue';
-import cityList from '@/assets/address.json'
-import { addPositionItemAPI } from '@/apis/position';
+import { computed, ref, watch,  onMounted, provide } from 'vue';
 
+import { addPositionItemAPI } from '@/apis/position';
+import { getWorkCitiesAPI } from '@/apis/common';
+const isAdding = ref(false)
+const value1 = ref([])
+const optionName = ref('')
+const workExperience = ref('')
 const positionList = ref([])
+const jobNameList = ref([])
+const cityList = ref([])
+const Top = ref(0)
+const Left = ref(0)
+const flag = ref(-1)
+
 const emit = defineEmits(['positionList']);
 const props = defineProps({
     id: { type: Number, default: null }
 })
 
-const handleChange1 = (e) => {
+onMounted(()=>{
+    getCityList()
+})
+
+const getCityList = async() => {
+    const res = await getWorkCitiesAPI()
+    cityList.value = res
+    console.log("城市", res)
+}
+
+const handleChange1 = (e) =>{
+    
     console.log(e)
 }
 
-const jobNameList = ref([
-    { label: "客服经理", value: '客服经理' },
-    { label: "项目总监", value: '项目总监' },
-    { label: "人事主管", value: '人事主管' },
-    { label: "销售经理", value: '销售经理' },
-    { label: "财务总监", value: '财务总监' },
-    { label: "技术总监", value: '技术总监' },
-    { label: "市场专员", value: '市场专员' },
-    { label: "产品经理", value: '产品经理' },
-    { label: "UI设计师", value: 'UI设计师' },
-    { label: "前端开发", value: '前端开发' },
-    { label: "后端开发", value: '后端开发' },
-    { label: "测试工程师", value: '测试工程师' },
-    { label: "运维工程师", value: '运维工程师' },
-    { label: "数据分析师", value: '数据分析师' },
-    { label: "运营专员", value: '运营专员' },
-    { label: "内容编辑", value: '内容编辑' },
-    { label: "行政助理", value: '行政助理' },
-    { label: "人力资源", value: '人力资源' },
-    { label: "招聘专员", value: '招聘专员' },
-    { label: "培训讲师", value: '培训讲师' },
-    { label: "客户代表", value: '客户代表' },
-    { label: "商务专员", value: '商务专员' },
-    { label: "采购经理", value: '采购经理' },
-    { label: "质量检验", value: '质量检验' },
-    { label: "生产主管", value: '生产主管' },
-    { label: "物流专员", value: '物流专员' },
-    { label: "仓储管理", value: '仓储管理' },
-    { label: "法务顾问", value: '法务顾问' },
-    { label: "公关经理", value: '公关经理' },
-    { label: "品牌策划", value: '品牌策划' },
-    { label: "网络推广", value: '网络推广' },
-    { label: "新媒体运营", value: '新媒体运营' },
-    { label: "会计主管", value: '会计主管' },
-    { label: "出纳专员", value: '出纳专员' },
-    { label: "审计经理", value: '审计经理' },
-    { label: "投资顾问", value: '投资顾问' },
-    { label: "证券分析师", value: '证券分析师' },
-    { label: "保险经纪人", value: '保险经纪人' },
-    { label: "房地产经纪", value: '房地产经纪' },
-    { label: "建筑设计师", value: '建筑设计师' },
-    { label: "室内设计师", value: '室内设计师' },
-    { label: "平面设计师", value: '平面设计师' },
-    { label: "摄影师", value: '摄影师' },
-    { label: "文案策划", value: '文案策划' },
-    { label: "翻译专员", value: '翻译专员' },
-    { label: "教师", value: '教师' },
-    { label: "医生", value: '医生' },
-    { label: "护士", value: '护士' },
-    { label: "厨师", value: '厨师' },
-    { label: "司机", value: '司机' }
+//打开弹窗
+const handleOpen = (e) =>{
+    flag.value = e.value
+
+    console.log("打开职位弹窗", e, flag)
+}
+
+// 工作年限
+const workExperienceList = ref([
+    {
+        label:"1年以下",
+        value:"LT_1_YEAR"
+    },
+    {
+        label:"1~3年",
+        value:"ONE_TO_THREE"
+    },
+    {
+        label:"3~5年",
+        value:"THREE_TO_FIVE"
+    },
+    {
+        label:"5~8年",
+        value:"FIVE_TO_EIGHT"
+    },
+    {
+        label:"8~10年",
+        value:"EIGHT_TO_TEN"
+    },
+    {
+        label:"10年以上",
+        value:"GT_TEN"
+    },
 ])
+//学历
+const educationLevel = ref([
+    {
+        label:"高中及以下",
+        value:"HIGH_SCHOOL"
+    },
+    {
+        label:"大专",
+        value:"JUNIOR_COLLEGE"
+    },
+    {
+        label:"本科",
+        value:"BACHELOR"
+    },
+    {
+        label:"硕士",
+        value:"MASTER"
+    },    
+    {
+        label:"博士",
+        value:"DOCTOR"
+    },
+])
+
+//福利待遇
+const benefitsList = ref([
+    {
+        label:"五险一金",
+        value:"五险一金"
+    },
+    {
+        label:"年终奖",
+        value:"年终奖"
+    },
+    {
+        label:"带薪年假",
+        value:"带薪年假"
+    }
+])
+// const jobNameList = ref([
+//     { label: "客服经理", value: '客服经理' },
+//     { label: "项目总监", value: '项目总监' },
+//     { label: "人事主管", value: '人事主管' },
+//     { label: "销售经理", value: '销售经理' },
+//     { label: "财务总监", value: '财务总监' },
+//     { label: "技术总监", value: '技术总监' },
+//     { label: "市场专员", value: '市场专员' },
+//     { label: "产品经理", value: '产品经理' },
+//     { label: "UI设计师", value: 'UI设计师' },
+//     { label: "前端开发", value: '前端开发' },
+//     { label: "后端开发", value: '后端开发' },
+//     { label: "测试工程师", value: '测试工程师' },
+//     { label: "运维工程师", value: '运维工程师' },
+//     { label: "数据分析师", value: '数据分析师' },
+//     { label: "运营专员", value: '运营专员' },
+//     { label: "内容编辑", value: '内容编辑' },
+//     { label: "行政助理", value: '行政助理' },
+//     { label: "人力资源", value: '人力资源' },
+//     { label: "招聘专员", value: '招聘专员' },
+//     { label: "培训讲师", value: '培训讲师' },
+//     { label: "客户代表", value: '客户代表' },
+//     { label: "商务专员", value: '商务专员' },
+//     { label: "采购经理", value: '采购经理' },
+//     { label: "质量检验", value: '质量检验' },
+//     { label: "生产主管", value: '生产主管' },
+//     { label: "物流专员", value: '物流专员' },
+//     { label: "仓储管理", value: '仓储管理' },
+//     { label: "法务顾问", value: '法务顾问' },
+//     { label: "公关经理", value: '公关经理' },
+//     { label: "品牌策划", value: '品牌策划' },
+//     { label: "网络推广", value: '网络推广' },
+//     { label: "新媒体运营", value: '新媒体运营' },
+//     { label: "会计主管", value: '会计主管' },
+//     { label: "出纳专员", value: '出纳专员' },
+//     { label: "审计经理", value: '审计经理' },
+//     { label: "投资顾问", value: '投资顾问' },
+//     { label: "证券分析师", value: '证券分析师' },
+//     { label: "保险经纪人", value: '保险经纪人' },
+//     { label: "房地产经纪", value: '房地产经纪' },
+//     { label: "建筑设计师", value: '建筑设计师' },
+//     { label: "室内设计师", value: '室内设计师' },
+//     { label: "平面设计师", value: '平面设计师' },
+//     { label: "摄影师", value: '摄影师' },
+//     { label: "文案策划", value: '文案策划' },
+//     { label: "翻译专员", value: '翻译专员' },
+//     { label: "教师", value: '教师' },
+//     { label: "医生", value: '医生' },
+//     { label: "护士", value: '护士' },
+//     { label: "厨师", value: '厨师' },
+//     { label: "司机", value: '司机' }
+// ])
 
 
 const addressList = ref([
@@ -300,21 +427,55 @@ const settlementList = ref([
 const form = ref({
     type: '全职',
     name: '',
+    // positionTags:'',
+    workExperience:'',
+    city:'',
     location: '',
     description: '',
     title: '',
     salaryDown: '',
     salaryUp: '',
     salaryUnit: '',
-    positionTags: []
+    positionTags: [],
+    benefits:"",
+    requirement:''
 })
-const getPositionTags = (newVal) => {
-    // 提取 newVal 中的所有 name，并用 Set 去重
-    const uniqueNames = [...new Set(newVal.map(item => item.name))];
-    // 直接赋值给 positionTags
-    form.value.positionTags = uniqueNames;
+const onAddOption = () => {
+  isAdding.value = true
+}
+
+const onConfirm = () => {
+  if (optionName.value) {
+    jobNameList.value.push({
+      label: optionName.value,
+      value: optionName.value,
+    })
+    clear()
+  }
+}
+
+const clear = () => {
+  optionName.value = ''
+  isAdding.value = false
+}
+const getPositionTags = (newVal)=>{
+    console.log("newVal", newVal)
+    form.value.name = newVal.name
+    form.value.code = newVal.code
+  // 提取 newVal 中的所有 name，并用 Set 去重
+//   const uniqueNames = [...new Set(newVal.map(item => item.name))];
+//   // 直接赋值给 positionTags
+//   form.value.positionTags = uniqueNames;
+}
+//获取职位弹窗位置
+const getCreatePosition = () => {
+    if(flag.value == 0){
+        Top.value = 270
+        Left.value = 506
+    }
 }
 provide("getPositionTags", getPositionTags)
+provide("getCreatePosition", getCreatePosition)
 const maxLen = ref(5000)
 watch(() => form.value.description, (newVal) => {
     if (newVal.length > maxLen.value) {
@@ -343,7 +504,11 @@ const subb = () => {
     color: #666666;
     margin: 8px 0;
 }
-
+.el-input-tag{
+    height: 50px;
+    font-size: 20px;
+    border-radius: 10px;
+}
 .drawer-content {
     padding: 0 32px;
     padding-bottom: 48px;

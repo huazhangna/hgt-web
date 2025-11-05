@@ -1,19 +1,25 @@
 <template>
-    <div class="user-card">
+    <div class="user-card" v-if="detail" @click="open">
         <div class="content">
             <div class="user-sub">
                 <div class="sub-top">
-                    <h3>高奇强</h3>
+                    <h3>{{detail.name}}</h3>
                     <span>3分钟前在线</span>
                 </div>
                 <div class="info-tag-box">
-                    <div class="item gender">男</div>
+                    <div class="item gender" >{{detail.sex==="MALE" ? '男' : '女'}}</div>
                     <div class="item exp">10年以上</div>
-                    <div class="item academic">本科</div>
-                    <div class="item status">离职-随时到岗</div>
+                    <div class="item academic">{{detail.highestEducation}}</div>
+                    <div class="item status">
+                        <span v-if="detail.jobStatusOptions=== 'immediately'">离职-随时到岗</span>
+                        <span v-if="detail.jobStatusOptions=== 'open_to_opportunities'">在职-考虑机会</span>
+                        <span v-if="detail.jobStatusOptions=== 'one_month'">在职-月内到岗</span>
+                        <span v-if="detail.jobStatusOptions=== 'not_looking'">在职-暂不考虑</span>
+                    </div>
                 </div>
-                <div class="text">
-                    有较强业务敏感度，能在接受完培训后掌握服务技巧；通过热线、在线等服务方式快速、准确地提解决方案，拥有10年的企业管理经验，具有良好的接受能力和学习能力，以及较强的解决问题的能力。有团结精神，能吃苦。
+                <div class="text" v-if=" detail.workExperienceVOs!=null && detail.workExperienceVOs != undefined && detail.workExperienceVOs.length>0">
+                    {{ detail.workExperienceVOs[0].description }}
+                    <!-- 有较强业务敏感度，能在接受完培训后掌握服务技巧；通过热线、在线等服务方式快速、准确地提解决方案，拥有10年的企业管理经验，具有良好的接受能力和学习能力，以及较强的解决问题的能力。有团结精神，能吃苦。 -->
                 </div>
             </div>
             <div class="column-box">
@@ -21,30 +27,27 @@
                 <div class="item">
                     <div class="want-job-tags">
                         <div class="tag">
-                            <span>全职</span> | 其他职位 | 10-15K
+                            <span>{{detail.workType == "FULL_TIME" ? "全职" : "兼职"}}</span> | {{detail.expectedPosition}} | {{detail.expectedSalaryMin}}-{{detail.expectedSalaryMax}}
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="column-box">
+            <div class="column-box" v-if="detail.workExperienceVOs!=undefined && detail.workExperienceVOs.length>0">
                 <div class="nav-title">工作经历</div>
                 <div class="item">
-                    <div class="experience-item">
+                    <div class="experience-item" v-for="(item, index) in detail.workExperienceVOs" :key="index">
                         <div class="title">
                             <div class="job-name">
-                                <span>西安快小手科技有限公司</span>
-                                <span>项目经理</span>
+                                <span>{{item.company}}</span>
+                                <span>{{item.position}}</span>
                             </div>
-                            <div class="time">2022-08至今</div>
+                            <div class="time">{{item.startDate}}至{{item.endDate}}</div>
                         </div>
                         <div class="detail">
-                            1.负责快小手相关业务用户体验设计工作<br />
-                            2.参与项目前期需求分析，对产品需求有清晰准确的理 解和把握，能够完成重要复杂项目的界面设计并推动落地<br />
-                            3.跟进用户诉求完成探索创新，把控落地的可行性<br />
-                            4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识5.主动性强，对新事物有好奇心，善于运用各类设计方法解决用户体验问题
+                            {{item.description}}
                         </div>
                     </div>
-                    <div class="experience-item">
+                    <!-- <div class="experience-item">
                         <div class="title">
                             <div class="job-name">
                                 <span>西安软通动刀科技有限公司</span>
@@ -58,24 +61,24 @@
                             3.跟进用户诉求完成探索创新，把控落地的可行性<br />
                             4.具有扎实的设计功底，较强的审美能力，熟知设计系 统和行业设计相关专业知识
                         </div>
-                    </div>
+                    </div> -->
                 </div>
             </div>
-            <div class="column-box">
+            <div class="column-box" v-if="detail.projectExperienceVOs!=undefined && detail.projectExperienceVOs.length>0">
                 <div class="nav-title">项目经历</div>
                 <div class="item">
-                    <div class="experience-item">
+                    <div class="experience-item" v-for="(item, index) in detail.projectExperienceVOs" :key="index">
                         <div class="title">
                             <div class="job-name">
-                                <span>光明游侠·游戏ui设计</span>
+                                <span>{{ item.projectName }}·{{item.role}}</span>
                             </div>
-                            <div class="time">2023-08至2024-06</div>
+                            <div class="time">{{item.startDate}}至{{item.endDate}}</div>
                         </div>
                         <div class="detail">
-                            负责部分UI界面设计，绘制技能BOFF装备功能图标，参与游戏跑测，问题整理等；项目上线后获得千万用户的使用和喜爱，项目估值达1.2亿。
+                           {{ item.projectDescription }}
                         </div>
                     </div>
-                    <div class="experience-item">
+                    <!-- <div class="experience-item">
                         <div class="title">
                             <div class="job-name">
                                 <span>小小湾之守护·MMO游戏</span>
@@ -86,29 +89,29 @@
                             负责移动端二分之一的U界面设计，并为新功能提供创意以及设计方案，参与产品讨论，从用户角度提出建议以及解决方案，与策划程序沟通，共同创建完善游戏界面，绘制游戏主界面，装备，材料等图标；<br />
                             项目上线后获得日活百万游戏玩家的使用和喜爱，净利润达1200多万。
                         </div>
-                    </div>
+                    </div> -->
                 </div>
             </div>
-            <div class="column-box">
+            <div class="column-box" v-if="detail.educationInfoVOs!=undefined && detail.educationInfoVOs.length>0">
                 <div class="nav-title">教育经历</div>
                 <div class="item">
-                    <div class="education-item">
+                    <div class="education-item" v-for="(item, index) in detail.educationInfoVOs" :key="index">
                         <div class="education-item-top">
                             <img src="@/assets/images/学校 logo@2x.png" class="logo">
                             <div class="school-info">
                                 <div class="school-info-top">
-                                    <h3>武汉大学</h3>
-                                    <span>2015-2018</span>
+                                    <h3>{{item.university}}</h3>
+                                    <span>{{item.enrollmentDate}}-{{item.graduationDate}}</span>
                                 </div>
                                 <div class="school-info-bottom">
-                                    <span class="item">产品设计</span>
-                                    <span class="item">本科</span>
+                                    <span class="item">{{item.major}}</span>
+                                    <span class="item">{{item.educationLevel}}</span>
                                 </div>
                             </div>
                         </div>
                         <div class="education-experience">
                             <h3>在校经历</h3>
-                            <span>表现优良，参与了多个设计相关的比赛，其中米兰设计周命题赛道-天空盒的省份拟人化荣获全国一等奖</span>
+                            <span>{{item.campusExperience}}</span>
                         </div>
                     </div>
                 </div>
@@ -138,13 +141,24 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted, inject } from 'vue';
 import ExpandBox_Shrink from '@/components/ExpandBox_Shrink.vue';
 import Img1 from '@/assets/images/作品图1.png'
 import Img2 from '@/assets/images/作品图2.png'
 import Img3 from '@/assets/images/作品图3.png'
 
 const imgList = ref([Img1, Img2, Img3])
+// const detail = ref({})
+const { openDetailFn } = inject("openDetailFn")
+// const res = openDetailFn()
+// console.log("ress", res)
+const props = defineProps({
+    detail:{
+        default: {}, type: Object
+    }
+})
+console.log('detailsss', props.detail)
+
 
 </script>
 

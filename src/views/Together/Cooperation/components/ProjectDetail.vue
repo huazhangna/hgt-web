@@ -4,8 +4,9 @@
         <div class="title">
             <div class="top">
                 <div class="left">
+            
                     <h3>{{projects1.title}}</h3>
-                    <h3 class="salary">{{projects1.budgetDO.budgetRange}}</h3>
+                    <h3 class="salary" v-if="projects1.budgetDO != undefined">{{projects1.budgetDO.budgetRange}}</h3>
                     
                 </div>
                 <div class="right">
@@ -49,7 +50,7 @@
                 </div>
             </div>
         </div>
-        <div class="detail">
+        <div class="detail" v-if="projects1.budgetDO != undefined">
             <div class="summary-box">
                 <div class="item">
                     <img src="@/assets/images/合作方式 icon@2x.png" class="icon">
@@ -72,7 +73,7 @@
                         <span class="b">{{projects1.budgetDO.workHours}}</span>
                     </div>
                 </div>
-                <div class="item">
+                <div class="item" >
                     <img src="@/assets/images/金额 icon@2x.png" class="icon">
                     <div class="sub">
                         <span>预计结算方式</span>

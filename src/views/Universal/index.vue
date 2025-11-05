@@ -8,7 +8,7 @@
                 <div class="nav-links">
                     <RouterLink to="/home">首页</RouterLink>
                     <RouterLink to="/position">职位</RouterLink>
-                    <RouterLink to="/talent">人才</RouterLink>
+                    <!-- <RouterLink to="/talent">人才</RouterLink> -->
                     <RouterLink to="/together">共创</RouterLink>
                     <RouterLink to="/square">广场</RouterLink>
                 </div>
@@ -34,6 +34,16 @@
                                     <img src="@/assets/images/_个人中心icon hover@2x.png" class="control-icon dark" />
                                     <img src="@/assets/images/个人中心icon hover@2x.png" class="control-icon golden" />
                                     <span>个人中心</span>
+                                </div>
+                                <div class="control-item-right">
+                                    <img src="@/assets/images/arrow _ chevron_right@2x.png">
+                                </div>
+                            </div>
+                            <div class="control-item" @click="$router.push({ path: '/user' })">
+                                <div class="control-item-left">
+                                    <img src="@/assets/images/我的简历 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/我的简历 icon@2x.png" class="control-icon golden" />
+                                    <span>我的简历</span>
                                 </div>
                                 <div class="control-item-right">
                                     <img src="@/assets/images/arrow _ chevron_right@2x.png">

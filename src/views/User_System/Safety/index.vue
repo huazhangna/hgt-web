@@ -21,6 +21,7 @@ import { RouterLink, RouterView } from 'vue-router';
 </script>
 
 <style lang="scss" scoped>
+
 .safety-box {
     padding: 24px;
     padding-bottom: 0;

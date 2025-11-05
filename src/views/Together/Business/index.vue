@@ -37,8 +37,12 @@
 <script setup>
 import BusinessDetail from './components/BusinessDetail.vue';
 import BusinessItem from './components/BusinessItem.vue';
-import { ref, onMounted } from 'vue';
-import { getTypies, getProjectOverviewLists } from '@/apis/together';
+import { ref, inject, watch, onMounted } from 'vue';
+import { getProjectsListsByTitle, getTypies, getProjectOverviewLists } from '@/apis/together';
+
+// 1. 同样注入父组件共享的关键词（和项目合作页面用同一个）
+const { keyword: searchKeyword } = inject('global-search');
+
 const typeList = ref([])
 const projectOverviewList = ref([])
 const projects1 = ref({})
@@ -67,6 +71,27 @@ onMounted(()=>{
     projects(projectOverviewList.value[0])
  }
 
+ // 2. 监听关键词变化，实时触发搜索
+watch(
+  searchKeyword,
+  async (newVal) => {
+    isLoading1.value = true;
+    try {
+      // 调用创业项目的搜索接口，传入同一个关键词
+      const res = await getProjectsListsByTitle(newVal, "business");
+      console.log("搜索bus", res)
+      projectOverviewList.value = res.data; // 渲染创业项目数据
+    } catch (err) {
+      console.error('创业项目搜索失败：', err);
+      projectOverviewList.value = [];
+    } finally {
+        isLoading1.value = false;
+    }
+  },
+  { immediate: true } // 组件加载时立即执行一次
+);
+
+
  const bttn = async(item,index) =>{
     currentIndex.value = index
     console.log("点击", index, item)
@@ -77,8 +102,7 @@ onMounted(()=>{
  const projects = (e) =>{
     isLoading1.value = true
     projects1.value = { ...e };
-    // projects1.value.teamRecruitmentDO['lookingTeamsTagsArr'] = projects1.value.teamRecruitmentDO.lookingTeamsTags.split(",")
-    console.log("项目id", projects1.value, projects1.value.teamRecruitmentDO.lookingTeamsTags)
+
 }
 
 const btn = (index) =>{

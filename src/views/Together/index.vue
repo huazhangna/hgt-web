@@ -28,9 +28,9 @@
                     <div class="search-item">
                         <div class="search-content">
                             <img src="@/assets/images/搜索icon@2x.png" class="search-icon">
-                            <input type="text" placeholder="搜索技能、项目...">
+                            <input v-model="keyword"   @keyup.enter="search" type="text" placeholder="搜索技能、项目...">
                         </div>
-                        <div class="btn">搜索</div>
+                        <div class="btn" @click="search">搜索</div>
                     </div>
                     <div class="excellent-btn" @click="myProjectModel = true">
                         <span>我的发布</span>
@@ -64,8 +64,16 @@ import TogetherMyDrawer from '../Other/TogetherMy/TogetherMyDrawer.vue';
 import EditDrawer from './components/EditDrawer.vue';
 import DetailDrawer from './components/DetailDrawer.vue';
 import DetailDrawer1 from './components/SpaceDetailDrawer.vue';
+import { getProjectsLists, getProjectsListsByTitle } from '@/apis/together';
+import { useRoute, useRouter } from 'vue-router';
+const router = useRouter();
+const route = useRoute();
 const createProjectModel = ref(false)
 const myProjectModel = ref(false)
+const keyword = ref('')
+const projectInfo = ref({})
+const projectsList = ref([])
+const sharedSearchKeyword = ref('');
 const emit = defineEmits(['curId']);
 
 // 点击编辑后,弹出窗口
@@ -85,6 +93,29 @@ const openEditFn = (id) => {
     projectItems.value = id
 
 }
+
+// 定义刷新数据的方法
+const refreshProjectList = async () => {
+ // const keyword = searchState.value.keyword.trim();
+  if (keyword.value === '') {
+    // 无关键词：加载项目合作默认数据
+    const res = await getProjectsLists();
+    projectsList.value = res.data;
+  } else {
+    // 有关键词：加载搜索合并数据（项目合作+创业空间）
+    const [cooperationRes, businessRes] = await Promise.all([
+      getProjectsListsByTitle(keyword.value, "cooperation"),
+      getProjectsListsByTitle(keyword.value, "business")
+    ]);
+    projectsList.value = [
+      ...(cooperationRes.data || []),
+      ...(businessRes.data || [])
+    ];
+  }
+};
+
+// 提供给子组件（我的发布抽屉）
+provide('refreshProjectList', refreshProjectList);
 
 //打开详情窗口
 const openDetailFn = (id) => {
@@ -114,6 +145,19 @@ const handleDrawerClose1 = () => {
    currentId.value = 0;
 };
 
+//搜索
+const search = () => {
+  const trimKeyword = keyword.value.trim();
+  sharedSearchKeyword.value = trimKeyword; // 关键：同步关键词到全局
+};
+provide('global-search', {
+  keyword: sharedSearchKeyword // 共享的响应式关键词
+});
+const getProjects = (e) => {
+    projectInfo.value = e
+    console.log("getProjects", e, projectInfo)
+}
+provide("getProjects", getProjects)
 //关闭编辑窗口
 // const closeEditFn = () => {
 //     currentId.value = 0

@@ -12,15 +12,26 @@
             </div>
         </div> -->
         <div class="jobHunting-content">
-            <JobHuntingItem v-for="item in 6"></JobHuntingItem>
+            <JobHuntingItem v-model="positionInfoList"></JobHuntingItem>
         </div>
     </div>
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue'
 import JobHuntingItem from './components/JobHuntingItem.vue';
+import { getMyPosition } from '@/apis/user'
 
+const positionInfoList = ref([])
+onMounted(() => {
+    getMyPositionList()
+})
 
+const getMyPositionList = async() =>{
+    const res = await getMyPosition()
+    positionInfoList.value = res.data.items
+    console.log("求", positionInfoList)
+}
 </script>
 
 <style lang="scss" scoped>

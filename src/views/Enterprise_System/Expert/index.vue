@@ -35,25 +35,38 @@
             </div>
         </div> -->
         <div class="expert-list-content">
-            <ExpertItem v-for="item in 8" @getResume="openDetailFn($event)"></ExpertItem>
+            <ExpertItem  @getResume="openDetailFn($event)"></ExpertItem>
         </div>
     </div>
-    <DetailDrawer v-model="openDrawer"></DetailDrawer>
+    <DetailDrawer :detail = "detail" v-model="openDrawer"></DetailDrawer>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, provide } from 'vue';
 import SelectBox from './components/SelectBox.vue';
 import SelectItem from './components/SelectItem.vue';
 import ExpertItem from './components/ExpertItem.vue';
 import DetailDrawer from './components/DetailDrawer.vue';
-
+import { getSearchDetail } from '@/apis/expert';
+const details = ref({})
+const detail = ref({})
+const emit = defineEmits(['detail']);
 const openDrawer = ref(false)
 
-const openDetailFn = (id)=>{
+const openDetailFn = async(item)=>{
+    details.value=item 
     openDrawer.value = true
+    const res = await getSearchDetail(item.userId, item.resumeId)
+   detail.value = res.data
+   if(detail.value.educationInfoVOs!=undefined && detail.value.educationInfoVOs.length>0){
+    for(let i = 0; i < detail.value.educationInfoVOs.length; i++){
+        detail.value.educationInfoVOs[i].enrollmentDate = detail.value.educationInfoVOs[i].enrollmentDate.substring(0,10)
+        detail.value.educationInfoVOs[i].graduationDate = detail.value.educationInfoVOs[i].graduationDate.substring(0,10)
+    }
+   }
+    emit('detail', detail)
 }
-
+provide("openDetailFn", openDetailFn)
 const cityList = ref([
     { label: '全国', value: '' },
     { label: '西安', value: '西安' }

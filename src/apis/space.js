@@ -98,6 +98,29 @@ export const getSpaceById = (id) =>{
 export const updateSpaceById = (form) =>{
     const rawData = toRaw(form);
     console.log("rawData", rawData.value)
+    let teamRecruitmentVO = {}
+    let attachmentVOList = {}
+    if(rawData.value.teamRecruitmentVO -= undefined){
+        teamRecruitmentVO = {
+            id : rawData.value.teamRecruitmentDO.id,
+            chuang : rawData.value.introduction,
+            lookingTeamsTags:(rawData.value.lookingTeamsArr).toString(),
+            existingTeam:rawData.value.team
+         }
+    }else{
+        teamRecruitmentVO = {
+            id : rawData.value.teamRecruitmentVO.id,
+            chuang : rawData.value.introduction,
+            lookingTeamsTags:(rawData.value.lookingTeamsArr).toString(),
+            existingTeam:rawData.value.team
+         }
+    }
+    
+    if(rawData.value.attachmentVOList==undefined || rawData.value.attachmentVOList==null){
+        attachmentVOList = rawData.value.attachmentDOList
+    }else{
+        attachmentVOList = rawData.value.attachmentVOList
+    }
     const formData = {
         id : rawData.value.id,
         name : rawData.value.name,
@@ -112,13 +135,13 @@ export const updateSpaceById = (form) =>{
         isOpen : rawData.value.isOpen,
         logoUrl : rawData.value.logoUrl,
         logoName : rawData.value.logoName,
-        teamRecruitment:{
-           id : rawData.value.teamRecruitmentVO.id,
-           chuang : rawData.value.introduction,
-           lookingTeamsTags:(rawData.value.lookingTeamsArr).toString(),
-           existingTeam:rawData.value.team
-        },
-        attachmentList:rawData.value.attachmentVOList
+        teamRecruitment:teamRecruitmentVO,
+        attachmentList:attachmentVOList
     }
     return http.put(`/entrepreneurial/overview/update/${rawData.value.id}`, formData)
+}
+
+//根据id删除创业空间
+export const delSpaceById = (id) => {
+    return http.delete(`/entrepreneurial/overview/del/${id}`)
 }

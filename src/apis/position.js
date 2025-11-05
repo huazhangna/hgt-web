@@ -49,16 +49,23 @@ export const addPositionItemAPI = (form) => {
     console.log("rawData", rawData.value)
     console.log("positions", form)
     const formData = {
-        requirement:"全职",
+        requirement:rawData.value.requirement,
         type:rawData.value.type,
         name:rawData.value.name,
+        positionNameCode:rawData.value.code,
+        city:rawData.value.city,
         location:rawData.value.location,
         title:rawData.value.title,
         description:rawData.value.description,
         salaryDown:rawData.value.salaryDown,
         salaryUp:rawData.value.salaryUp,
-        // salaryUnit:rawData.value.salaryUnit,
-        salaryUnit:"month",
+        quantity:rawData.value.quantity,
+        salarySettlement:rawData.value.salarySettlement,
+        salaryUnit:rawData.value.salaryUnit,
+        education:rawData.value.education,
+        workExperience:rawData.value.workExperience,
+        benefits:(rawData.value.benefits).toString(),
+      //  salaryUnit:"month",
         positionTags:(rawData.value.positionTags).toString()
     }
     return http.post(`/recruitment/position`, formData)
@@ -70,17 +77,23 @@ export const updPositionItemAPI = (form) => {
     console.log("rawData", rawData.value)
     console.log("positions", form)
     const formData = {
-        requirement:"全职",
+        requirement:rawData.value.requirement,
         id:rawData.value.id,
         type:rawData.value.type,
         name:rawData.value.name,
+        positionNameCode:rawData.value.code,
+        city:rawData.value.city,
         location:rawData.value.location,
         title:rawData.value.title,
+        positionTags:(rawData.value.positionArr).toString(),
         description:rawData.value.description,
         salaryDown:rawData.value.salaryDown,
         salaryUp:rawData.value.salaryUp,
         salaryUnit:rawData.value.salaryUnit,
-        positionTags:(rawData.value.positionTags).toString()
+       // positionTags:(rawData.value.positionTags).toString(),
+        education:rawData.value.education,
+        workExperience:rawData.value.workExperience,
+        benefits:(rawData.value.benefitsArr).toString(),
     }
     return http.put(`/recruitment/position/${formData.id}`, formData)
 }
@@ -98,4 +111,9 @@ export const getHopePosition = () =>{
 /**搜索职位分类*/
 export const searchPosition = (keyword) =>{
     return http.get("/public/position-categories/search?keyword="+keyword)
+}
+
+/**切换行业搜索职位列表*/
+export const choosePosition = (code) =>{
+    return http.get("/recruitment/position/public/list?positionNameCode="+code)
 }
