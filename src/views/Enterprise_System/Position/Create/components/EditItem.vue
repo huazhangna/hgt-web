@@ -194,6 +194,7 @@
                         <div class="menuText">
                             岗位关键词
                         </div>
+<<<<<<< HEAD
                         <el-input-tag
                         v-model="form.positionTags"
                         multiple
@@ -213,6 +214,9 @@
                         <el-select props-class="select-item" v-model="form.benefits"  multiple>
                             <el-option v-for="(item, index) in benefitsList" :key="index" :value="item.value">{{ item.label }}</el-option>
                         </el-select>
+=======
+                        <PositionInput v-model="form.positionTags"></PositionInput>
+>>>>>>> aa646091449d27a942414626ec5844b554ba1063
                     </div>
                 </template>
                 <template v-else>
