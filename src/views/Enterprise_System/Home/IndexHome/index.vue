@@ -7,7 +7,7 @@
                     <img :src="userInfo.avatar" class="pic">
                     <div class="user-right-box">
                         <div class="user-info-top">
-                            <h3>{{userInfo.username}}</h3>
+                            <h3>{{userInfo.realname}}</h3>
                             <div class="more-info">
                                 <span class="sub">成名在线教育 · HR</span>
                                 <img src="@/assets/images/认证icon@2x.png" class="rz">
@@ -15,7 +15,7 @@
                         </div>
                         <div class="user-info-buttom">
                             <div class="item phone">{{userInfo.phone}}</div>
-                            <div class="item wx">138******66</div>
+                            <div class="item wx">{{userInfo.wechat}}</div>
                             <div class="item email">{{ userInfo.email }}</div>
                         </div>
                     </div>
@@ -25,7 +25,7 @@
                         <img src="@/assets/images/待处理消息 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
                             <div class="menu-text">待处理消息</div>
-                            <div class="num">40</div>
+                            <div class="num">{{stats.unreadMessages==undefined?0:stats.unreadMessages}}</div>
                         </div>
                         <img src="@/assets/images/更多_icon@2x.png" class="more">
                     </div>
@@ -33,7 +33,7 @@
                         <img src="@/assets/images/收到新简历 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
                             <div class="menu-text">收到新简历</div>
-                            <div class="num">8</div>
+                            <div class="num">{{stats.totalApplications==undefined?0:stats.totalApplications}}</div>
                         </div>
                         <img src="@/assets/images/更多_icon@2x.png" class="more">
                     </div>
@@ -41,7 +41,7 @@
                         <img src="@/assets/images/在招职位 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
                             <div class="menu-text">在招职位</div>
-                            <div class="num">12</div>
+                            <div class="num">{{stats.totalPositions==undefined?0:stats.totalPositions}}</div>
                         </div>
                         <img src="@/assets/images/更多_icon@2x.png" class="more">
                     </div>
@@ -85,17 +85,17 @@
                         <img src="@/assets/images/公司主页 icon@2x.png" class="menu-icon">
                         <span>公司主页</span>
                     </div>
-                    <div class="item">
+                    <div class="item" @click="$router.push({ path: '/compsystem/position/create' })">
                         <img src="@/assets/images/发布职位 icon@2x.png" class="menu-icon">
                         <span>发布职位</span>
                     </div>
-                    <div class="item">
+                    <div class="item" @click="$router.push({ path: '/compsystem/position' })">
                         <img src="@/assets/images/管理职位 icon@2x.png" class="menu-icon">
                         <span>管理职位</span>
                     </div>
-                    <div class="item">
+                    <div class="item" @click="createProjectModel = true">
                         <img src="@/assets/images/发布项目 icon@2x.png" class="menu-icon">
-                        <span>发布项目</span>
+                        <span>发布共创</span>
                     </div>
                     <div class="item">
                         <img src="@/assets/images/管理账号 icon@2x.png" class="menu-icon">
@@ -107,7 +107,7 @@
                         </div>
                         <span>地址管理</span>
                     </div>
-                    <div class="item">
+                    <div class="item" @click="$router.push({ path: '/compsystem/home/setting' })">
                         <div class="menu-icon">
                             <img src="@/assets/images/账号设置 icon@2x.png" alt="" class="icon">
                         </div>
@@ -126,7 +126,7 @@
                         <span>问题反馈</span>
                     </div>
                     <div class="item">
-                        <div class="menu-icon">
+                        <div class="menu-icon" @click="CustormerModel = true">
                             <img src="@/assets/images/我的客服 icon@2x.png" alt="" class="icon">
                         </div>
                         <span>我的客服</span>
@@ -141,15 +141,22 @@
                 <CalendarCtx :highlighted-dates="highlightedDates"></CalendarCtx>
             </div> -->
         </div>
+        <TogetherProjectDrawer v-model="createProjectModel"></TogetherProjectDrawer>
+        <CustormerDrawer v-model="CustormerModel"></CustormerDrawer>
     </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import TogetherProjectDrawer from '@/views/Other/TogetherProject/TogetherProjectDrawer.vue';
+import CustormerDrawer from '@/views/Other/Feedback/Custormer/CustormerDrawer.vue';
 import CalendarCtx from './components/CalendarCtx.vue';
 import DynamicView from './components/DynamicView.vue';
 import { getHomeInfoAPI } from '@/apis/enterpriseHome';
+const createProjectModel = ref(false)
+const CustormerModel = ref(false)
 const userInfo = ref({});
+const stats = ref({});
 
 const highlightedDates = ref([
     '2025-09-15',
@@ -163,6 +170,7 @@ onMounted(()=>{
 const getHomeInfo = async() => {
     const res = await getHomeInfoAPI()
     userInfo.value = res.data.userInfo
+    stats.value = res.data.stats
     console.log("企业端首页信息", res, userInfo)
 }
 

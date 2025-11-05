@@ -1,6 +1,6 @@
 <template>
     <div class="dynamic-box">
-        <DynamicItem v-for="item in 6"></DynamicItem>
+        <DynamicItem v-for="(item, index) in 6" :key="index"></DynamicItem>
     </div>
 </template>
 
