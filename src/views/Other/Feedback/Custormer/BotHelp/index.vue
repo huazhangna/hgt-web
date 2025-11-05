@@ -1,6 +1,8 @@
 <template>
     <div class="bothelp-box">
         <div class="bothelp-content">
+            <div class="ignore-bot">
+            </div>
             <div class="bot-info">
                 <h3>AI智能人-畅畅</h3>
                 <span>专业为您解决问题</span>
@@ -24,31 +26,19 @@
                 </template>
                 <template v-if="type == 2">
                     <div class="menu-sub">
-                        <el-menu
-                            :default-active="activeIndex"
-                            class="problem-menu"
-                            @select="handleSelect"
-                        >
-                            <el-sub-menu 
-                                v-for="(problem, index) in problemList" 
-                                :key="index"
-                                :index="index.toString()"
-                                class="problem-item"
-                            >
+                        <el-menu :default-active="activeIndex" class="problem-menu" @select="handleSelect">
+                            <el-sub-menu v-for="(problem, index) in problemList" :key="index" :index="index.toString()"
+                                class="problem-item">
                                 <template #title>
                                     <div class="problem-header">
                                         <img :src="problem.icon" :alt="problem.title" class="problem-icon" />
                                         <span class="problem-title">{{ problem.title }}</span>
                                     </div>
                                 </template>
-                                
+
                                 <el-menu-item-group class="problem-children">
-                                    <el-menu-item 
-                                        v-for="(child, childIndex) in problem.children" 
-                                        :key="childIndex"
-                                        :index="`${index}-${childIndex}`"
-                                        class="child-item"
-                                    >
+                                    <el-menu-item v-for="(child, childIndex) in problem.children" :key="childIndex"
+                                        :index="`${index}-${childIndex}`" class="child-item">
                                         {{ child }}
                                     </el-menu-item>
                                 </el-menu-item-group>
@@ -188,6 +178,34 @@ const handleSelect = (index) => {
         background: linear-gradient(90deg, #b58542, #e2cca1 100%);
         border-radius: 30px;
 
+        @keyframes bot {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: -14700px 0;
+            }
+        }
+
+        .ignore-bot {
+            position: absolute;
+            transform: scale(.7);
+            z-index: 0;
+            top: -24px;
+            left: -24px;
+            width: 178px;
+            height: 150px;
+            background-image: url('@/assets/images/bot.png');
+            animation: bot 5s steps(35) infinite;
+        }
+
+        @media (max-width:1000px) {
+            .ignore-bot {
+                transform: scale(.68);
+            }
+        }
+
         .bot-info {
             position: absolute;
             flex-direction: column;
@@ -207,6 +225,7 @@ const handleSelect = (index) => {
         }
 
         .bothelp-content-menu {
+            z-index: 1;
             overflow: auto;
             width: 100%;
             height: 85%;
@@ -274,33 +293,33 @@ const handleSelect = (index) => {
 
             .menu-sub {
                 padding: 24px 0;
-                
+
                 .problem-menu {
                     border: none;
-                    
+
                     .problem-item {
                         margin-bottom: 8px;
                         border-radius: 8px;
                         transition: all 0.3s ease;
-                 
+
                         .problem-header {
                             display: flex;
                             align-items: center;
                             gap: 8px;
-                            
+
                             .problem-icon {
                                 width: 24px;
                                 height: 24px;
                                 object-fit: contain;
                             }
-                            
+
                             .problem-title {
                                 font-size: 16px;
                                 font-weight: 600;
                                 color: #333;
                             }
                         }
-                        
+
                         .problem-children {
                             .child-item {
                                 padding: 8px 16px;
@@ -309,7 +328,7 @@ const handleSelect = (index) => {
                                 font-size: 14px;
                                 color: #666;
                                 transition: all 0.2s ease;
-                                
+
                                 &:hover {
                                     background: var(--background-lightGolden3);
                                     color: #333;
