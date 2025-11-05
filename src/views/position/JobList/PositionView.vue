@@ -4,7 +4,8 @@
             <div class="w">
                 <div class="title">
                     <h3>推荐</h3>
-                    <span class="change">切换行业</span>
+                    <span class="change" @click="handleOpen">{{positionName == ''? '切换行业' : positionName}}</span>
+                     <PositionListModel :positionList="positionLists" :positionModel="positionModel" v-model:open="openModel"></PositionListModel>  
                     <!-- <div class="hunting" @click="openDrawer('job-want')">
                         <img src="@/assets/images/添加期望@2x.png" alt="">
                         <span>添加求职期望</span>
@@ -115,7 +116,8 @@
 </template>
 
 <script setup>
-import { onMounted, ref, computed, watch, inject } from 'vue';
+import { onMounted, ref, computed, watch, provide, inject } from 'vue';
+import PositionListModel from '@/components/PositionListModel.vue';
 import JobDetail from '@/components/JobDetail.vue';
 import JobTagItem from '@/components/JobTagItem.vue';
 import TouristCode from './components/TouristCode.vue';
@@ -126,19 +128,61 @@ import { useRoute } from 'vue-router';
 import ResumeCatalog from './components/ResumeCatalog.vue';
 import ReaumeDrawer from '@/views/Other/Resume/ReaumeDrawer.vue';
 import MakeResMsgModel from '@/components/MakeResMsgModel.vue';
-import { getPositionListAPI } from '@/apis/position';
+import { getPositionListAPI, choosePosition } from '@/apis/position';
+import { GetExpectedPosition } from '@/apis/user';
 import JobTagItemTemplate from '@/components/JobTagItemTemplate.vue';
 import RealnameDrawer from '@/views/Other/Realname/RealnameDrawer.vue';
 
 import useAddressMap from '@/utils/address';
 const globalChat = inject('chat');
 const { chatWithHr, currentConversationId } = globalChat;
-
-
+const positionName = ref('')
+const positionModel = ref(2)
+const code = ref('')
+// 职位信息列表
+const positionList = ref([])
+const positionLists = ref([])
+const openModel = ref(false)
+const emit = defineEmits(['positionModel'])
 const userStore = useUserStore()
 
 const route = useRoute()
 
+//打开弹窗
+const handleOpen = async() =>{
+    const res = await GetExpectedPosition()
+   
+    positionLists.value = res.data
+    positionModel.value = 2 
+    console.log("打开职位弹窗", positionModel)
+    openModel.value = true
+    emit('positionModel', 1)
+    
+}
+
+const getPositionTags = async(newVal)=>{
+    console.log("newVal", newVal)
+    positionName.value= newVal.name
+    code.value= newVal.code
+
+}
+provide("getPositionTags", getPositionTags)
+const getNewPositionList = async() => {
+    const res = await choosePosition(code.value)
+    positionList.value = res.data.items
+    console.log("职列", res)  
+}
+watch(
+  () => positionName.value, // 监听的目标：positionName 的值
+  (newVal, oldVal) => { // 回调函数：newVal 新值，oldVal 旧值
+    console.log('positionName 变化了', '旧值：', oldVal, '新值：', newVal);
+    
+    // 这里可以写值变化后的逻辑，比如重新请求职位列表、更新UI等
+    if (newVal) {
+        getNewPositionList()
+    }
+  }
+);
 const chat = async (e) => {
 
     // 校验职位选中状态
@@ -223,8 +267,7 @@ watch(select_province, () => {
 
 // 选中职位信息下标
 const select_index = ref(-1)
-// 职位信息列表
-const positionList = ref([])
+
 // 选中职位信息
 const select_positonItem = computed(() => {
     console.log("选中职位", select_positonItem)

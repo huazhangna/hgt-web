@@ -38,6 +38,7 @@ const props = defineProps({
         default:-1
     }
 })
+console.log("positionModel", props.positionModel)
 const Top = ref(0)
 const Left = ref(0)
 if(props.positionModel==0){
@@ -47,6 +48,10 @@ if(props.positionModel==0){
 if(props.positionModel==1){
     Top.value = 30
     Left.value=6
+}
+if(props.positionModel==2){
+    Top.value = 44
+    Left.value=18
 }
 const emit = defineEmits(['update:modelValue'])
 const closeModal = () => {

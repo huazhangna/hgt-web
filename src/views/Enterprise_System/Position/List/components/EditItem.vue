@@ -267,6 +267,7 @@ const handleOpen = (e) =>{
 const getPositionTags = (newVal)=>{
     console.log("newVal", newVal)
     form.value.name = newVal.name
+    form.value.code = newVal.code
   // 提取 newVal 中的所有 name，并用 Set 去重
 //   const uniqueNames = [...new Set(newVal.map(item => item.name))];
 //   // 直接赋值给 positionTags

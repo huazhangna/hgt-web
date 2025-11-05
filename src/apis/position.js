@@ -52,6 +52,7 @@ export const addPositionItemAPI = (form) => {
         requirement:rawData.value.requirement,
         type:rawData.value.type,
         name:rawData.value.name,
+        positionNameCode:rawData.value.code,
         city:rawData.value.city,
         location:rawData.value.location,
         title:rawData.value.title,
@@ -80,6 +81,7 @@ export const updPositionItemAPI = (form) => {
         id:rawData.value.id,
         type:rawData.value.type,
         name:rawData.value.name,
+        positionNameCode:rawData.value.code,
         city:rawData.value.city,
         location:rawData.value.location,
         title:rawData.value.title,
@@ -109,4 +111,9 @@ export const getHopePosition = () =>{
 /**搜索职位分类*/
 export const searchPosition = (keyword) =>{
     return http.get("/public/position-categories/search?keyword="+keyword)
+}
+
+/**切换行业搜索职位列表*/
+export const choosePosition = (code) =>{
+    return http.get("/recruitment/position/public/list?positionNameCode="+code)
 }
