@@ -17,20 +17,28 @@
                 <div class="edit-item">
                     <div class="edit-tip">工作时间</div>
                     <div class="item">
-                        <el-form-item prop="workTimeStart" style="flex: 1;">
+                        <el-time-picker
+                        v-model="form.workTime"
+                        is-range
+                        value-format="HH:mm"
+                        range-separator="至"
+                        start-placeholder="上班时间"
+                        end-placeholder="下班时间"
+                      />
+                        <!-- <el-form-item prop="workTimeStart" style="flex: 1;">
                             <el-select placeholder="选择上班时间" v-model="form.workTimeStart"></el-select>
                         </el-form-item>
                         <span style="margin-bottom: 12px;">至</span>
                         <el-form-item style="flex: 1;">
                             <el-select placeholder="选择下班时间" v-model="form.workTimeEnd"></el-select>
-                        </el-form-item>
+                        </el-form-item> -->
                     </div>
                 </div>
                 <div class="edit-item">
                     <div class="edit-tip">加班情况</div>
                     <el-form-item class="item" prop="overtimeStatus">
                         <div :class="{ btn: true, select: form.overtimeStatus == item.value }"
-                            v-for="item in overtimeTypeList" @click="form.overtimeStatus = item.value">
+                            v-for="(item, index) in overtimeTypeList" :key="index" @click="form.overtimeStatus = item.value">
                             <span>{{ item.label }}</span>
                         </div>
                     </el-form-item>
@@ -38,8 +46,8 @@
                 <div class="edit-item">
                     <div class="edit-tip">休息时间</div>
                     <el-form-item class="item" prop="restTime">
-                        <div :class="{ btn: true, select: form.restTime == item.value }" v-for="item in rustTimeList"
-                            @click="form.restTime = item.value">
+                        <div :class="{ btn: true, select: form.restTime == item.value }" v-for="(item, index) in rustTimeList"
+                        :key="index" @click="form.restTime = item.value">
                             <span>{{ item.label }}</span>
                         </div>
                     </el-form-item>
@@ -58,6 +66,10 @@ import { ref, reactive } from 'vue';
 const step = defineModel('step')
 const form = defineModel()
 
+const workTime = ref<[Date, Date]>([
+  new Date(2016, 9, 10, 8, 40),
+  new Date(2016, 9, 10, 9, 40),
+])
 const rules = reactive({
     overtimeStatus: [
         { required: true, message: '请选择加班的具体情况', trigger: 'blur' }
@@ -98,6 +110,7 @@ const validateForm = () => {
 }
 
 const next = async () => {
+    console.log("form", form)
     await validateForm()
     step.value = 2
 }

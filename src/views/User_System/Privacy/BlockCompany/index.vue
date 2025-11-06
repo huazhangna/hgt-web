@@ -9,7 +9,7 @@
             <div class="content">
                 <span>平台检测到您的简历没有屏蔽以下公司，可能会导致这些公司可以查看您的简历，或者知悉您的求职状态，平台建议您屏蔽以下公司</span>
                 <div class="btn">
-                    <span>去屏蔽</span>
+                    <span>屏蔽</span>
                 </div>
             </div>
             <img src="@/assets/images/menu _ close_big_1@2x.png" class="close-icon" @click="showTip = false">
@@ -20,8 +20,8 @@
                     <img src="@/assets/images/搜索 icon@2x.png" class="search-icon">
                     <el-select class="white small leave-blank" v-model="selectCompany" placeholder="搜索公司全称、简称、邮箱后缀"
                         filterable remote reserve-keyword :remote-method="getSelectData">
-                        <el-option v-for="item in selectCompanyList" :value="item.value"
-                            :label="item.label"></el-option>
+                        <el-option v-for="(item, index) in selectCompanyList" :value="item.value"
+                            :label="item.label" :key="index"></el-option>
                     </el-select>
                 </div>
                 <div class="btn">清空所有屏蔽</div>
@@ -32,8 +32,8 @@
                     <div class="btn">批量管理</div>
                 </div>
                 <div class="block-content-list-detail">
-                    <div class="item" v-for="item in blockCompanyList">
-                        <div>{{ item }}</div>
+                    <div class="item" v-for="(item, index) in privacyList" :key="index">
+                        <div>{{ item.companyName }}</div>
                         <div class="btn">
                             <span>解除屏蔽</span>
                         </div>
@@ -45,12 +45,20 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 const showTip = ref(true)
-
+import { getPrivacyListAPI } from '@/apis/privacy';
 const selectCompany = ref('')
 const selectCompanyList = ref([])
-
+const privacyList = ref([])
+onMounted(() => {
+    getPrivacyList()
+})
+const getPrivacyList = async() => {
+    const res = await getPrivacyListAPI()
+    privacyList.value = res.data
+    console.log("屏蔽公司", res)
+}
 // 搜索内容改变时
 const getSelectData = (query) => {
     if (!query) {
