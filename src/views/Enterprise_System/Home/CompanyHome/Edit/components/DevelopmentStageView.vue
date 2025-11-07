@@ -19,7 +19,16 @@
                     <el-form-item prop="developmentStage" style="flex: 1;">
                         <div class="item">
                             <div :class="{ btn: true, select: form.developmentStage == item.value }"
-                                v-for="item in developmentStageList" @click="form.developmentStage = item.value">
+                                v-for="(item, index) in developmentStageList" @click="form.developmentStage = item.value" :key="index">
+                                <span>{{ item.label }}</span>
+                            </div>
+                        </div>
+                    </el-form-item>
+                    <div class="edit-tip">公司人数</div>
+                    <el-form-item prop="companyScale" style="flex: 1;">
+                        <div class="item">
+                            <div :class="{ btn: true, select: form.companyScale == item.value }"
+                                v-for="(item, index) in companyScaleList" @click="form.companyScale = item.value" :key="index">
                                 <span>{{ item.label }}</span>
                             </div>
                         </div>
@@ -43,6 +52,9 @@ const form = defineModel()
 const rules = reactive({
     developmentStageList: [
         { required: true, message: '请选择融资阶段的具体情况', trigger: 'blur' }
+    ],
+    companyScaleList: [
+        { required: true, message: '请选择自定义人数', trigger: 'blur' }
     ]
 })
 const formRef = ref(null)
@@ -55,6 +67,17 @@ const developmentStageList = ref([
     { label: 'D轮及以上', value: 'D轮及以上' },
     { label: '已上市', value: '已上市' },
     { label: '不需要融资', value: '不需要融资' }
+])
+
+const companyScaleList = ref([
+    { label: '10人以下', value: '10人以下' },
+    { label: '10-20人', value: '10-20人' },
+    { label: '20-99人', value: '20-99人' },
+    { label: '99-500人', value: '99-500人' },
+    { label: '500-999人', value: '500-999人' },
+    { label: '1000-9999人', value: '1000-9999人' },
+    { label: '10000人以上', value: '10000人以上' },
+    
 ])
 
 // 表单校验函数

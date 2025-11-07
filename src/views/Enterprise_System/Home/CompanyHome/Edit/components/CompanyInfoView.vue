@@ -15,6 +15,14 @@
             </div>
             <el-form ref="formRef" :model="form" :rules="rules" class="edit-list">
                 <div class="edit-item">
+                    <div class="edit-tip">公司行业</div>
+                    <el-form-item prop="description" style="flex: 1;">
+                        <div class="item">
+                           <el-select placeholder="请选择公司行业"></el-select>
+                        </div>
+                    </el-form-item>
+                </div>
+                <div class="edit-item">
                     <div class="edit-tip">公司介绍</div>
                     <el-form-item prop="description" style="flex: 1;">
                         <div class="item">

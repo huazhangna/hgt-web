@@ -90,6 +90,7 @@ export const updPositionItemAPI = (form) => {
         salaryDown:rawData.value.salaryDown,
         salaryUp:rawData.value.salaryUp,
         salaryUnit:rawData.value.salaryUnit,
+        status:rawData.value.status,
        // positionTags:(rawData.value.positionTags).toString(),
         education:rawData.value.education,
         workExperience:rawData.value.workExperience,
@@ -98,6 +99,20 @@ export const updPositionItemAPI = (form) => {
     return http.put(`/recruitment/position/${formData.id}`, formData)
 }
 
+/** 打开关闭职位接口 */
+export const openPositionItemAPI = (form) => {
+    const rawData = toRaw(form);
+    console.log("rawData", rawData.value)
+    console.log("positions", form)
+    const formData = {
+        id : rawData.id,
+        name : rawData.name,
+        requirement : rawData.requirement,
+        title : rawData.title,
+        status : rawData.status
+    }
+    return http.put(`/recruitment/position/${formData.id}`, formData)
+}
 /** 删除职位接口 */
 export const delPositionItemAPI = (id) => {
     return http.delete(`/recruitment/position/${id}`)

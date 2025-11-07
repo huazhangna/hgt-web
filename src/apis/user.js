@@ -308,3 +308,8 @@ export const updatePhone = (form) => {
     
      return http.put(`/user/change_phone`, form)
 }
+
+//获取个人中心的个人信息
+export const getCenterInfo = () => {
+    return http.get(`/user/center/my-info`)
+}

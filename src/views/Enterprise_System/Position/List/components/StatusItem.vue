@@ -42,8 +42,8 @@
             <span class="uselink" @click="openEdit" v-show="[0, 1, 3].includes(positionItem.status)">编辑</span>
             <span class="uselink" v-show="[2, 4].includes(positionItem.status)">重发</span>
             <span class="uselink" @click="delItem" v-show="[2].includes(positionItem.status)">删除</span>
-            <span class="uselink" v-show="[0, 3].includes(positionItem.status)">打开</span>
-            <span class="uselink" v-show="[1].includes(positionItem.status)">关闭</span>
+            <span class="uselink" @click="open(positionItem)" v-show="[0, 3].includes(positionItem.status)">打开</span>
+            <span class="uselink" @click="open(positionItem)" v-show="[1].includes(positionItem.status)">关闭</span>
             <span class="uselink" @click="openDetail">预览</span>
             <span class="uselink">
                 <el-dropdown trigger="click" placement="bottom">
@@ -65,7 +65,7 @@
 const props = defineProps({
     positionItem: { default: {}, type: Object }
 })
-const emit = defineEmits(['open-edit', 'open-detail', 'start-del'])
+const emit = defineEmits(['open-edit', 'open', 'open-detail', 'start-del'])
 
 const openEdit = () => {
     emit('open-edit', 1)
@@ -75,6 +75,9 @@ const openDetail = () => {
 }
 const delItem = () => {
     emit('start-del', 1)
+}
+const open = (positionItem) => {
+    emit('open', positionItem)
 }
 </script>
 

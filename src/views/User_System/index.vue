@@ -5,25 +5,36 @@
             <div class="user-info-box">
                 <div class="user-info-content">
                     <div class="avatar-box">
-                        <img src="@/assets/images/大头像.png" class="avatar">
+                        <img :src="form.avatar" class="avatar">
                     </div>
                     <div class="right">
                         <div class="content">
                             <div class="top">
-                                <h3>赵飞翔</h3>
+                                <h3>{{form.nickName}}</h3>
                                 <span class="rz">
                                     <img src="@/assets/images/企业认证 icon@2x.png" class="icon">
                                     已认证
                                 </span>
                             </div>
                             <div class="sub">
-                                15年+工作经验 | 本科
+                                <span v-if="form.workYears =='LT_1_YEAR'" class="tag">1年以下</span>
+                                <span v-if="form.workYears =='ONE_TO_THREE'" class="tag">1~3年</span>
+                                <span v-if="form.workYears =='THREE_TO_FIVE'" class="tag">3~5年</span>
+                                <span v-if="form.workYears =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
+                                <span v-if="form.workYears =='EIGHT_TO_TEN'" class="tag">8~10年</span>
+                                <span v-if="form.workYears =='GT_TEN'" class="tag">10年以上</span>
+                                <span>工作经验 | {{ form.education }}</span>
                             </div>
                         </div>
                         <div class="btn">
                             <div class="custom-select">
                                 <select>
-                                    <option value="离职-随时到岗" selected>离职-随时到岗</option>
+                                    <option value="" selected>
+                                        <span v-if="form.jobStatusOptions=== 'immediately'">离职-随时到岗</span>
+                                        <span v-if="form.jobStatusOptions=== 'open_to_opportunities'">在职-考虑机会</span>
+                                        <span v-if="form.jobStatusOptions=== 'one_month'">在职-月内到岗</span>
+                                        <span v-if="form.jobStatusOptions=== 'not_looking'">在职-暂不考虑</span>
+                                    </option>
                                 </select>
                             </div>
                         </div>
@@ -59,7 +70,7 @@
                         <div class="item">对我感兴趣的</div>
                     </div>
                     <div class="content-box">
-                        <div class="item" v-for="item in 4">
+                        <div class="item" v-for="(item, index) in 4" :key="index">
                             <div class="top">
                                 <h3>高级客服经理</h3>
                                 <h3 class="salary">8-12K</h3>
@@ -81,7 +92,20 @@
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue'
 import { RouterLink, RouterView } from 'vue-router';
+import { getCenterInfo } from '@/apis/user';
+const form = ref({})
+onMounted(() => {
+    getCenterInfos()
+})
+
+//获取信息
+const getCenterInfos = async() => {
+    const res = await getCenterInfo()
+    form.value = res.data
+    console.log("个人", res)
+}
 </script>
 
 <style lang="scss" scoped>

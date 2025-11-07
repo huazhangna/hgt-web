@@ -43,6 +43,7 @@ const step = defineModel('step', { default: 1 })
 
 // 提交表单的数据 - 注意数据回显
 const form = reactive({
+    workTime:'',
     workTimeStart: '',
     workTimeEnd: '',
     overtimeStatus: '',

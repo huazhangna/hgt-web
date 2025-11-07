@@ -1,6 +1,6 @@
 <template>
     <div class="user-column-box" v-show="!startEdit" :id="id">
-        <div class="user-column" v-for="(form, index) in forms">
+        <div class="user-column" v-for="(form, index) in forms" :key="index">
             <div class="nav-title">
                 <h3>{{ form.title }}</h3>
             </div>

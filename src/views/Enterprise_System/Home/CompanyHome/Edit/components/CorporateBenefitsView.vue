@@ -22,7 +22,7 @@
                                 <el-form-item prop="treatment">
                                     <div class="tags-box">
                                         <div :class="{ 'tags-item': true, select: form.treatment?.includes(item.value) }"
-                                            v-for="item in insuranceList" @click="changeTreatmentValue(item.value)">
+                                            v-for="(item, index) in insuranceList" @click="changeTreatmentValue(item.value)" :key="index">
                                             <div class="pic">
                                                 <img :src="item.pic">
                                             </div>
@@ -43,7 +43,7 @@
                                 <el-form-item prop="treatment">
                                     <div class="tags-box">
                                         <div :class="{ 'tags-item': true, select: form.treatment?.includes(item.value) }"
-                                            v-for="item in salaryTreatmentList"
+                                            v-for="(item, index) in salaryTreatmentList" :key="index"
                                             @click="changeTreatmentValue(item.value)">
                                             <div class="pic">
                                                 <img :src="item.pic">
@@ -65,7 +65,7 @@
                                 <el-form-item prop="treatment">
                                     <div class="tags-box">
                                         <div :class="{ 'tags-item': true, select: form.treatment?.includes(item.value) }"
-                                            v-for="item in holidayList" @click="changeTreatmentValue(item.value)">
+                                            v-for="(item, index) in holidayList" :key="index" @click="changeTreatmentValue(item.value)">
                                             <div class="pic">
                                                 <img :src="item.pic">
                                             </div>
@@ -86,7 +86,7 @@
                                 <el-form-item prop="treatment">
                                     <div class="tags-box">
                                         <div :class="{ 'tags-item': true, select: form.treatment?.includes(item.value) }"
-                                            v-for="item in subsidyList" @click="changeTreatmentValue(item.value)">
+                                            v-for="(item, index) in subsidyList" :key="index" @click="changeTreatmentValue(item.value)">
                                             <div class="pic">
                                                 <img :src="item.pic">
                                             </div>
@@ -107,7 +107,7 @@
                                 <el-form-item prop="treatment">
                                     <div class="tags-box">
                                         <div :class="{ 'tags-item': true, select: form.treatment?.includes(item.value) }"
-                                            v-for="item in customList" @click="changeTreatmentValue(item.value)">
+                                            v-for="(item, index) in customList" :key="index" @click="changeTreatmentValue(item.value)">
                                             <div class="pic">
                                                 <img :src="item.pic">
                                             </div>
@@ -134,7 +134,7 @@
             <div class="tags-show-box">
                 <div class="tags-tip">已选 {{ form.treatment?.length || 0 }} 项</div>
                 <div class="tags-content">
-                    <div class="tag" v-for="tag in form.treatment">
+                    <div class="tag" v-for="(tag, index) in form.treatment" :key="index">
                         <span>{{ tag }}</span>
                         <img src="@/assets/images/close2@2x.png" alt="" class="del-icon"
                             @click="changeTreatmentValue(tag)">
