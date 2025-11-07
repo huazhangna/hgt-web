@@ -20,7 +20,7 @@
 </template>
 
 <script setup>
-import PromptModel from '@/components/PromptModel.vue';
+import PromptModel from '@/components/PromptModel1.vue';
 const showMakeResume = defineModel()
 const emit = defineEmits(['success'])
 import { useUserStore } from '@/stores/user';
