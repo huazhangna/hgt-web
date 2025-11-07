@@ -57,6 +57,10 @@ if(props.positionModel==3){
     Top.value = 80
     Left.value=40
 }
+if(props.positionModel==4){
+    Top.value = 40
+    Left.value=46
+}
 const emit = defineEmits(['update:modelValue'])
 const closeModal = () => {
     emit('update:modelValue', false)

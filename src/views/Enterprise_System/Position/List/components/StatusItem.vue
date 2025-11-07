@@ -42,7 +42,7 @@
             <span class="uselink" @click="openEdit" v-show="[0, 1, 3].includes(positionItem.status)">编辑</span>
             <span class="uselink" v-show="[2, 4].includes(positionItem.status)">重发</span>
             <span class="uselink" @click="delItem" v-show="[2].includes(positionItem.status)">删除</span>
-            <span class="uselink" v-show="[0, 3].includes(positionItem.status)">打开</span>
+            <span class="uselink"  v-show="[0, 3].includes(positionItem.status)">打开</span>
             <span class="uselink" v-show="[1].includes(positionItem.status)">关闭</span>
             <span class="uselink" @click="openDetail">预览</span>
             <span class="uselink">

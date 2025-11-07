@@ -1,5 +1,5 @@
 <template>
-    <PromptModel v-model="showMakeResume" :notPadding="true">
+    <PromptModel v-model="showMakeResume" :positionModel="positionModel" :notPadding="true">
         <template #title>
             <h3 class="tip">资格证书</h3>
         </template>
@@ -137,11 +137,12 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import PromptModel from '@/components/PromptModel.vue';
 
 const showMakeResume = defineModel('show')
 const emit = defineEmits(['success'])
-
+const positionModel = ref(4)
 const success = () => {
     showMakeResume.value = false
     emit('success')

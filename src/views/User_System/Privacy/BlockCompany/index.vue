@@ -4,9 +4,10 @@
             <h3>屏蔽公司</h3>
             <span>添加屏蔽公司后，你和这些公司的老板，都不会被相互推荐，你的查看行为也不会告知对方</span>
         </div>
-        <div class="tip" v-show="showTip">
+        <div class="tip" v-if="privacyList.length==0" v-show="showTip">
             <h3>建议屏蔽·1</h3>
             <div class="content">
+                
                 <span>平台检测到您的简历没有屏蔽以下公司，可能会导致这些公司可以查看您的简历，或者知悉您的求职状态，平台建议您屏蔽以下公司</span>
                 <div class="btn">
                     <span>屏蔽</span>
@@ -34,30 +35,61 @@
                 <div class="block-content-list-detail">
                     <div class="item" v-for="(item, index) in privacyList" :key="index">
                         <div>{{ item.companyName }}</div>
-                        <div class="btn">
+                        <div class="btn" @click="delBlock(item)">
                             <span>解除屏蔽</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+        <PromptModel  v-model="blockModel1">
+            <template #title>
+                确定要解除屏蔽该公司吗？
+            </template>
+            <template #default>
+                <div class="btnBox">
+                    <div class="btn goldenBorder close" @click="blockModel1 = false">
+                        <span>取消</span>
+                    </div>
+                    <div class="btn suss" @click="submit">
+                        <span>确认</span>
+                    </div>
+                </div>
+            </template>
+        </PromptModel>
     </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import PromptModel from '@/components/PromptModel_white.vue'
 const showTip = ref(true)
-import { getPrivacyListAPI } from '@/apis/privacy';
+import { getPrivacyListAPI, delPrivacyByCompanyId } from '@/apis/privacy';
 const selectCompany = ref('')
 const selectCompanyList = ref([])
 const privacyList = ref([])
+const companyInfo = ref({})
+const blockModel1 = ref(false)
 onMounted(() => {
     getPrivacyList()
 })
+
+//获取屏蔽公司列表
 const getPrivacyList = async() => {
     const res = await getPrivacyListAPI()
     privacyList.value = res.data
     console.log("屏蔽公司", res)
+}
+
+//移除屏蔽公司
+const delBlock = (item) => {
+    companyInfo.value = item
+    blockModel1.value = true
+}
+//确认移除屏蔽公司
+const submit = async() => {
+   const res = await delPrivacyByCompanyId(companyInfo.value.companyId)
+   console.log("移", res)
 }
 // 搜索内容改变时
 const getSelectData = (query) => {
@@ -302,6 +334,40 @@ const blockCompanyList = ref([
                     }
                 }
             }
+        }
+    }
+}
+.btnBox {
+    margin-top: 32px;
+    width: 400px;
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 16px;
+
+    .btn {
+        font-weight: 800;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 8px;
+        width: 112px;
+        height: 46px;
+
+        &.close {
+            background-color: #fff;
+
+            span {
+                color: transparent;
+                background-clip: text;
+                -webkit-background-clip: text;
+                background-image: var(--background-golden);
+            }
+        }
+
+        &.suss {
+            background-image: var(--background-golden);
+            color: #fff;
         }
     }
 }

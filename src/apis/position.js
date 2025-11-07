@@ -90,6 +90,7 @@ export const updPositionItemAPI = (form) => {
         salaryDown:rawData.value.salaryDown,
         salaryUp:rawData.value.salaryUp,
         salaryUnit:rawData.value.salaryUnit,
+        status:rawData.value.status,
        // positionTags:(rawData.value.positionTags).toString(),
         education:rawData.value.education,
         workExperience:rawData.value.workExperience,
