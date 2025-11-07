@@ -47,7 +47,7 @@
                             </div>
                         </el-menu-item>
 
-                        <el-menu-item index="3" @click="$router.push('/square/help')">
+                        <el-menu-item index="3" @click="openHelpChat">
                             <div class="menu-item-content">
                                 <img src="@/assets/images/客服帮助 icon@2x.png" />
                                 <span>帮助与客服</span>
@@ -96,7 +96,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, inject } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
@@ -113,6 +113,13 @@ const activeMenu = computed(() => {
 
 const handleMenuSelect = (index, indexPath) => {
     console.log('菜单选择:', index, indexPath)
+}
+
+const { CustormerCtx, openCustormer } = inject('custormer')
+
+// 打开自助客服面板
+const openHelpChat = () => {
+    openCustormer()
 }
 </script>
 
