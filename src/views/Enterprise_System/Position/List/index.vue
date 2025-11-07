@@ -24,7 +24,7 @@
             </p>
         </div>
         <div class="positionList-box">
-            <StatusItem v-for="(item, index) in filterStatisList" :key="index" :positionItem="item"
+            <StatusItem v-for="(item, index) in filterStatisList" :key="index" :positionItem="item" @open="open"
                 @open-edit="openEdit(item.id)" @open-detail="openDetail(item.id)" @start-del="startDel(item.id)"></StatusItem>
         </div>
     </div>
@@ -69,7 +69,7 @@ import PromptModel from '@/components/PromptModel_white.vue';
 import { ElMessage } from 'element-plus';
 import EditItem from './components/EditItem.vue';
 import DetailItem from './components/DetailItem.vue';
-import { getPositionListAPI, delPositionItemAPI } from '@/apis/position';
+import { getPositionListAPI, delPositionItemAPI, openPositionItemAPI } from '@/apis/position';
 import { getWorkCitiesAPI } from '@/apis/common';
 const cityList = ref([])
 const currentId = ref(null);
@@ -224,6 +224,13 @@ const filterStatisList = computed(() => {
     if (selectQuery.value.type === -1) return positionStatusList.value
     return positionStatusList.value.filter((item) => item.status == selectQuery.value.type)
 })
+
+//打开关闭
+const open = async(e) =>{
+    e.status == 1 ? e.status = 0 : e.status = 1
+    const res = await openPositionItemAPI(e)
+    console.log("打开关闭", res, e)
+}
 </script>
 
 <style lang="scss" scoped>
