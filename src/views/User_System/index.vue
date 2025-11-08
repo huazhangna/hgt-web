@@ -2,7 +2,7 @@
     <div class="top-nav-box">
         <div class="w">
             <breadcrumb></breadcrumb>
-            <div class="user-info-box">
+            <div class="user-info-box" v-if="form != undefined">
                 <div class="user-info-content">
                     <div class="avatar-box">
                         <img :src="form.avatar" class="avatar">
@@ -31,6 +31,7 @@
                                 <select>
                                     <option value="" selected>
                                         <span v-if="form.jobStatusOptions=== 'immediately'">离职-随时到岗</span>
+                                        <span v-if="form.jobStatusOptions=== 'ACTIVE'">积极求职中</span>
                                         <span v-if="form.jobStatusOptions=== 'open_to_opportunities'">在职-考虑机会</span>
                                         <span v-if="form.jobStatusOptions=== 'one_month'">在职-月内到岗</span>
                                         <span v-if="form.jobStatusOptions=== 'not_looking'">在职-暂不考虑</span>

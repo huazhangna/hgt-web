@@ -1,7 +1,7 @@
 <template>
     <div class="job-box" v-if="Object.keys(projects1).length != 0">
         
-        <div class="title">
+        <div class="title" v-if="projects1.budgetDO != undefined">
             <div class="top">
                 <div class="left">
                     <h3>{{projects1.title}}</h3>

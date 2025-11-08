@@ -40,7 +40,13 @@ const drawerConfig = defineModel('config')
 
 const tipMsgList = ['', '写出你的创业项目概览', '填写下你的团队与招募', '介绍下项目优势和融资需求', '上传更多的项目资料图片']
 const step = ref(1)
-
+const props = defineProps({
+    flag:{
+        type:Number,
+        default:-1       
+    }
+})
+console.log("flaa", props.flag)
 watch(step, () => {
     if (drawerConfig.value) {
         if (step.value !== 5) {
@@ -54,6 +60,7 @@ watch(step, () => {
 })
 
 const form = reactive({
+    flag:0,
     project_name: '',
     project_type: '',
     address: '',
@@ -61,7 +68,7 @@ const form = reactive({
     detail1: '',
     introduction: '',
     team: '',
-    want_role: ['餐饮合伙人', '市场合伙人', '运营负责人'],
+    want_role: [],
     want_role_detail: '',
     project_advantage: '',
     financing_needs: '',
@@ -83,7 +90,7 @@ const clearData = () => {
         detail: '',
         introduction: '',
         team: '',
-        want_role: ['餐饮合伙人', '市场合伙人', '运营负责人'],
+        want_role: [],
         want_role_detail: '',
         project_advantage: '',
         financing_needs: '',
@@ -117,8 +124,8 @@ const formDatas = () => {
     if(form.files.length != 0){
         const promise = UploadFiles(form.files).then((res)=>{
             console.log("提交上传",res, form.files)
-            for(let i=0; i<res.data.data.length; i++){
-                form.attachment.push({attachment:res.data.data[i].url,fileName:form.files[i].filename})
+            for(let i=0; i<res.data.length; i++){
+                form.attachment.push({attachment:res.data[i].url,fileName:form.files[i].filename})
             }  
             console.log("formm", form)      
 
@@ -127,7 +134,7 @@ const formDatas = () => {
     }
     if(form.logoFile.file != undefined){
         const promise = UploadAvater(form.logoFile.file).then((ress)=>{
-            form.logo = ress.data.data.url
+            form.logo = ress.data.url
             form.logoName = form.logoFile.file.name
             console.log("上传logo", ress)
         })
@@ -136,7 +143,9 @@ const formDatas = () => {
 
         // 等待所有上传完成后再保存
         Promise.all(uploadPromises).then(() => {
+            form.flag = props.flag
          saveSpace(form).then((ress)=>{
+            openDrawer.value = false
             ElMessage({
                 message: ress.message,
                 type: 'success',

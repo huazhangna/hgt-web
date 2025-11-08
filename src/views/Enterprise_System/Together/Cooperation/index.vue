@@ -19,7 +19,8 @@
                 </div>
             </div>
             <div class="right">
-                <ProjectDetail v-if="projects1 != null" :projects1="projects1"></ProjectDetail>
+                <ProjectDetail v-if="projects1 != null && projects1.title != undefined && projects1.name == undefined" :projects1="projects1"></ProjectDetail>
+                <BusinessDetail v-if="projects1 != null && projects1.title == undefined && projects1.name != undefined" :projects1="projects1"></BusinessDetail>
                                 <!-- 数据未加载时显示占位内容 -->
                                 <div v-else>
                                     <div v-if="isLoading1">加载中...</div>
@@ -32,13 +33,15 @@
 
 <script setup>
 import ProjectDetail from './components/ProjectDetail.vue';
+import BusinessDetail from './components/BusinessDetail.vue';
 import ProjectItem from './components/ProjectItem.vue';
-import { ref, onMounted, watch } from 'vue';
+import { ref, inject, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router'; 
-import { getTypies, getProjectsLists } from '@/apis/together';
+import { getProjectsListsByTitle, getTypies, getProjectsLists } from '@/apis/together';
 const typeList = ref([])
 const currentIndex = ref()
 currentIndex.value=-1
+const { keyword: searchKeyword } = inject('global-search');
 const projectsList = ref([])
 const projects1 = ref({})
 const isLoading = ref(false)
@@ -59,7 +62,51 @@ onMounted(()=>{
         
     })
  }
- const keyword = route.query.keyword; 
+ watch(
+  searchKeyword,
+  async (newVal) => {
+   if (route.path === '/compsystem/together') { // 仅在项目合作页面执行
+      isLoading.value = true;
+      try {
+        const trimKeyword = newVal.trim();
+        if (trimKeyword === '') {
+          // 关键词为空：只加载项目合作数据（默认推荐列表）
+          const res = await getProjectsLists(); // 原默认接口（项目合作）
+          projectsList.value = res.data;
+          // 默认选中第一个项目（保持原有体验）
+          if (res.data.length > 0) {
+            projects(res.data[0]);
+          }
+        } else {
+          // 关键词非空：合并项目合作+创业空间数据
+          const [cooperationRes, businessRes] = await Promise.all([
+            getProjectsListsByTitle(trimKeyword, "cooperation"), // 项目合作搜索
+            getProjectsListsByTitle(trimKeyword, "business")    // 创业空间搜索
+          ]);
+          projectsList.value = [
+            ...(cooperationRes.data || []),
+            ...(businessRes.data || [])
+          ];
+          console.log("projectsList", projectsList)
+          // 搜索结果默认选中第一个
+          if (projectsList.value.length > 0) {
+            projects(projectsList.value[0]);
+          } else {
+            projects1.value = null; // 无结果时清空详情
+          }
+        }
+      } catch (err) {
+        console.error('搜索失败：', err);
+        projectsList.value = [];
+        projects1.value = null;
+      } finally {
+        isLoading.value = false;
+      }
+    }
+  },
+  { immediate: true } // 组件加载时立即执行（初始关键词为空，加载项目合作数据）
+);
+
  // 监听参数变化（路由不变，参数变化时触发）
 watch(
   () => route.query,

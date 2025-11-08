@@ -258,8 +258,11 @@ const imgList = computed(() => {
     if( props.projetDetail != undefined &&  props.projetDetail.attachmentDOList != undefined){
         console.log("llll")
         return  props.projetDetail.attachmentDOList.filter(item => {
-            const fileExt = item.attachment.split('.').pop()?.toLowerCase();
-            return ['png', 'jpg', 'jpeg', 'gif'].includes(fileExt);
+            if(item.attachment != undefined){
+                const fileExt = item.attachment.split('.').pop()?.toLowerCase();
+                return ['png', 'jpg', 'jpeg', 'gif'].includes(fileExt);                
+            }
+
         });
     }
 });
@@ -267,9 +270,11 @@ const imgList = computed(() => {
 const documentList = computed(() => {
     if( props.projetDetail != undefined &&  props.projetDetail.attachmentDOList != undefined){
         return  props.projetDetail.attachmentDOList.filter(item => {
-            const fileExt = item.attachment.split('.').pop()?.toLowerCase();
-            console.log("fileExt", fileExt)
-            return ['doc', 'docx', 'ppt', 'pptx'].includes(fileExt);
+            if(item.attachment != undefined){
+                    const fileExt = item.attachment.split('.').pop()?.toLowerCase();
+                    console.log("fileExt", fileExt)
+                    return ['doc', 'docx', 'ppt', 'pptx'].includes(fileExt);
+            }
         });
     }
 });

@@ -1,9 +1,11 @@
 <template>
     <div class="project-item"  v-for="(item, index) in processedProjects" :key="index" :class="{ select: currentIndex1==index }" @click="btn(item, index)">
+      
         <div class="project-item-top">
             <div class="title">
-                <h3 :class="{ select: currentIndex1==index  }">{{item.title}}</h3>
-                <h3 class="salary">{{item.budgetDO.budgetRange}}</h3>
+                <h3 :class="{ select: currentIndex1==index  }" v-if="item.title != undefined && item.name == undefined">{{item.title}}</h3>
+                <h3 :class="{ select: currentIndex1==index  }" v-if="item.title == undefined && item.name != undefined">{{item.name}}</h3>
+                <h3 class="salary"  v-if="item.budgetDO != undefined">{{item.budgetDO.budgetRange}}</h3>
             </div>
             <div class="tagbox">
                 <span class="tag" v-for="(itm, idx) in item.capacityArr" :key="idx">
@@ -41,14 +43,24 @@ const props = defineProps({
 const processedProjects = computed(() => {
     return props.projectsList.map(project => {
         // 处理技能标签数组
-        const capacityArr = project.capacityTags 
-            ? project.capacityTags.split(',').filter(Boolean) 
-            : [];
-            
-        return {
-            ...project,
-            capacityArr
-        };
+        if(project.capacityTags != undefined){
+                const capacityArr = project.capacityTags 
+                    ? project.capacityTags.split(',').filter(Boolean) 
+                    : [];
+            return {
+                ...project,
+                capacityArr
+            };                    
+        }
+        if(project.capacityTags == undefined){
+                const capacityArr = project.teamRecruitmentDO.lookingTeamsTags 
+                    ? project.teamRecruitmentDO.lookingTeamsTags.split(',').filter(Boolean) 
+                    : [];
+            return {
+                ...project,
+                capacityArr
+            };                    
+        }
     });
 });
 

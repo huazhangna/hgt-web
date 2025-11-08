@@ -31,8 +31,8 @@ import { ElMessage } from 'element-plus';
 import ProjectItem from './components/ProjectItem.vue';
 import { open } from '@/apis/cooperation';
 import { openSpace } from '@/apis/space';
-import { allProjects, getMyCollections } from '@/apis/myPosts';
-import { getProjectsListsByUserId, getProjectOverviewListsByUserId } from '@/apis/together';
+import { allProjectsByFlag, getMyCollections } from '@/apis/myPosts';
+import { getProjectsListsByFlagUserId, getProjectOverviewListsByFlagUserId } from '@/apis/together';
 import { useUserStore } from '@/stores/user';
 
 const emit = defineEmits(['event-name']);
@@ -44,6 +44,13 @@ const refreshProjectList = inject('refreshProjectList', () => {});
 const page = ref(1)
 const pageSize = 10
 const userId = userStore.userInfo.id
+const props = defineProps({
+    flag:{
+        type:Number,
+        default:-1       
+    }
+})
+console.log("flagg", props.flag)
 console.log("userStore", userStore.userInfo.id, userId)
 
 const selectType = ref('')
@@ -60,7 +67,7 @@ onMounted(()=>{
 })
 
 const getAllProjects = (userId) =>{
-    allProjects(userId).then((res)=>{
+    allProjectsByFlag(userId, props.flag).then((res)=>{
         projectList.value = res.data
         for(let i = 0; i < projectList.value.length; i++){
             if(projectList.value[i].capacityTags != undefined && projectList.value[i].teamRecruitmentDO==undefined){
@@ -80,7 +87,7 @@ const selectOne = (value) => {
     if(selectType.value == "全部" || selectType.value == ""){
         getAllProjects(userId) 
     }else if(selectType.value == "项目合作"){
-        getProjectsListsByUserId(userId).then((res)=>{
+        getProjectsListsByFlagUserId(userId, props.flag).then((res)=>{
             projectList.value = res.data 
             for(let i = 0; i < projectList.value.length; i++){
             if(projectList.value[i].capacityTags != undefined && projectList.value[i].teamRecruitmentDO==undefined){
@@ -95,7 +102,7 @@ const selectOne = (value) => {
         })
         console.log("项目合作")
     }else if(selectType.value == "创业空间"){
-        getProjectOverviewListsByUserId(userId).then((res)=>{
+        getProjectOverviewListsByFlagUserId(userId, props.flag).then((res)=>{
             projectList.value = res.data 
             for(let i = 0; i < projectList.value.length; i++){
             if(projectList.value[i].capacityTags != undefined && projectList.value[i].teamRecruitmentDO==undefined){

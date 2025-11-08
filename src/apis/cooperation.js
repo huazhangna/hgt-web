@@ -6,6 +6,7 @@ export const saveCooperation = (form) => {
     const rawData = toRaw(form);
     console.log("rawData",form, rawData)
     const formData = {
+        flag:rawData.flag,
         title:rawData.project_title,
         type:(rawData.type).toString(),
         place:(rawData.address).toString(),

@@ -6,9 +6,10 @@
             <h3 style="padding: 10px 32px;border-bottom: 1px solid #666666;">编辑</h3>
         </template>
         <template #default>
+        
             <SelectTypeView v-if="drawerConfig.type == 0" v-model="openDrawer" v-model:config="drawerConfig" />
-            <SpaceView v-if="drawerConfig.type == 1" v-model="openDrawer" v-model:config="drawerConfig" />
-            <CooperationView v-if="drawerConfig.type == 2" v-model="openDrawer" v-model:config="drawerConfig" />
+            <SpaceView v-if="drawerConfig.type == 1" :flag="flag" v-model="openDrawer" v-model:config="drawerConfig" />
+            <CooperationView v-if="drawerConfig.type == 2" :flag="flag" v-model="openDrawer" v-model:config="drawerConfig" />
         </template>
     </el-drawer>
 </template>
@@ -20,6 +21,13 @@ import SelectTypeView from './SelectTypeView.vue';
 import CooperationView from './Cooperation/CooperationView.vue';
 const openDrawer = defineModel()
 
+const props = defineProps({
+    flag:{
+        type:Number,
+        default:-1       
+    }
+})
+console.log("flagg", props.flag)
 // 抽屉配置信息
 const drawerConfig = ref({
     size: '70%',

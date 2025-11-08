@@ -29,8 +29,14 @@
                 <div class="column-item">
                     <div class="title">寻找角色</div>
                     <div class="option-item" style="flex-direction: column;">
-                        <el-form-item class="item" prop="iwant_role">
-                            <el-select multiple v-model="form.want_role"></el-select>
+                        <el-form-item class="item" prop="want_role">
+                            <el-input-tag
+                            v-model="form.want_role"
+                            multiple
+                            placeholder="请填写角色标签"
+                            popper-class="select-item"
+                          />
+                            <!-- <el-select multiple v-model="form.want_role"></el-select> -->
                         </el-form-item>
                         <el-form-item class="item" prop="want_role_detail" ref="roleDetailRef">
                             <TextareaBox style="height: 104px;background-color: #f2f2f2;" :error="isDetailError"
@@ -106,6 +112,11 @@ const next = async () => {
     flex-direction: column;
     align-items: center;
 
+    .el-input-tag{
+        height: 50px;
+        font-size: 20px;
+        border-radius: 10px;
+    }
     .content {
         display: flex;
         flex-direction: column;

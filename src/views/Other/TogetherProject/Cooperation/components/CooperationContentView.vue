@@ -38,9 +38,9 @@
                 <div class="column-item">
                     <div class="title">项目标题</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="detail" ref="detailItemRef">
+                        <el-form-item class="item" prop="detail" ref="detailItemRef1">
                             <TextareaBox style="height: 156px;background-color: #f2f2f2;" v-model="form.detail"
-                                :max-len="300" placeholder="可填写项目内容和任职要求" :error="isDetailError" @blur="validateForm">
+                                :max-len="300" placeholder="可填写项目内容和任职要求" :error="isDetailError1" @blur="validateForm">
                             </TextareaBox>
                         </el-form-item>
                     </div>
@@ -63,9 +63,15 @@ const step = defineModel('step')
 const formRef = ref()
 
 const detailItemRef = ref()
+const detailItemRef1 = ref()
 const isDetailError = computed(() => {
     if (!detailItemRef.value) return false
     return detailItemRef.value.validateState === 'error'
+})
+
+const isDetailError1 = computed(() => {
+    if (!detailItemRef1.value) return false
+    return detailItemRef1.value.validateState === 'error'
 })
 
 // 表单校验

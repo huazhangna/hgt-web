@@ -36,7 +36,13 @@ const drawerConfig = defineModel('config')
 
 const tipMsgList = ['', '让我们写一个项目合作标题', '填写下你的预算和要求', '填写你的项目内容', '选择你的发布类型']
 const step = ref(1)
-
+const props = defineProps({
+    flag:{
+        type:Number,
+        default:-1       
+    }
+})
+console.log("flaa", props.flag)
 
 watch(step, () => {
     if (drawerConfig.value) {
@@ -51,9 +57,10 @@ watch(step, () => {
 }, { immediate: true })
 
 const form = reactive({
+    flag:0,
     project_title: '',
     project_type: '',
-    ability_tag: ['全栈开发', '后端技术', 'JAVA'],
+    ability_tag: [],
     cooperation_mode: '小时制工作',
     budget: '',
     pay_type: '',
@@ -73,7 +80,7 @@ const clearData = () => {
         detail: '',
         introduction: '',
         team: '',
-        want_role: ['餐饮合伙人', '市场合伙人', '运营负责人'],
+        want_role: [],
         want_role_detail: '',
         project_advantage: '',
         financing_needs: '',
@@ -97,8 +104,12 @@ const closeFn = () => {
 }
 
 const smit = async() => {
+    console.log(form)
+    console.log(props.flag)
+    form.flag = props.flag
   const coores = await saveCooperation(form)
   console.log(coores)
+  openDrawer.value = false
   ElMessage({
         message: coores.message,
         type: 'success',

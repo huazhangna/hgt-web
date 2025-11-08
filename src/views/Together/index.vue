@@ -35,7 +35,7 @@
                     <div class="excellent-btn" @click="myProjectModel = true">
                         <span>我的发布</span>
                     </div>
-                    <div class="sub-need" @click="createProjectModel = true">发布需求</div>
+                    <div class="sub-need" @click="openDrawer">发布需求</div>
                 </div>
             </div>
         </div>
@@ -45,8 +45,8 @@
             </div>
         </div>
     </div>
-    <TogetherProjectDrawer v-model="createProjectModel"></TogetherProjectDrawer>
-    <TogetherMyDrawer v-model="myProjectModel"></TogetherMyDrawer>
+    <TogetherProjectDrawer v-model="createProjectModel" :flag = "flag"></TogetherProjectDrawer>
+    <TogetherMyDrawer v-model="myProjectModel" :flag = "flag"></TogetherMyDrawer>
    <EditDrawer v-model="editModel" :id="currentId" :type="currentType"></EditDrawer>
    <el-drawer size="55%" class="roundedDrawer" v-model="detailModel" :before-close="handleDrawerClose">
     <DetailDrawer :everyId="currentId1"></DetailDrawer>
@@ -74,7 +74,8 @@ const keyword = ref('')
 const projectInfo = ref({})
 const projectsList = ref([])
 const sharedSearchKeyword = ref('');
-const emit = defineEmits(['curId']);
+const flag = ref(0)
+const emit = defineEmits(['curId', 'flag']);
 
 // 点击编辑后,弹出窗口
 const editModel = ref(false)
@@ -92,6 +93,12 @@ const openEditFn = (id) => {
     editModel.value = true,
     projectItems.value = id
 
+}
+//发布需求
+const openDrawer = () => {
+    createProjectModel.value = true
+    flag.value = 0
+    emit('flag', flag)
 }
 
 // 定义刷新数据的方法

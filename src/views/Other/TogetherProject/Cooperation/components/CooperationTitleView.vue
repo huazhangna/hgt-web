@@ -42,9 +42,15 @@
                     <div class="title">能力标签</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="ability_tag">
-                            <el-select v-model="form.ability_tag" multiple placeholder="请选择需要的能力标签">
+                            <el-input-tag
+                            v-model="form.ability_tag"
+                            multiple
+                            placeholder="请填写能力标签"
+                            popper-class="select-item"
+                          />
+                            <!-- <el-select v-model="form.ability_tag" multiple placeholder="请选择需要的能力标签">
                                 <el-option label="全部" value="全部" />
-                            </el-select>
+                            </el-select> -->
                         </el-form-item>
                     </div>
                 </div>
@@ -85,7 +91,7 @@ const rules = reactive({
         { required: true, message: '请选择项目类型', trigger: 'change' }
     ],
     ability_tag: [
-        { required: true, message: '请选择项目地点', trigger: 'blur' }
+        { required: true, message: '请填写能力标签', trigger: 'blur' }
     ]
 })
 const chage = (e) =>{
@@ -290,7 +296,11 @@ const getTypiesLists=async()=>{
                 }
             }
         }
-
+        .el-input-tag{
+            height: 50px;
+            font-size: 20px;
+            border-radius: 10px;
+        }
         .submit-box {
             user-select: none;
             display: flex;

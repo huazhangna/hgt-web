@@ -21,6 +21,7 @@ export const saveSpace = (form) => {
     const rawData = toRaw(form);
     console.log("保存2", rawData.attachment)
     const formData = {
+        flag:rawData.flag,
         name:rawData.project_name,
         type:(rawData.project_type).toString(),
         place:(rawData.address).toString(),
