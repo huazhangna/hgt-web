@@ -93,10 +93,12 @@ provide('chat', {
   totalUnreadCount
 });
 
-const CustormerCtx = ref(true)
+const CustormerCtx = ref(false)
 const openCustormer = () => {
   CustormerCtx.value = true
 }
+
+// 客服面板
 provide('custormer', {
   CustormerCtx,
   openCustormer
