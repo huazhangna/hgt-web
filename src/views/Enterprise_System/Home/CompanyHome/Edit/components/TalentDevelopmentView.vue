@@ -3,7 +3,7 @@
         <div class="edit-content">
             <div class="progress-box">
                 <div class="progress-title">
-                    人才发展 {{ step }}/9
+                    人才发展 {{ step }}/8
                 </div>
                 <div class="progress-bar">
                     <div class="progress-fill" :style="{ width: step / 9 * 100 + '%' }"></div>
@@ -19,7 +19,7 @@
                     <el-form-item prop="upSystem">
                         <div class="item flex">
                             <div :class="{ btn: true, select: form.upSystem == item.value }"
-                                v-for="item in promotionSystemList" @click="form.upSystem = item.value">
+                                v-for="(item, index) in promotionSystemList" @click="form.upSystem = item.value" :key="index">
                                 <span>{{ item.label }}</span>
                             </div>
                         </div>
@@ -30,7 +30,7 @@
                     <el-form-item prop="incentives">
                         <div class="item">
                             <div :class="{ btn: true, select: form.incentives.includes(item.value) }"
-                                v-for="item in motivateList" @click="changeIncentivesValue(item.value)">
+                                v-for="(item, index) in motivateList" @click="changeIncentivesValue(item.value)" :key="index">
                                 <span>{{ item.label }}</span>
                             </div>
                         </div>
@@ -41,7 +41,7 @@
                     <el-form-item prop="cultivate">
                         <div class="item">
                             <div :class="{ btn: true, select: form.cultivate.includes(item.value) }"
-                                v-for="item in capacityBuildingList" @click="changeCultivateValue(item.value)">
+                                v-for="(item, index) in capacityBuildingList" @click="changeCultivateValue(item.value)" :key="index">
                                 <span>{{ item.label }}</span>
                             </div>
                         </div>

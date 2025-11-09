@@ -6,8 +6,8 @@
                     首页目录
                 </div>
                 <div class="nav-current-list">
-                    <div :class="{ item: true, select: currentTitle == '企业DNA' }" @click="scrollTo(0)">企业DNA</div>
-                    <div :class="{ item: true, select: currentTitle == item.label }" v-for="item in titleList"
+                    <!-- <div :class="{ item: true, select: currentTitle == '企业DNA' }" @click="scrollTo(0)">企业DNA</div> -->
+                    <div :class="{ item: true, select: currentTitle == item.label }" v-for="(item, index) in titleList" :key="index"
                         @click="scrollTo(item.top + 1)">{{ item.label }}</div>
                 </div>
             </template>
@@ -78,12 +78,12 @@
                     <RouterLink class="router-item" :to="`/compsystem/home/info/${$route.params.id}`">
                         <span class="rotuter-text">公司主页</span>
                     </RouterLink>
-                    <RouterLink class="router-item" :to="`/compsystem/home/info/${$route.params.id}/dynamic`">
+                    <!-- <RouterLink class="router-item" :to="`/compsystem/home/info/${$route.params.id}/dynamic`">
                         <span class="rotuter-text">最新动态</span>
                     </RouterLink>
                     <RouterLink class="router-item" :to="`/compsystem/home/info/${$route.params.id}/evaluate`">
                         <span class="rotuter-text">公司点评</span>
-                    </RouterLink>
+                    </RouterLink> -->
                 </div>
             </div>
             <div class="router-box">

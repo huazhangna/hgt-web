@@ -17,7 +17,7 @@
                     <UploadLogoView v-show="step == 6" v-model="form" v-model:step="step" />
                     <UploadAlbumView v-show="step == 7" v-model="form" v-model:step="step" />
                     <CompanyReviewView v-show="step == 8" v-model="form" v-model:step="step" />
-                    <ProductInfoView v-show="step == 9" v-model="form" v-model:step="step" @submit="submit" />
+                    <!-- <ProductInfoView v-show="step == 9" v-model="form" v-model:step="step" @submit="submit" /> -->
                 </div>
             </div>
             <img src="@/assets/images/close_7@2x.png" class="del-icon" @click="closeDrawer" />
@@ -51,6 +51,7 @@ const form = reactive({
     treatment: [], // 企业福利
     developmentStage: '',
     description: '',
+    companyIndustry:"", // 公司行业
     upSystem: '', // 晋升制度
     incentives: [], // 人才激励
     cultivate: [], // 能力培养

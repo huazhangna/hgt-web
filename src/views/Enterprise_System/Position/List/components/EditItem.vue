@@ -30,11 +30,17 @@
                     <div class="menuText">
                         工作地址
                     </div>
-                    <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.city" >
+                    <el-cascader style="width: 100%;" v-model="form.city" :options="cityList" @change="handleChange"
+                    :props="{
+                        value: 'name',    // 根据实际字段名调整
+                        label: 'name',  // 根据实际字段名调整
+                        children: 'children'  // 根据实际字段名调整 
+                    }" />
+                    <!-- <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.city" >
                         <el-option v-for="(item, index) in cityList" :key="index" :label="item.itemLabel
                         " 
                             :value="item.itemLabel" />
-                    </el-select>
+                    </el-select> -->
                 </div>
             </div>
             <div class="ctxBox one">
@@ -47,9 +53,9 @@
                             <div class="len">
                                 <span>{{ form.location.length }}</span><span class="max">{{ maxLen }}</span>
                             </div>
-                            <div class="useAi uselink">Ai帮填</div>
+                            <!-- <div class="useAi uselink">Ai帮填</div> -->
                         </div>
-                        <textarea placeholder="请填写详细地址"
+                        <textarea placeholder="请填写公司详细办公地址"
                             v-model="form.location" class="textCtx"></textarea>
                     </div>
                 </div>
@@ -235,8 +241,8 @@ import { computed, ref, onBeforeMount, onMounted, watch, provide } from 'vue';
 import { getPositionItemAPI, updPositionItemAPI } from '@/apis/position';
 import PositionInput from '@/components/PositionInput.vue';
 import { getWorkCitiesAPI } from '@/apis/common';
-
-const cityList = ref([])
+import cityList from '@/assets/address.json'
+// const cityList = ref([])
 const flag = ref(-1)
 const props = defineProps({
     // id: { type: Number, default: null }
@@ -255,7 +261,7 @@ const props = defineProps({
     }
 })
 onMounted(()=>{
-    getCityList()
+   // getCityList()
 })
 
 //打开弹窗
@@ -281,11 +287,11 @@ const getCreatePosition = () => {
     }
 }
 provide("getPositionTags", getPositionTags)
-const getCityList = async() => {
-    const res = await getWorkCitiesAPI()
-    cityList.value = res
-    console.log("城市", res)
-}
+// const getCityList = async() => {
+//     const res = await getWorkCitiesAPI()
+//     cityList.value = res
+//     console.log("城市", res)
+// }
 //const form = ref({})
 
 const jobNameList = ref([

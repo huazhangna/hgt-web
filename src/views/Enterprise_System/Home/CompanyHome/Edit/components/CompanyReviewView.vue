@@ -3,39 +3,39 @@
         <div class="edit-content">
             <div class="progress-box">
                 <div class="progress-title">
-                    公司点评 {{ step }}/9
+                    公司地址 {{ step }}/8
                 </div>
                 <div class="progress-bar">
                     <div class="progress-fill" :style="{ width: step / 9 * 100 + '%' }"></div>
                 </div>
             </div>
             <div class="why-tip">
-                <div class="sub">分享公司点评有什么用?</div>
-                <div class="text">以员工身份向人才分享在职感受，可以增强人才的信任感，提升人才对公司的好感度，提高招聘效率。</div>
+                <div class="sub">方便用户查看详细地址</div>
+                <!-- <div class="text">以员工身份向人才分享在职感受，可以增强人才的信任感，提升人才对公司的好感度，提高招聘效率。</div> -->
             </div>
             <el-form ref="formRef" :model="form" :rules="rules" class="edit-list">
                 <div class="edit-item">
                     <el-form-item prop="review" style="flex: 1;">
                         <div class="item">
-                            <TextareaBox v-model="form.review" placeholder="在这里工作的最大感受..." class="textCtx"
+                            <TextareaBox v-model="form.review" placeholder="在这里输入省、市、区、街道、门牌号" class="textCtx"
                                 :show-ai="true" :max-len="1000" />
                         </div>
                     </el-form-item>
                 </div>
-                <div class="topic-box">
+                <!-- <div class="topic-box">
                     <div class="topic-text">添加话题</div>
                     <div class="topic-tags">
                         <div class="tag">聊聊吃住行方便吗</div>
                         <div class="tag">聊聊公司福利</div>
                         <div class="tag">聊聊办公环境</div>
                     </div>
-                </div>
+                </div> -->
             </el-form>
         </div>
         <div class="btn-box">
             <div class="btn" @click="step = 9">跳过</div>
             <div class="btn befor" @click="step = 7">上一步</div>
-            <div class="btn next" @click="next">下一步</div>
+            <div class="btn next" @click="next">完成</div>
         </div>
     </div>
 </template>
@@ -74,7 +74,7 @@ const validateForm = () => {
 
 const next = async () => {
     await validateForm()
-    step.value = 9
+ //   step.value = 9
 }
 </script>
 

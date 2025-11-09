@@ -24,12 +24,12 @@
         <div class="imgCtx-Box">
             <ExpandBox :imgList="imgList" :page-num="imgList.length >= 6 ? 2 : 1"></ExpandBox>
         </div>
-        <div class="title" data-label="企业文化">
+        <!-- <div class="title" data-label="">
             <h3>企业文化</h3>
         </div>
         <div class="culture">
             顾客满意、诚信合作、多元兼容、坦诚清晰、求真务实、共同发展
-        </div>
+        </div> -->
         <div class="title" data-label="人才发展">
             <h3>人才发展</h3>
             <div class="edit-box">
@@ -55,7 +55,7 @@
             <span class="tag">考核晋升</span>
             <span class="tag">内部培训</span>
         </div>
-        <div class="title" data-label="产品介绍">
+        <!-- <div class="title" data-label="产品介绍">
             <h3>产品介绍</h3>
             <div class="edit-box">
                 <img src="@/assets/images/编辑 icon1@2x.png">
@@ -77,15 +77,15 @@
                     <span>整合线上线下交易流程，为消费者与中小企业提供涵盖装修、家居设计等专业领域的服务对接渠道。</span>
                 </div>
             </div>
-        </div>
-        <div class="title" data-label="公司官网">
+        </div> -->
+        <!-- <div class="title" data-label="公司官网">
             <h3>公司官网</h3>
             <div class="edit-box">
                 <img src="@/assets/images/编辑 icon1@2x.png">
                 <span>编辑</span>
             </div>
-        </div>
-        <div class="webUrl">
+        </div> -->
+        <!-- <div class="webUrl">
             <div class="info">
                 <img src="@/assets/images/公司logo icon@2x.png" class="logo">
                 <span>西安亿鑫汇硕科技官网（https://www.yxhs.cn）</span>
@@ -94,7 +94,7 @@
                 <span class="goldenText">点击进入</span>
                 <img src="@/assets/images/点击进入 icon@2x.png">
             </div>
-        </div>
+        </div> -->
         <div class="title" data-label="工商信息">
             <h3>工商信息</h3>
             <div class="edit-box">

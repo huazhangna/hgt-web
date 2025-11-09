@@ -4,7 +4,7 @@
             <div class="len">
                 <span>{{ text?.length || 0 }}</span><span class="max">{{ maxLen }}</span>
             </div>
-            <div v-show="showAi && !disabled" @click="useAi" class="useAi uselink">Ai帮填</div>
+            <!-- <div v-show="showAi && !disabled" @click="useAi" class="useAi uselink">Ai帮填</div> -->
         </div>
         <textarea 
             :placeholder="placeholder" 

@@ -3,7 +3,7 @@
         <div class="edit-content">
             <div class="progress-box">
                 <div class="progress-title">
-                    公司介绍 {{ step }}/9
+                    公司介绍 {{ step }}/8
                 </div>
                 <div class="progress-bar">
                     <div class="progress-fill" :style="{ width: step / 9 * 100 + '%' }"></div>
@@ -16,9 +16,9 @@
             <el-form ref="formRef" :model="form" :rules="rules" class="edit-list">
                 <div class="edit-item">
                     <div class="edit-tip">公司行业</div>
-                    <el-form-item prop="description" style="flex: 1;">
+                    <el-form-item prop="" style="flex: 1;">
                         <div class="item">
-                           <el-select placeholder="请选择公司行业"></el-select>
+                           <el-select vv-model="form.companyIndustry" placeholder="请选择公司行业"></el-select>
                         </div>
                     </el-form-item>
                 </div>

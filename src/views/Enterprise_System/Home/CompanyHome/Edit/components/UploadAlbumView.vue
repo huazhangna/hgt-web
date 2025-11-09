@@ -3,7 +3,7 @@
         <div class="edit-content">
             <div class="progress-box">
                 <div class="progress-title">
-                    公司相册 {{ step }}/9
+                    公司相册 {{ step }}/8
                 </div>
                 <div class="progress-bar">
                     <div class="progress-fill" :style="{ width: step / 9 * 100 + '%' }"></div>
