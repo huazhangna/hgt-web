@@ -7,21 +7,15 @@
                 <span>扫码分享职位</span>
             </div>
         </div>
-        <AdvantageTags class="tags" :tags="tagsList"></AdvantageTags>
+        <AdvantageTags class="tags" :tags="form.positionTagsArr"></AdvantageTags>
         <div class="description">
-            1.负责物业客户的日常沟通与服务管理；<br />
-            2.处理客户咨询，解决客户在物业管理服务中遇到的问题；<br />
-            3.监督服务质量，确保客户满意度；4.协调内部资源，提高服务效率。<br />
-            任职要求：1.具备良好的沟通能力和服务意识；<br />
-            2.能够处理客户投诉和问题；<br />
-            3.具有团队合作精神，能与团队成员有效沟通；<br />
-            4.具备基本的物业管理和服务知识。<br /><br />
+          
+          {{ form.description }}<br />
+            任职要求：{{ form.requirement }}<br /><br />
             薪资详情<br />
-            薪资范围：8000-13000元/月<br />
-            职位底薪：6400元/月<br />
-            社保类型：五险一金<br />
-            奖金补贴：餐补、节假日加班费、年终奖<br />
-            试用薪资：6400元/月
+            薪资范围：{{ form.salaryDown }}-{{ form.salaryUp }}k元/月<br />
+            学历要求：{{ form.education }}<br />
+            福利待遇：{{ form.benefits }}
         </div>
         <div class="sourceBox">
             <div class="user">
@@ -48,10 +42,22 @@
 
 <script setup>
 import AdvantageTags from '@/components/AdvantageTags.vue';
-import { ref } from 'vue';
+import { getHrInfo } from '@/apis/hr'
+import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+ const form = defineModel()
+// console.log("formm", form)
+// const tagsList = (form.positionTags).split(',')
+//const tagsList = ref(['8-10年工作经验', '本科', '全职', '英语口语较好', '正常工作制', '五险一金', '周末双休'])
 
-const tagsList = ref(['8-10年工作经验', '本科', '全职', '英语口语较好', '正常工作制', '五险一金', '周末双休'])
+onMounted(() => {
+  //  getHrInfos()
+})
+
+// const getHrInfos = async() =>{
+//     const res = await getHrInfo(form.userId)
+//     console.log("hr详细信息", res)
+// }
 
 // 新窗口打开公司信息
 const router = useRouter()

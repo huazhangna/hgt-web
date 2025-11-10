@@ -30,7 +30,7 @@
                     <div class="menuText">
                         工作地址
                     </div>
-                    <el-cascader style="width: 100%;" v-model="form.city" :options="cityList" @change="handleChange"
+                    <el-cascader style="width: 100%;" v-model="form.cityArr" :options="cityList" @change="handleChange"
                     :props="{
                         value: 'name',    // 根据实际字段名调整
                         label: 'name',  // 根据实际字段名调整
@@ -84,7 +84,7 @@
                                 <span v-else>0</span>
                                 <span class="max">{{ maxLen }}</span>
                             </div>
-                            <div class="useAi uselink">Ai帮填</div>
+                            <!-- <div class="useAi uselink">Ai帮填</div> -->
                         </div>
                         <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
                             v-model="form.description" class="textCtx"></textarea>
@@ -103,7 +103,7 @@
                                 <span v-else>0</span>
                                 <span class="max">{{ maxLen }}</span>
                             </div>
-                            <div class="useAi uselink">Ai帮填</div>
+                            <!-- <div class="useAi uselink">Ai帮填</div> -->
                         </div>
                         <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
                             v-model="form.requirement" class="textCtx"></textarea>
@@ -415,6 +415,7 @@ const getEveryId = (id) => {
         form.value = res.data
         form.value.positionArr = res.data.positionTags.split(",")
         form.value.benefitsArr = res.data.benefits.split(",")
+        form.value.cityArr = res.data.city.split(",")
         console.log("详情11", res, form)
     }).catch((err) => {
             console.log("err", err)

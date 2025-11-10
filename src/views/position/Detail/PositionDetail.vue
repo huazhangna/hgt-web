@@ -4,40 +4,48 @@
             <div class="w">
                 <div class="top">
                     <div class="jobName">
-                        <h3>教育客服经理</h3>
-                        <h3 class="salary">8-13K</h3>
+                        <h3>{{detail.name}}</h3>
+                        <h3 class="salary">{{detail.salaryDown}}-{{detail.salaryUp}}K</h3>
                     </div>
                     <div class="tags">
-                        <span class="tag">定期体检</span>
-                        <span class="tag">五险一金</span>
-                        <span class="tag">周末双休</span>
+                        <span class="tag" v-for="(item, index) in detail.benefitsArr" :key="index">{{item}}</span>
+
                         <span class="tag">··· </span>
                     </div>
                 </div>
-                <div class="bottom">
+                <div class="bottom" v-if="detail.cityArr">
                     <div class="address">
-                        西安·雁塔区·科技二路
+                        {{detail.cityArr[1]}}·{{detail.cityArr[2]}}·{{detail.cityArr[3]}}
                     </div>
                     <div class="jobTime">
-                        8-10年
+                        <span v-if="detail.workExperience =='LT_1_YEAR'" class="tag">1年以下</span>
+                        <span v-if="detail.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
+                        <span v-if="detail.workExperience =='THREE_TO_FIVE'" class="tag">3~5年</span>
+                        <span v-if="detail.workExperience =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
+                        <span v-if="detail.workExperience =='EIGHT_TO_TEN'" class="tag">8~10年</span>
+                        <span v-if="detail.workExperience =='GT_TEN'" class="tag">10年以上</span>
                     </div>
                     <div class="academic">
-                        本科
+                       <span v-if="detail.education=='HIGH_SCHOOL'">高中以下</span>  
+                       <span v-if="detail.education=='JUNIOR_COLLEGE'">大专</span>  
+                       <span v-if="detail.education=='BACHELOR'">本科</span>  
+                       <span v-if="detail.education=='MASTER'">硕士</span>  
+                       <span v-if="detail.education=='DOCTOR'">博士</span> 
                     </div>
                     <div class="createTime">
-                        今日发布
+                       {{ isToday(detail.releaseDate) ? '今日发布' : detail.releaseDate }} 
                     </div>
                 </div>
                 <div class="operation">
                     <div class="more">
                         <img src="@/assets/images/更多 icon@2x.png">
                     </div>
-                    <div class="collect">
+                    <!-- <div class="collect">
                         <img src="@/assets/images/未收藏 icon@2x.png">
                         <span>
                             收藏
                         </span>
-                    </div>
+                    </div> -->
                     <div class="communication">立即沟通</div>
                 </div>
             </div>
@@ -54,7 +62,8 @@
             <div class="content">
                 <div class="left">
                     <!-- 职位描述 -->
-                    <PositionDes></PositionDes>
+                  
+                    <PositionDes v-model="detail"></PositionDes>
                     <!-- 公司介绍 -->
                     <JobInfo></JobInfo>
                     <!-- 职位推荐 -->
@@ -62,7 +71,7 @@
                 </div>
                 <div class="right">
                     <!-- 公司信息 -->
-                    <CompanyDes></CompanyDes>
+                    <CompanyDes v-model="detail"></CompanyDes>
                     <!-- 相似职位 -->
                     <SimilarPositions></SimilarPositions>
                     <!-- 广告栏 -->
@@ -77,7 +86,9 @@
 <script setup>
 import { useRoute } from 'vue-router';
 import FooterView from '@/components/FooterView.vue';
-import { ref, watch } from 'vue';
+import { ref, onMounted, toRaw, watch } from 'vue';
+import { getPositionItemAPI } from '@/apis/position'
+import { getCompanyInfo } from '@/apis/company'
 import JobInfo from './components/JobInfo.vue';
 import JobRecommend from './components/JobRecommend.vue';
 import PositionDes from './components/PositionDes.vue';
@@ -85,29 +96,103 @@ import CompanyDes from './components/CompanyDes.vue';
 import SimilarPositions from './components/SimilarPositions.vue';
 import AdverView from '@/components/adverView.vue';
 import Breadcrumb from '@/components/Breadcrumb.vue';
+// 初始化目标日期（空值，后续动态赋值）
+const targetDate = ref('');
 
+// 随机生成一个日期（示例逻辑）
+const setRandomDate = () => {
+  const today = new Date();
+  // 随机生成未来 30 天内的一个日期
+  const randomDays = Math.floor(Math.random() * 30);
+  const randomDate = new Date(today);
+  randomDate.setDate(today.getDate() + randomDays);
+
+  // 格式化为 'YYYY-MM-DD'
+  const year = randomDate.getFullYear();
+  const month = String(randomDate.getMonth() + 1).padStart(2, '0');
+  const day = String(randomDate.getDate()).padStart(2, '0');
+  targetDate.value = `${year}-${month}-${day}`;
+};
+
+// 判断函数（不变）
+const isToday = (date) => {
+  const target = new Date(date);
+  const today = new Date();
+  return (
+    target.getFullYear() === today.getFullYear() &&
+    target.getMonth() === today.getMonth() &&
+    target.getDate() === today.getDate()
+  );
+};
+const detail = ref({})
+const idd = ref(0)
 const route = useRoute()
 console.log(route.params.id);
- 
+ idd.value = route.params.id
+ onMounted(()=>{
+    getPositionInfo(idd.value)
+ })
+ const getPositionInfo = async(id) => {
+    const res = await getPositionItemAPI(id)
+    detail.value = res.data
+    detail.value.releaseDate = (detail.value.releaseDate).substring(0,10)
+    detail.value['benefitsArr'] = detail.value.benefits.split(',')
+    detail.value['cityArr'] = detail.value.city.split(',')
+    detail.value['positionTagsArr'] = detail.value.positionTags.split(',')
+    getCompanyInfos(detail.value.companyId)
+    console.log("职位详情",toRaw(res), res.data, detail)
+ }
+
+ //根据id 获取公司信息
+ const getCompanyInfos = async(companyId) =>{
+    const res = await getCompanyInfo(companyId)
+    console.log('公司信息', res)
+ }
 // 面包屑自动生成导航
 const breadcrumbList = ref([])
-const generateBreadcrumb = () => {
-    let matched = route.matched.filter(item => item.meta && item.meta.title)
+// const generateBreadcrumb = () => {
+//     let matched = route.matched.filter(item => item.meta && item.meta.title)
+//     // 二次校验替换
+//     matched = matched.map((item) => {
+//         if (item.meta.title == '职位列表') {
+//             console.log("detailll", detail, detail.value, detail.value.title)
+//             item.meta.title = `西安招聘·${detail.title}招聘`
+//             item.path += '?keyword=西安招聘·客服经理招聘'
+//         }
+//         if (item.meta.title == '职位详情') {
+//             item.meta.title = '教育客服经理'
+//         }
+//         return item
+//     })
+//     const home = { path: '/', meta: { title: '首页' } }
+//     breadcrumbList.value = [home, ...matched]
+// }
+//watch(() => route.path, generateBreadcrumb, { immediate: true })
+watch(
+  () => detail.value.title, // 监听 title 变化
+  (newTitle) => {
+    if (newTitle) {
+      console.log('detail.value 已加载：', detail.value.city)
+      let matched = route.matched.filter(item => item.meta && item.meta.title)
     // 二次校验替换
     matched = matched.map((item) => {
         if (item.meta.title == '职位列表') {
-            item.meta.title = '西安招聘·客服经理招聘'
-            item.path += '?keyword=西安招聘·客服经理招聘'
+            console.log("detailll", detail, detail.value, detail.value.title)
+            item.meta.title = detail.value.cityArr[1] + '招聘·'+detail.value.title+'招聘'
+            item.path += '?keyword=' +detail.value.cityArr[1]+'招聘·'+detail.value.title+'招聘'
         }
         if (item.meta.title == '职位详情') {
-            item.meta.title = '教育客服经理'
+            item.meta.title = detail.value.name
         }
         return item
     })
     const home = { path: '/', meta: { title: '首页' } }
-    breadcrumbList.value = [home, ...matched]
-}
-watch(() => route.path, generateBreadcrumb, { immediate: true })
+    breadcrumbList.value = [home, ...matched]    
+      // 在这里执行依赖 detail.value 的逻辑
+    }
+  },
+  { immediate: true }
+)
 </script>
 
 <style lang="scss" scoped>

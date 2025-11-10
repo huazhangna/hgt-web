@@ -1,6 +1,7 @@
 import http from "@/utils/http"
 import { toRaw } from 'vue';
 
+//创建公司
 export const saveCompanyInfo = (form) => {
     const rawData = toRaw(form);
     const formData = {
@@ -29,4 +30,9 @@ export const saveCompanyInfo = (form) => {
         restType:rawData.value.restTime,
         
     }
+}
+
+//根据公司id获取公司信息
+export const getCompanyInfo = (companyId) =>{
+    return http.get(`/enterprise/companies/${companyId}`)
 }

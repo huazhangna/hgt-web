@@ -16,7 +16,7 @@
                     <TalentDevelopmentView v-show="step == 5" v-model="form" v-model:step="step" />
                     <UploadLogoView v-show="step == 6" v-model="form" v-model:step="step" />
                     <UploadAlbumView v-show="step == 7" v-model="form" v-model:step="step" />
-                    <CompanyReviewView v-show="step == 8" v-model="form" v-model:step="step" />
+                    <!-- <CompanyReviewView v-show="step == 8" v-model="form" v-model:step="step" /> -->
                     <!-- <ProductInfoView v-show="step == 9" v-model="form" v-model:step="step" @submit="submit" /> -->
                 </div>
             </div>

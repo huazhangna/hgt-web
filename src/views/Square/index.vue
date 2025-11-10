@@ -96,10 +96,21 @@
 </template>
 
 <script setup>
-import { ref, computed, inject } from 'vue'
+import { ref, computed, onMounted, inject } from 'vue'
 import { useRoute } from 'vue-router'
+import { getSquareUserInfo } from '@/apis/square'
 
 const route = useRoute()
+
+onMounted(()=>{
+    getUserInfo()
+})
+
+// 获取经验广场用户信息
+const getUserInfo = async() => {
+    const res = await getSquareUserInfo()
+    console.log("用户信息", res)
+}
 
 // 计算当前激活的菜单项
 const activeMenu = computed(() => {

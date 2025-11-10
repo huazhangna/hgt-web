@@ -2,7 +2,7 @@
     <div class="box-card">
         <div class="title">
             <h3>公司介绍</h3>
-            <div class="moreBox">
+            <div class="moreBox" to='/company'>
                 <span>查看更多</span>
                 <img class="more" src="@/assets/images/更多 icon_1@2x.png">
             </div>

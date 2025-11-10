@@ -3,7 +3,7 @@
         <div class="edit-content">
             <div class="progress-box">
                 <div class="progress-title">
-                    公司相册 {{ step }}/8
+                    公司相册 {{ step }}/7
                 </div>
                 <div class="progress-bar">
                     <div class="progress-fill" :style="{ width: step / 9 * 100 + '%' }"></div>
@@ -26,9 +26,9 @@
             </el-form>
         </div>
         <div class="btn-box">
-            <div class="btn" @click="step = 8">跳过</div>
+            <!-- <div class="btn" @click="step = 8">跳过</div> -->
             <div class="btn befor" @click="step = 6">上一步</div>
-            <div class="btn next" @click="next">下一步</div>
+            <div class="btn next" @click="next">完成</div>
         </div>
     </div>
 </template>
@@ -61,7 +61,7 @@ const validateForm = () => {
 
 const next = async () => {
     await validateForm()
-    step.value = 8
+  //  step.value = 8
 }
 </script>
 

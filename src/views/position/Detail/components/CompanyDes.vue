@@ -5,12 +5,12 @@
         </div>
         <div class="companyInfo-box">
             <div class="info">
-                <img class="comIcon" src="@/assets/images/公司logo icon@2x.png">
-                <h3>西安亿鑫汇硕科技</h3>
+                <img class="comIcon" :src="form.companyLogo">
+                <h3>{{form.companyName}}</h3>
             </div>
             <span class="tag rz">
                 <img class="rzIcon" src="@/assets/images/企业认证 icon@2x.png">
-                企业认证
+                {{ form.companyVerificationStatusDesc }}
             </span>
         </div>
         <div class="assetBox">
@@ -20,7 +20,7 @@
             </div>
             <div class="tag">
                 <img class="tagIcon" src="@/assets/images/其他 icon@2x.png" alt="">
-                <span>100-499人</span>
+                <span>{{ form.companyScale }}</span>
             </div>
             <div class="tag">
                 <img class="tagIcon" src="@/assets/images/其他 icon@2x.png" alt="">
@@ -34,7 +34,7 @@
 </template>
 
 <script setup>
-
+ const form = defineModel()
 </script>
 
 <style lang="scss" scoped>

@@ -40,7 +40,7 @@ export const getPositionListAPI = ({
 }
 /** 职位详情查询接口 */
 export const getPositionItemAPI = (id) => {
-    return http.get(`/recruitment/position/public//detail/${id}`)
+    return http.get(`/recruitment/position/public/detail/${id}`)
 }
 
 /** 新增职位接口 */
@@ -53,7 +53,7 @@ export const addPositionItemAPI = (form) => {
         type:rawData.value.type,
         name:rawData.value.name,
         positionNameCode:rawData.value.code,
-        city:rawData.value.city,
+        city:(rawData.value.city).toString(),
         location:rawData.value.location,
         title:rawData.value.title,
         description:rawData.value.description,
@@ -82,7 +82,7 @@ export const updPositionItemAPI = (form) => {
         type:rawData.value.type,
         name:rawData.value.name,
         positionNameCode:rawData.value.code,
-        city:rawData.value.city,
+        city:(rawData.value.cityArr).toString(),
         location:rawData.value.location,
         title:rawData.value.title,
         positionTags:(rawData.value.positionArr).toString(),

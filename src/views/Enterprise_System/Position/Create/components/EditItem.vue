@@ -78,7 +78,7 @@
                             <div class="len">
                                 <span>{{ form.description.length }}</span><span class="max">{{ maxLen }}</span>
                             </div>
-                            <div class="useAi uselink">Ai帮填</div>
+                            <!-- <div class="useAi uselink">Ai帮填</div> -->
                         </div>
                         <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
                             v-model="form.description" class="textCtx"></textarea>
@@ -95,7 +95,7 @@
                             <div class="len">
                                 <span>{{ form.requirement.length }}</span><span class="max">{{ maxLen }}</span>
                             </div>
-                            <div class="useAi uselink">Ai帮填</div>
+                            <!-- <div class="useAi uselink">Ai帮填</div> -->
                         </div>
                         <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
                             v-model="form.requirement" class="textCtx"></textarea>

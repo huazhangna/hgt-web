@@ -2,12 +2,27 @@
     <div class="box-card" ref="containerRef">
         <div class="title" data-label="公司介绍">
             <h3>公司介绍</h3>
-            <div class="edit-box">
+            <div class="edit-box" @click="startEdit = true">
                 <img src="@/assets/images/编辑 icon1@2x.png">
                 <span>编辑</span>
             </div>
         </div>
-        <div class="description">
+        <div v-show="startEdit" class="editBox">
+            <h3>编辑公司介绍</h3>
+            <div class="column-box">
+                <div class="column-item">
+                    <!-- <div class="title">求职类型</div> -->
+                    <div class="item">
+                        <TextareaBox></TextareaBox>
+                    </div>
+                </div>
+            </div>
+            <div class="sub-box">
+                <div class="btn" @click="cancel">取消</div>
+                <div class="btn sub" @click="submit">保存</div>
+            </div>
+        </div>
+        <div class="description" v-show="!startEdit">
             <span :class="{ info: true, expanded: showTextMore }">
                 公司成立于2012年总公司在西安，北京公司成立于2019年，目前西安已有三家分公司<br />
                 办公地址：西安市雁塔区科技二路科旺大厦3A1201<br />
@@ -252,8 +267,10 @@
 </template>
 
 <script setup>
+import TextareaBox from '@/components/TextareaBox.vue';
 import ExpandBox from '@/components/ExpandBox.vue';
 import { ref, inject, watch, onMounted, nextTick } from 'vue';
+const startEdit = ref(false)
 import companyPic_1 from '@/assets/images/公司图1@2x.png'
 import companyPic_2 from '@/assets/images/公司图2@2x.png'
 import companyPic_3 from '@/assets/images/公司图3@2x.png'
@@ -284,6 +301,14 @@ const getScrollInfo = () => {
 
 const titleList = ref([])
 const currentTitle = ref('')
+
+const cancel = () => {
+    startEdit.value = false
+}
+
+const submit = () => {
+    
+}
 
 watch(currentY, (e) => {
     if (!containerRef.value) return
@@ -582,6 +607,77 @@ watch(currentY, (e) => {
         .mapCtx {
             height: 176px;
             background-color: #e0e0e0;
+        }
+    }
+}
+.editBox {
+    border-radius: 20px;
+    padding: 16px;
+    background-color: #f8f8f8;
+
+    .column-box {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 23px;
+        padding: 24px 0;
+
+        .column-item {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+
+            .title {
+                font-size: 14px;
+            }
+
+            .item {
+                display: flex;
+
+
+                .btn {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    flex: 1;
+                    height: 52px;
+                    background: #f2f2f2;
+                    border: 1px solid #e0e0e0;
+                    border-radius: 8px;
+
+                    &.select {
+                        background-image: var(--background-lightGolden2);
+
+                        span {
+                            color: transparent;
+                            background-image: var(--background-golden);
+                            background-clip: text;
+                            -webkit-background-clip: text;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    .sub-box {
+        display: flex;
+        justify-content: end;
+        gap: 24px;
+
+        .btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 132px;
+            height: 41px;
+            border: 1px solid #000000;
+            border-radius: 8px;
+
+            &.sub {
+                background-image: var(--background-golden);
+                border: none;
+                color: #fff;
+            }
         }
     }
 }
