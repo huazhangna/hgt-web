@@ -38,7 +38,7 @@ import { ref, reactive } from 'vue';
 import UploadPic from './UploadPic.vue';
 const step = defineModel('step')
 const form = defineModel()
-
+const emit = defineEmits(['submit'])
 const rules = reactive({})
 const formRef = ref(null)
 
@@ -61,6 +61,7 @@ const validateForm = () => {
 
 const next = async () => {
     await validateForm()
+    emit('submit', form)
   //  step.value = 8
 }
 </script>

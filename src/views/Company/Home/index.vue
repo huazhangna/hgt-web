@@ -1,11 +1,11 @@
 <template>
     <div class="content-box">
         <div class="left">
-            <CompInfo></CompInfo>
+            <CompInfo v-model="info"></CompInfo>
             <CurrentJob></CurrentJob>
         </div>
         <div class="right">
-            <TimeOrAdv></TimeOrAdv>
+            <TimeOrAdv v-model="info"></TimeOrAdv>
             <HotJob></HotJob>
             <AdverView></AdverView>
         </div>
@@ -14,13 +14,14 @@
 
 <script setup>
 import AdverView from '@/components/adverView.vue'
-import { computed } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import CompInfo from './components/CompInfo.vue'
 import CurrentJob from './components/CurrentJob.vue'
 import TimeOrAdv from '@/components/TimeOrAdv.vue'
 import HotJob from './components/HotJob.vue'
-
+import { getCompanyInfo } from '@/apis/company'
+const info = ref({})
 const route = useRoute()
 
 // 实现企业id获取
@@ -35,7 +36,22 @@ const companyId = computed(() => {
     }
     return null
 })
-console.log(companyId.value);
+onMounted(()=>{
+    getInfos()
+})
+const getInfos = async() => {
+    const res = await getCompanyInfo(companyId.value)
+    info.value = res
+    info.value['companyAlbumArr'] = info.value['companyAlbum'].split(',')
+    info.value['companyBenefitsArr'] = info.value.companyBenefits.split(',')
+    info.value['talentDevelopmentArr'] = JSON.parse(info.value.talentDevelopment)
+    info.value['talentDevelopmentArr1'] = [
+        ...info.value.talentDevelopmentArr.promotion, ...info.value.talentDevelopmentArr.incentive,
+        ...info.value.talentDevelopmentArr.development, ...info.value.talentDevelopmentArr.more,
+    ]
+    console.log("企业id", info);
+}
+
 </script>
 
 <style lang="scss" scoped>

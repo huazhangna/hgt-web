@@ -65,13 +65,13 @@
                   
                     <PositionDes v-model="detail"></PositionDes>
                     <!-- 公司介绍 -->
-                    <JobInfo></JobInfo>
+                    <JobInfo v-model="compInfo"></JobInfo>
                     <!-- 职位推荐 -->
                     <JobRecommend></JobRecommend>
                 </div>
                 <div class="right">
                     <!-- 公司信息 -->
-                    <CompanyDes v-model="detail"></CompanyDes>
+                    <CompanyDes v-model="compInfo" v-model:detail="detail"></CompanyDes>
                     <!-- 相似职位 -->
                     <SimilarPositions></SimilarPositions>
                     <!-- 广告栏 -->
@@ -96,6 +96,9 @@ import CompanyDes from './components/CompanyDes.vue';
 import SimilarPositions from './components/SimilarPositions.vue';
 import AdverView from '@/components/adverView.vue';
 import Breadcrumb from '@/components/Breadcrumb.vue';
+
+//公司信息
+const compInfo = ref({})
 // 初始化目标日期（空值，后续动态赋值）
 const targetDate = ref('');
 
@@ -145,8 +148,9 @@ console.log(route.params.id);
 
  //根据id 获取公司信息
  const getCompanyInfos = async(companyId) =>{
-    const res = await getCompanyInfo(companyId)
-    console.log('公司信息', res)
+    compInfo.value = await getCompanyInfo(companyId)
+    compInfo.value['companyAlbumArr'] = compInfo.value.companyAlbum.split(',')
+    console.log('公司信息', compInfo)
  }
 // 面包屑自动生成导航
 const breadcrumbList = ref([])

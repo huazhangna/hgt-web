@@ -62,7 +62,8 @@ const handleFileChange = (event) => {
                 file: file, // 保留文件对象用于后续上传
                 name: file.name,
                 size: file.size,
-                type: file.type
+                type: file.type,
+                rawFile : file
             }
 
             // 添加到图片列表

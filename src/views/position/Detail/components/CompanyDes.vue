@@ -10,13 +10,13 @@
             </div>
             <span class="tag rz">
                 <img class="rzIcon" src="@/assets/images/企业认证 icon@2x.png">
-                {{ form.companyVerificationStatusDesc }}
+                {{ detail.companyVerificationStatusDesc }}
             </span>
         </div>
         <div class="assetBox">
-            <div class="tag">
+            <div class="tag" >
                 <img class="tagIcon" src="@/assets/images/其他 icon@2x.png" alt="">
-                <span>不需要融资</span>
+                <span>{{form.financingStage}}</span>
             </div>
             <div class="tag">
                 <img class="tagIcon" src="@/assets/images/其他 icon@2x.png" alt="">
@@ -35,6 +35,8 @@
 
 <script setup>
  const form = defineModel()
+ const detail = defineModel('detail')
+
 </script>
 
 <style lang="scss" scoped>

@@ -10,16 +10,16 @@
         <div class="advBox">
             <div class="item">
                 <img src="@/assets/images/时间 icon@2x.png" alt="" class="advIcon">
-                <span>上午10:00 - 下午07:00</span>
+                <span>{{ form.workTimeStart }} - {{ form.workTimeEnd }}</span>
             </div>
             <div class="item">
                 <img src="@/assets/images/休息状态 icon@2x.png" alt="" class="advIcon">
-                <span>双休、不加班</span>
+                <span>{{ form.restType }}、{{ form.overtimeType }}</span>
             </div>
         </div>
         <div class="tagsBox">
-            <span class="tag">年终奖</span>
-            <span class="tag">意外险</span>
+            <span class="tag" v-for="(item, index) in form.companyBenefitsArr" :key="index">{{ item }}</span>
+            <!-- <span class="tag">意外险</span>
             <span class="tag">节日礼品</span>
             <span class="tag">年度体检</span>
             <span class="tag">交通补助</span>
@@ -33,13 +33,13 @@
             <span class="tag">定期体检</span>
             <span class="tag">五险一金</span>
             <span class="tag">家庭关爱假</span>
-            <span class="tag">弹性工作制</span>
+            <span class="tag">弹性工作制</span> -->
         </div>
     </div>
 </template>
 
 <script setup>
-
+const form = defineModel()
 </script>
 
 <style lang="scss" scoped>

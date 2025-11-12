@@ -9,7 +9,7 @@
                         <div class="user-info-top">
                             <h3>{{userInfo.realname}}</h3>
                             <div class="more-info">
-                                <span class="sub">成名在线教育 · HR</span>
+                                <span class="sub">{{userInfo.hrTitle}}</span>
                                 <img src="@/assets/images/认证icon@2x.png" class="rz">
                             </div>
                         </div>

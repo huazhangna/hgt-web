@@ -60,16 +60,16 @@
                 <div class="companyInfo-box">
                     <div class="left">
                         <div class="company-pic">
-                            <img src="@/assets/images/公司logo icon@2x.png">
+                            <img :src="companyInfo.companyLogo">
                         </div>
                         <div class="company-info">
                             <div class="title">
-                                <h3>西安亿鑫汇硕科技</h3>
-                                <span class="tag">
+                                <h3>{{companyInfo.companyName}}</h3>
+                                <!-- <span class="tag">
                                     更换公司
-                                </span>
+                                </span> -->
                             </div>
-                            <span class="address">西安·雁塔区·科技二路科旺大厦3A1201</span>
+                            <span class="address">{{companyInfo.address}}</span>
                         </div>
                     </div>
                     <div class="right"></div>
@@ -88,7 +88,7 @@
             </div>
             <div class="router-box">
                 <RouterView v-slot="{ Component }">
-                    <component :is="Component" ref="currentComponentRef" />
+                    <component v-model="companyInfo" :is="Component" ref="currentComponentRef" />
                 </RouterView>
             </div>
         </div>
@@ -101,11 +101,29 @@ import { ref, watch, onMounted, provide, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import { useScroll } from '@vueuse/core';
 import EditDrawer from './Edit/EditDrawer.vue';
-
+import { getCompanyInfoAPI } from '@/apis/company'
+const companyInfo = ref({})
 const route = useRoute()
 const editDrawer = ref(true) // 编辑抽屉状态
 const currentComponentRef = ref(null) // 当前路由组件
 const componentName = ref('') // 当前路由组件暴露组件名信息
+
+onMounted(() => {
+    getCompanyInfos()
+})
+
+const getCompanyInfos = async() => {
+    const res = await getCompanyInfoAPI()
+    companyInfo.value = res.data
+    companyInfo.value['talentDevelopmentArr'] = JSON.parse(companyInfo.value.talentDevelopment)
+    companyInfo.value['talentDevelopmentArr1'] = [
+        ...companyInfo.value.talentDevelopmentArr.promotion, ...companyInfo.value.talentDevelopmentArr.incentive,
+        ...companyInfo.value.talentDevelopmentArr.development, ...companyInfo.value.talentDevelopmentArr.more,
+    ]
+    companyInfo.value['companyBenefitsArr'] = companyInfo.value.companyBenefits.split(',')
+    companyInfo.value['companyAlbumArr'] = companyInfo.value.companyAlbum.split(',')
+    console.log("公司信息", res, JSON.parse(companyInfo.value.talentDevelopment))
+}
 
 watch(() => route.path, () => {
     setTimeout(() => {

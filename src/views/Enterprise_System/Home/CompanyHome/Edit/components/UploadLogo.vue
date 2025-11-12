@@ -76,7 +76,7 @@ const handleFileChange = (event) => {
             file: file, // 保留文件对象用于后续上传
             name: file.name,
             size: file.size,
-            type: file.type
+            type: file.type,
         }
 
         // 更新当前图片

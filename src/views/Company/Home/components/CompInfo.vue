@@ -5,33 +5,31 @@
         </div>
         <div class="description">
             <span :class="{ info: true, expanded: showTextMore }">
-                公司成立于2012年总公司在西安，北京公司成立于2019年，目前西安已有三家分公司<br />
-                办公地址：西安市雁塔区科技二路科旺大厦3A1201<br />
-                主要经营，服务，咨询，开发等业务，目前服务已达上万人，受到用户认可及好评<br />
-                公司成立于2012年总公司在西安，北京公司成立于2019年，目前西安已有三家分公司<br />
-                办公地址：西安市雁塔区科技二路科旺大厦3A1201<br />
-                主要经营，服务，咨询，开发等业务，目前服务已达上万人，受到用户认可及好评<br />
+              {{ form.companyIntroduction }}
             </span>
             <div class="openMore" @click="showTextMore = !showTextMore">
                 <span>{{ showTextMore ? '关闭查看' : '查看全部' }}</span>
                 <img :class="{ moreIcon: true, close: showTextMore }" src="@/assets/images/下拉更多 icon@2x.png">
             </div>
         </div>
-        <div class="imgCtx-Box">
-            <ExpandBox :imgList="imgList" :page-num="imgList.length >= 6 ? 2 : 1"></ExpandBox>
+        <div class="imgCtx-Box" v-if="form.companyAlbumArr">
+            <ExpandBox :imgList="form.companyAlbumArr" :page-num="form.companyAlbumArr.length >= 6 ? 2 : 1"></ExpandBox>
         </div>
-        <div class="title">
+        <!-- <div class="title">
             <h3>企业文化</h3>
         </div>
         <div class="culture">
             顾客满意、诚信合作、多元兼容、坦诚清晰、求真务实、共同发展
-        </div>
+        </div> -->
         <div class="title">
             <h3>人才发展</h3>
         </div>
         <div class="tags-box">
-            <span class="tag">完善的晋升机制</span>
-            <span class="tag">定期绩效调薪</span>
+            <span v-for="(item, index) in form.talentDevelopmentArr1" :key="index">
+                <span class="tag" v-if="item !=''">{{item}}</span>  
+              </span>
+           <!-- <span >完善的晋升机制</span>
+             <span class="tag">定期绩效调薪</span>
             <span class="tag">晋级涨薪</span>
             <span class="tag">项目奖金</span>
             <span class="tag">团队奖金</span>
@@ -45,9 +43,9 @@
             <span class="tag">技能培训</span>
             <span class="tag">定期普调</span>
             <span class="tag">考核晋升</span>
-            <span class="tag">内部培训</span>
+            <span class="tag">内部培训</span> -->
         </div>
-        <div class="title">
+        <!-- <div class="title">
             <h3>产品介绍</h3>
         </div>
         <div class="product-box">
@@ -78,7 +76,7 @@
                 <span class="goldenText">点击进入</span>
                 <img src="@/assets/images/点击进入 icon@2x.png">
             </div>
-        </div>
+        </div> -->
         <div class="title">
             <h3>工商信息</h3>
         </div>
@@ -88,7 +86,7 @@
                     <div class="tip">企业名称</div>
                 </el-col>
                 <el-col :span="20">
-                    <div class="tip bold">西安亿鑫汇硕科技有限公司</div>
+                    <div class="tip bold">{{business.companyName}}</div>
                 </el-col>
             </el-row>
             <el-row :gutter="2">
@@ -96,19 +94,19 @@
                     <div class="tip">法定代表人</div>
                 </el-col>
                 <el-col :span="4">
-                    <div class="tip bold">王德勇</div>
+                    <div class="tip bold">{{business.legalRepresentative}}</div>
                 </el-col>
                 <el-col :span="4">
                     <div class="tip">成立时间</div>
                 </el-col>
                 <el-col :span="4">
-                    <div class="tip bold">2024-09-09</div>
+                    <div class="tip bold">{{business.establishmentDate}}</div>
                 </el-col>
                 <el-col :span="4">
                     <div class="tip">登记状态</div>
                 </el-col>
                 <el-col :span="4">
-                    <div class="tip bold">开</div>
+                    <div class="tip bold"></div>
                 </el-col>
             </el-row>
             <el-row :gutter="2">
@@ -116,19 +114,19 @@
                     <div class="tip">注册资本</div>
                 </el-col>
                 <el-col :span="4">
-                    <div class="tip bold">80万人民币</div>
+                    <div class="tip bold">{{business.registeredCapital}}万人民币</div>
                 </el-col>
                 <el-col :span="4">
                     <div class="tip">实缴资本</div>
                 </el-col>
                 <el-col :span="4">
-                    <div class="tip bold">80万人民币</div>
+                    <div class="tip bold">{{business.paidCapital}}万人民币</div>
                 </el-col>
                 <el-col :span="4">
                     <div class="tip">法定代表人</div>
                 </el-col>
                 <el-col :span="4">
-                    <div class="tip bold">王德勇</div>
+                    <div class="tip bold">{{business.legalRepresentative}}</div>
                 </el-col>
             </el-row>
             <el-row :gutter="2">
@@ -136,13 +134,13 @@
                     <div class="tip">统一社会信用代码</div>
                 </el-col>
                 <el-col :span="7">
-                    <div class="tip bold">91610131783597834N</div>
+                    <div class="tip bold">{{business.unifiedSocialCreditCode}}</div>
                 </el-col>
                 <el-col :span="5">
                     <div class="tip">工商注册号</div>
                 </el-col>
                 <el-col :span="6">
-                    <div class="tip bold">610131100002269</div>
+                    <div class="tip bold">{{business.businessRegistrationNumber}}</div>
                 </el-col>
             </el-row>
             <div v-show="showComInfoMore">
@@ -151,13 +149,13 @@
                         <div class="tip center">企业类型</div>
                     </el-col>
                     <el-col :span="7">
-                        <div class="tip bold center">有限责任公司（法人独资）</div>
+                        <div class="tip bold center">{{business.companyType}}</div>
                     </el-col>
                     <el-col :span="3">
                         <div class="tip center">注册地址</div>
                     </el-col>
                     <el-col :span="11">
-                        <div class="tip bold center">陕西西安市雁塔区科技二路科旺大厦3A1201</div>
+                        <div class="tip bold center">{{business.registeredAddress}}</div>
                     </el-col>
                 </el-row>
                 <el-row :gutter="2">
@@ -165,19 +163,19 @@
                         <div class="tip center">所属地区</div>
                     </el-col>
                     <el-col :span="4">
-                        <div class="tip bold center">西安市</div>
+                        <div class="tip bold center"></div>
                     </el-col>
                     <el-col :span="4">
                         <div class="tip center">核准日期</div>
                     </el-col>
                     <el-col :span="4">
-                        <div class="tip bold center">2012-3-26</div>
+                        <div class="tip bold center">{{business.approvalDate}}</div>
                     </el-col>
                     <el-col :span="4">
                         <div class="tip center">营业期限</div>
                     </el-col>
                     <el-col :span="4">
-                        <div class="tip bold center">2012-3-26至</div>
+                        <div class="tip bold center"></div>
                     </el-col>
                 </el-row>
                 <el-row :gutter="2">
@@ -185,13 +183,13 @@
                         <div class="tip center">曾用名</div>
                     </el-col>
                     <el-col :span="8">
-                        <div class="tip bold center">北京字节跳动科技有限公司</div>
+                        <div class="tip bold center"></div>
                     </el-col>
                     <el-col :span="4">
                         <div class="tip center">登记机关</div>
                     </el-col>
                     <el-col :span="8">
-                        <div class="tip bold center">北京市海淀区市场监督管理局</div>
+                        <div class="tip bold center">{{business.registrationAuthority}}</div>
                     </el-col>
                 </el-row>
                 <el-row :gutter="2">
@@ -200,7 +198,7 @@
                     </el-col>
                     <el-col :span="20">
                         <div class="tip bold center extend">
-                            许可项目：第二类增值电信业务；第一类增值电信业务；广播电视节目制作经营；网络文化经营；出版物零售；演出经纪。（依法须经批准的项目，经相关部门批准后方可开展经营活动，具体经营项目以相关部门批准文件或许可证件为准）一般项目：社会经济咨询服务；技术服务、技术开发、技术咨询、技术交流、技术转让、技术推广；计算机系统服务；数据处理服务；软件开发；软件销售；广告设计、代理；广告制作；广告发布；人力资源服务（不含职业中介活动、劳务派遣服务）。（除依法须经批准的项目外，凭营业执照依法自主开展经营活动）（不得从事国家和本市产业政策禁止和限制类项目的经营活动。）
+                            {{business.businessScope}}
                         </div>
                     </el-col>
                 </el-row>
@@ -220,7 +218,7 @@
         <div class="mapBox">
             <div class="address">
                 <img class="addressIcon" src="@/assets/images/定位 icon@2x.png" alt="">
-                <span>西安·雁塔区·科技二路科旺大厦3A1201</span>
+                <span>{{ form.address }}</span>
             </div>
             <div class="mapCtx"></div>
         </div>
@@ -229,14 +227,41 @@
 
 <script setup>
 import ExpandBox from '@/components/ExpandBox.vue';
-import { ref } from 'vue';
+import {  getCompanyBusinessInfo } from '@/apis/company'
+import { ref, watch, onMounted } from 'vue';
 import companyPic_1 from '@/assets/images/公司图1@2x.png'
 import companyPic_2 from '@/assets/images/公司图2@2x.png'
 import companyPic_3 from '@/assets/images/公司图3@2x.png'
 
+const form = defineModel()
 const showTextMore = ref(false)
 const imgList = ref([companyPic_1, companyPic_2, companyPic_3, companyPic_1, companyPic_1, companyPic_2, companyPic_3, companyPic_1])
 const showComInfoMore = ref(false)
+const business = ref({})
+
+onMounted(() => {
+    if (form.value?.id) {
+        getCompanyBusinessInfos()
+    }
+})
+
+//获取工商信息
+const getCompanyBusinessInfos = async() => {
+    console.log("idd", form.value.id, form.value)
+    business.value = await getCompanyBusinessInfo(form.value.id)
+    console.log("工商", business)
+}
+
+// 监听 form.value 的变化（尤其是 id 字段），初始化完成后调用接口
+watch(
+  () => form.value?.id, // 监听 id 的变化（核心字段）
+  (newId) => {
+    if (newId) { // 确保 id 存在（避免 undefined 或 null）
+      getCompanyBusinessInfos();
+    }
+  },
+  { immediate: true } // 立即执行一次（若初始就有值，直接触发）
+)
 </script>
 
 <style lang="scss" scoped>

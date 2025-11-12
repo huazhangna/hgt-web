@@ -15,7 +15,7 @@
                     <CompanyInfoView v-show="step == 4" v-model="form" v-model:step="step" />
                     <TalentDevelopmentView v-show="step == 5" v-model="form" v-model:step="step" />
                     <UploadLogoView v-show="step == 6" v-model="form" v-model:step="step" />
-                    <UploadAlbumView v-show="step == 7" v-model="form" v-model:step="step" />
+                    <UploadAlbumView v-show="step == 7" @submit="submit" v-model="form" v-model:step="step" />
                     <!-- <CompanyReviewView v-show="step == 8" v-model="form" v-model:step="step" /> -->
                     <!-- <ProductInfoView v-show="step == 9" v-model="form" v-model:step="step" @submit="submit" /> -->
                 </div>
@@ -36,7 +36,9 @@ import UploadLogoView from './components/UploadLogoView.vue';
 import UploadAlbumView from './components/UploadAlbumView.vue';
 import CompanyReviewView from './components/CompanyReviewView.vue';
 import ProductInfoView from './components/ProductInfoView.vue';
-
+import { uploadLogo } from '@/apis/file'
+import { UploadFiles } from '@/apis/user'
+import { saveCompanyInfo } from '@/apis/company'
 const openDrawer = defineModel()
 
 const step = defineModel('step', { default: 1 })
@@ -56,7 +58,11 @@ const form = reactive({
     incentives: [], // 人才激励
     cultivate: [], // 能力培养
     moreInfo: '', // 更多信息
+    logo:'',
+    logoUrl:'',
+    logoName:'',
     album: [], // 相册
+    albumArr: [], // 相册
     review: '' // 点评
 })
 
@@ -66,9 +72,50 @@ onMounted(() => {
 })
 
 // 用于最后的数据提交
-const submit = () => {
+const submit = async (e) => {
+  const uploadPromises = []; // 存储所有文件上传的 Promise
 
-}
+  // 1. 处理 logo 上传（单个文件）
+  if (e.value.logo.file !== undefined) {
+    const logoPromise = uploadLogo(e.value.logo.file).then(res => {
+      form.logo = res.data.url; // 保存 logo 地址
+    });
+    uploadPromises.push(logoPromise);
+  }
+
+  // 2. 处理相册多图上传（多个文件）
+  if (e.value.album.length > 0) {
+    const albumPromise = UploadFiles(e.value.album).then(rres => {
+      rres.data.forEach(item => {
+        form.albumArr.push(item.url); // 逐个保存相册图片地址
+      });
+    });
+    uploadPromises.push(albumPromise);
+  }
+
+  // 3. 等待所有上传任务完成后，执行保存操作
+  await Promise.all(uploadPromises);
+  const res = await saveCompanyInfo(form);
+  console.log('最终保存结果', res);
+};
+// const submit = async(e) => {
+//     console.log("eee",e, e.value.logo)
+//     if(e.value.logo.file != undefined){
+//         const res = await uploadLogo(e.value.logo.file)
+//         form.logo = res.data.url
+//         console.log("logo",res)
+//     }
+//     if(e.value.album.length>0){
+//         const rres = await UploadFiles(e.value.album)
+//         console.log("多图片", rres)
+//         for(let i = 0; i < rres.data.length; i++){
+//             form.albumArr.push(rres.data[i].url)
+//         }
+        
+//      }
+//     const res = await saveCompanyInfo(form)
+//     console.log('ress', res)
+// }
 
 // 关闭弹出层
 const closeDrawer = () => {

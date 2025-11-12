@@ -14,7 +14,12 @@
             任职要求：{{ form.requirement }}<br /><br />
             薪资详情<br />
             薪资范围：{{ form.salaryDown }}-{{ form.salaryUp }}k元/月<br />
-            学历要求：{{ form.education }}<br />
+            学历要求：
+            <span v-if="form.education=='HIGH_SCHOOL'">高中以下</span>  
+            <span v-if="form.education=='JUNIOR_COLLEGE'">大专</span>  
+            <span v-if="form.education=='BACHELOR'">本科</span>  
+            <span v-if="form.education=='MASTER'">硕士</span>  
+            <span v-if="form.education=='DOCTOR'">博士</span> <br />
             福利待遇：{{ form.benefits }}
         </div>
         <div class="sourceBox">
@@ -22,13 +27,13 @@
                 <img class="pic" src="@/assets/images/头像7_1@2x.png">
                 <div class="info">
                     <div class="top">
-                        <h3>王先生</h3>
+                        <h3>{{ form.hrName }}</h3>
                         <span class="time online">•&nbsp;在线</span>
                         <span>已实名</span>
                         <span>企业认证</span>
                     </div>
                     <div class="bottom" @click="gotoComp">
-                       <span class="uselink">亿鑫汇硕科技</span>  · CEO
+                       <span class="uselink">{{form.companyName}}</span>  · CEO
                     </div>
                 </div>
             </div>
@@ -46,7 +51,7 @@ import { getHrInfo } from '@/apis/hr'
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
  const form = defineModel()
-// console.log("formm", form)
+console.log("formm", form)
 // const tagsList = (form.positionTags).split(',')
 //const tagsList = ref(['8-10年工作经验', '本科', '全职', '英语口语较好', '正常工作制', '五险一金', '周末双休'])
 
@@ -62,7 +67,7 @@ onMounted(() => {
 // 新窗口打开公司信息
 const router = useRouter()
 const gotoComp = () => {
-    const route = router.resolve({ path: `/comany/${1}` });
+    const route = router.resolve({ path: `/comany/${form.value.companyId}` });
     window.open(route.href, '_blank')
 }
 </script>

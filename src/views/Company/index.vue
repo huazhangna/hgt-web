@@ -7,17 +7,17 @@
             <div class="companyInfo-box">
                 <div class="left">
                     <div class="company-pic">
-                        <img src="@/assets/images/公司logo icon@2x.png">
+                        <img :src="info.companyLogo">
                     </div>
                     <div class="company-info">
                         <div class="title">
-                            <h3>西安亿鑫汇硕科技</h3>
+                            <h3>{{info.companyName}}</h3>
                             <span class="tag rz">
                                 <img class="rzIcon" src="@/assets/images/企业认证 icon@2x.png">
                                 企业认证
                             </span>
                         </div>
-                        <span class="address">西安·雁塔区·科技二路科旺大厦3A1201</span>
+                        <span class="address">{{info.address}}</span>
                     </div>
                 </div>
                 <div class="right"></div>
@@ -29,12 +29,12 @@
                 <RouterLink class="router-item" :to="`/comany/${$route.params.id}/recruitment`">
                     <span class="rotuter-text">招聘职位（32）</span>
                 </RouterLink>
-                <RouterLink class="router-item" :to="`/comany/${$route.params.id}/dynamic`">
+                <!-- <RouterLink class="router-item" :to="`/comany/${$route.params.id}/dynamic`">
                     <span class="rotuter-text">最新动态</span>
                 </RouterLink>
                 <RouterLink class="router-item" :to="`/comany/${$route.params.id}/evaluate`">
                     <span class="rotuter-text">公司点评</span>
-                </RouterLink>
+                </RouterLink> -->
             </div>
         </div>
     </div>
@@ -49,10 +49,19 @@
 <script setup>
 import Breadcrumb from '@/components/Breadcrumb.vue';
 import FooterView from '@/components/FooterView.vue';
-import { ref, watch } from 'vue';
+import { ref, onMounted, watch } from 'vue';
+import { getCompanyInfo } from '@/apis/company'
 import { useRoute } from 'vue-router';
+const info = ref({})
 const route = useRoute()
-
+console.log("route", route.params.id)
+onMounted(()=>{
+    getCompanyInfos() 
+})
+const getCompanyInfos = async() => {
+    info.value = await getCompanyInfo(route.params.id)
+    console.log("公司信息12", info)
+}
 </script>
 
 <style lang="scss">

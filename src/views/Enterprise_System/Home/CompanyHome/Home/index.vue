@@ -1,10 +1,11 @@
 <template>
     <div class="content-box">
         <div class="left">
-            <CompInfo></CompInfo>
+           
+            <CompInfo v-model="form"></CompInfo>
         </div>
         <div class="right">
-            <TimeOrAdv></TimeOrAdv>
+            <TimeOrAdv v-model="form"></TimeOrAdv>
         </div>
     </div>
 </template>
@@ -12,10 +13,14 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
+const form = defineModel()
 import CompInfo from './components/CompInfo.vue'
 import TimeOrAdv from './components/TimeOrAdv.vue'
 
+
 const route = useRoute()
+
+
 
 // 实现企业id获取
 const companyId = computed(() => {
