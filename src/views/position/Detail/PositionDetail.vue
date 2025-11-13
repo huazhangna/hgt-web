@@ -10,7 +10,7 @@
                     <div class="tags">
                         <span class="tag" v-for="(item, index) in detail.benefitsArr" :key="index">{{item}}</span>
 
-                        <span class="tag">··· </span>
+                        <span class="tag" @click="gotoComp">··· </span>
                     </div>
                 </div>
                 <div class="bottom" v-if="detail.cityArr">
@@ -96,6 +96,7 @@ import CompanyDes from './components/CompanyDes.vue';
 import SimilarPositions from './components/SimilarPositions.vue';
 import AdverView from '@/components/adverView.vue';
 import Breadcrumb from '@/components/Breadcrumb.vue';
+import { useRouter } from 'vue-router';
 
 //公司信息
 const compInfo = ref({})
@@ -145,6 +146,12 @@ console.log(route.params.id);
     getCompanyInfos(detail.value.companyId)
     console.log("职位详情",toRaw(res), res.data, detail)
  }
+
+const router = useRouter()
+const gotoComp = () => {
+    const route = router.resolve({ path: `/comany/${detail.value.companyId}` });
+    window.open(route.href, '_blank')
+}
 
  //根据id 获取公司信息
  const getCompanyInfos = async(companyId) =>{

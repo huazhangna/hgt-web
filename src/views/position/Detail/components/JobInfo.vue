@@ -2,7 +2,7 @@
     <div class="box-card">
         <div class="title">
             <h3>公司介绍</h3>
-            <div class="moreBox" to='/company'>
+            <div class="moreBox" @click='gotoComp'>
                 <span>查看更多</span>
                 <img class="more" src="@/assets/images/更多 icon_1@2x.png">
             </div>
@@ -174,12 +174,20 @@ import companyPic_2 from '@/assets/images/公司图2@2x.png'
 import companyPic_3 from '@/assets/images/公司图3@2x.png'
 import { ref, onMounted, watch } from 'vue';
 import { getCompanyBusinessInfo } from '@/apis/company'
+import { useRouter } from 'vue-router';
 
 const form = defineModel()
 const business = ref({})
 const imgList = ref([companyPic_1, companyPic_2, companyPic_3])
 const showTextMore = ref(false)
 const showComInfoMore = ref(false)
+
+const router = useRouter()
+const gotoComp = () => {
+    console.log("fm",form)
+    const route = router.resolve({ path: `/comany/${form.value.id}` });
+    window.open(route.href, '_blank')
+}
 
 onMounted(() => {
     

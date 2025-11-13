@@ -27,7 +27,7 @@
                 <span>其他生活服务</span>
             </div>
         </div>
-        <div class="moreJob-btn goldenBorder">
+        <div class="moreJob-btn goldenBorder" @click='gotoComp'>
             <span>查看更多职业</span>
         </div>
     </div>
@@ -36,6 +36,13 @@
 <script setup>
  const form = defineModel()
  const detail = defineModel('detail')
+ import { useRouter } from 'vue-router';
+ const router = useRouter()
+const gotoComp = () => {
+    console.log("fm",form)
+    const route = router.resolve({ path: `/comany/${form.value.id}/recruitment` });
+    window.open(route.href, '_blank')
+}
 
 </script>
 
