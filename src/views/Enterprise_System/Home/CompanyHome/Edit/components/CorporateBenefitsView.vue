@@ -2,8 +2,11 @@
     <div class="edit-box">
         <div class="edit-content">
             <div class="progress-box">
-                <div class="progress-title">
+                <div class="progress-title" v-if="step==2">
                     企业福利 {{ step }}/7
+                </div>
+                <div class="progress-title" v-else>
+                    企业福利 / 编辑
                 </div>
                 <div class="progress-bar">
                     <div class="progress-fill" :style="{ width: step / 9 * 100 + '%' }"></div>
@@ -19,9 +22,9 @@
                         <div class="edit-item">
                             <div class="edit-tip">保险</div>
                             <div class="item">
-                                <el-form-item prop="treatment">
+                                <el-form-item prop="companyBenefitsArr">
                                     <div class="tags-box">
-                                        <div :class="{ 'tags-item': true, select: form.treatment?.includes(item.value) }"
+                                        <div :class="{ 'tags-item': true, select: form.companyBenefitsArr?.includes(item.value) }"
                                             v-for="(item, index) in insuranceList" @click="changeTreatmentValue(item.value)" :key="index">
                                             <div class="pic">
                                                 <img :src="item.pic">
@@ -40,9 +43,9 @@
                         <div class="edit-item">
                             <div class="edit-tip">薪资期权</div>
                             <div class="item">
-                                <el-form-item prop="treatment">
+                                <el-form-item prop="companyBenefitsArr">
                                     <div class="tags-box">
-                                        <div :class="{ 'tags-item': true, select: form.treatment?.includes(item.value) }"
+                                        <div :class="{ 'tags-item': true, select: form.companyBenefitsArr?.includes(item.value) }"
                                             v-for="(item, index) in salaryTreatmentList" :key="index"
                                             @click="changeTreatmentValue(item.value)">
                                             <div class="pic">
@@ -62,9 +65,9 @@
                         <div class="edit-item">
                             <div class="edit-tip">度假休假</div>
                             <div class="item">
-                                <el-form-item prop="treatment">
+                                <el-form-item prop="companyBenefitsArr">
                                     <div class="tags-box">
-                                        <div :class="{ 'tags-item': true, select: form.treatment?.includes(item.value) }"
+                                        <div :class="{ 'tags-item': true, select: form.companyBenefitsArr?.includes(item.value) }"
                                             v-for="(item, index) in holidayList" :key="index" @click="changeTreatmentValue(item.value)">
                                             <div class="pic">
                                                 <img :src="item.pic">
@@ -83,9 +86,9 @@
                         <div class="edit-item">
                             <div class="edit-tip">生活补贴</div>
                             <div class="item">
-                                <el-form-item prop="treatment">
+                                <el-form-item prop="companyBenefitsArr">
                                     <div class="tags-box">
-                                        <div :class="{ 'tags-item': true, select: form.treatment?.includes(item.value) }"
+                                        <div :class="{ 'tags-item': true, select: form.companyBenefitsArr?.includes(item.value) }"
                                             v-for="(item, index) in subsidyList" :key="index" @click="changeTreatmentValue(item.value)">
                                             <div class="pic">
                                                 <img :src="item.pic">
@@ -100,13 +103,13 @@
                             </div>
                         </div>
                     </el-tab-pane>
-                    <el-tab-pane label="自定义">
+                    <!-- <el-tab-pane label="自定义">
                         <div class="edit-item">
                             <div class="edit-tip">自定义</div>
                             <div class="item">
-                                <el-form-item prop="treatment">
+                                <el-form-item prop="companyBenefits">
                                     <div class="tags-box">
-                                        <div :class="{ 'tags-item': true, select: form.treatment?.includes(item.value) }"
+                                        <div :class="{ 'tags-item': true, select: form.companyBenefits?.includes(item.value) }"
                                             v-for="(item, index) in customList" :key="index" @click="changeTreatmentValue(item.value)">
                                             <div class="pic">
                                                 <img :src="item.pic">
@@ -128,13 +131,13 @@
                                 </el-form-item>
                             </div>
                         </div>
-                    </el-tab-pane>
+                    </el-tab-pane> -->
                 </el-tabs>
             </el-form>
             <div class="tags-show-box">
-                <div class="tags-tip">已选 {{ form.treatment?.length || 0 }} 项</div>
+                <div class="tags-tip">已选 {{ form.companyBenefitsArr?.length || 0 }} 项</div>
                 <div class="tags-content">
-                    <div class="tag" v-for="(tag, index) in form.treatment" :key="index">
+                    <div class="tag" v-for="(tag, index) in form.companyBenefitsArr" :key="index">
                         <span>{{ tag }}</span>
                         <img src="@/assets/images/close2@2x.png" alt="" class="del-icon"
                             @click="changeTreatmentValue(tag)">
@@ -142,10 +145,13 @@
                 </div>
             </div>
         </div>
-        <div class="btn-box">
+        <div class="btn-box" v-if="step==2">
             <div class="btn" @click="step = 3">跳过</div>
             <div class="btn befor" @click="step = 1">上一步</div>
             <div class="btn next" @click="next">下一步</div>
+        </div>
+        <div class="btn-box" v-else>
+            <div class="btn next" @click="subb">完成</div>
         </div>
     </div>
 </template>
@@ -183,6 +189,17 @@ import _txgzz from '@/assets/images/弹性工作制 icon@2x.png'
 
 const step = defineModel('step')
 const form = defineModel()
+const emit = defineEmits(['sumb'])
+console.log("1234", form)
+if(step.value == 2 && form.value.companyBenefitsArr == undefined){
+  form.value['companyBenefitsArr'] = form.value.companyBenefits.split(',')
+  console.log("foo", form)  
+}
+
+//修改完成
+const subb = () => {
+    emit("sumb", form)
+}
 
 const rules = reactive({})
 const formRef = ref(null)
@@ -335,11 +352,11 @@ const customList = ref([
 
 // 更改入职待遇策略
 const changeTreatmentValue = (item) => {
-    if (!form.value.treatment) return
-    if (form.value.treatment.includes(item)) {
-        form.value.treatment = form.value.treatment.filter((i) => i !== item)
+    if (!form.value.companyBenefitsArr) return
+    if (form.value.companyBenefitsArr.includes(item)) {
+        form.value.companyBenefitsArr = form.value.companyBenefitsArr.filter((i) => i !== item)
     } else {
-        form.value.treatment.push(item)
+        form.value.companyBenefitsArr.push(item)
     }
 }
 

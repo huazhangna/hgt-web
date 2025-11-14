@@ -9,16 +9,16 @@ export const saveCompanyInfo = (form) => {
     const formData = {
         workTimeStart:rawData.workTime[0],
         workTimeEnd:rawData.workTime[1],
-        overtimeType:rawData.overtimeStatus,
-        companyBenefits:rawData.treatment.toString(),
-        restType:rawData.restTime,
+        overtimeType:rawData.overtimeType,
+        companyBenefits:rawData.companyBenefitsArr.toString(),
+        restType:rawData.restType,
         financingStage:rawData.developmentStage,
         companyScale:rawData.companyScale,
         companyIndustry:rawData.companyIndustry,
-        companyIntroduction:rawData.description,
+        companyIntroduction:rawData.companyIntroduction,
         talentDevelopment:JSON.stringify({
             promotion:[rawData.upSystem],
-            incentive:rawData.incentives,
+            incentive:rawData.incentive,
             development:rawData.cultivate,
             more:[rawData.moreInfo]
         }),
@@ -49,8 +49,19 @@ export const updateCompanyInfo = (form) => {
     console.log("rawData", rawData)
     const formData = {
         id:rawData.value.id,
+        workTimeStart:rawData.value.workTimeStart,
+        workTimeEnd:rawData.value.workTimeEnd,
+        overtimeType:rawData.value.overtimeType,
+        restType:rawData.value.restType,
         companyName:rawData.value.companyName,
-        companyIntroduction:rawData.value.companyIntroduction
+        companyIntroduction:rawData.value.companyIntroduction,
+        companyBenefits: (rawData.value.companyBenefitsArr != undefined ? rawData.value.companyBenefitsArr.toString() : '') ,
+        talentDevelopment:JSON.stringify({
+            promotion:[rawData.value.upSystem],
+            incentive:rawData.value.incentive,
+            development:rawData.value.cultivate,
+            more:[rawData.value.moreInfo]
+        }),
 
     }
     console.log("formData", formData)

@@ -39,7 +39,7 @@
 import ProjectDetail from './components/ProjectDetail.vue';
 import BusinessDetail from './components/BusinessDetail.vue';
 import ProjectItem from './components/ProjectItem.vue';
-import { ref, onMounted, watch, inject } from 'vue';
+import { ref, onMounted, watch, provide, inject } from 'vue';
 import { useRoute } from 'vue-router'; 
 import { getTypies, getProjectsLists, getProjectsListsByTitle } from '@/apis/together';
 const typeList = ref([])
@@ -149,6 +149,8 @@ onMounted(()=>{
     projects(projectsList.value[0])
  }
 
+ provide("getProjectsList", getProjectsList)
+ 
 // 分类筛选
 const bttn = async(item, index) =>{
   currentIndex.value = item.id;

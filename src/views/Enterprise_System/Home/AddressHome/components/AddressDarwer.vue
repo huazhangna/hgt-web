@@ -5,9 +5,9 @@
         </template>
         <template #default>
             <div class="base-content">
-                <div class="tip">请填写真实地址，若查实造假，账号将被冻结。</div>
+                <!-- <div class="tip">请填写真实地址，若查实造假，账号将被冻结。</div> -->
                 <div class="content">
-                    <div class="edit-item">
+                    <!-- <div class="edit-item">
                         <div class="edit-title">工作城市</div>
                         <div class="item">
                             <el-select class="white" v-model="query.city" placeholder="请输入工作地址"></el-select>
@@ -18,11 +18,12 @@
                         <div class="item">
                             <el-input clearable class="white" v-model="query.address" placeholder="请输入工作地点"></el-input>
                         </div>
-                    </div>
+                    </div> -->
                     <div class="edit-item">
                         <div class="edit-title">详细地址</div>
                         <div class="item">
-                            <el-input clearable class="white" v-model="query.detail"  placeholder="请输入详细地址"></el-input>
+                            <TextareaBox v-model="query.detail"  placeholder="请输入省、市、区、街道、门牌号"></TextareaBox>
+                            <!-- <el-input clearable class="white" v-model="query.detail"  placeholder="请输入详细地址"></el-input> -->
                         </div>
                     </div>
                     <div class="edit-item map"></div>
@@ -38,6 +39,7 @@
 <script setup>
 import { ref } from 'vue';
 const openDrawer = defineModel()
+import TextareaBox from '@/components/TextareaBox.vue';
 const query = ref({
     city: '',
     address: '',

@@ -50,7 +50,7 @@ export const UploadFiles = (files) => {
     const formData = new FormData();
     for (let i = 0; i < files.length; i++) {
         formData.append('files', files[i].rawFile);
-   //     formData.append('uploadType', 'public');
+        formData.append('uploadType', 'publicResource');
     }
     //return http.post('/user/avatar/uploadFiles', formData, {
         return http.post('/file/upload/multiple', formData, {

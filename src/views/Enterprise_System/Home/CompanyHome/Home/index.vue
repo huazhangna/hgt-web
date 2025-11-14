@@ -2,20 +2,22 @@
     <div class="content-box">
         <div class="left">
            
-            <CompInfo v-model="form"></CompInfo>
+            <CompInfo @sumb="sumb" v-model="form"></CompInfo>
         </div>
         <div class="right">
-            <TimeOrAdv v-model="form"></TimeOrAdv>
+            <TimeOrAdv @sumb="sumb" v-model="form"></TimeOrAdv>
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, inject, onMounted, watch } from 'vue'
+import { updateCompanyInfo } from '@/apis/company'
 import { useRoute } from 'vue-router'
 const form = defineModel()
 import CompInfo from './components/CompInfo.vue'
 import TimeOrAdv from './components/TimeOrAdv.vue'
+const {  getCompanyInfos } = inject('home-scroll')
 
 
 const route = useRoute()
@@ -38,6 +40,18 @@ const companyId = computed(() => {
 defineExpose({
     name: '公司主页'
 })
+
+//修改公司简介
+const sumb = async(e) => {
+    console.log("ee", e)
+    const res = await updateCompanyInfo(e);
+    ElMessage({
+                message: res.message,
+                type: 'success',
+            })
+          //  openDrawer.value = false 
+            getCompanyInfos()       
+}
 </script>
 
 <style lang="scss" scoped>

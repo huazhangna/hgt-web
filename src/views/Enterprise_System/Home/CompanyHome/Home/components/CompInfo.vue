@@ -1,17 +1,35 @@
 <template>
     <div class="box-card" ref="containerRef">
-        <div class="title" data-label="公司介绍" v-show="!startEdit">
+        <div class="title" data-label="公司介绍">
             <h3>公司介绍</h3>
-            <div class="edit-box" @click="startEdit = true">
+            <div class="edit-box" @click="openDrawer = true">
                 <img src="@/assets/images/编辑 icon1@2x.png">
                 <span>编辑</span>
             </div>
         </div>
-        <div v-show="startEdit" class="editBox">
+        <el-drawer class="roundedDrawer" size="67%" v-model="openDrawer">
+            <template #default>
+                <div class="drawer-box">
+                    
+                        <div class="left">
+                            <div class="title">
+                                <img src="@/assets/images/职畅35+ icon@2x.png" alt="" class="logo-icon">
+                                <h3>填写后将展示在</h3>
+                            </div>
+                        </div>
+                        <div class="right">
+                            <CompanyInfoView @sumb="sumb" v-model="form" />
+                        </div>
+                </div>
+              
+            </template>
+            
+        </el-drawer>
+        <!-- <div v-show="startEdit" class="editBox">
             <h3>编辑公司介绍</h3>
             <div class="column-box">
                 <div class="column-item">
-                    <!-- <div class="title">求职类型</div> -->
+                    <!-- <div class="title">求职类型</div>
                     <div class="item">
                         <TextareaBox v-model="form.companyIntroduction"></TextareaBox>
                     </div>
@@ -21,8 +39,8 @@
                 <div class="btn" @click="cancel">取消</div>
                 <div class="btn sub" @click="submit">保存</div>
             </div>
-        </div>
-        <div class="description" v-show="!startEdit">
+        </div> -->
+        <div class="description" >
             <span :class="{ info: true, expanded: showTextMore }">
            {{ form.companyIntroduction }}
             </span>
@@ -42,14 +60,14 @@
         </div> -->
         <div class="title" data-label="人才发展">
             <h3>人才发展</h3>
-            <div class="edit-box">
-                <img src="@/assets/images/编辑 icon1@2x.png">
+            <div class="edit-box" @click="openDrawer1=true">
+                <img src="@/assets/images/编辑 icon1@2x.png" >
                 <span>编辑</span>
             </div>
         </div>
         <div class="tags-box">
             <span v-for="(item, index) in form.talentDevelopmentArr1" :key="index">
-              <span class="tag" v-if="item !=''">{{item}}</span>  
+              <span class="tag" v-if="item !=''">{{ formatItem(item) }}</span>  
             </span>
             <!-- <span class="tag">定期绩效调薪</span>
             <span class="tag">晋级涨薪</span>
@@ -67,6 +85,24 @@
             <span class="tag">考核晋升</span>
             <span class="tag">内部培训</span> -->
         </div>
+        <el-drawer class="roundedDrawer" size="67%" v-model="openDrawer1">
+            <template #default>
+                <div class="drawer-box">
+                    
+                        <div class="left">
+                            <div class="title">
+                                <img src="@/assets/images/职畅35+ icon@2x.png" alt="" class="logo-icon">
+                                <h3>填写后将展示在</h3>
+                            </div>
+                        </div>
+                        <div class="right">
+                            <TalentDevelopmentView @sumb="sumb" v-model="form" />
+                        </div>
+                </div>
+              
+            </template>
+            
+        </el-drawer>
         <!-- <div class="title" data-label="产品介绍">
             <h3>产品介绍</h3>
             <div class="edit-box">
@@ -109,10 +145,10 @@
         </div> -->
         <div class="title" data-label="工商信息">
             <h3>工商信息</h3>
-            <div class="edit-box">
+            <!-- <div class="edit-box">
                 <img src="@/assets/images/编辑 icon1@2x.png">
                 <span>编辑</span>
-            </div>
+            </div> -->
         </div>
         <div class="corporateInfo-box">
             <el-row :gutter="2">
@@ -248,7 +284,7 @@
         </div>
         <div class="title" data-label="公司地址">
             <h3>公司地址</h3>
-            <div class="edit-box">
+            <div class="edit-box" @click="openDrawer2=true">
                 <img src="@/assets/images/编辑 icon1@2x.png">
                 <span>编辑</span>
             </div>
@@ -260,19 +296,26 @@
             </div>
             <div class="mapCtx"></div>
         </div>
+        <AddressDarwer v-model="openDrawer2"></AddressDarwer>
     </div>
 </template>
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue';
 import ExpandBox from '@/components/ExpandBox.vue';
+import AddressDarwer from '../../../AddressHome/components/AddressDarwer.vue';
+import CompanyInfoView from '../../Edit/components/CompanyInfoView.vue';
+import TalentDevelopmentView from '../../Edit/components/TalentDevelopmentView.vue';
 import { ref, inject, watch, onMounted, nextTick } from 'vue';
 import { updateCompanyInfo, getCompanyBusinessInfo } from '@/apis/company'
-const startEdit = ref(false)
+const openDrawer = ref(false)
+const openDrawer1 = ref(false)
+const openDrawer2 = ref(false)
 import companyPic_1 from '@/assets/images/公司图1@2x.png'
 import companyPic_2 from '@/assets/images/公司图2@2x.png'
 import companyPic_3 from '@/assets/images/公司图3@2x.png'
 
+const emit = defineEmits("sumb")
 const showTextMore = ref(false)
 const imgList = ref([companyPic_1, companyPic_2, companyPic_3, companyPic_1, companyPic_1, companyPic_2, companyPic_3, companyPic_1])
 const showComInfoMore = ref(false)
@@ -281,7 +324,7 @@ const business = ref({})
 console.log('foorm', form, form.value.talentMoreInformation)
 
 // 父级元素提供当前被卷去的位置
-const { currentY, setTitleList, setCurrentTitle } = inject('home-scroll')
+const { currentY, setTitleList, setCurrentTitle, getCompanyInfos } = inject('home-scroll')
 
 const containerRef = ref(null)
 
@@ -292,6 +335,27 @@ onMounted(() => {
         getTalentMoreInformation()
     }
 })
+
+//修改公司简介
+const sumb = async(e) => {
+    openDrawer.value = false  
+    openDrawer1.value = false  
+    console.log("ee", e)
+    emit("sumb", e)
+           
+           // getCompanyInfos()       
+}
+
+// 定义格式化函数：递归处理数组 + 替换字符串中的中括号
+const formatItem = (val) => {
+  if (Array.isArray(val)) {
+    // 数组则递归取第一个元素
+    return formatItem(val[0] || val);
+  } else {
+    // 字符串则替换中括号
+    return val.replace(/\[|\"|\]/g, '');
+  }
+};
 
 //获取工商信息
 const getCompanyBusinessInfos = async() => {
@@ -325,18 +389,6 @@ const getScrollInfo = () => {
 const titleList = ref([])
 const currentTitle = ref('')
 
-const cancel = () => {
-    startEdit.value = false
-}
-
-const submit = async() => {
-    const res = await updateCompanyInfo(form)
-    ElMessage({
-                message: res.message,
-                type: 'success',
-            })
-            startEdit.value = false
-}
 
 watch(currentY, (e) => {
     if (!containerRef.value) return
@@ -707,6 +759,45 @@ watch(currentY, (e) => {
                 color: #fff;
             }
         }
+    }
+}
+
+.drawer-box {
+    position: relative;
+    display: flex;
+    height: 100%;
+
+    .left {
+        position: relative;
+        flex-shrink: 0;
+        width: 496px;
+        height: 100%;
+        background-image: url('@/assets/images/暂替图 后期更换.png');
+        background-position: center center;
+        background-size: contain;
+
+        .title {
+            position: absolute;
+            top: 100px;
+            left: 56px;
+
+            img.logo-icon {
+                width: 121px;
+                height: 38px;
+            }
+
+            h3 {
+                font-size: 24px;
+            }
+        }
+    }
+
+    .right {
+        margin-top: 76px;
+        flex-shrink: 0;
+        flex: 1;
+        height: calc(100% - 76px);
+        overflow: auto;
     }
 }
 </style>

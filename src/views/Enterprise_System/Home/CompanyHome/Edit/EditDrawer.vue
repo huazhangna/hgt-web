@@ -56,6 +56,7 @@ const form = reactive({
     companyIndustry:"", // 公司行业
     upSystem: '', // 晋升制度
     incentives: [], // 人才激励
+    incentive: [], // 人才激励
     cultivate: [], // 能力培养
     moreInfo: '', // 更多信息
     logo:'',

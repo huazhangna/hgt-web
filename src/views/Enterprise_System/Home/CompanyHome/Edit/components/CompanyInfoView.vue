@@ -2,8 +2,12 @@
     <div class="edit-box">
         <div class="edit-content">
             <div class="progress-box">
-                <div class="progress-title">
+
+                <div class="progress-title" v-if="step==4">
                     公司介绍 {{ step }}/7
+                </div>
+                <div class="progress-title" v-else>
+                   公司介绍 / 编辑
                 </div>
                 <div class="progress-bar">
                     <div class="progress-fill" :style="{ width: step / 9 * 100 + '%' }"></div>
@@ -14,7 +18,7 @@
                 <div class="text">公司介绍是公司基本信息之一，详细公司介绍帮助人才全面认识公司、了解公司，降低沟通成本，有效极引人才。</div>
             </div>
             <el-form ref="formRef" :model="form" :rules="rules" class="edit-list">
-                <div class="edit-item">
+                <div class="edit-item" v-if="step==4">
                     <div class="edit-tip">公司行业</div>
                     <el-form-item prop="" style="flex: 1;">
                         <div class="item">
@@ -26,16 +30,19 @@
                     <div class="edit-tip">公司介绍</div>
                     <el-form-item prop="description" style="flex: 1;">
                         <div class="item">
-                            <TextareaBox v-model="form.description" placeholder="介绍下公司业务模式、公司前景等" class="textCtx" :show-ai="true" :max-len="500" />
+                            <TextareaBox v-model="form.companyIntroduction" placeholder="介绍下公司业务模式、公司前景等" class="textCtx" :show-ai="true" :max-len="500" />
                         </div>
                     </el-form-item>
                 </div>
             </el-form>
         </div>
-        <div class="btn-box">
+        <div class="btn-box" v-if="step==4">
             <div class="btn" @click="step = 5">跳过</div>
             <div class="btn befor" @click="step = 3">上一步</div>
             <div class="btn next" @click="next">下一步</div>
+        </div>
+        <div class="btn-box" v-else>
+            <div class="btn next" @click="subb">完成</div>
         </div>
     </div>
 </template>
@@ -45,11 +52,12 @@ import TextareaBox from '@/components/TextareaBox.vue';
 import { ref, reactive } from 'vue';
 const step = defineModel('step')
 const form = defineModel()
+const emit = defineEmits('sumb')
 
 const rules = reactive({
     description: [
-        { required: true, message: '请选择融资阶段的具体情况', trigger: 'blur' },
-        { min: 5, message: '描述的内容过短,请大于五个字', trigger: 'blur' }
+        // { required: true, message: '请选择融资阶段的具体情况', trigger: 'blur' },
+        { min: 5, message: '公司介绍的内容过短,请大于五个字', trigger: 'blur' }
     ]
 })
 const formRef = ref(null)
@@ -75,6 +83,10 @@ const validateForm = () => {
 const next = async () => {
     await validateForm()
     step.value = 5
+}
+
+const subb = () => {
+    emit("sumb", form)
 }
 </script>
 

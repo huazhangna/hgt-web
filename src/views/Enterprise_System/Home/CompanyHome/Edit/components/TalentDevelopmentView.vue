@@ -2,8 +2,11 @@
     <div class="edit-box">
         <div class="edit-content">
             <div class="progress-box">
-                <div class="progress-title">
+                <div class="progress-title" v-if="step == 5">
                     人才发展 {{ step }}/7
+                </div>
+                <div class="progress-title" v-else>
+                    人才发展 / 编辑
                 </div>
                 <div class="progress-bar">
                     <div class="progress-fill" :style="{ width: step / 9 * 100 + '%' }"></div>
@@ -27,9 +30,10 @@
                 </div>
                 <div class="edit-item">
                     <div class="edit-tip">人才激励</div>
-                    <el-form-item prop="incentives">
-                        <div class="item">
-                            <div :class="{ btn: true, select: form.incentives.includes(item.value) }"
+                    <el-form-item prop="incentive">
+                        
+                        <div class="item" v-if="form.incentive==undefined ? form.incentive=[]:form.incentive">
+                            <div :class="{ btn: true, select: form.incentive.includes(item.value) }"
                                 v-for="(item, index) in motivateList" @click="changeIncentivesValue(item.value)" :key="index">
                                 <span>{{ item.label }}</span>
                             </div>
@@ -39,7 +43,7 @@
                 <div class="edit-item">
                     <div class="edit-tip">能力培养</div>
                     <el-form-item prop="cultivate">
-                        <div class="item">
+                        <div class="item" v-if="form.cultivate == undefined ? form.cultivate = [] : form.cultivate">
                             <div :class="{ btn: true, select: form.cultivate.includes(item.value) }"
                                 v-for="(item, index) in capacityBuildingList" @click="changeCultivateValue(item.value)" :key="index">
                                 <span>{{ item.label }}</span>
@@ -57,10 +61,13 @@
                 </div>
             </el-form>
         </div>
-        <div class="btn-box">
+        <div class="btn-box" v-if="step == 5">
             <div class="btn" @click="step = 6">跳过</div>
             <div class="btn befor" @click="step = 4">上一步</div>
             <div class="btn next" @click="next">下一步</div>
+        </div>
+        <div class="btn-box" v-else>
+            <div class="btn next" @click="subb">完成</div>
         </div>
     </div>
 </template>
@@ -70,6 +77,7 @@ import TextareaBox from '@/components/TextareaBox.vue';
 import { ref, reactive } from 'vue';
 const step = defineModel('step')
 const form = defineModel()
+const emit = defineEmits('sumb')
 
 const rules = reactive({
     upSystem: [
@@ -110,13 +118,18 @@ const capacityBuildingList = ref([
     { label: '校招培养', value: '校招培养' }
 ])
 
+//修改完成
+const subb = () => {
+    emit("sumb", form)
+}
+
 // 改变选中人才激励数据
 const changeIncentivesValue = (item) => {
-    if (!form.value.incentives) return
-    if (form.value.incentives.includes(item)) {
-        form.value.incentives = form.value.incentives.filter((i) => i !== item)
+    if (!form.value.incentive) return
+    if (form.value.incentive.includes(item)) {
+        form.value.incentive = form.value.incentive.filter((i) => i !== item)
     } else {
-        form.value.incentives.push(item)
+        form.value.incentive.push(item)
     }
 }
 

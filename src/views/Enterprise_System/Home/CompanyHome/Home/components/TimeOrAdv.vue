@@ -1,12 +1,30 @@
 <template>
     <div class="box-card">
         <div class="title">
-            <h3>工作时间及优势</h3>
-            <div class="edit-box">
+            <h3>工作时间</h3>
+            <div class="edit-box" @click="openDrawer1=true">
                 <img src="@/assets/images/编辑 icon1@2x.png">
                 <span>编辑</span>
             </div>
         </div>
+        <el-drawer class="roundedDrawer" size="67%" v-model="openDrawer1">
+            <template #default>
+                <div class="drawer-box">
+                    
+                        <div class="left">
+                            <div class="title">
+                                <img src="@/assets/images/职畅35+ icon@2x.png" alt="" class="logo-icon">
+                                <h3>填写后将展示在</h3>
+                            </div>
+                        </div>
+                        <div class="right">
+                            <WorkingHoursView @sumb="sumb" v-model="form" />
+                        </div>
+                </div>
+              
+            </template>
+            
+        </el-drawer>
         <div class="advBox">
             <div class="item">
                 <img src="@/assets/images/时间 icon@2x.png" alt="" class="advIcon">
@@ -17,6 +35,31 @@
                 <span>{{ form.restType }}、{{ form.overtimeType }}</span>
             </div>
         </div>
+        <div class="title mrt" >
+            <h3>企业福利</h3>
+            <div class="edit-box" @click="openDrawer2=true">
+                <img src="@/assets/images/编辑 icon1@2x.png">
+                <span>编辑</span>
+            </div>
+        </div>
+        <el-drawer class="roundedDrawer" size="67%" v-model="openDrawer2">
+            <template #default>
+                <div class="drawer-box">
+                    
+                        <div class="left">
+                            <div class="title">
+                                <img src="@/assets/images/职畅35+ icon@2x.png" alt="" class="logo-icon">
+                                <h3>填写后将展示在</h3>
+                            </div>
+                        </div>
+                        <div class="right">
+                            <CorporateBenefitsView @sumb="sumb" v-model="form" />
+                        </div>
+                </div>
+              
+            </template>
+            
+        </el-drawer>
         <div class="tagsBox">
             <span class="tag" v-for="(item, index) in form.companyBenefitsArr" :key="index">{{ item }}</span>
             <!-- <span class="tag">意外险</span>
@@ -39,7 +82,19 @@
 </template>
 
 <script setup>
+import { ref } from 'vue';
+import WorkingHoursView from '../../Edit/components/WorkingHoursView.vue';
+import CorporateBenefitsView from '../../Edit/components/CorporateBenefitsView.vue';
+
+const emit = defineEmits(['sumb'])
 const form = defineModel()
+const openDrawer1 = ref(false)
+const openDrawer2 = ref(false)
+const sumb = (e) => {
+    openDrawer1.value = false
+    openDrawer2.value = false
+    emit("sumb", e)
+}
 </script>
 
 <style lang="scss" scoped>
@@ -48,7 +103,9 @@ const form = defineModel()
         display: flex;
         justify-content: space-between;
         align-items: start;
-
+        &.mrt{
+            margin-top: 24px;
+        }
         h3 {
             font-size: 24px;
         }
@@ -111,6 +168,45 @@ const form = defineModel()
             background: #f0f0f0;
             border-radius: 4px;
         }
+    }
+}
+
+.drawer-box {
+    position: relative;
+    display: flex;
+    height: 100%;
+
+    .left {
+        position: relative;
+        flex-shrink: 0;
+        width: 496px;
+        height: 100%;
+        background-image: url('@/assets/images/暂替图 后期更换.png');
+        background-position: center center;
+        background-size: contain;
+
+        .title {
+            position: absolute;
+            top: 100px;
+            left: 56px;
+
+            img.logo-icon {
+                width: 121px;
+                height: 38px;
+            }
+
+            h3 {
+                font-size: 24px;
+            }
+        }
+    }
+
+    .right {
+        margin-top: 76px;
+        flex-shrink: 0;
+        flex: 1;
+        height: calc(100% - 76px);
+        overflow: auto;
     }
 }
 </style>

@@ -194,8 +194,8 @@ const subLogin = () => {
         console.log("activeTab", activeTab)
         if(activeTab.value == 'jobseeker'){
           // 刷新路由
-          router.replace({
-            path: route.fullPath,
+          router.push({
+            path: '/position',
             query: {
               ...route.query,
               refresh: Math.random().toString(36).substring(7)
@@ -244,8 +244,8 @@ const subLogin = () => {
         console.log("fullPath", route)
         // 刷新路由
         if(activeTab.value == 'jobseeker'){
-        router.replace({
-          path: route.fullPath,
+        router.push({
+          path: '/position',
           query: {
             ...route.query,
             refresh: Math.random().toString(36).substring(7)

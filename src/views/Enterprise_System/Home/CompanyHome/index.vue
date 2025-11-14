@@ -115,14 +115,23 @@ onMounted(() => {
 const getCompanyInfos = async() => {
     const res = await getCompanyInfoAPI()
     companyInfo.value = res.data
+    console.log("公司", companyInfo)
     companyInfo.value['talentDevelopmentArr'] = JSON.parse(companyInfo.value.talentDevelopment)
     companyInfo.value['talentDevelopmentArr1'] = [
-        ...companyInfo.value.talentDevelopmentArr.promotion, ...companyInfo.value.talentDevelopmentArr.incentive,
-        ...companyInfo.value.talentDevelopmentArr.development, ...companyInfo.value.talentDevelopmentArr.more,
+        ...(companyInfo.value.talentDevelopmentArr.promotion || []), ...(companyInfo.value.talentDevelopmentArr.incentive || []),
+        ...(companyInfo.value.talentDevelopmentArr.development || []), ...(companyInfo.value.talentDevelopmentArr.more || []),
     ]
     companyInfo.value['companyBenefitsArr'] = companyInfo.value.companyBenefits.split(',')
     companyInfo.value['companyAlbumArr'] = companyInfo.value.companyAlbum.split(',')
-    console.log("公司信息", res, JSON.parse(companyInfo.value.talentDevelopment))
+            // 对talentDevelopmentArr及其子属性进行空值判断
+            if (companyInfo.value.talentDevelopmentArr) {
+                companyInfo.value['upSystem'] = res.data.talentDevelopmentArr.promotion
+                companyInfo.value['incentive'] = res.data.talentDevelopmentArr.incentive 
+                companyInfo.value['cultivate'] = res.data.talentDevelopmentArr.development
+                companyInfo.value['moreInfo'] = res.data.talentDevelopmentArr.more       
+          
+        }
+    console.log("公司信息", companyInfo, JSON.parse(companyInfo.value.talentDevelopment))
 }
 
 watch(() => route.path, () => {
@@ -163,7 +172,8 @@ provide('home-scroll', {
     currentY: currentContentY,
     scrollTo,
     setCurrentTitle,
-    setTitleList
+    setTitleList,
+    getCompanyInfos
 })
 
 // 监听滚动位置变化

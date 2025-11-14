@@ -2,8 +2,11 @@
     <div class="edit-box">
         <div class="edit-content">
             <div class="progress-box">
-                <div class="progress-title">
+                <div class="progress-title" v-if="step==1">
                     工作时间 {{ step }}/7
+                </div>
+                <div class="progress-title" v-else>
+                    工作时间 / 编辑
                 </div>
                 <div class="progress-bar">
                     <div class="progress-fill" :style="{ width: step / 9 * 100 + '%' }"></div>
@@ -36,9 +39,9 @@
                 </div>
                 <div class="edit-item">
                     <div class="edit-tip">加班情况</div>
-                    <el-form-item class="item" prop="overtimeStatus">
-                        <div :class="{ btn: true, select: form.overtimeStatus == item.value }"
-                            v-for="(item, index) in overtimeTypeList" :key="index" @click="form.overtimeStatus = item.value">
+                    <el-form-item class="item" prop="overtimeType">
+                        <div :class="{ btn: true, select: form.overtimeType == item.value }"
+                            v-for="(item, index) in overtimeTypeList" :key="index" @click="form.overtimeType = item.value">
                             <span>{{ item.label }}</span>
                         </div>
                     </el-form-item>
@@ -46,17 +49,20 @@
                 <div class="edit-item">
                     <div class="edit-tip">休息时间</div>
                     <el-form-item class="item" prop="restTime">
-                        <div :class="{ btn: true, select: form.restTime == item.value }" v-for="(item, index) in rustTimeList"
-                        :key="index" @click="form.restTime = item.value">
+                        <div :class="{ btn: true, select: form.restType == item.value }" v-for="(item, index) in rustTimeList"
+                        :key="index" @click="form.restType = item.value">
                             <span>{{ item.label }}</span>
                         </div>
                     </el-form-item>
                 </div>
             </el-form>
         </div>
-        <div class="btn-box">
+        <div class="btn-box" v-if="step==1">
             <div class="btn" @click="step = 2">跳过</div>
             <div class="btn next" @click="next">下一步</div>
+        </div>
+        <div class="btn-box" v-else>
+            <div class="btn next" @click="subb">完成</div>
         </div>
     </div>
 </template>
@@ -65,7 +71,13 @@
 import { ref, reactive } from 'vue';
 const step = defineModel('step')
 const form = defineModel()
-
+const emit = defineEmits('sumb')
+console.log('step', step, form)
+if(step.value != 1){
+    form.value['workTime'] = [form.value.workTimeStart, form.value.workTimeEnd]
+    form.value['overtimeStatus'] = form.value.overtimeType
+    form.value['restTime'] = form.value.restType
+}
 const workTime = ref<[Date, Date]>([
   new Date(2016, 9, 10, 8, 40),
   new Date(2016, 9, 10, 9, 40),
@@ -114,6 +126,14 @@ const next = async () => {
     await validateForm()
     step.value = 2
 }
+
+//修改完成
+const subb = () => {
+    form.value['workTimeStart'] = form.value.workTime[0]
+    form.value['workTimeEnd'] = form.value.workTime[1]
+    emit("sumb", form)
+}
+
 </script>
 
 <style lang="scss" scoped>

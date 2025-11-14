@@ -72,6 +72,7 @@ const createProjectModel = ref(false)
 const myProjectModel = ref(false)
 const keyword = ref('')
 const projectInfo = ref({})
+const isLoading = ref(false)
 const projectsList = ref([])
 const sharedSearchKeyword = ref('');
 const flag = ref(0)
@@ -94,6 +95,17 @@ const openEditFn = (id) => {
     projectItems.value = id
 
 }
+
+const getProjectsList = async() => {
+    isLoading.value = true
+  //  console.log(9999)
+    const rees = await getProjectsLists()
+    projectsList.value = rees.data
+    console.log("列表", projectsList, rees, projectsList.value[0])
+  //  projects(projectsList.value[0])
+ }
+
+ provide("getProjectsList", getProjectsList)
 //发布需求
 const openDrawer = () => {
     createProjectModel.value = true

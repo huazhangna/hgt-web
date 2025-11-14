@@ -28,7 +28,7 @@
             <div class="navText">
                 <div class="introduce">
                     <h3>你的35+不是终点 而是专业价值的起点</h3>
-                    <span>
+                    <span v-show="flag">
                         即刻使用
                         <img src="@/assets/images/进入 icon@2x.png">
                     </span>
@@ -52,7 +52,7 @@
             <div class="navText">
                 <div class="introduce">
                     <h3>优秀企业的抗风险人力资源引擎</h3>
-                    <span>
+                    <span v-show="flag">
                         即刻使用
                         <img src="@/assets/images/进入 icon@2x.png">
                     </span>
@@ -71,7 +71,7 @@
         <div class="ask-why">
             <div class="introduce">
                 <h3>为什么选择和光通35？</h3>
-                <span>
+                <span v-show="flag">
                     即刻使用
                     <img src="@/assets/images/进入 icon@2x.png">
                 </span>
@@ -132,8 +132,8 @@
                         <span>专为35+职场人服务的一个有温度、有效率、有社区的生命助力平台</span>
                     </div>
                     <div class="down">
-                        <a>找工作</a>
-                        <a>我要招聘</a>
+                        <router-link to="/position" target="_blank">找工作</router-link>
+                        <router-link to="/compsystem/home" target="_blank">我要招聘</router-link>
                     </div>
                 </div>
             </div>
@@ -148,11 +148,19 @@ import userpic from '@/assets/images/人物1@2x.png'
 import FooterView from '@/components/FooterView.vue'
 import { useRouter } from 'vue-router'
 import { getFunAdvantageAPI, getProductByEnterpriseAPI, getProductByUserAPI } from '@/apis/home'
-
 const funAdvantList = ref([])
 const enterpriseAdvantages = ref([])
 const jobseekerAdvantages = ref([])
 const userWitnessList = ref([])
+import { useUserStore } from '@/stores/user';
+const userStore = useUserStore()
+const flag = ref(true)
+console.log("userStore", userStore.userInfo)
+if(userStore.userInfo==null){
+    flag.value=true
+}else{
+    flag.value=false
+}
 
 // 获取功能区域数据
 const getFunAdvantageData = () => {

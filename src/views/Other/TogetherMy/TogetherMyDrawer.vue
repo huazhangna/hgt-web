@@ -41,6 +41,7 @@ const openDrawer = defineModel()
 const loading = ref(false)
 const noMore = ref(false)
 const refreshProjectList = inject('refreshProjectList', () => {});
+const getProjectsList = inject('getProjectsList', () => {});
 const page = ref(1)
 const pageSize = 10
 const userId = userStore.userInfo.id
@@ -262,24 +263,27 @@ const openn = async(projectItem) => {
         targetItem = projectItem;
         apiFn = open;
         apiParams = { ...projectItem, isOpen: 0 };
-       
+        getProjectsList()
     } else if (projectItem.title === undefined && projectItem.name === undefined && projectItem.pid > 0) {
         targetId = projectItem.pid;
         targetItem = projectItem.projectsDO;
         updateKey = 'projectsDO.isOpen'; // 嵌套字段的更新路径
         apiFn = open;
         apiParams = { ...projectItem.projectsDO, id: targetId, isOpen: 0 };
+        getProjectsList()
     } else if (projectItem.title === undefined && projectItem.name === undefined && projectItem.sid > 0) {
         targetId = projectItem.sid;
         targetItem = projectItem.projectOverviewDO;
         updateKey = 'projectOverviewDO.isOpen';
         apiFn = openSpace;
         apiParams = { ...projectItem.projectOverviewDO, id: targetId, isOpen: 0 };
+        getProjectsList()
     } else if (projectItem.title === undefined && projectItem.name !== undefined) {
         targetId = projectItem.id;
         targetItem = projectItem;
         apiFn = openSpace;
         apiParams = { ...projectItem, isOpen: 0 };
+        getProjectsList()
     }
     
     // 执行接口请求并更新本地数据
@@ -304,6 +308,7 @@ const openn = async(projectItem) => {
                     projectList.value[index][updateKey] = 0;
                 }
             }
+            
         })
         refreshProjectList()
         .catch((err) => {
