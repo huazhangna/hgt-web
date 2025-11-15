@@ -10,7 +10,7 @@
                     </div>
                 </div>
                 <div class="content">
-                    <SelectUse v-show="step == 0" v-model="form" v-model:step="step"></SelectUse>
+                    <!-- <SelectUse v-show="step == 0" v-model="form" v-model:step="step"></SelectUse> -->
                     <AiAutoCreateUse v-show="step == 1" v-model="form" v-model:step="step"></AiAutoCreateUse>
                     <BasicInformation v-show="step == 2" v-model="form" v-model:step="step"></BasicInformation>
                     <WorkExperience v-show="step == 3" v-model="form" v-model:step="step"></WorkExperience>
@@ -37,7 +37,7 @@ import UploadAvatar from './components/UploadAvatar.vue';
 import { SaveResume } from '@/apis/user'
 const userInfo=ref({})
 const openDrawer = defineModel()
-const step = ref(0)
+const step = ref(2)
 const form = reactive({
     name: '',
     sex: 'MALE',

@@ -69,13 +69,14 @@ const closeModal = () => {
 <style scoped>
 /* 遮罩层样式 */
 .modal-overlay {
-    position: fixed;
+    position: absolute;
     box-sizing: border-box;
     padding: 15%;
-    top: 15%;
-    left: 40%;
-
- /* background-color: rgba(0, 0, 0, 0.5);*/
+    top: 0;
+    left: 0;
+    right:0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
     display: flex;
     justify-content: center;
     align-items: start;
@@ -84,7 +85,9 @@ const closeModal = () => {
 
 /* 模态框容器 */
 .modal-container {
-   position: absolute;
+   position: relative;
+   top: 50%;
+   left: 20%;
     background-color: #fff;
    /* background-image: linear-gradient(180deg, #f4e6c1 0%, #ffffff 100px);*/
     /*top: 270px;

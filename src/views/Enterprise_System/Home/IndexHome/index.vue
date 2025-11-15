@@ -45,14 +45,14 @@
                         </div>
                         <img src="@/assets/images/更多_icon@2x.png" class="more">
                     </div>
-                    <div class="item">
+                    <!-- <div class="item">
                         <img src="@/assets/images/待面试 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
                             <div class="menu-text">待面试</div>
                             <div class="num">3</div>
                         </div>
                         <img src="@/assets/images/更多_icon@2x.png" class="more">
-                    </div>
+                    </div> -->
                 </div>
                 <div class="tap-box">
                     <div class="master">
@@ -81,7 +81,8 @@
                     <img src="@/assets/images/更多_icon@2x.png" class="more">
                 </div>
                 <div class="fast-menu-box">
-                    <div class="item" @click="$router.push({ path: '/compsystem/home/info/1' })">
+                    <!-- <div class="item" @click="$router.push({ path: '/compsystem/home/info/1' })"> -->
+                        <div class="item" @click="gotoRen">
                         <img src="@/assets/images/公司主页 icon@2x.png" class="menu-icon">
                         <span>公司主页</span>
                     </div>
@@ -143,6 +144,7 @@
         </div>
         <TogetherProjectDrawer v-model="createProjectModel"></TogetherProjectDrawer>
         <CustormerDrawer v-model="CustormerModel"></CustormerDrawer>
+        <CompanyProofDrawer v-model="proofDeawer"></CompanyProofDrawer>
         <Feedback v-model="openDrawer"></Feedback>
     </div>
 </template>
@@ -151,10 +153,12 @@
 import { ref, onMounted } from 'vue';
 import TogetherProjectDrawer from '@/views/Other/TogetherProject/TogetherProjectDrawer.vue';
 import CustormerDrawer from '@/views/Other/Feedback/Custormer/CustormerDrawer.vue';
+import CompanyProofDrawer from '@/views/Other/CompanyProof/CompanyProofDrawer.vue';
 import Feedback from '../Feedback/index.vue'
 import CalendarCtx from './components/CalendarCtx.vue';
 import DynamicView from './components/DynamicView.vue';
 import { getHomeInfoAPI } from '@/apis/enterpriseHome';
+const proofDeawer = ref(false)
 const createProjectModel = ref(false)
 const CustormerModel = ref(false)
 const openDrawer = ref(false)
@@ -169,7 +173,9 @@ const highlightedDates = ref([
 onMounted(()=>{
     getHomeInfo()
 })
-
+const gotoRen = () => {
+    proofDeawer.value = true
+}
 const getHomeInfo = async() => {
     const res = await getHomeInfoAPI()
     userInfo.value = res.data.userInfo

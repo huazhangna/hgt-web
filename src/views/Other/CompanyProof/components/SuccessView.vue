@@ -7,7 +7,7 @@
             </div>
         </div>
         <div class="option-item">
-            <div :class="{ subBtn: true, isOver: true }" @click="openDrawer = false">完成</div>
+            <div :class="{ subBtn: true, isOver: true }" @click="submit">完成</div>
         </div>
     </div>
 </template>
@@ -15,10 +15,16 @@
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
+const emit = defineEmits(['submit'])
 
 const openDrawer = defineModel()
+const form = defineModel('form')
 const step = defineModel('step')
 
+const submit = () => {
+    openDrawer.value = false
+    emit('submit', form)
+}
 </script>
 
 <style lang="scss" scoped>

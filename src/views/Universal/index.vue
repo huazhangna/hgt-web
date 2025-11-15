@@ -26,7 +26,9 @@
                         </a>
                     </span>
                     <div class="user" @click.stop="userControl = !userControl">
-                        <span>{{ userStore.userInfo.nickname || '用户' }}</span>
+                    
+                        <span v-if="userInfos">{{ userStore.userInfo.nickname || userStore.userInfo.user.nickname }}</span>
+                        <span v-else>{{ userStore.userInfo.nickname }}</span>
                         <img src="@/assets/images/头像7_1@2x.png" class="pic">
                         <div class="user-control-bar" v-show="userControl" v-click-outside="() => userControl = false">
                             <div class="control-item" @click="gotoUser">
@@ -111,7 +113,7 @@
             </div>
         </template>
     </GeneralModel>
-    <LoginModel v-model="modelRef"></LoginModel>
+    <LoginModel @getInfo="getInfo" v-model="modelRef"></LoginModel>
     <ChatDrawer v-model="chatRef"></ChatDrawer>
 
 </template>
@@ -121,7 +123,7 @@ import { nextTick, provide, ref, onMounted, onUnmounted } from 'vue';
 import LoginModel from '@/components/LoginModel.vue';
 import { useUserStore } from '@/stores/user';
 import GeneralModel from '@/components/GeneralModel.vue';
-import { onBeforeRouteUpdate, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import ChatDrawer from '../Other/Chat/ChatDrawer.vue';
 import { chatAPI } from '@/apis/chat';
 
@@ -129,9 +131,13 @@ const modelRef = ref(false) // 登录
 const chatRef = ref(false) // 聊天
 const totalUnreadCount = ref(0) // 总未读消息数量
 const userControl = ref(false)
-const router = useRouter()
+const emit = defineEmits(['getInfo'])
 const logoutModel = ref(false)
+const userInfos = ref({})
 const userStore = useUserStore()
+
+const router = useRouter()
+const route = useRoute()
 
 // 获取未读消息数量
 const getUnreadCount = async () => {
@@ -154,6 +160,15 @@ const chats = (e) => {
         console.log("获取聊天信息", e)
 }
 
+//个人信息
+const getInfo = (e) => {
+  //  userStore = useUserStore()
+   // userStore.value.userInfo = e.userInfo
+   userInfos.value = e.userInfo
+  
+    console.log(userInfos, userStore,  e.userInfo, e.userInfo.value)
+}
+
 // 打开聊天抽屉
 const openChat = () => {
     console.log('点击消息按钮，打开聊天抽屉');
@@ -164,6 +179,20 @@ const openChat = () => {
 const logout = () => {
     userStore.clearInfo()
     logoutModel.value = false
+    router.push({
+            path: '/home',
+            query: {
+              ...route.query,
+              refresh: Math.random().toString(36).substring(7)
+            }
+          }).then(() => {
+            if (route.query.refresh) {
+              const query = { ...route.query };
+              delete query.refresh;
+              router.replace({ ...route, query });
+            }
+            emit("getInfo", userStore)
+          });
 }
 
 // 新窗口打开企业端页面

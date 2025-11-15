@@ -33,7 +33,7 @@
                 <button class="get-code" @click="getCode" :disabled="!canGetCode">{{ codeText }}</button>
               </div>
               <div class="phone" v-show="usePassword">
-                <input v-model="password" type="text" placeholder="请输入密码">
+                <input v-model="password" type="password" placeholder="请输入密码">
               </div>
               <div class="readme">
                 <input type="checkbox" v-model="agreed" id="agreeCheck">
@@ -90,7 +90,7 @@ const props = defineProps({
 
 const usePassword = ref(false)
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', "getInfo"])
 
 // 关闭模态框
 const closeModal = () => {
@@ -207,6 +207,7 @@ const subLogin = () => {
               router.replace({ ...route, query });
             }
           });
+          emit("getInfo", userSotre)
         }
         //跳转企业端
         if(activeTab.value == 'recruiter'){
@@ -223,6 +224,7 @@ const subLogin = () => {
               delete query.refresh;
               router.replace({ ...route, query });
             }
+            emit("getInfo", userSotre)
           });
         }
 
@@ -239,7 +241,7 @@ const subLogin = () => {
         // 合并信息数据
         userSotre.setInfo({ ...userSotre.userInfo, ...res.data })
         phone.value = ''
-        code.value = ''
+        password.value = ''
         emit('update:modelValue', false)
         console.log("fullPath", route)
         // 刷新路由
@@ -256,6 +258,7 @@ const subLogin = () => {
             delete query.refresh;
             router.replace({ ...route, query });
           }
+          emit("getInfo", userSotre)
         });
         }
         //跳转企业端
@@ -273,6 +276,7 @@ const subLogin = () => {
               delete query.refresh;
               router.replace({ ...route, query });
             }
+            emit("getInfo", userSotre)
           });
         }
 

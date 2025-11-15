@@ -2,7 +2,7 @@
     <div class="base-box">
         <div class="content">
             <div class="progress-box">
-                <h3>上传营业执照 {{ step }}/3</h3>
+                <h3>上传营业执照 {{ step }}/2</h3>
                 <div class="progress-bar">
                     <div class="fill" :style="{ width: (step / 3) * 100 + '%' }"></div>
                 </div>
@@ -18,9 +18,9 @@
             </el-form-item>
         </div>
         <div class="btn-box">
-            <div class="goldenBorder beforBtn" @click="step = 1">
+            <!-- <div class="goldenBorder beforBtn" @click="step = 1">
                 <span>上一步</span>
-            </div>
+            </div> -->
             <div :class="{ subBtn: true, isActive: isActive }" @click="next">
                 <span>下一步</span>
             </div>
@@ -57,7 +57,7 @@ const next = async () => {
 
 
 
-    step.value = 3
+    step.value = 2
 }
 </script>
 

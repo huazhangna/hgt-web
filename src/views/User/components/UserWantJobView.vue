@@ -10,7 +10,7 @@
         <div class="item">
             <!-- <div class="tag" v-for="(item, index) in form"> -->
                 <div class="tag">
-                <span>{{ form.workType  == 'FULL_TIME' ? '全职' : '兼职' }} | {{ form.expectedPosition }} | {{ form.expectedSalaryMin }}-{{ form.expectedSalaryMax }}</span>
+                <span>{{ form.workType  == 'FULL_TIME' ? '全职' : '兼职' }} | {{ form.expectedPosition || '尚未填写' }} | {{ form.expectedSalaryMin || '尚未填写' }}-{{ form.expectedSalaryMax || '尚未填写' }}</span>
                 <div class="edit">
                     <div class="btn" @click="changeWantJob(form)">
                         <span>修改</span>

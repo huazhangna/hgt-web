@@ -9,29 +9,35 @@
             </div>
         </div>
         <div class="item">
-            <div class="experience-item" v-for="(item, index) in projectExperienceList" :key="index">
-                <div class="title">
-                    <div class="project-name">
-                        <span>{{ item.projectName }}</span>·<span>{{ item.role }}</span>
+            <div v-if="projectExperienceList.length==0">
+                尚未填写
+            </div>
+            <div v-else>
+                <div class="experience-item" v-for="(item, index) in projectExperienceList" :key="index">
+                    <div class="title">
+                        <div class="project-name">
+                            <span>{{ item.projectName }}</span>·<span>{{ item.role }}</span>
+                        </div>
+                        <div class="time">{{ item.startDate }}至{{ item.endDate }}</div>
                     </div>
-                    <div class="time">{{ item.startDate }}至{{ item.endDate }}</div>
-                </div>
-                <div class="detail">
-                    {{ item.projectDescription }}
-                </div>
-                <div class="edit">
-                    <div class="btn" @click="changeProjectExperience(item)">
-                        <span>
-                            <img src="@/assets/images/编辑 icon@2x.png" style="height: 12px;vertical-align: middle;">
-                            编辑
-                        </span>
+                    <div class="detail">
+                        {{ item.projectDescription || '尚未填写' }}
                     </div>
-                    <div class="btn" @click="delProjectExperience(item)">
-                        <img src="@/assets/images/删除 icon@2x.png" style="height: 12px;vertical-align: middle;">
-                        <span>删除</span>
+                    <div class="edit">
+                        <div class="btn" @click="changeProjectExperience(item)">
+                            <span>
+                                <img src="@/assets/images/编辑 icon@2x.png" style="height: 12px;vertical-align: middle;">
+                                编辑
+                            </span>
+                        </div>
+                        <div class="btn" @click="delProjectExperience(item)">
+                            <img src="@/assets/images/删除 icon@2x.png" style="height: 12px;vertical-align: middle;">
+                            <span>删除</span>
+                        </div>
                     </div>
                 </div>
             </div>
+
         </div>
     </div>
     <div v-show="startEdit" class="editBox">

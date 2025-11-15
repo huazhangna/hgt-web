@@ -13,10 +13,10 @@
                         <img @click="showTip = false" class="close_tip" src="@/assets/images/close_2@2x.png">
                     </div>
                     <div class="detail-box">
-                        <RealnameView v-show="step == 1" v-model="form" v-model:step="step" />
-                        <BusinessLicenseView v-show="step == 2" v-model="form" v-model:step="step" />
-                        <CompanyInfoView v-show="step == 3" v-model="form" v-model:step="step" />
-                        <SuccessView @submit="submitFn" v-show="step == 4" v-model="openDrawer" v-model:step="step" />
+                        <!-- <RealnameView v-show="step == 1" v-model="form" v-model:step="step" /> -->
+                        <BusinessLicenseView v-show="step == 1" v-model="form" v-model:step="step" />
+                        <CompanyInfoView v-show="step == 2" v-model="form" v-model:step="step" />
+                        <SuccessView @submit="submitFn" v-show="step == 3" v-model:form="form" v-model="openDrawer" v-model:step="step" />
                         <FailureView v-show="step == -1" v-model="form" @clear="clearFn" />
                     </div>
                 </div>
@@ -32,6 +32,7 @@ import BusinessLicenseView from './components/BusinessLicenseView.vue';
 import CompanyInfoView from './components/CompanyInfoView.vue';
 import SuccessView from './components/SuccessView.vue';
 import FailureView from './components/FailureView.vue';
+import { saveCompanyAuth } from '@/apis/companyAuth'
 
 const showTip = ref(true)
 const openDrawer = defineModel()
@@ -68,9 +69,11 @@ const closeFn = () => {
 }
 
 // 填写完成 准备提交信息
-const submitFn = () => {
-    // 成功 strp.value = 4 (失败 -1)
-    step.value = 4
+const submitFn = async(e) => {
+    // 成功 strp.value = 3 (失败 -1)
+    step.value = 3
+    const res = await saveCompanyAuth(e)
+    console.log(res)
 }
 </script>
 

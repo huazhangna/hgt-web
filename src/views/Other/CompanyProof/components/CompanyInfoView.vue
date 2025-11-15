@@ -2,7 +2,7 @@
     <div class="base-box">
         <div class="content">
             <div class="progress-box">
-                <h3>编辑公司信息 {{ step }}/3</h3>
+                <h3>编辑公司信息 {{ step }}/2</h3>
                 <div class="progress-bar">
                     <div class="fill" :style="{ width: (step / 3) * 100 + '%' }"></div>
                 </div>
@@ -48,10 +48,10 @@
             </el-form>
         </div>
         <div class="btn-box">
-            <div class="goldenBorder beforBtn" @click="step = 2">
+            <div class="goldenBorder beforBtn" @click="step = 1">
                 <span>上一步</span>
             </div>
-            <div :class="{ subBtn: true, isActive: isOver }" @click="handleSubmit">
+            <div  @click="handleSubmit">
                 <span>下一步</span>
             </div>
         </div>
@@ -152,6 +152,12 @@ const handleSubmit = async () => {
     } catch (error) {
         ElMessage.warning('请完善表单信息')
     }
+}
+
+const next = async () => {
+ //   if (!isActive.value) return
+    // 进行上传校验操作
+    step.value = 3
 }
 
 // 表单校验函数

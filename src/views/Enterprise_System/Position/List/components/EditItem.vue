@@ -20,7 +20,7 @@
                     <div class="menuText">
                         职位名称
                     </div>
-                    <PositionInput @positionModel="handleOpen"  v-model="form.name"></PositionInput>  
+                    <PositionInput @positionModel="handleOpen" :flag="flag" v-model="form.name"></PositionInput>  
                     <!-- <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.name" @change="changeAddress">
                         <el-option v-for="(item, index) in jobNameList" :key="index" :label="item.label"
                             :value="item.value" />
@@ -243,7 +243,8 @@ import PositionInput from '@/components/PositionInput.vue';
 import { getWorkCitiesAPI } from '@/apis/common';
 import cityList from '@/assets/address.json'
 // const cityList = ref([])
-const flag = ref(-1)
+const flag = ref(1)
+const emit = defineEmits(['flag'])
 const props = defineProps({
     // id: { type: Number, default: null }
     everyId: {
@@ -266,9 +267,11 @@ onMounted(()=>{
 
 //打开弹窗
 const handleOpen = (e) =>{
-    flag.value = e.value
+    
+   // flag.value = e.value
 
     console.log("打开职位弹窗", e, flag)
+    emit("flag", flag)
 }
 const getPositionTags = (newVal)=>{
     console.log("newVal", newVal)

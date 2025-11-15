@@ -7,7 +7,7 @@
             </div>
         </div>
         <div class="item">
-            {{ form.content }}
+            {{ form.content || '尚未填写' }}
         </div>
     </div>
     <div v-show="startEdit" class="editBox">

@@ -109,6 +109,11 @@
         <MakeResMsgModel v-model="showMakeReaume" @success="() => openReaume = true"></MakeResMsgModel>
         <ReaumeDrawer v-model="openReaume"></ReaumeDrawer>
         <!-- <RealnameDrawer v-model="openRealname"></RealnameDrawer> -->
+        <div v-if="userStore.userInfo.hasResume==0 || userStore.userInfo.user.hasResume==0">
+        <div class="floatingWindow" v-show="!showMakeReaume" @click="showMakeReaume=true">
+            创 建<br />简 历
+        </div>
+        </div>
 
         <FooterView></FooterView>
     </div>
@@ -159,6 +164,7 @@ const handleOpen = async() =>{
     emit('positionModel', 1)
     
 }
+
 
 const getPositionTags = async(newVal)=>{
     console.log("newVal", newVal)
@@ -217,7 +223,8 @@ const showMakeReaume = ref(false)
 
 // 是否需要弹出简历撰写提示
 const checkOpenResumePromptFn = () => {
-    if (userStore.userInfo) {
+    console.log("uuuuuusssss", userStore, userStore.userInfo)
+    if (userStore.userInfo.hasResume==0 || userStore.userInfo.user.hasResume==0) {
         showMakeReaume.value = true
     }
 }
@@ -270,6 +277,7 @@ const select_index = ref(-1)
 
 // 选中职位信息
 const select_positonItem = computed(() => {
+   // checkOpenResumePromptFn()
     console.log("选中职位", select_positonItem)
     if (select_index.value == -1) return {}
     return positionList.value.find((item) => item.id == select_index.value) || {}
@@ -308,6 +316,19 @@ onMounted(() => {
             height: 100%;
         }
     }
+}
+
+.floatingWindow{
+    width: 50px;
+    background: linear-gradient(90deg, #b58542, #dfbd81);
+    color: #fff;
+    font-weight:bold;
+    text-align: center;
+    font-size: 14px;
+    padding: 5px 0;
+    position:fixed;
+    right:0;
+    bottom: 20%;
 }
 
 .base-content {

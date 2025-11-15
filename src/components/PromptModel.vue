@@ -42,16 +42,16 @@ console.log("positionModel", props.positionModel)
 const Top = ref(0)
 const Left = ref(0)
 if(props.positionModel==0){
-    Top.value = 80
-    Left.value=40
+    Top.value = 45
+    Left.value=35
 }
 if(props.positionModel==1){
     Top.value = 85
     Left.value=70
 }
 if(props.positionModel==2){
-    Top.value = 44
-    Left.value=40
+    Top.value = 30
+    Left.value=20
 }
 if(props.positionModel==3){
     Top.value = 80
@@ -60,6 +60,10 @@ if(props.positionModel==3){
 if(props.positionModel==4){
     Top.value = 40
     Left.value=46
+}
+if(props.positionModel==5){
+    Top.value = 45
+    Left.value=35
 }
 const emit = defineEmits(['update:modelValue'])
 const closeModal = () => {
@@ -73,14 +77,14 @@ const closeModal = () => {
 <style scoped>
 /* 遮罩层样式 */
 .modal-overlay {
-    position: fixed;
+    position: absolute;
     box-sizing: border-box;
     padding: 15%;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
- /* background-color: rgba(0, 0, 0, 0.5);*/
+  background-color: rgba(0, 0, 0, 0.5);
     display: flex;
     justify-content: center;
     align-items: start;
@@ -89,7 +93,7 @@ const closeModal = () => {
 
 /* 模态框容器 */
 .modal-container {
-   position: absolute;
+   position: relative;
     background-color: #fff;
    /* background-image: linear-gradient(180deg, #f4e6c1 0%, #ffffff 100px);*/
     /*top: 270px;

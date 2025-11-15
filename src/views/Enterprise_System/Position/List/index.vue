@@ -49,7 +49,7 @@
         </PromptModel>       
     </div>
 
-    <el-drawer size="55%" class="roundedDrawer" v-model="drawerModel" :before-close="handleDrawerClose">
+    <el-drawer size="75%" class="roundedDrawer" v-model="drawerModel" :before-close="handleDrawerClose">
         <template #title>
             <div class="drawerTitle" v-if="drawerType == 'edit'">编辑</div>
             <div class="drawerTitle" v-if="drawerType == 'detail'">预览</div>

@@ -3,14 +3,14 @@
         <div class="title">
             <div class="top">
                 <div class="left">
-                    <h3>{{ positionItem.title }}</h3>
-                    <h3 class="salary">{{ salaryFormat(positionItem.salaryUp) }}-{{
-                        salaryFormat(positionItem.salaryDown) }}</h3>
+                    <h3>{{ positionItem.title || '暂无' }}</h3>
+                    <h3 class="salary">{{ salaryFormat(positionItem.salaryUp) || '暂无'  }}-{{
+                        salaryFormat(positionItem.salaryDown) || '暂无' }}</h3>
                 </div>
                 <div class="right">
-                    <div class="more goldenBorder">
+                    <!-- <div class="more goldenBorder">
                         <img src="@/assets/images/更多 icon@2x.png">
-                    </div>
+                    </div> -->
                    <!--  <div class="collect goldenBorder">
                         <img src="@/assets/images/未收藏 icon@2x.png">
                         <span>
@@ -21,9 +21,9 @@
                 </div> 
             </div>
             <div class="bottom">
-                <div class="address">
+                <!-- <div class="address">
                     {{ positionItem.city }}·{{ positionItem.location }}
-                </div>
+                </div> -->
                 <div class="jobTime">
                     <span v-if="positionItem.workExperience =='LT_1_YEAR'" class="tag">1年以下</span>
                     <span v-if="positionItem.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
@@ -33,10 +33,10 @@
                     <span v-if="positionItem.workExperience =='GT_TEN'" class="tag">10年以上</span>
                 </div>
                 <div class="academic">
-                    {{ positionItem.eduBack }}
+                    {{ positionItem.eduBack || '暂无' }}
                 </div>
                 <div class="createTime">
-                    {{ getDateDistanceInfoSimple(positionItem.releaseDate) }}
+                    {{ getDateDistanceInfoSimple(positionItem.releaseDate) || '暂无' }}
                 </div>
             </div>
         </div>
@@ -58,15 +58,26 @@
                     <span v-if="positionItem.workExperience =='GT_TEN'" class="tag">10年以上</span>
                 </span>
                 <span v-if="positionItem.eduBack" class="tag">
-                    {{ positionItem.eduBack }}
+                    {{ positionItem.eduBack || '暂无' }}
                 </span>
                 <span v-if="positionItem.type" class="tag">
-                    {{ positionItem.type }}
+                    {{ positionItem.type || '暂无' }}
                 </span>
             </div>
-            <div class="introduction">
-                {{ positionItem.requirement || '无描述' }}
+            
+            <div class="introduction" style="border-bottom: none;">
+                {{ positionItem.description || '无描述' }}
             </div>
+
+            <div class="nav-title">
+                任职要求
+            </div>
+
+            
+            <div class="introduction">
+                {{ positionItem.requirement || '无要求' }}
+            </div>
+            
             <div class="sourceBox">
                 <div class="user">
                     <img class="pic" src="@/assets/images/头像7_1@2x.png">
@@ -92,17 +103,18 @@
             <div class="nav-title">
                 <h3>工作地址</h3>
             </div>
-            <div class="address">
+            <div class="address" style="margin-top: 16px;">
                 <img class="icon" src="@/assets/images/定位icon@2x.png">
                 <p>西安·雁塔区·科技二路科旺大厦3A1201</p>
             </div>
-            <div class="mapCtx">
+            <!-- <div class="mapCtx">
                 <div class="ctx"></div>
-            </div>
+            </div> -->
         </div>
         <div class="moreDetail">
             <a href="JavaScript:;" @click="gotoDetail" class="moreBtn uselink">查看岗位详情</a>
         </div>
+
     </div>
 </template>
 

@@ -11,11 +11,11 @@
         <div class="infoTag-box">
             <div class="item">
                 <img src="@/assets/images/工作经验 icon@2x.png">
-                <span>{{ getYearsFromNow(form.startJobTime) }}</span>
+                <span>{{ getYearsFromNow(form.startJobTime) || '尚未填写' }}</span>
             </div>
             <div class="item">
                 <img src="@/assets/images/学历 icon@2x.png">
-                <span>{{ form.highestEducation }}</span>
+                <span>{{ form.highestEducation || '尚未填写' }}</span>
             </div>
             <div class="item">
                 <img src="@/assets/images/当前状态@2x.png">
@@ -36,7 +36,7 @@
             </div>
             <div class="item">
                 <img src="@/assets/images/邮箱 icon@2x.png">
-                <span>{{ form.email }}</span>
+                <span>{{ form.email || '尚未填写' }}</span>
             </div>
         </div>
     </div>

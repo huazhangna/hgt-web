@@ -7,7 +7,7 @@
             <div class="item">
                 <ExpandBox_Shrink v-if="form.imgList" :img-list="showImgList(form)" :page-num="1"></ExpandBox_Shrink>
                 <div class="text">
-                    {{ form.content }}
+                    {{ form.content || '尚未填写'  }}
                 </div>
                 <div class="edit">
                     <div class="btn" @click="updateCustomCustom(form)">
