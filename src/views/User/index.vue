@@ -39,9 +39,9 @@
                         <UserSubView id="_sub" @update = "update" v-model="userInfo" />
                         <UserAdvView id="_adv" @update = "update" v-model="userAdv" />
                         <UserWantJobView id="_wantJob"  @currentForm="currentForm3" v-model="userWantJob" />
-                        <UserJobExperienceView id="_jobExperience" @idd="idd" :jobExperienceList="jobExperienceList" @currentForm="currentForm" v-model="jobExperience" />
-                        <UserProjectExperienceView id="_projectExperience" @idd="idd1" :projectExperienceList="projectExperienceList"  @currentForm="currentForm1" v-model="projectExperience" />
-                        <UserEducationalView id="_education" @idd="idd2" :educationalLists="educationalLists" @currentForm="currentForm2" v-model="educationalList" />
+                        <UserJobExperienceView id="_jobExperience" @status="status" @idd="idd" :jobExperienceList="jobExperienceList" @currentForm="currentForm" v-model="jobExperience" />
+                        <UserProjectExperienceView id="_projectExperience" @status="status" @idd="idd1" :projectExperienceList="projectExperienceList"  @currentForm="currentForm1" v-model="projectExperience" />
+                        <UserEducationalView id="_education"  @status="status" @idd="idd2" :educationalLists="educationalLists" @currentForm="currentForm2" v-model="educationalList" />
                         <UserCertificateView id="_certificate" v-model="certificateList" />
                         <UserCustomView id="_custom" v-model="userCustomData" />
                     </div>
@@ -66,6 +66,22 @@
         <el-drawer class="roundedDrawer" size="50%" v-model="openDrawer">
             <UserResume></UserResume>
         </el-drawer>
+        <promptModel v-model="openModel">
+            <template #title>
+                <h3 class="tip">温馨提示</h3>
+            </template>
+            <template #default>
+                <div class="delbox">
+                    您的简历尚未完成
+                    <div class="btnBox">
+                  
+                        <div class="btn suss" @click="openModel=false">
+                            <span>知道了</span>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </promptModel>
     </div>
 </template>
 
@@ -80,6 +96,7 @@ import UserEducationalView from './components/UserEducationalView.vue';
 import UserCertificateView from './components/UserCertificateView.vue';
 import UserResume from './components/UserResumeDraswer.vue'
 import ResumeUploadModal from './components/ResumeUploadModal.vue';
+import promptModel from '@/components/PromptModel_white.vue'
 import { GetResumeAPI, UpdateResumeAPI, 
     saveWorkExperiences, getResumeDetail, 
     delWorkExperiences, saveProjectExperiences, 
@@ -87,7 +104,9 @@ import { GetResumeAPI, UpdateResumeAPI,
     saveEducationExperiences, getAllEducations,
      delEducation, UpdatePositionAPI, UploadResume,
      GetAttachListAPI} from '@/apis/user'
-const emit = defineEmits(['jobExperienceList'])
+const state = ref(0)
+const openModel = ref(false)
+const emit = defineEmits(['jobExperienceList', 'projectExperienceList'])
 const userInfo = ref({})
 import { useUserStore } from '@/stores/user';
 const userStore = useUserStore()
@@ -110,7 +129,13 @@ const modalList = ref({});
 //     userInfo.value = userStore.userInfo
 //         console.log("存在", userStore, userStore.userInfo)
 // }
-
+const status = (e) =>  {
+    state.value = e
+    if(state.value > 0){
+        openModel.value = true
+    }
+    console.log("eeeeee", e)
+}
 // 图片素材
 import work_1 from '@/assets/images/作品图1@2x.png'
 import work_2 from '@/assets/images/作品图2@2x.png'
@@ -201,7 +226,7 @@ const preview = () => {
 //获取简历信息
 const GetResumeInfo = async() => {
     console.log("个人", userStore.userInfo)
-    const res = await GetResumeAPI(userStore.userInfo.id)
+    const res = await GetResumeAPI(userStore.userInfo.id || userStore.userInfo.user.id)
     userInfo.value = res.data.records[0]
     if(userInfo.value != null || userInfo.value != undefined){
         userAdv.content = userInfo.value.personalAdvantage
@@ -502,6 +527,58 @@ const userCustomData = ref([
 </script>
 
 <style lang="scss" scoped>
+.tip {
+    font-size: 24px;
+}
+
+.delbox {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 24px;
+    width: 400px;
+    .phone{
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;    
+    }
+
+
+    .btnBox {
+        margin-top: 32px;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        gap: 16px;
+
+        .btn {
+            font-weight: 800;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            width: 112px;
+            height: 46px;
+
+            &.close {
+                background-color: #fff;
+
+                span {
+                    color: transparent;
+                    background-clip: text;
+                    -webkit-background-clip: text;
+                    background-image: var(--background-golden);
+                }
+            }
+
+            &.suss {
+                background-image: var(--background-golden);
+                color: #fff;
+            }
+        }
+    }
+}
 .content-box {
     display: flex;
     flex-direction: column;

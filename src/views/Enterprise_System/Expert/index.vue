@@ -9,9 +9,9 @@
                     <div class="select-job">
                         <SelectBox :options="jobList" placeholder="选择职位"></SelectBox>
                     </div>
-                    <input class="select-ctx" type="text" placeholder="搜索技能、职位...">
+                    <input class="select-ctx" @keyup.enter = "searchExpert" v-model="keyword" type="text" placeholder="搜索技能、职位...">
                 </div>
-                <div class="btn">搜索</div>
+                <div class="btn" @click="searchExpert">搜索</div>
             </div>
         </div>
         <!-- <div class="expert-list-box">
@@ -35,23 +35,44 @@
             </div>
         </div> -->
         <div class="expert-list-content">
-            <ExpertItem  @getResume="openDetailFn($event)"></ExpertItem>
+            <ExpertItem v-model="searchPersonList"  @getResume="openDetailFn($event)"></ExpertItem>
         </div>
     </div>
     <DetailDrawer :detail = "detail" v-model="openDrawer"></DetailDrawer>
 </template>
 
 <script setup>
-import { ref, provide } from 'vue';
+import { ref, provide, onMounted } from 'vue';
 import SelectBox from './components/SelectBox.vue';
 import SelectItem from './components/SelectItem.vue';
 import ExpertItem from './components/ExpertItem.vue';
 import DetailDrawer from './components/DetailDrawer.vue';
-import { getSearchDetail } from '@/apis/expert';
+import { getSearchDetail, getQuickSearch } from '@/apis/expert';
+import { getSearch } from '@/apis/expert';
+const searchPersonList = ref([])
 const details = ref({})
 const detail = ref({})
+const keyword = ref('')
 const emit = defineEmits(['detail']);
 const openDrawer = ref(false)
+
+onMounted(()=>{
+    getSearchPerson()
+})
+
+//搜索
+const searchExpert = async() => {
+    const res = await getQuickSearch(keyword.value)
+    console.log("搜索结果", res)
+    searchPersonList.value = res.data.records
+    
+}
+
+const getSearchPerson = async() =>{
+    const res = await getSearch()
+    searchPersonList.value = res.data.records
+    console.log("搜索牛人", searchPersonList, res)
+}
 
 const openDetailFn = async(item)=>{
     details.value=item 

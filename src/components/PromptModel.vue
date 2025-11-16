@@ -46,9 +46,13 @@ if(props.positionModel==0){
     Left.value=35
 }
 if(props.positionModel==1){
-    Top.value = 85
-    Left.value=70
+    Top.value = 40
+    Left.value=85
 }
+// if(props.positionModel==1){
+//     Top.value = 85
+//     Left.value=70
+// }
 if(props.positionModel==2){
     Top.value = 30
     Left.value=20

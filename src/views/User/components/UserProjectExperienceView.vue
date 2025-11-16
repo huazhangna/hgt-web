@@ -113,12 +113,16 @@ import SecondConfirm from './SecondConfirm.vue'
 import SecondConfirmDel from './SecondConfirmDel.vue'
 import deepEqual from './general/deepequal'
 
+const emit = defineEmits(['update', 'ststus'])
 const props = defineProps(['id', 'projectExperienceList'])
 const form = defineModel()
 const idd = ref(0)
 const confirmModel = ref(false)
 const confirmModel2 =ref(false)
 const startEdit = ref(false)
+if(props.projectExperienceList.length<=0 ){
+    emit("status", 1)
+}
 // 记录之前数据
 const beforForm = ref({})
 
@@ -155,7 +159,6 @@ const clear = () => {
     }
 }
 
-const emit = defineEmits(['update'])
 const addProjectExperience = () => {
     clear()
     startEdit.value = true

@@ -8,7 +8,7 @@
                 <span>添加</span>
             </div>
         </div>
-        <div class="item">
+        <div class="item" v-if="educationalLists.length>0">
             <div class="school-item" v-for="(item, index) in educationalLists" :key="index">
                 <div class="school-info">
                     <img src="@/assets/images/学校 logo@2x.png" class="avatar">
@@ -39,6 +39,7 @@
                 </div>
             </div>
         </div>
+        <div class="item" v-else>尚未填写</div>
     </div>
     <div v-show="startEdit" class="editBox">
         <h3>添加教育经历</h3>
@@ -106,12 +107,19 @@ import deepEqual from './general/deepequal'
 import SecondConfirm from './SecondConfirm.vue'
 import SecondConfirmDel from './SecondConfirmDel.vue'
 
+const emit = defineEmits(['update', 'currentForm', 'status'])
 const props = defineProps(['id', 'educationalLists'])
 const form = defineModel()
 const startEdit = ref(false)
 const confirmModel = ref(false)
 const confirmModel3 = ref(false)
 const idd = ref(0)
+if(props.projectExperienceList){
+  if(props.projectExperienceList.length<=0 ){
+    emit("status", 1)
+}  
+}
+
 
 const beforForm = ref({})
 const currentForm = ref({
@@ -167,7 +175,7 @@ const educationLevel = reactive({
     },
 })
 
-const emit = defineEmits(['update', 'currentForm'])
+
 const addEducational = () => {
     clear()
     startEdit.value = true

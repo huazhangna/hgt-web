@@ -72,9 +72,11 @@
                     </div>
                     <span class="clear">清空</span>
                 </div>
-                <div class="infoList-box">
+                <div class="infoList-box" v-if="positionList.length > 0">
                     <div class="left">
+                        
                         <template v-if="userStore.userInfo">
+                            
                             <JobTagItem v-for="(item, index) in positionList" :key="index" :positionItem="item"
                                 :select="select_index === item.id" @click="select_index = item.id"></JobTagItem>
                         </template>
@@ -94,6 +96,7 @@
                         </JobDetail>
                     </div>
                 </div>
+                <div class="infoList-box" v-else>该行业下暂无职位</div>
             </div>
         </div>
         <el-drawer size="60%" class="roundedDrawer removeTitle" v-model="huntingModel">

@@ -43,8 +43,8 @@ httpInstance.interceptors.response.use(
                     break
                 case 401:
                     errorMessage = data?.message || '登录已过期，请重新登录'
-                    // const userStore = useUserStore()
-                    // userStore.clearInfo()
+                     const userStore = useUserStore()
+                     userStore.clearInfo()
                     // router.push('/login')
                     break
                 case 403:
@@ -92,8 +92,8 @@ httpInstance.interceptors.response.use(
                     break
                 case 401:
                     errorMessage = data?.message || '登录已过期，请重新登录'
-                    // const userStore = useUserStore()
-                    // userStore.clearInfo()
+                     const userStore = useUserStore()
+                     userStore.clearInfo()
                     // router.push('/login')
                     break
                 case 403:

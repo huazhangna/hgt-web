@@ -9,8 +9,8 @@
                 <span>添加</span>
             </div>
         </div>
-        <div class="item">
-          
+        <div class="item" v-if="jobExperienceList.length>0">
+               
             <div class="experience-item" v-for="(item, index) in jobExperienceList.workExperienceVOs" :key="index">
                 <div class="title">
                     <div class="job-name">
@@ -34,6 +34,9 @@
                     </div>
                 </div>
             </div>
+        </div>
+        <div class="item" v-else>
+            尚未填写
         </div>
     </div>
     <div v-show="startEdit" class="editBox">
@@ -115,7 +118,7 @@ import SecondConfirm from './SecondConfirm.vue'
 import SecondConfirmDel from './SecondConfirmDel.vue'
 import { addPositionItemAPI } from '@/apis/position';
 import { delProjectExperiences } from '@/apis/user';
-const emit = defineEmits(['currentForm', 'idd'])
+const emit = defineEmits(['currentForm', 'idd', 'status'])
 
 const props = defineProps(['id', 'jobExperienceList'])
 const form = defineModel()
@@ -127,6 +130,9 @@ const isHidden = ref(false)
 const idd = ref(0)
 
 console.log("formm", form.value, props.jobExperienceList)
+if(props.jobExperienceList.length<=0 ){
+    emit("status", 1)
+}
 const currentForm = ref({
     id: undefined,
     company: '',

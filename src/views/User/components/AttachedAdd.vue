@@ -9,7 +9,7 @@
             <img src="@/assets/images/添加 icon@2x.png" alt="" class="add" @click="openNewModal1">
         </div>
    
-        <div class="content">
+        <div class="content" v-if="form.length>0">
             <div class="item" v-for="(item, index) in form" :key="index">
                 <div class="info-box">
                     <img src="@/assets/images/jpg  icon@2x.png" alt="" class="app">
@@ -41,6 +41,7 @@
                 <img src="@/assets/images/更多_icon@2x.png" alt="" class="more">
             </div> -->
         </div>
+        <div class="content" v-else>附件暂未上传</div>
     </div>
 </template>
 

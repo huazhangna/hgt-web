@@ -32,9 +32,15 @@
             </div>
             <div class="buttom">
                 <div class="left">
-                    <span>©2025 西安和光通信息科技有限公司</span>
+                    <span>陕ICP备2025074585号</span>
+                    <span>陕B2-20250370</span>                
+                    <span>（陕）人服证字[2025]第01 04 0048 2 3号</span>
+                    <span>统一社会信用代码：91610131MAEFCE3257</span>
+                    <img style="width:15px; height:15px" src="@/assets/images/cd60fa2498813f409489fe4ae21b4ce6.png" />
+                    <span>陕公网安备61011302002160号</span>
+                    <!-- <span>©2025 西安和光通信息科技有限公司</span>
                     <span>陕A2-20044015号</span>
-                    <span>陕公网安备44030702002688号</span>
+                    <span>陕公网安备44030702002688号</span> -->
                 </div>
                 <div class="right">
 
