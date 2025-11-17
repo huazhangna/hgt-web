@@ -152,7 +152,6 @@ const handleSubmit = async () => {
     } catch (error) {
         ElMessage.warning('请完善表单信息')
     }
-    emit('submit', form)
 }
 
 const next = async () => {

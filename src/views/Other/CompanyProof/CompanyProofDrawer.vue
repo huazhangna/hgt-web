@@ -26,7 +26,7 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { reactive, ref, provide } from 'vue';
 import RealnameView from './components/RealnameView.vue';
 import BusinessLicenseView from './components/BusinessLicenseView.vue';
 import CompanyInfoView from './components/CompanyInfoView.vue';
@@ -39,8 +39,6 @@ const openDrawer = defineModel()
 
 const step = ref(1)
 const form = reactive({
-    name: '',
-    idcard: '',
     company_name: '',
     company_id: '',
     representative: '',
@@ -49,17 +47,14 @@ const form = reactive({
 
 // 清除数据 重新开始步骤
 const clearFn = () => {
-    form.value = {
-        name: '',
-        idcard: '',
-        company_name: '',
-        company_id: '',
-        representative: '',
-        representative_idcard: ''
-    }
+   
+    form.company_name = '',
+    form.company_id = '',
+    form.representative = '',
+    form.representative_idcard = ''
+    
     step.value = 1
 }
-
 // 关闭前提示
 const closeFn = () => {
     ElMessageBox.confirm('还没有提交完成,是否关闭?')
@@ -69,16 +64,22 @@ const closeFn = () => {
 }
 
 // 填写完成 准备提交信息
-const submitFn = async(e) => {
+const submitFn = (e) => {
     // 成功 strp.value = 3 (失败 -1)
     
-    const res = await saveCompanyAuth(e)
-    if(res.data.verifySuccess ==true){
-        step.value = 3
-    }else{
-        step.value = -1
-    }
-    console.log(res)
+    saveCompanyAuth(e).then((res)=>{
+        if(res.data.verifySuccess ==true){
+            step.value = 3 
+       
+        }else{
+            step.value = -1  
+                   
+            ElMessage.error(res.data.message)
+        }    
+        
+    }).catch((err)=>{
+        
+    })
 }
 </script>
 
