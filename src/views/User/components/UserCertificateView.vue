@@ -8,7 +8,7 @@
                 <span>添加</span>
             </div>
         </div>
-        <div class="item">
+        <div class="item" v-if="form && form.length>0">
             <div class="tag" v-for="(item, index) in form" :key="index">
                 {{ item.name }}
             </div>
@@ -20,6 +20,7 @@
                 </div>
             </div>
         </div>
+        <div v-else>尚未填写</div>
     </div>
     <CertificateModel v-model:show="startEdit"></CertificateModel>
 </template>

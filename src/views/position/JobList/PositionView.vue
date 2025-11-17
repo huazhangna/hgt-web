@@ -112,11 +112,14 @@
         <MakeResMsgModel v-model="showMakeReaume" @success="() => openReaume = true"></MakeResMsgModel>
         <ReaumeDrawer v-model="openReaume"></ReaumeDrawer>
         <!-- <RealnameDrawer v-model="openRealname"></RealnameDrawer> -->
-        <div v-if="userStore.userInfo.hasResume==0 || userStore.userInfo.user.hasResume==0">
-        <div class="floatingWindow" v-show="!showMakeReaume" @click="showMakeReaume=true">
-            创 建<br />简 历
+        <div v-if="userStore.userInfo">
+            <div v-if="userStore.userInfo.hasResume==0 || userStore.userInfo.user.hasResume==0">
+            <div class="floatingWindow" v-show="!showMakeReaume" @click="showMakeReaume=true">
+                创 建<br />简 历
+            </div>
+            </div>            
         </div>
-        </div>
+
 
         <FooterView></FooterView>
     </div>
@@ -227,9 +230,12 @@ const showMakeReaume = ref(false)
 // 是否需要弹出简历撰写提示
 const checkOpenResumePromptFn = () => {
     console.log("uuuuuusssss", userStore, userStore.userInfo)
-    if (userStore.userInfo.hasResume==0 || userStore.userInfo.user.hasResume==0) {
-        showMakeReaume.value = true
+    if(userStore.userInfo){
+        if (userStore.userInfo.hasResume==0 || userStore.userInfo.user.hasResume==0) {
+            showMakeReaume.value = true
+        }
     }
+
 }
 // 是否需要弹出实名认证提示
 const checkOpenRealnameDrawerFn = () => {

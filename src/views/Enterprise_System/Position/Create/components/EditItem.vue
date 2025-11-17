@@ -170,9 +170,13 @@
                         <div class="menuText">
                             工资结算方式
                         </div>
-                        <el-input v-model="form.salarySettlement" popper-class="select-item" placeholder="请选择工资结算方式" />
-                        <!-- <el-select popper-class="select-item" placeholder="请选择工资结算方式">
-                        </el-select> -->
+                        <!-- <el-input v-model="form.salarySettlement" popper-class="select-item" placeholder="请选择工资结算方式" /> -->
+                        <el-select popper-class="select-item" v-model="form.salarySettlement" placeholder="请选择工资结算方式">
+                            <el-option>日结</el-option>
+                            <el-option>周结</el-option>
+                            <el-option>月结</el-option>
+                            <el-option>完工结</el-option>
+                        </el-select>
                     </div>
                 </div>
                 <div class="ctxBox">

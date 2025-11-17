@@ -6,7 +6,7 @@
 
         </div>
        
-        <div class="item" v-if="form != null">
+        <div class="item" v-if="form != null &&  form.workExperienceVOs &&  form.workExperienceVOs.length>0">
           
             <div class="experience-item" v-for="(item, index) in form.workExperienceVOs" :key="index">
                 <div class="title">
@@ -21,6 +21,7 @@
                 </div>
             </div>
         </div>
+        <div v-else>待完善</div>
     </div>
 </template>
 

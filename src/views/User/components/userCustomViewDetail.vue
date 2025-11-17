@@ -1,6 +1,6 @@
 <template>
     <div class="user-column-box" v-show="!startEdit" :id="id">
-        <div class="user-column" v-for="(form, index) in forms">
+        <div class="user-column" v-for="(form, index) in forms" :key="index">
             <div class="nav-title">
                 <h3>{{ form.title }}</h3>
             </div>
@@ -9,7 +9,7 @@
                 <div class="text">
                     {{ form.content }}
                 </div>
-                <div class="edit">
+                <!-- <div class="edit">
                     <div class="btn" @click="updateCustomCustom(form)">
                         <img src="@/assets/images/编辑 icon@2x.png"
                             style="height: 12px;vertical-align: middle;margin-right: 2px;">
@@ -18,15 +18,15 @@
                     <div class="btn" @click="delCustomItem(form)">
                         <span>删除</span>
                     </div>
-                </div>
+                </div> -->
             </div>
         </div>
-        <div class="edit" @click="addCustom">
+        <!-- <div class="edit" @click="addCustom">
             <img src="@/assets/images/添加 icon@2x.png" style="height: 12px;vertical-align: middle;margin-right: 2px;">
             <span>添加</span>
-        </div>
+        </div> -->
     </div>
-    <div v-show="startEdit" class="editBox">
+    <!-- <div v-show="startEdit" class="editBox">
         <h3>自定义添加</h3>
         <div class="column-box">
             <div class="column-item">
@@ -54,7 +54,7 @@
             <div class="btn" @click="cancel">取消</div>
             <div class="btn sub" @click="submit">保存</div>
         </div>
-    </div>
+    </div> -->
     <!-- 二次确认弹窗 -->
     <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
 </template>
@@ -218,13 +218,13 @@ const submit = () => {
         white-space: pre-wrap;
         word-wrap: break-word;
 
-        &:hover {
+       /* &:hover {
             background-color: #f2f2f2;
 
             .edit {
                 opacity: 1;
             }
-        }
+        }*/
 
         .text {
             font-size: 16px;

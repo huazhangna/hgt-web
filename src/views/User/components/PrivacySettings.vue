@@ -4,10 +4,11 @@
             <div class="left">
                 <h3>隐私设置</h3>
             </div>
-            <div class="setting">
+            <router-link class="setting" to="/home/privacy/block">
                 <span>设置</span>
-            </div>
+            </router-link>
         </div>
+        
         <div class="content">
             <div class="item">
                 <h3>屏蔽公司</h3>
@@ -22,7 +23,8 @@
 </template>
 
 <script setup>
-
+const form = defineModel()
+console.log("隐私设置", form)
 </script>
 
 <style lang="scss" scoped>

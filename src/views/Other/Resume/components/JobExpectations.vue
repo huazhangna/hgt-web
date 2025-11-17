@@ -36,12 +36,19 @@
                     <div class="title">你的期望月薪是（选填）</div>
                     <div class="option-item" style="gap: 8px;">
                         <el-form-item class="item" prop="expectedSalaryMin">
-                            <el-input class="dark" type="number" v-model="form.expectedSalaryMin"
-                                placeholder="选择薪资范围"></el-input>
+                            <el-select popper-class="select-item" placeholder="请选择最低工资" v-model="form.expectedSalaryMin" @change="changeMin">
+                                <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
+                                    :value="item.value" />
+                            </el-select>
+    
                         </el-form-item>
-                        <span style="margin-top: 10px;">至</span>
-                        <el-form-item class="item" prop="expectedSalaryMax">
-                            <el-input class="dark" v-model="form.expectedSalaryMax" placeholder="选择薪资范围"></el-input>
+                        <span style="margin-top: 10px;" v-if="status>=0">至</span>
+                        <el-form-item class="item"   prop="expectedSalaryMax">
+                            <el-select v-if="status>=0" popper-class="select-item" placeholder="请选择最高工资" v-model="form.expectedSalaryMax">
+                                <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
+                                    :value="item.value" />
+                            </el-select>
+                          
                         </el-form-item>
                     </div>
                 </div>
@@ -55,13 +62,14 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch, onMounted } from 'vue'
+import { ref, reactive, watch, onMounted, computed } from 'vue'
 import { GetExpectedWorkCity, GetExpectedPosition } from '@/apis/user'
 const form = defineModel()
 const step = defineModel('step')
 const formRef = ref()
 const expectedWorkCityList = ref([])
 const expectedWorkPositonList = ref([])
+const status = ref('')
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
 watch(() => form.value.introduction, (newVal) => {
@@ -77,20 +85,20 @@ onMounted(()=>{
 // 表单校验
 const rules = reactive({
     expectedSalaryMin: [
-        { required: true, message: '请选择最低薪资', trigger: 'blur' },
-        {
-            // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
-            // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
-            trigger: 'blur'
-        }
+        { required: true, message: '请选择最低薪资', trigger: 'change' },
+        // {
+        //     // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
+        //     // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
+        //     trigger: 'blur'
+        // }
     ],
     expectedSalaryMax: [
-        { required: true, message: '请选择最高薪资', trigger: 'blur' },
-        {
-            // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
-            // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
-            trigger: 'blur'
-        }
+        { required: true, message: '请选择最高薪资', trigger: 'change' },
+        // {
+        //     // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
+        //     // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
+        //     trigger: 'blur'
+        // }
     ],
 })
 
@@ -109,6 +117,94 @@ const validateForm = () => {
             }
         })
     })
+}
+
+const salaryMinList = ref([
+    { label: "面议", value: -1 },
+    { label: "1k", value: 1 },
+    { label: "2k", value: 2 },
+    { label: "3k", value: 3 },
+    { label: "4k", value: 4 },
+    { label: "5k", value: 5 },
+    { label: "6k", value: 6 },
+    { label: "7k", value: 7 },
+    { label: "8k", value: 8 },
+    { label: "9k", value: 9 },
+    { label: "10k", value: 10 },
+    { label: "11k", value: 11 },
+    { label: "12k", value: 12 },
+    { label: "13k", value: 13 },
+    { label: "14k", value: 14 },
+    { label: "15k", value: 15 },
+    { label: "16k", value: 16 },
+    { label: "17k", value: 17 },
+    { label: "18k", value: 18 },
+    { label: "19k", value: 19 },
+    { label: "20k", value: 20 },
+    { label: "21k", value: 21 },
+    { label: "22k", value: 22 },
+    { label: "23k", value: 23 },
+    { label: "24k", value: 24 },
+    { label: "25k", value: 25 },
+    { label: "26k", value: 26 },
+    { label: "27k", value: 27 },
+    { label: "28k", value: 28 },
+    { label: "29k", value: 29 },
+    { label: "30k", value: 30 },
+    { label: "35k", value: 35 },
+    { label: "40k", value: 40 },
+    { label: "45k", value: 45 },
+    { label: "50k", value: 50 },
+    { label: "55k", value: 55 },
+    { label: "60k", value: 60 },
+    { label: "65k", value: 65 },
+    { label: "70k", value: 70 },
+    { label: "75k", value: 75 },
+    { label: "80k", value: 80 },
+    { label: "85k", value: 85 },
+    { label: "90k", value: 90 },
+    { label: "95k", value: 95 },
+    { label: "100k", value: 100 },
+    { label: "110k", value: 110 },
+    { label: "120k", value: 120 },
+    { label: "130k", value: 130 },
+    { label: "140k", value: 140 },
+    { label: "150k", value: 150 },
+    { label: "160k", value: 160 },
+    { label: "170k", value: 170 },
+    { label: "180k", value: 180 },
+    { label: "190k", value: 190 },
+    { label: "200k", value: 200 },
+    { label: "210k", value: 210 },
+    { label: "220k", value: 220 },
+    { label: "230k", value: 230 },
+    { label: "240k", value: 240 },
+    { label: "250k", value: 250 },
+   
+])
+
+// 右侧薪资列表：只显示比左侧选中值大的选项，且包含260k
+const salaryMaxList = computed(() => {
+    const minValue = form.value.expectedSalaryMin;
+    // 基础列表：从左侧列表中过滤出大于左侧选中值的选项
+    let maxList = salaryMinList.value.filter(item => item.value > minValue);
+    
+    // 确保260k被包含（即使左侧列表中没有，也手动添加）
+    const has260 = maxList.some(item => item.value === 260);
+    if (!has260) {
+        maxList.push({ label: "260k", value: 260 });
+    }
+    
+    // 按数值从小到大排序（可选，保证选项顺序）
+    return maxList.sort((a, b) => a.value - b.value);
+});
+// const salaryMaxList = computed(() => {
+//     return salaryMinList.value.filter((item) => item.value >= form.value.expectedSalaryMin)
+// })
+
+const changeMin = (e) => {
+    status.value = e
+    console.log("ccccc", e)
 }
 
 const handleChange = (e) => {

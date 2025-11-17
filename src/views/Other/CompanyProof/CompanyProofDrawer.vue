@@ -15,8 +15,8 @@
                     <div class="detail-box">
                         <!-- <RealnameView v-show="step == 1" v-model="form" v-model:step="step" /> -->
                         <BusinessLicenseView v-show="step == 1" v-model="form" v-model:step="step" />
-                        <CompanyInfoView v-show="step == 2" v-model="form" v-model:step="step" />
-                        <SuccessView @submit="submitFn" v-show="step == 3" v-model:form="form" v-model="openDrawer" v-model:step="step" />
+                        <CompanyInfoView @submit="submitFn" v-show="step == 2" v-model="form" v-model:step="step" />
+                        <SuccessView  v-show="step == 3" v-model:form="form" v-model="openDrawer" v-model:step="step" />
                         <FailureView v-show="step == -1" v-model="form" @clear="clearFn" />
                     </div>
                 </div>
@@ -71,8 +71,13 @@ const closeFn = () => {
 // 填写完成 准备提交信息
 const submitFn = async(e) => {
     // 成功 strp.value = 3 (失败 -1)
-    step.value = 3
+    
     const res = await saveCompanyAuth(e)
+    if(res.data.verifySuccess ==true){
+        step.value = 3
+    }else{
+        step.value = -1
+    }
     console.log(res)
 }
 </script>

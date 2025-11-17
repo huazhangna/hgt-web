@@ -51,7 +51,7 @@
             <div class="goldenBorder beforBtn" @click="step = 1">
                 <span>上一步</span>
             </div>
-            <div  @click="handleSubmit">
+            <div :class="{ subBtn: true, isActive: isActive }"  @click="handleSubmit">
                 <span>下一步</span>
             </div>
         </div>
@@ -129,7 +129,7 @@ const rules = reactive({
 })
 
 // 计算是否完成所有条件
-const isOver = computed(() => {
+const isActive = computed(() => {
     if (!form.value) return false
     const { company_name, company_id, representative, representative_idcard } = form.value
     return company_name && company_id && representative && representative_idcard
@@ -137,7 +137,7 @@ const isOver = computed(() => {
 
 // 处理提交
 const handleSubmit = async () => {
-    if (!isOver.value) {
+    if (!isActive.value) {
         try {
             await validateForm()
         } catch (error) {
@@ -152,12 +152,14 @@ const handleSubmit = async () => {
     } catch (error) {
         ElMessage.warning('请完善表单信息')
     }
+    emit('submit', form)
 }
 
 const next = async () => {
- //   if (!isActive.value) return
+    if (!isActive.value) return
     // 进行上传校验操作
-    step.value = 3
+    emit('submit', form)
+  // step.value = 3
 }
 
 // 表单校验函数

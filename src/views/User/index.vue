@@ -50,7 +50,7 @@
             <div class="right-fill"></div>
             <div class="more">
                 <AttachedAdd v-model="attachList"></AttachedAdd>
-                <PrivacySettings></PrivacySettings>
+                <PrivacySettings v-model="userInfo"></PrivacySettings>
         
                 
             </div>

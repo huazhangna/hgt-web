@@ -15,7 +15,7 @@
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-const emit = defineEmits(['submit'])
+
 
 const openDrawer = defineModel()
 const form = defineModel('form')
@@ -23,7 +23,7 @@ const step = defineModel('step')
 
 const submit = () => {
     openDrawer.value = false
-    emit('submit', form)
+   // emit('submit', form)
 }
 </script>
 

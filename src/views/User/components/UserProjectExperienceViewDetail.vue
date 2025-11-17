@@ -3,7 +3,7 @@
         <div class="nav-title" :id="id">
             <h3>项目经历</h3>
         </div>
-        <div class="item">
+        <div class="item" v-if="form && form.length > 0">
             <div class="experience-item" v-for="(item, index) in form" :key="index">
                 <div class="title">
                     <div class="project-name">
@@ -17,6 +17,7 @@
 
             </div>
         </div>
+        <div v-else>待完善</div>
     </div>
 </template>
 

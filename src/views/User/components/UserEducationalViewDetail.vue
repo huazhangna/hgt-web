@@ -4,7 +4,7 @@
             <h3>教育经历</h3>
         
         </div>
-        <div class="item">
+        <div class="item" v-if="form && form.length>0">
             <div class="school-item" v-for="(item, index) in form" :key="index">
                 <div class="school-info">
                     <img src="@/assets/images/学校 logo@2x.png" class="avatar">
@@ -26,6 +26,7 @@
 
             </div>
         </div>
+        <div class="item" v-else>待完善</div>
     </div>
 </template>
 

@@ -58,6 +58,8 @@ const form = reactive({
     wantCity: '',
     wantJob: '',
     expectedWorkCity:'',
+    expectedSalaryMin:'',
+    expectedSalaryMax:'',
     wantSalary: {
         min: '',
         max: ''

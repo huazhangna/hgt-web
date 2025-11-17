@@ -4,7 +4,7 @@
             <h3>个人优势</h3>
         </div>
         <div class="item">
-            {{ form.content }}
+            {{ form.content || '待完善' }}
         </div>
     </div>
 </template>

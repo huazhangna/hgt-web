@@ -2,24 +2,25 @@
     <div class="user-column-box">
         <div class="nav-title" :id="id">
             <h3>资格证书</h3>
-            <div class="edit" @click="startEdit = true">
+            <!-- <div class="edit" @click="startEdit = true">
                 <img src="@/assets/images/添加 icon@2x.png"
                     style="height: 12px;vertical-align: middle;margin-right: 2px;">
                 <span>添加</span>
-            </div>
+            </div> -->
         </div>
-        <div class="item">
+        <div class="item" v-if="form && form.length>0">
             <div class="tag" v-for="(item, index) in form" :key="index">
                 {{ item.name }}
             </div>
-            <div class="edit">
+            <!-- <div class="edit">
                 <div class="btn" @click="startEdit = true">
                     <img src="@/assets/images/编辑 icon@2x.png"
                         style="height: 12px;vertical-align: middle;margin-right: 2px;">
                     <span>编辑</span>
                 </div>
-            </div>
+            </div> -->
         </div>
+        <div v-else>待完善</div>
     </div>
     <CertificateModel v-model:show="startEdit"></CertificateModel>
 </template>
