@@ -139,11 +139,12 @@
 
 <style lang="scss" scoped>
 .chat-base-box {
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     margin: 21px 0;
     gap: 10px;
-    height: calc(100% - 42px);
+    height: calc(100% - 82px);
 
     .chat-content {
         display: flex;
