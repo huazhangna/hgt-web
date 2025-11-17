@@ -59,7 +59,7 @@
                             <span>工作时间为工作日的9:00-18:00</span>
                             <span>客服高峰期可能会忙，请耐心等待</span>
                         </div>
-                        <div class="phone-sub-btn">
+                        <div class="btn phone-sub-btn">
                             复制电话
                         </div>
                     </div>
@@ -114,7 +114,22 @@
                 </div>
             </div>
         </div>
-        <div class="chat-edit-box"></div>
+        <div class="chat-edit-box">
+            <div class="top">
+                <div class="item"><span>人工客服</span></div>
+                <div class="item select"><span>官方客服电话</span></div>
+                <div class="item"><span>意见反馈</span></div>
+            </div>
+            <div class="text-edit">
+                <textarea class="text-ctx" placeholder="请简短描述你的问题"></textarea>
+            </div>
+            <div class="btn-box">
+                <div class="btn sub">
+                    <img src="@/assets/images/发送 icon@2x.png">
+                    发送
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -256,10 +271,89 @@
     }
 
     .chat-edit-box {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: start;
         flex: 1;
         background: #ffffff;
         margin-right: 24px;
+        padding: 24px;
+        padding-top: 0px;
         border-radius: 0px 0px 30px 30px;
+
+        .top {
+            flex-shrink: 0;
+            display: flex;
+            margin-top: 8px;
+            padding-top: 10px;
+            padding-bottom: 18px;
+            gap: 10px;
+
+            .item {
+                display: inline-block;
+                padding: 1px 16px;
+                border: 1px solid #f1f3f8;
+                border-radius: 4px;
+
+                &.select {
+                    border: 1px solid #DFBD81;
+
+                    span {
+                        color: transparent;
+                        background-clip: text;
+                        -webkit-background-clip: text;
+                        background-image: var(--background-golden);
+                    }
+                }
+
+                span {
+                    font-size: 16px;
+                    color: #666666;
+                }
+            }
+        }
+
+        .text-edit {
+            flex-shrink: 0;
+            width: 100%;
+            height: 90px;
+
+            .text-ctx {
+                outline: none;
+                border: none;
+                resize: none;
+                width: 100%;
+                height: 100%;
+                font-size: 16px;
+                font-family: 'PingFang SC', 'PingFang SC-400';
+            }
+        }
+
+        .btn-box {
+            flex-shrink: 0;
+            width: 100%;
+            display: flex;
+            justify-content: end;
+
+            .sub {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-size: 14px;
+                background-image: var(--background-golden);
+                border-radius: 4px;
+                color: #fff;
+                width: 76px;
+                height: 32px;
+                gap: 2px;
+
+                img {
+                    width: 14px;
+                    height: 14px;
+                }
+            }
+        }
     }
 }
 </style>
