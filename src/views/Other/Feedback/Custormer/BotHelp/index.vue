@@ -167,16 +167,23 @@ const handleSelect = (index) => {
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 21px 32px;
+    padding: 14px 32px;
+
 
     .bothelp-content {
+        flex-shrink: 0;
         position: relative;
         flex: 1;
         display: flex;
         align-items: end;
         width: 100%;
+        height: 100%;
         background: linear-gradient(90deg, #b58542, #e2cca1 100%);
         border-radius: 30px;
+        overflow: auto;
+    &::-webkit-scrollbar{
+        display: none;
+    }
 
         @keyframes bot {
             0% {
@@ -233,6 +240,10 @@ const handleSelect = (index) => {
             min-height: 400px;
             background: #ffffff;
             border-radius: 40px 40px 30px 30px;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
 
             .menu-tap {
                 display: flex;
@@ -292,6 +303,7 @@ const handleSelect = (index) => {
             }
 
             .menu-sub {
+                height: 100%;
                 padding: 24px 0;
 
                 .problem-menu {
