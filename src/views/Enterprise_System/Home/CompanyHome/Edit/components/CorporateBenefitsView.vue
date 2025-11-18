@@ -191,10 +191,10 @@ const step = defineModel('step')
 const form = defineModel()
 const emit = defineEmits(['sumb'])
 console.log("1234", form)
-if(step.value == 2 && form.value.companyBenefitsArr == undefined){
-  form.value['companyBenefitsArr'] = form.value.companyBenefits.split(',')
-  console.log("foo", form)  
-}
+// if(step.value == 2 && form.value.companyBenefitsArr == undefined){
+//   form.value['companyBenefitsArr'] = form.value.companyBenefits.split(',')
+//   console.log("foo", form)  
+// }
 
 //修改完成
 const subb = () => {

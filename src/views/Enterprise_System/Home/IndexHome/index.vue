@@ -81,8 +81,8 @@
                     <img src="@/assets/images/更多_icon@2x.png" class="more">
                 </div>
                 <div class="fast-menu-box">
-                    <!-- <div class="item" @click="$router.push({ path: '/compsystem/home/info/1' })"> -->
-                        <div class="item" @click="gotoRen">
+                    <div class="item" @click="$router.push({ path: '/compsystem/home/info/1' })">
+                        <!-- <div class="item" @click="gotoRen"> -->
                         <img src="@/assets/images/公司主页 icon@2x.png" class="menu-icon">
                         <span>公司主页</span>
                     </div>

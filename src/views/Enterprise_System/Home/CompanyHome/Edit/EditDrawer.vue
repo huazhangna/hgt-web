@@ -50,6 +50,7 @@ const form = reactive({
     workTimeEnd: '',
     overtimeStatus: '',
     restTime: '',
+    companyBenefitsArr:[], // 企业福利
     treatment: [], // 企业福利
     developmentStage: '',
     description: '',
@@ -98,6 +99,10 @@ const submit = async (e) => {
   await Promise.all(uploadPromises);
   const res = await saveCompanyInfo(form);
   console.log('最终保存结果', res);
+  ElMessage({
+        message: res.message,
+        type: 'success',
+    })
 };
 // const submit = async(e) => {
 //     console.log("eee",e, e.value.logo)
