@@ -48,10 +48,10 @@ const form = reactive({
 // 清除数据 重新开始步骤
 const clearFn = () => {
    
-    form.company_name = '',
-    form.company_id = '',
-    form.representative = '',
-    form.representative_idcard = ''
+    // form.company_name = '',
+    // form.company_id = '',
+    // form.representative = '',
+    // form.representative_idcard = ''
     
     step.value = 1
 }

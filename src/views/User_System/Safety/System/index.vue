@@ -10,7 +10,7 @@
                 <div class="left">
                     <div class="top">
                         <span class="sub">手机号</span>
-                        <span>{{hidePhoneNumber(userInfo.phone)}}</span>
+                        <span>{{hidePhoneNumber(userInfo.user.phone)}}</span>
                     </div>
                     <div class="bottom">
                         <span class="sub">修改手机号后，聊天时“交换电话”的手机号码将变为新号码，同时可以使用新号码登录职畅35+</span>
@@ -60,7 +60,7 @@
             </template>
             <template #default>
                 <div class="delbox">
-                    <div class="phone"><el-input placeholder="旧的手机号码" v-model="userInfo.phone" disabled /></div>
+                    <div class="phone"><el-input placeholder="旧的手机号码" v-model="userInfo.user.phone" disabled /></div>
                     <div class="phone">
                         <!-- <div style="width:120px">手机号码：</div> -->
                         

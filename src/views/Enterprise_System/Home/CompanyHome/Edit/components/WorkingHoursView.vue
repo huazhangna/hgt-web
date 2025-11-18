@@ -48,7 +48,7 @@
                 </div>
                 <div class="edit-item">
                     <div class="edit-tip">休息时间</div>
-                    <el-form-item class="item" prop="restTime">
+                    <el-form-item class="item" prop="restType">
                         <div :class="{ btn: true, select: form.restType == item.value }" v-for="(item, index) in rustTimeList"
                         :key="index" @click="form.restType = item.value">
                             <span>{{ item.label }}</span>
@@ -83,10 +83,10 @@ const workTime = ref<[Date, Date]>([
   new Date(2016, 9, 10, 9, 40),
 ])
 const rules = reactive({
-    overtimeStatus: [
+    overtimeType: [
         { required: true, message: '请选择加班的具体情况', trigger: 'blur' }
     ],
-    restTime: [
+    restType: [
         { required: true, message: '请选择具体的休息时间规划', trigger: 'blur' }
     ]
 })

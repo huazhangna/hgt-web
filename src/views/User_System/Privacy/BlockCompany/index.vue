@@ -65,10 +65,12 @@ import { ref, onMounted } from 'vue';
 import PromptModel from '@/components/PromptModel_white.vue'
 const showTip = ref(true)
 import { getPrivacyListAPI, delPrivacyByCompanyId } from '@/apis/privacy';
+import { searchCompany } from '@/apis/company';
 const selectCompany = ref('')
 const selectCompanyList = ref([])
 const privacyList = ref([])
 const companyInfo = ref({})
+const templateCompanyList = ref([])
 const blockModel1 = ref(false)
 onMounted(() => {
     getPrivacyList()
@@ -92,47 +94,51 @@ const submit = async() => {
    console.log("移", res)
 }
 // 搜索内容改变时
-const getSelectData = (query) => {
+const getSelectData = async(query) => {
     if (!query) {
         selectCompanyList.value = []
         return
     }
-    selectCompanyList.value = templateCompanyList.filter((i) => i.label.includes(query))
+    const res = await searchCompany(query)
+    console.log(res)
+    selectCompanyList.value = res.companyName
+  //  selectCompanyList.value = res.filter((i) => i.companyName.includes(query))
+    console.log("selectCompanyList", selectCompanyList)
 }
 
 // 模拟公司数据
-const templateCompanyList = [
-    { label: '华为技术有限公司', value: '华为技术有限公司' },
-    { label: '腾讯科技股份有限公司', value: '腾讯科技股份有限公司' },
-    { label: '阿里巴巴集团控股有限公司', value: '阿里巴巴集团控股有限公司' },
-    { label: '百度在线网络技术有限公司', value: '百度在线网络技术有限公司' },
-    { label: '字节跳动科技有限公司', value: '字节跳动科技有限公司' },
-    { label: '京东集团股份有限公司', value: '京东集团股份有限公司' },
-    { label: '小米科技有限责任公司', value: '小米科技有限责任公司' },
-    { label: '美团科技有限公司', value: '美团科技有限公司' },
-    { label: '网易公司', value: '网易公司' },
-    { label: '拼多多网络科技有限公司', value: '拼多多网络科技有限公司' },
-    { label: '中兴通讯股份有限公司', value: '中兴通讯股份有限公司' },
-    { label: '联想集团有限公司', value: '联想集团有限公司' },
-    { label: '中国移动通信集团有限公司', value: '中国移动通信集团有限公司' },
-    { label: '中国电信集团有限公司', value: '中国电信集团有限公司' },
-    { label: '中国联合网络通信集团有限公司', value: '中国联合网络通信集团有限公司' },
-    { label: '格力电器股份有限公司', value: '格力电器股份有限公司' },
-    { label: '海尔集团公司', value: '海尔集团公司' },
-    { label: '美的集团股份有限公司', value: '美的集团股份有限公司' },
-    { label: '比亚迪股份有限公司', value: '比亚迪股份有限公司' },
-    { label: '吉利控股集团有限公司', value: '吉利控股集团有限公司' },
-    { label: '中国平安保险集团股份有限公司', value: '中国平安保险集团股份有限公司' },
-    { label: '招商银行股份有限公司', value: '招商银行股份有限公司' },
-    { label: '中国工商银行股份有限公司', value: '中国工商银行股份有限公司' },
-    { label: '中国建设银行股份有限公司', value: '中国建设银行股份有限公司' },
-    { label: '中国银行股份有限公司', value: '中国银行股份有限公司' },
-    { label: '中国石油化工集团有限公司', value: '中国石油化工集团有限公司' },
-    { label: '中国石油天然气集团有限公司', value: '中国石油天然气集团有限公司' },
-    { label: '国家电网有限公司', value: '国家电网有限公司' },
-    { label: '中国建筑集团有限公司', value: '中国建筑集团有限公司' },
-    { label: '中国铁路工程集团有限公司', value: '中国铁路工程集团有限公司' }
-];
+// const templateCompanyList = [
+//     { label: '华为技术有限公司', value: '华为技术有限公司' },
+//     { label: '腾讯科技股份有限公司', value: '腾讯科技股份有限公司' },
+//     { label: '阿里巴巴集团控股有限公司', value: '阿里巴巴集团控股有限公司' },
+//     { label: '百度在线网络技术有限公司', value: '百度在线网络技术有限公司' },
+//     { label: '字节跳动科技有限公司', value: '字节跳动科技有限公司' },
+//     { label: '京东集团股份有限公司', value: '京东集团股份有限公司' },
+//     { label: '小米科技有限责任公司', value: '小米科技有限责任公司' },
+//     { label: '美团科技有限公司', value: '美团科技有限公司' },
+//     { label: '网易公司', value: '网易公司' },
+//     { label: '拼多多网络科技有限公司', value: '拼多多网络科技有限公司' },
+//     { label: '中兴通讯股份有限公司', value: '中兴通讯股份有限公司' },
+//     { label: '联想集团有限公司', value: '联想集团有限公司' },
+//     { label: '中国移动通信集团有限公司', value: '中国移动通信集团有限公司' },
+//     { label: '中国电信集团有限公司', value: '中国电信集团有限公司' },
+//     { label: '中国联合网络通信集团有限公司', value: '中国联合网络通信集团有限公司' },
+//     { label: '格力电器股份有限公司', value: '格力电器股份有限公司' },
+//     { label: '海尔集团公司', value: '海尔集团公司' },
+//     { label: '美的集团股份有限公司', value: '美的集团股份有限公司' },
+//     { label: '比亚迪股份有限公司', value: '比亚迪股份有限公司' },
+//     { label: '吉利控股集团有限公司', value: '吉利控股集团有限公司' },
+//     { label: '中国平安保险集团股份有限公司', value: '中国平安保险集团股份有限公司' },
+//     { label: '招商银行股份有限公司', value: '招商银行股份有限公司' },
+//     { label: '中国工商银行股份有限公司', value: '中国工商银行股份有限公司' },
+//     { label: '中国建设银行股份有限公司', value: '中国建设银行股份有限公司' },
+//     { label: '中国银行股份有限公司', value: '中国银行股份有限公司' },
+//     { label: '中国石油化工集团有限公司', value: '中国石油化工集团有限公司' },
+//     { label: '中国石油天然气集团有限公司', value: '中国石油天然气集团有限公司' },
+//     { label: '国家电网有限公司', value: '国家电网有限公司' },
+//     { label: '中国建筑集团有限公司', value: '中国建筑集团有限公司' },
+//     { label: '中国铁路工程集团有限公司', value: '中国铁路工程集团有限公司' }
+// ];
 
 
 const blockCompanyList = ref([

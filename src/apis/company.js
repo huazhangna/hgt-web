@@ -71,5 +71,10 @@ export const updateCompanyInfo = (form) => {
 //获取工商信息
 export const getCompanyBusinessInfo = (companyId) => {
     console.log("companyId", companyId)
-    return http.get(`enterprise/company-business-info/company/${companyId}`)
+    return http.get(`/enterprise/company-business-info/company/${companyId}`)
+}
+
+//搜索公司
+export const searchCompany = (name) => {
+    return http.get('/enterprise/companies/search?name='+name)
 }
