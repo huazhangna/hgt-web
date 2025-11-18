@@ -24,10 +24,10 @@
         <div class="job-item-buttom">
             <div class="for">
                 <img src="@/assets/images/小红书 icon.png" alt="">
-                <span>爵冠口腔</span>
+                <span>{{positionItem.companyName}}</span>
             </div>
-            <div class="address">
-                西安 雁塔区 科技二路
+            <div class="address" v-if="positionItem.cityArr && positionItem.cityArr.length>3">
+                {{positionItem.cityArr[1]}} {{positionItem.cityArr[2]}} {{positionItem.cityArr[3]}}
             </div>
         </div>
     </div>

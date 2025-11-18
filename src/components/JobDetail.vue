@@ -105,7 +105,7 @@
             </div>
             <div class="address" style="margin-top: 16px;">
                 <img class="icon" src="@/assets/images/定位icon@2x.png">
-                <p>西安·雁塔区·科技二路科旺大厦3A1201</p>
+                <p>{{positionItem.cityArr[1]}}·{{positionItem.cityArr[2]}}·{{positionItem.cityArr[3]}}</p>
             </div>
             <!-- <div class="mapCtx">
                 <div class="ctx"></div>

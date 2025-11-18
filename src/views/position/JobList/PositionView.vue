@@ -295,6 +295,13 @@ const select_positonItem = computed(() => {
 const getPositionListData = () => {
     getPositionListAPI(query.value).then((res) => {
         positionList.value = res.data.items
+        for(let i = 0; i < positionList.value.length; i++){
+            if(positionList.value[i].city){
+               positionList.value[i]['cityArr'] = positionList.value[i].city.split(',') 
+            }
+            
+        }
+        console.log("列", positionList)
         select_index.value = positionList.value[0]?.id || -1
     })
 }
