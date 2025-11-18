@@ -70,7 +70,7 @@
                 </div>
             </el-form>
             <div class="submit-box">
-                <div class="btn" @click="step = 0">上一步</div>
+                <!-- <div class="btn" @click="step = 0">上一步</div> -->
                 <div class="btn next" @click="next">下一步</div>
             </div>
         </div>

@@ -21,8 +21,8 @@
                     <img src="@/assets/images/搜索 icon@2x.png" class="search-icon">
                     <el-select class="white small leave-blank" v-model="selectCompany" placeholder="搜索公司全称、简称、邮箱后缀"
                         filterable remote reserve-keyword :remote-method="getSelectData">
-                        <el-option v-for="(item, index) in selectCompanyList" :value="item.value"
-                            :label="item.label" :key="index"></el-option>
+                        <el-option v-for="(item, index) in selectCompanyList" :value="item.companyName"
+                            :label="item.companyName" :key="index"></el-option>
                     </el-select>
                 </div>
                 <div class="btn">清空所有屏蔽</div>
@@ -72,6 +72,8 @@ const privacyList = ref([])
 const companyInfo = ref({})
 const templateCompanyList = ref([])
 const blockModel1 = ref(false)
+const page = ref(1)
+const count = ref(10)
 onMounted(() => {
     getPrivacyList()
 })
@@ -95,14 +97,15 @@ const submit = async() => {
 }
 // 搜索内容改变时
 const getSelectData = async(query) => {
+    console.log("query", query)
     if (!query) {
         selectCompanyList.value = []
         return
     }
-    const res = await searchCompany(query)
+    const res = await searchCompany(query, page.value, count.value)
     console.log(res)
-    selectCompanyList.value = res.companyName
-  //  selectCompanyList.value = res.filter((i) => i.companyName.includes(query))
+    selectCompanyList.value = res.data.items
+ //  selectCompanyList.value = selectCompanyList.value.filter((i) => i.companyName.includes(query))
     console.log("selectCompanyList", selectCompanyList)
 }
 

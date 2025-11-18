@@ -75,6 +75,6 @@ export const getCompanyBusinessInfo = (companyId) => {
 }
 
 //搜索公司
-export const searchCompany = (name) => {
-    return http.get('/enterprise/companies/search?name='+name)
+export const searchCompany = (name, page, count) => {
+    return http.get('/public/companies/search?keyword='+name+'&page='+page+'&count'+count)
 }

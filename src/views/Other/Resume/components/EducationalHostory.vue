@@ -22,8 +22,11 @@
                     <div class="title">你毕业于</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="educationInfoDTOs.university">
-                            <el-input class="dark" v-model="form.educationInfoDTOs.university"
-                                placeholder="输入学校名称，如：北京大学"></el-input>
+                            <el-select class="dark" filterable v-model="form.educationInfoDTOs.university" :filter-method="handleFilter" placeholder="输入学校名称，如：北京大学">
+                                <el-option v-for="(item, index) in universityList" :key="index" :value="item.universityName">{{item.universityName}}</el-option>
+                            </el-select>
+                            <!-- <el-input filterable class="dark" v-model="form.educationInfoDTOs.university"
+                                placeholder="输入学校名称，如：北京大学"></el-input> -->
                         </el-form-item>
                     </div>
                 </div>
@@ -75,9 +78,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue'
+import { ref, reactive, watch, onMounted } from 'vue'
+import { getUniwersities } from '@/apis/university'
 
 const form = defineModel()
+const universityList = ref([])
 const step = defineModel('step')
 const formRef = ref()
 
@@ -88,6 +93,21 @@ watch(() => form.value.educationInfoDTOs.campusExperience, (newVal) => {
         form.value.educationInfoDTOs.campusExperience = newVal.slice(0, maxLen.value)
     }
 })
+onMounted(() => {
+    getUnitiesList()
+})
+
+const getUnitiesList = async() => {
+
+}
+
+const handleFilter = async(e) => {
+    console.log("学", e)
+    const res = await getUniwersities(e)
+    universityList.value = res.data
+    console.log("院校", res)
+    
+}
 
 // 表单校验
 const rules = reactive({

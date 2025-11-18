@@ -12,7 +12,7 @@
                     <div class="title">你理想的工作城市是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="expectedWorkCity">
-                            <el-select class="dark" v-model="form.expectedWorkCity" placeholder="选择城市">
+                            <el-select class="dark"  @input="handleInput" filterable v-model="form.expectedWorkCity"  placeholder="选择城市">
                                 <el-option v-for="(item, index) in expectedWorkCityList" :key="index" :value="item.itemLabel">{{item.itemLabel}}</el-option>
                             </el-select>
                         </el-form-item>
@@ -22,11 +22,12 @@
                     <div class="title">你的期望职位是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="expectedPosition">
-                            <el-cascader style="width: 100%;" placeholder="选择期望职位" v-model="form.expectedPosition" :options="expectedWorkPositonList"
+                            <el-cascader style="width: 100%;" placeholder="选择期望职位"   :show-all-levels="false" v-model="form.expectedPosition" :options="expectedWorkPositonList"
                             @change="handleChange" :props="{
                                 value: 'name',    // 根据实际字段名调整
                                 label: 'name',  // 根据实际字段名调整
                                 children: 'children'  // 根据实际字段名调整
+                               
                             }" />
                             <!-- <el-select class="dark" v-model="form.expectedPosition" placeholder="选择期望职位"></el-select> -->
                         </el-form-item>
@@ -82,6 +83,8 @@ onMounted(()=>{
     getExpectedWorkPosition()
     
 })
+
+
 // 表单校验
 const rules = reactive({
     expectedSalaryMin: [
@@ -208,6 +211,7 @@ const changeMin = (e) => {
 }
 
 const handleChange = (e) => {
+ //   form.value.expectedPosition = e
     console.log("ee", e)
 }
 
@@ -223,6 +227,8 @@ const getExpectedWorkCity = ()=>{
         
     }) 
 }
+
+
 const getExpectedWorkPosition = ()=>{
     GetExpectedPosition().then((res)=>{
         expectedWorkPositonList.value = res.data

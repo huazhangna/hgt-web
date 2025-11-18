@@ -7,7 +7,7 @@
             </div>
         </div>
         <div class="option-item">
-            <div :class="{ subBtn: true, isOver: true }" @click="submit">完成</div>
+            <div :class="{ subBtn: true, isOver: true }"  @click="$router.push({ path: '/compsystem/home/info/1' })">完成</div>
         </div>
     </div>
 </template>
@@ -21,10 +21,10 @@ const openDrawer = defineModel()
 const form = defineModel('form')
 const step = defineModel('step')
 
-const submit = () => {
-    openDrawer.value = false
-   // emit('submit', form)
-}
+// const submit = () => {
+//     openDrawer.value = false
+//    // emit('submit', form)
+// }
 </script>
 
 <style lang="scss" scoped>

@@ -166,6 +166,7 @@ if(userStore.userInfo==null){
 const getFunAdvantageData = () => {
     getFunAdvantageAPI().then(res => {
         funAdvantList.value = res.data.modules
+        console.log('funAdvantList', funAdvantList)
     })
 }
 // 获取产品企业优势数据
