@@ -36,7 +36,7 @@
                             </select>
                         </div>
                         <div class="select-item">
-                            <select class="search-select" v-model="query.urban">
+                            <select class="search-select" v-model="query.urban" @change="changeCity">
                                 <option v-for="(item, index) in cityList" :key="index" :value="item.value">{{ item.label }}</option>
                             </select>
                         </div>
@@ -70,7 +70,7 @@
                             <img src="@/assets/images/筛选 icon@2x.png" alt="">
                         </div> -->
                     </div>
-                    <span class="clear">清空</span>
+                    <span class="clear" @click="clear">清空</span>
                 </div>
                 <div class="infoList-box" v-if="positionList.length > 0">
                     <div class="left">
@@ -96,7 +96,7 @@
                         </JobDetail>
                     </div>
                 </div>
-                <div class="infoList-box" v-else>该行业下暂无职位</div>
+                <div class="infoList-box" v-else>暂无职位</div>
             </div>
         </div>
         <el-drawer size="60%" class="roundedDrawer removeTitle" v-model="huntingModel">
@@ -275,11 +275,35 @@ const query = ref({
 //  地址列表 省/市/选中的省
 const { provinceList, cityList, select_province } = useAddressMap()
 
+const clear = async() => {
+    select_province.value = ''
+    query.value.city = ''
+    positionName.value = ''
+    await getPositionListData(query.value)
+}
 // 切换省时候的动作
 watch(select_province, () => {
     query.value.city = select_province.value
     query.value.urban = ''
 })
+
+//切换城市
+const changeCity = async(e) => {
+    query.value.city = e.target.value
+    const res = await getPositionListAPI(query.value)
+    
+    positionList.value = res.data.items
+    console.log("切换城市", positionList.value.length)
+        for(let i = 0; i < positionList.value.length; i++){
+            if(positionList.value[i].city){
+               positionList.value[i]['cityArr'] = positionList.value[i].city.split(',') 
+            }
+            
+        }
+        console.log("列", positionList)
+        select_index.value = positionList.value[0]?.id || -1
+    
+}
 
 // 选中职位信息下标
 const select_index = ref(-1)

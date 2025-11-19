@@ -115,11 +115,13 @@ const openDrawer = () => {
 
 // 定义刷新数据的方法
 const refreshProjectList = async () => {
+    console.log("刷")
  // const keyword = searchState.value.keyword.trim();
   if (keyword.value === '') {
     // 无关键词：加载项目合作默认数据
     const res = await getProjectsLists();
     projectsList.value = res.data;
+    console.log("项目合作", projectsList)
   } else {
     // 有关键词：加载搜索合并数据（项目合作+创业空间）
     const [cooperationRes, businessRes] = await Promise.all([
@@ -131,6 +133,7 @@ const refreshProjectList = async () => {
       ...(businessRes.data || [])
     ];
   }
+  console.log("刷11111")
 };
 
 // 提供给子组件（我的发布抽屉）

@@ -42,7 +42,7 @@
             <div class="ctxBox one">
                 <div>
                     <div class="menuText">
-                       详细地址
+                        楼栋/单元/室/门牌号
                     </div>
                     <div class="textBox">
                         <div class="tip">
@@ -51,7 +51,7 @@
                             </div>
                             <!-- <div class="useAi uselink">Ai帮填</div> -->
                         </div>
-                        <textarea placeholder="公司详细办公地址"
+                        <textarea placeholder="请输入楼栋/单元/室/门牌号"
                             v-model="form.location" class="textCtx"></textarea>
                     </div>
                 </div>

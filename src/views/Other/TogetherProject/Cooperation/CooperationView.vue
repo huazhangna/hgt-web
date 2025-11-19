@@ -22,7 +22,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed, watch} from 'vue';
+import { reactive, ref, computed, inject, watch} from 'vue';
 import CooperationTitleView from './components/CooperationTitleView.vue';
 import RequirementsView from './components/RequirementsView.vue';
 import { saveCooperation } from '@/apis/cooperation'
@@ -30,7 +30,7 @@ import CooperationContentView from './components/CooperationContentView.vue';
 import PublishBrowseView from './components/PublishBrowseView.vue';
 
 
-
+const   refreshProjectList  = inject('refreshProjectList', ()=>{})
 const openDrawer = defineModel()
 const drawerConfig = defineModel('config')
 
@@ -108,12 +108,22 @@ const smit = async() => {
     console.log(props.flag)
     form.flag = props.flag
   const coores = await saveCooperation(form)
+  await refreshProjectList()
   console.log(coores)
-  openDrawer.value = false
+  //openDrawer.value = false
   ElMessage({
         message: coores.message,
         type: 'success',
             }) 
+            clearData()
+            openDrawer.value = false
+            drawerConfig.value = {
+                size: '70%',
+                showTitle: false,
+                type: 0
+            }     
+//    clearData()
+//    drawerConfig.value = 0 
 }
 </script>
 

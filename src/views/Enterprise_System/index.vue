@@ -44,14 +44,14 @@
                         <span>消息</span>
                         <span class="num">99+</span>
                     </div>
-                    <div class="interview">
+                    <!-- <div class="interview">
                         <span>面试</span>
-                    </div>
+                    </div> -->
                     <div class="myCustomer">
                         我的客服
                     </div>
                     <div class="userBox" @click.stop="openUserFn = !openUserFn">
-                        <span>赵飞翔</span>
+                        <span>{{userInfo.nickname}}</span>
                         <div class="pic">
                             <img src="@/assets/images/头像7_1@2x.png" class="picImg">
                         </div>
@@ -116,6 +116,11 @@ const router = useRouter()
 const routeName = ref('')
 const proofDeawer = ref(false)
 const openUserFn = ref(false)
+const userInfo = ref({})
+
+const userStore = useUserStore()
+userInfo.value = userStore.userInfo.user
+console.log("ue", userInfo.value.nickname)
 
 // 获取路由名
 onMounted(() => {
@@ -126,7 +131,7 @@ onBeforeRouteUpdate(async (to) => {
 })
 
 
-const userStore = useUserStore()
+
 
 const logoutFn = () => {
     ElMessageBox({

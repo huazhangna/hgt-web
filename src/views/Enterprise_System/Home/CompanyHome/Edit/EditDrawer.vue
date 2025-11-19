@@ -9,10 +9,10 @@
                     </div>
                 </div>
                 <div class="right">
-                    <WorkingHoursView v-show="step == 1" v-model="form" v-model:step="step" />
-                    <CorporateBenefitsView v-show="step == 2" v-model="form" v-model:step="step" />
+                    <WorkingHoursView v-show="step == 2" v-model="form" v-model:step="step" />
+                    <CorporateBenefitsView v-show="step == 4" v-model="form" v-model:step="step" />
                     <DevelopmentStageView v-show="step == 3" v-model="form" v-model:step="step" />
-                    <CompanyInfoView v-show="step == 4" v-model="form" v-model:step="step" />
+                    <CompanyInfoView v-show="step == 1" v-model="form" v-model:step="step" />
                     <TalentDevelopmentView v-show="step == 5" v-model="form" v-model:step="step" />
                     <UploadLogoView v-show="step == 6" v-model="form" v-model:step="step" />
                     <UploadAlbumView v-show="step == 7" @submit="submit" v-model="form" v-model:step="step" />

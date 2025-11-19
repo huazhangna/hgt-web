@@ -159,9 +159,9 @@
             <div class="ctxBox one">
                 <el-form-item prop="detail1">
                     <div class="menuText">
-                        详细地址
+                        楼栋/单元/室/门牌号
                     </div>
-                    <TextareaBox v-model="form.detail1" placeholder="可填写详细地址" :max-len="300"></TextareaBox>
+                    <TextareaBox v-model="form.detail1" placeholder="可填写楼栋/单元/室/门牌号" :max-len="300"></TextareaBox>
                 </el-form-item>
             </div>
             <div class="ctxBox one">

@@ -2,14 +2,14 @@
     <div class="edit-box">
         <div class="edit-content">
             <div class="progress-box">
-                <div class="progress-title" v-if="step==1">
+                <div class="progress-title" v-if="step==2">
                     工作时间 {{ step }}/7
                 </div>
                 <div class="progress-title" v-else>
                     工作时间 / 编辑
                 </div>
                 <div class="progress-bar">
-                    <div class="progress-fill" :style="{ width: step / 9 * 100 + '%' }"></div>
+                    <div class="progress-fill" :style="{ width: step / 7 * 100 + '%' }"></div>
                 </div>
             </div>
             <div class="why-tip">
@@ -57,8 +57,9 @@
                 </div>
             </el-form>
         </div>
-        <div class="btn-box" v-if="step==1">
-            <div class="btn" @click="step = 2">跳过</div>
+        <div class="btn-box" v-if="step==2">
+            <div class="btn" @click="step = 3">跳过</div>
+            <div class="btn befor" @click="step = 1">上一步</div>
             <div class="btn next" @click="next">下一步</div>
         </div>
         <div class="btn-box" v-else>
@@ -124,7 +125,7 @@ const validateForm = () => {
 const next = async () => {
     console.log("form", form)
     await validateForm()
-    step.value = 2
+    step.value = 3
 }
 
 //修改完成

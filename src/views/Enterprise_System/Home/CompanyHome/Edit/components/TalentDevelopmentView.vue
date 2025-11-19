@@ -9,7 +9,7 @@
                     人才发展 / 编辑
                 </div>
                 <div class="progress-bar">
-                    <div class="progress-fill" :style="{ width: step / 9 * 100 + '%' }"></div>
+                    <div class="progress-fill" :style="{ width: step / 7 * 100 + '%' }"></div>
                 </div>
             </div>
             <div class="why-tip">

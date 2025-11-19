@@ -30,7 +30,7 @@
             <div class="ctxBox one">
                 <div>
                     <div class="menuText">
-                        项目详细地址
+                        楼栋/单元/室/门牌号
                     </div>
                     <TextareaBox disabled v-model="form.detail1" :max-len="500"></TextareaBox>
                 </div>

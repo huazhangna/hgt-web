@@ -28,11 +28,11 @@
         <div class="advBox">
             <div class="item">
                 <img src="@/assets/images/时间 icon@2x.png" alt="" class="advIcon">
-                <span>{{ form.workTimeStart }} - {{ form.workTimeEnd }}</span>
+                <span>{{ form.workTimeStart || '暂无' }} - {{ form.workTimeEnd || '暂无' }}</span>
             </div>
             <div class="item">
                 <img src="@/assets/images/休息状态 icon@2x.png" alt="" class="advIcon">
-                <span>{{ form.restType }}、{{ form.overtimeType }}</span>
+                <span>{{ form.restType || '暂无'}}、{{ form.overtimeType || '暂无' }}</span>
             </div>
         </div>
         <div class="title mrt" >
@@ -60,7 +60,7 @@
             </template>
             
         </el-drawer>
-        <div class="tagsBox">
+        <div class="tagsBox" v-if="form.companyBenefitsArr">
             <span class="tag" v-for="(item, index) in form.companyBenefitsArr" :key="index">{{ item }}</span>
             <!-- <span class="tag">意外险</span>
             <span class="tag">节日礼品</span>
@@ -78,6 +78,7 @@
             <span class="tag">家庭关爱假</span>
             <span class="tag">弹性工作制</span> -->
         </div>
+        <div class="tagsBox" v-else>暂无</div>
     </div>
 </template>
 

@@ -150,6 +150,13 @@ const formDatas = () => {
                 message: ress.message,
                 type: 'success',
             })
+            clearData()
+            drawerConfig.value = {
+                size: '70%',
+                showTitle: false,
+                type: 0
+            } 
+            step.value = 0 
             console.log("保存创业空间", ress)
         }).catch((err)=>{
             

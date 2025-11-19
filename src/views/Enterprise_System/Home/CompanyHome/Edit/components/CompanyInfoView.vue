@@ -3,14 +3,14 @@
         <div class="edit-content">
             <div class="progress-box">
 
-                <div class="progress-title" v-if="step==4">
+                <div class="progress-title" v-if="step==1">
                     公司介绍 {{ step }}/7
                 </div>
                 <div class="progress-title" v-else>
                    公司介绍 / 编辑
                 </div>
                 <div class="progress-bar">
-                    <div class="progress-fill" :style="{ width: step / 9 * 100 + '%' }"></div>
+                    <div class="progress-fill" :style="{ width: step / 7 * 100 + '%' }"></div>
                 </div>
             </div>
             <div class="why-tip">
@@ -18,7 +18,7 @@
                 <div class="text">公司介绍是公司基本信息之一，详细公司介绍帮助人才全面认识公司、了解公司，降低沟通成本，有效极引人才。</div>
             </div>
             <el-form ref="formRef" :model="form" :rules="rules" class="edit-list">
-                <div class="edit-item" v-if="step==4">
+                <div class="edit-item" v-if="step==1">
                     <div class="edit-tip">公司行业</div>
                     <el-form-item prop="" style="flex: 1;">
                         <div class="item">
@@ -36,9 +36,9 @@
                 </div>
             </el-form>
         </div>
-        <div class="btn-box" v-if="step==4">
-            <div class="btn" @click="step = 5">跳过</div>
-            <div class="btn befor" @click="step = 3">上一步</div>
+        <div class="btn-box" v-if="step==1">
+            <div class="btn" @click="step = 2">跳过</div>
+            <!-- <div class="btn befor" @click="step = 3">上一步</div> -->
             <div class="btn next" @click="next">下一步</div>
         </div>
         <div class="btn-box" v-else>
@@ -82,7 +82,7 @@ const validateForm = () => {
 
 const next = async () => {
     await validateForm()
-    step.value = 5
+    step.value = 2
 }
 
 const subb = () => {

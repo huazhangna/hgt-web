@@ -10,10 +10,10 @@
                     
                 </div>
                 <div class="right">
-                    <div class="more goldenBorder">
+                    <!--<div class="more goldenBorder">
                         <img src="@/assets/images/更多 icon@2x.png">
                     </div>
-                    <!-- <div v-if="flag==false" @click="add(projects1)" class="collect goldenBorder">
+                     <div v-if="flag==false" @click="add(projects1)" class="collect goldenBorder">
                         <img src="@/assets/images/未收藏 icon@2x.png">
                         <span>
                             收藏
@@ -25,7 +25,7 @@
                             取消收藏
                         </span>
                     </div> -->
-                    <div class="communication">立即沟通</div>
+                    <div @click="chat" class="communication">立即沟通</div>
                 </div>
             </div>
             <div class="bottom">
@@ -129,6 +129,11 @@ const props = defineProps({
     positionItem: { default: {}, type: Object },
     projects1: { default: () => ({}), type: Object }
 })
+const emit = defineEmits(['chat']);
+const chat = () => {
+    console.log('聊天')
+    emit("chat", props.projects1)
+}
 let processedProject1 = ref({})
 //加入收藏
 const add = async(projects1) => {

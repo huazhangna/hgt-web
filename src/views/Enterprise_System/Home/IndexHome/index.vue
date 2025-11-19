@@ -3,20 +3,21 @@
         <div class="left">
             <div class="base-user-box">
                 <div class="user-info">
-                    <!-- <img src="@/assets/images/头像7@2x.png" class="pic"> -->
-                    <img :src="userInfo.avatar" class="pic">
+                    <img v-if="userInfo.avatar && userInfo.avatar != ''" :src="userInfo.avatar" class="pic">
+                    <img v-else src="@/assets/images/头像7@2x.png" class="pic"> 
+                    
                     <div class="user-right-box">
                         <div class="user-info-top">
-                            <h3>{{userInfo.realname}}</h3>
+                            <h3>{{userInfo.realname || '暂无'}}</h3>
                             <div class="more-info">
-                                <span class="sub">{{userInfo.hrTitle}}</span>
+                                <span class="sub">{{userInfo.hrTitle || '暂无'}}</span>
                                 <img src="@/assets/images/认证icon@2x.png" class="rz">
                             </div>
                         </div>
                         <div class="user-info-buttom">
-                            <div class="item phone">{{userInfo.phone}}</div>
-                            <div class="item wx">{{userInfo.wechat}}</div>
-                            <div class="item email">{{ userInfo.email }}</div>
+                            <div class="item phone">{{userInfo.phone || '暂无'}}</div>
+                            <div class="item wx">{{userInfo.wechat || '暂无'}}</div>
+                            <div class="item email">{{ userInfo.email || '暂无'}}</div>
                         </div>
                     </div>
                 </div>
@@ -45,14 +46,14 @@
                         </div>
                         <img src="@/assets/images/更多_icon@2x.png" class="more">
                     </div>
-                    <!-- <div class="item">
+                     <div class="item">
                         <img src="@/assets/images/待面试 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
                             <div class="menu-text">待面试</div>
-                            <div class="num">3</div>
+                            <div class="num">暂未开通</div>
                         </div>
                         <img src="@/assets/images/更多_icon@2x.png" class="more">
-                    </div> -->
+                    </div> 
                 </div>
                 <div class="tap-box">
                     <div class="master">
@@ -81,8 +82,8 @@
                     <img src="@/assets/images/更多_icon@2x.png" class="more">
                 </div>
                 <div class="fast-menu-box">
-                    <div class="item" @click="$router.push({ path: '/compsystem/home/info/1' })">
-                        <!-- <div class="item" @click="gotoRen"> -->
+                    <!-- <div class="item" @click="$router.push({ path: '/compsystem/home/info/1' })"> -->
+                        <div class="item" @click="gotoRen">
                         <img src="@/assets/images/公司主页 icon@2x.png" class="menu-icon">
                         <span>公司主页</span>
                     </div>

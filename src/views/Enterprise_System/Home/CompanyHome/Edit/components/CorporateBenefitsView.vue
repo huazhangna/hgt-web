@@ -2,7 +2,7 @@
     <div class="edit-box">
         <div class="edit-content">
             <div class="progress-box">
-                <div class="progress-title" v-if="step==2">
+                <div class="progress-title" v-if="step==4">
                     企业福利 {{ step }}/7
                 </div>
                 <div class="progress-title" v-else>
@@ -145,9 +145,9 @@
                 </div>
             </div>
         </div>
-        <div class="btn-box" v-if="step==2">
-            <div class="btn" @click="step = 3">跳过</div>
-            <div class="btn befor" @click="step = 1">上一步</div>
+        <div class="btn-box" v-if="step==4">
+            <div class="btn" @click="step = 5">跳过</div>
+            <div class="btn befor" @click="step = 3">上一步</div>
             <div class="btn next" @click="next">下一步</div>
         </div>
         <div class="btn-box" v-else>
@@ -379,7 +379,7 @@ const validateForm = () => {
 
 const next = async () => {
     await validateForm()
-    step.value = 3
+    step.value = 5
 }
 </script>
 

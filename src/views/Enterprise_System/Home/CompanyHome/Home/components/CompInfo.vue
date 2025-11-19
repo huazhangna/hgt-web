@@ -42,7 +42,7 @@
         </div> -->
         <div class="description" >
             <span :class="{ info: true, expanded: showTextMore }">
-           {{ form.companyIntroduction }}
+           {{ form.companyIntroduction  || '暂无' }}
             </span>
             <div class="openMore" @click="showTextMore = !showTextMore">
                 <span>{{ showTextMore ? '关闭查看' : '查看全部' }}</span>
@@ -156,7 +156,7 @@
                     <div class="tip">企业名称</div>
                 </el-col>
                 <el-col :span="20">
-                    <div class="tip bold">{{business.companyName}}</div>
+                    <div class="tip bold">{{business.companyName || '暂无'}}</div>
                 </el-col>
             </el-row>
             <el-row :gutter="2">
@@ -164,13 +164,13 @@
                     <div class="tip">法定代表人</div>
                 </el-col>
                 <el-col :span="4">
-                    <div class="tip bold">{{business.legalRepresentative}}</div>
+                    <div class="tip bold">{{business.legalRepresentative || '暂无'}}</div>
                 </el-col>
                 <el-col :span="4">
                     <div class="tip">成立时间</div>
                 </el-col>
                 <el-col :span="4">
-                    <div class="tip bold">{{business.establishmentDate}}</div>
+                    <div class="tip bold">{{business.establishmentDate || '暂无'}}</div>
                 </el-col>
                 <el-col :span="4">
                     <div class="tip">登记状态</div>
@@ -184,19 +184,19 @@
                     <div class="tip">注册资本</div>
                 </el-col>
                 <el-col :span="4">
-                    <div class="tip bold">{{business.registeredCapital}}万人民币</div>
+                    <div class="tip bold">{{business.registeredCapital || '暂无'}}万人民币</div>
                 </el-col>
                 <el-col :span="4">
                     <div class="tip">实缴资本</div>
                 </el-col>
                 <el-col :span="4">
-                    <div class="tip bold">{{business.paidCapital}}万人民币</div>
+                    <div class="tip bold">{{business.paidCapital || '暂无'}}万人民币</div>
                 </el-col>
                 <el-col :span="4">
                     <div class="tip">法定代表人</div>
                 </el-col>
                 <el-col :span="4">
-                    <div class="tip bold">{{business.legalRepresentative}}</div>
+                    <div class="tip bold">{{business.legalRepresentative || '暂无'}}</div>
                 </el-col>
             </el-row>
             <el-row :gutter="2">
@@ -204,13 +204,13 @@
                     <div class="tip">统一社会信用代码</div>
                 </el-col>
                 <el-col :span="7">
-                    <div class="tip bold">{{business.unifiedSocialCreditCode}}</div>
+                    <div class="tip bold">{{business.unifiedSocialCreditCode || '暂无'}}</div>
                 </el-col>
                 <el-col :span="5">
                     <div class="tip">工商注册号</div>
                 </el-col>
                 <el-col :span="6">
-                    <div class="tip bold">{{business.businessRegistrationNumber}}</div>
+                    <div class="tip bold">{{business.businessRegistrationNumber || '暂无'}}</div>
                 </el-col>
             </el-row>
             <div v-show="showComInfoMore">
@@ -219,13 +219,13 @@
                         <div class="tip center">企业类型</div>
                     </el-col>
                     <el-col :span="7">
-                        <div class="tip bold center">{{business.companyType}}</div>
+                        <div class="tip bold center">{{business.companyType || '暂无'}}</div>
                     </el-col>
                     <el-col :span="3">
                         <div class="tip center">注册地址</div>
                     </el-col>
                     <el-col :span="11">
-                        <div class="tip bold center">{{business.registeredAddress}}</div>
+                        <div class="tip bold center">{{business.registeredAddress || '暂无'}}</div>
                     </el-col>
                 </el-row>
                 <el-row :gutter="2">
@@ -239,13 +239,13 @@
                         <div class="tip center">核准日期</div>
                     </el-col>
                     <el-col :span="4">
-                        <div class="tip bold center">{{business.approvalDate}}</div>
+                        <div class="tip bold center">{{business.approvalDate || '暂无'}}</div>
                     </el-col>
                     <el-col :span="4">
                         <div class="tip center">营业期限</div>
                     </el-col>
                     <el-col :span="4">
-                        <div class="tip bold center"></div>
+                        <div class="tip bold center">'暂无</div>
                     </el-col>
                 </el-row>
                 <el-row :gutter="2">
@@ -253,13 +253,13 @@
                         <div class="tip center">曾用名</div>
                     </el-col>
                     <el-col :span="8">
-                        <div class="tip bold center"></div>
+                        <div class="tip bold center">'暂无</div>
                     </el-col>
                     <el-col :span="4">
                         <div class="tip center">登记机关</div>
                     </el-col>
                     <el-col :span="8">
-                        <div class="tip bold center">{{business.registrationAuthority}}</div>
+                        <div class="tip bold center">{{business.registrationAuthority || '暂无'}}</div>
                     </el-col>
                 </el-row>
                 <el-row :gutter="2">
@@ -268,7 +268,7 @@
                     </el-col>
                     <el-col :span="20">
                         <div class="tip bold center extend">
-                            {{business.businessScope}}
+                            {{business.businessScope || '暂无'}}
                         </div>
                     </el-col>
                 </el-row>

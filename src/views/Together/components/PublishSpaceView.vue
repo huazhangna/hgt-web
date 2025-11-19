@@ -39,9 +39,9 @@
             <div class="ctxBox one">
                 <div>
                     <div class="menuText">
-                        项目详细地址
+                        楼栋/单元/室/门牌号
                     </div>
-                    <TextareaBox v-model="form.detail1" :max-len="500"></TextareaBox>
+                    <TextareaBox placeholder="请输入楼栋/单元/室/门牌号" v-model="form.detail1" :max-len="500"></TextareaBox>
                 </div>
             </div>
             <div class="ctxBox one">
