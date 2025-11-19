@@ -68,13 +68,13 @@
                         <span class="sub">切换身份后刷新页面，即可开始求职</span>
                     </div>
                     <div class="bottom">
-                        <span>您当前身份为 老板</span>
+                        <span>您当前身份为 招聘者</span>
                     </div>
                 </div>
                 <div class="right">
-                    <div class="btn">
+                    <router-link class="btn" to="/home">
                         <span>切换为 人才身份</span>
-                    </div>
+                    </router-link>
                 </div>
             </div>
         </div>
