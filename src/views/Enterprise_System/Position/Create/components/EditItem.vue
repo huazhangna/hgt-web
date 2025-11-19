@@ -46,9 +46,9 @@
                     </div>
                     <div class="textBox">
                         <div class="tip">
-                            <div class="len">
+                            <!-- <div class="len">
                                 <span>{{ form.location.length }}</span><span class="max">{{ maxLen }}</span>
-                            </div>
+                            </div> -->
                             <!-- <div class="useAi uselink">Ai帮填</div> -->
                         </div>
                         <textarea placeholder="请输入楼栋/单元/室/门牌号"

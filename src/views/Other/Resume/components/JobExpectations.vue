@@ -24,7 +24,7 @@
                         <el-form-item class="item" prop="expectedPosition">
                             <el-cascader style="width: 100%;" placeholder="选择期望职位"   :show-all-levels="false" v-model="form.expectedPosition" :options="expectedWorkPositonList"
                             @change="handleChange" :props="{
-                                value: 'name',    // 根据实际字段名调整
+                                value: 'code',    // 根据实际字段名调整
                                 label: 'name',  // 根据实际字段名调整
                                 children: 'children'  // 根据实际字段名调整
                                
@@ -208,11 +208,18 @@ const salaryMaxList = computed(() => {
 const changeMin = (e) => {
     status.value = e
     console.log("ccccc", e)
+    if(e<0){
+        form.value.expectedSalary = "NEGOTIATE"
+    }
+    if(e>0){
+        form.value.expectedSalary = "SPECIFY"
+    }
 }
 
 const handleChange = (e) => {
  //   form.value.expectedPosition = e
-    console.log("ee", e)
+ form.value.expectedPositionCode = e[2]
+    console.log("ee", e[2])
 }
 
 const next = async () => {

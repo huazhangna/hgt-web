@@ -57,6 +57,8 @@ const form = reactive({
     schoolContent: '',
     wantCity: '',
     wantJob: '',
+    expectedSalary:'',
+    expectedPositionCode:'',
     expectedWorkCity:'',
     expectedSalaryMin:'',
     expectedSalaryMax:'',
@@ -101,7 +103,7 @@ const form = reactive({
 })
 const sumit = (e)=>{
     Object.assign(form, e);
-    form.expectedPosition="程序员"
+    //form.expectedPosition="程序员"
     SaveResume(form).then((res)=>{
         ElMessage({
                 message: res.message,

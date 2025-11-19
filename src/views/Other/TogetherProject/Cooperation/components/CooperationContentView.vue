@@ -29,7 +29,7 @@
                     <div class="option-item">
                         <el-form-item class="item" prop="detail1" ref="detailItemRef">
                             <TextareaBox style="height: 156px;background-color: #f2f2f2;" v-model="form.detail1"
-                                :max-len="500" placeholder="请写楼栋/单元/室/门牌号"
+                                 placeholder="请写楼栋/单元/室/门牌号"
                                 :error="isDetailError">
                             </TextareaBox>
                         </el-form-item>

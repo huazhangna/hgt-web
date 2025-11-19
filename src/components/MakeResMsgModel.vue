@@ -27,8 +27,8 @@ import { useUserStore } from '@/stores/user';
 
 const userStore = useUserStore()
 const success = () => {
-    console.log("userStore", userStore.userInfo.hasResume);
-    if (userStore.userInfo.hasResume == 0) {
+    console.log("userStore", userStore.userInfo);
+    if (userStore.userInfo.user.hasResume == 0) {
         showMakeResume.value = false
         emit('success')
     }

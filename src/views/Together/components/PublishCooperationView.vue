@@ -161,7 +161,7 @@
                     <div class="menuText">
                         楼栋/单元/室/门牌号
                     </div>
-                    <TextareaBox v-model="form.detail1" placeholder="可填写楼栋/单元/室/门牌号" :max-len="300"></TextareaBox>
+                    <TextareaBox v-model="form.detail1" placeholder="可填写楼栋/单元/室/门牌号" ></TextareaBox>
                 </el-form-item>
             </div>
             <div class="ctxBox one">
