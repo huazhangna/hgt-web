@@ -749,6 +749,15 @@ const router = createRouter({
             theme: 'black',
             title: '系统设置'
           }
+        },
+        {
+          path: 'create-admin',
+          name: 'admin_create_admin',
+          component: () => import('../views/Admin_System/CreateAdmin/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '创建管理员'
+          }
         }
       ]
     }
