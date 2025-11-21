@@ -7,17 +7,35 @@ export const useUserStore = defineStore('userInfo', () => {
     const roles = ref([])        // 用户角色列表
     
     const setInfo = (data) => {
-        userInfo.value = data
+        if (!data) return
+        
+        // 合并用户信息（保留原有信息）
+        userInfo.value = { ...userInfo.value, ...data }
+        
         // 从用户信息中提取权限和角色
-        if (data?.permissions) {
+        // 支持两种数据结构：
+        // 1. { user: {...}, roles: [...], permissions: [...] } - 后端返回的格式
+        // 2. { ..., roles: [...], permissions: [...] } - 合并后的格式
+        if (data?.permissions !== undefined) {
             permissions.value = Array.isArray(data.permissions) ? data.permissions : []
+        } else if (data?.user?.permissions !== undefined) {
+            permissions.value = Array.isArray(data.user.permissions) ? data.user.permissions : []
         }
-        if (data?.roles) {
+        
+        if (data?.roles !== undefined) {
             roles.value = Array.isArray(data.roles) ? data.roles : []
+        } else if (data?.user?.roles !== undefined) {
+            roles.value = Array.isArray(data.user.roles) ? data.user.roles : []
         }
+        
         // 如果用户信息中有role字段（单个角色）
         if (data?.role && !roles.value.includes(data.role)) {
             roles.value.push(data.role)
+        }
+        
+        // 如果用户信息中有userType，根据userType判断角色（兼容旧逻辑）
+        if (data?.userType === 'admin' && !roles.value.includes('ADMIN')) {
+            roles.value.push('ADMIN')
         }
     }
     
