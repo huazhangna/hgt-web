@@ -55,8 +55,18 @@ export const useUserStore = defineStore('userInfo', () => {
      * @returns {boolean}
      */
     const hasRole = (role) => {
-        if (!role || roles.value.length === 0) return false
-        return roles.value.includes(role)
+        if (!role) return false
+        if (roles.value.length === 0) {
+            // 如果没有角色列表，尝试从userType判断
+            if (userInfo.value?.userType === 'admin' && role === 'ADMIN') {
+                return true
+            }
+            return false
+        }
+        // 支持多种角色格式：ADMIN, ROLE_ADMIN
+        return roles.value.includes(role) || 
+               roles.value.includes(`ROLE_${role}`) ||
+               roles.value.some(r => r.replace('ROLE_', '') === role)
     }
     
     /**

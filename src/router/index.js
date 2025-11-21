@@ -768,8 +768,24 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
   
+  // 开发环境：输出调试信息
+  if (import.meta.env.DEV && (to.path.startsWith('/admin') || to.meta.requiresRole)) {
+    console.log('🔒 路由守卫检查:', {
+      path: to.path,
+      requiresAuth: to.meta.requiresAuth,
+      requiresRole: to.meta.requiresRole,
+      permissions: to.meta.permissions,
+      userInfo: !!userStore.userInfo,
+      roles: userStore.roles,
+      permissions: userStore.permissions
+    })
+  }
+  
   // 检查是否需要登录
   if (to.meta.requiresAuth && !userStore.userInfo) {
+    if (import.meta.env.DEV) {
+      console.warn('❌ 路由守卫：用户未登录')
+    }
     ElMessage.warning('请先登录')
     next('/home')
     return
@@ -777,7 +793,21 @@ router.beforeEach((to, from, next) => {
   
   // 检查角色权限
   if (to.meta.requiresRole) {
-    if (!hasRole(to.meta.requiresRole)) {
+    const hasRequiredRole = hasRole(to.meta.requiresRole)
+    if (import.meta.env.DEV) {
+      console.log('🔍 角色检查:', {
+        requiredRole: to.meta.requiresRole,
+        userRoles: userStore.roles,
+        hasRole: hasRequiredRole
+      })
+    }
+    if (!hasRequiredRole) {
+      if (import.meta.env.DEV) {
+        console.error('❌ 路由守卫：角色权限不足', {
+          required: to.meta.requiresRole,
+          current: userStore.roles
+        })
+      }
       ElMessage.error('您没有权限访问该页面')
       next('/home')
       return
@@ -786,7 +816,29 @@ router.beforeEach((to, from, next) => {
   
   // 检查细粒度权限
   if (to.meta.permissions && to.meta.permissions.length > 0) {
-    if (!hasAnyPermission(to.meta.permissions)) {
+    const hasRequiredPermission = hasAnyPermission(to.meta.permissions)
+    if (import.meta.env.DEV) {
+      console.log('🔍 权限检查:', {
+        requiredPermissions: to.meta.permissions,
+        userPermissions: userStore.permissions,
+        hasPermission: hasRequiredPermission
+      })
+    }
+    if (!hasRequiredPermission) {
+      // 如果是管理员角色，允许访问（即使没有具体权限）
+      if (userStore.hasRole && userStore.hasRole('ADMIN')) {
+        if (import.meta.env.DEV) {
+          console.warn('⚠️ 权限不足，但用户是管理员，允许访问')
+        }
+        next()
+        return
+      }
+      if (import.meta.env.DEV) {
+        console.error('❌ 路由守卫：权限不足', {
+          required: to.meta.permissions,
+          current: userStore.permissions
+        })
+      }
       ElMessage.error('您没有权限访问该功能')
       next('/home')
       return
@@ -798,6 +850,10 @@ router.beforeEach((to, from, next) => {
     if (!userStore.userInfo) {
       return next(false)
     }
+  }
+  
+  if (import.meta.env.DEV && to.path.startsWith('/admin')) {
+    console.log('✅ 路由守卫：通过检查，允许访问')
   }
   
   next()
