@@ -671,6 +671,16 @@ const router = createRouter({
               }
             },
             {
+              path: 'jobseekers/:id',
+              name: 'admin_users_jobseekers_detail',
+              component: () => import('../views/Admin_System/Users/Jobseekers/Detail.vue'),
+              meta: { 
+                theme: 'black',
+                title: '求职者详情',
+                permissions: ['ADMIN_MANAGEMENT_JOBSEEKER_DETAIL']
+              }
+            },
+            {
               path: 'recruiters',
               name: 'admin_users_recruiters',
               component: () => import('../views/Admin_System/Users/Recruiters/index.vue'),

@@ -40,11 +40,22 @@
         </el-table-column>
         <el-table-column prop="region" label="地区" width="120" />
         <el-table-column prop="registerTime" label="注册时间" width="180" />
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column label="操作" width="250" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" link @click="handleView(row)">查看</el-button>
             <el-button type="warning" link @click="handleEdit(row)">编辑</el-button>
             <el-button type="danger" link @click="handleDelete(row)">删除</el-button>
+            <el-dropdown @command="(cmd) => handleBatchAction(cmd, row)">
+              <el-button type="text">
+                更多 <el-icon><ArrowDown /></el-icon>
+              </el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item command="resetPassword">重置密码</el-dropdown-item>
+                  <el-dropdown-item command="deactivate">注销账号</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
           </template>
         </el-table-column>
       </el-table>
@@ -67,8 +78,12 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { adminAPI } from '@/apis/admin'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { ArrowDown } from '@element-plus/icons-vue'
+
+const router = useRouter()
 
 const loading = ref(false)
 const tableData = ref([])
@@ -129,8 +144,7 @@ const handleRefresh = () => {
 
 // 查看详情
 const handleView = (row) => {
-  ElMessage.info('查看详情功能待实现')
-  // TODO: 跳转到详情页
+  router.push(`/admin/users/jobseekers/${row.id}`)
 }
 
 // 编辑
@@ -166,6 +180,39 @@ const handleSizeChange = (size) => {
 const handlePageChange = (page) => {
   pagination.value.page = page
   fetchList()
+}
+
+// 批量操作
+const handleBatchAction = async (command, row) => {
+  if (command === 'resetPassword') {
+    ElMessageBox.prompt('请输入新密码', '重置密码', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      inputType: 'password'
+    }).then(async ({ value }) => {
+      try {
+        await adminAPI.resetUserPassword(row.id, { newPassword: value })
+        ElMessage.success('密码重置成功')
+      } catch (error) {
+        ElMessage.error('密码重置失败')
+      }
+    }).catch(() => {})
+  } else if (command === 'deactivate') {
+    ElMessageBox.confirm('确定要注销该用户账号吗？此操作不可恢复。', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+      inputPlaceholder: '请输入注销原因'
+    }).then(async ({ value }) => {
+      try {
+        await adminAPI.deactivateUser(row.id, { reason: value || '管理员注销' })
+        ElMessage.success('账号注销成功')
+        fetchList()
+      } catch (error) {
+        ElMessage.error('账号注销失败')
+      }
+    }).catch(() => {})
+  }
 }
 
 onMounted(() => {
