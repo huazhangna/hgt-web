@@ -200,6 +200,14 @@ export const adminAPI = {
   },
   
   /**
+   * 获取角色详情
+   * @param {number} roleId - 角色ID
+   */
+  getRoleDetail: (roleId) => {
+    return http.get(`/roles/${roleId}`)
+  },
+  
+  /**
    * 创建角色
    * @param {Object} data - 角色数据
    */
@@ -225,21 +233,54 @@ export const adminAPI = {
   },
   
   /**
+   * 更新角色状态
+   * @param {number} roleId - 角色ID
+   * @param {number} status - 状态
+   */
+  updateRoleStatus: (roleId, status) => {
+    return http.put(`/roles/${roleId}/status`, null, { params: { status } })
+  },
+  
+  /**
+   * 获取角色权限
+   * @param {number} roleId - 角色ID
+   */
+  getRolePermissions: (roleId) => {
+    return http.get(`/roles/${roleId}/permissions`)
+  },
+  
+  /**
    * 分配权限给角色
    * @param {number} roleId - 角色ID
-   * @param {Object} data - 权限数据
+   * @param {Object} data - 权限数据 { permissionIds: [] }
    */
   assignPermissions: (roleId, data) => {
     return http.post(`/roles/${roleId}/permissions`, data)
   },
   
   /**
-   * 为用户分配角色
-   * @param {number} userId - 用户ID
+   * 获取角色用户列表
    * @param {number} roleId - 角色ID
    */
-  assignUserRole: (userId, roleId) => {
-    return http.post(`/roles/${roleId}/users/${userId}`)
+  getRoleUsers: (roleId) => {
+    return http.get(`/roles/${roleId}/users`)
+  },
+  
+  /**
+   * 为用户分配角色
+   * @param {Object} data - { userId, roleId }
+   */
+  assignUserRole: (data) => {
+    return http.post('/roles/assign', data)
+  },
+  
+  /**
+   * 移除用户角色
+   * @param {number} roleId - 角色ID
+   * @param {number} userId - 用户ID
+   */
+  removeUserRole: (roleId, userId) => {
+    return http.delete(`/roles/${roleId}/users/${userId}`)
   },
   
   // ========== 权限管理 ==========
@@ -248,25 +289,39 @@ export const adminAPI = {
    * 获取所有权限
    */
   getPermissions: () => {
-    return http.get('/permissions')
+    return http.get('/system/permissions')
+  },
+  
+  /**
+   * 获取权限树
+   */
+  getPermissionTree: () => {
+    return http.get('/system/permissions/tree')
   },
   
   // ========== 字典管理 ==========
   
   /**
    * 获取字典类型列表
-   * @param {Object} params - 查询参数
    */
-  getDictTypes: (params) => {
-    return http.get('/system/dict/types', params)
+  getDictTypes: () => {
+    return http.get('/system/dict-admin/types')
   },
   
   /**
-   * 获取字典项列表
-   * @param {string} dictType - 字典类型
+   * 获取字典项列表（按类型）
+   * @param {string} typeCode - 字典类型编码
    */
-  getDictItems: (dictType) => {
-    return http.get(`/system/dict/items/${dictType}`)
+  getDictItemsByType: (typeCode) => {
+    return http.get(`/system/dict-admin/types/${typeCode}/items`)
+  },
+  
+  /**
+   * 获取启用的字典项列表
+   * @param {string} typeCode - 字典类型编码
+   */
+  getEnabledDictItems: (typeCode) => {
+    return http.get('/system/dict-admin/items/list', { params: { typeCode } })
   },
   
   /**
@@ -274,7 +329,7 @@ export const adminAPI = {
    * @param {Object} data - 字典类型数据
    */
   createDictType: (data) => {
-    return http.post('/system/dict/types', data)
+    return http.post('/system/dict-admin/types', data)
   },
   
   /**
@@ -283,7 +338,7 @@ export const adminAPI = {
    * @param {Object} data - 字典类型数据
    */
   updateDictType: (id, data) => {
-    return http.put(`/system/dict/types/${id}`, data)
+    return http.put(`/system/dict-admin/types/${id}`, data)
   },
   
   /**
@@ -291,7 +346,39 @@ export const adminAPI = {
    * @param {number} id - 字典类型ID
    */
   deleteDictType: (id) => {
-    return http.delete(`/system/dict/types/${id}`)
+    return http.delete(`/system/dict-admin/types/${id}`)
+  },
+  
+  /**
+   * 创建字典项
+   * @param {Object} data - 字典项数据
+   */
+  createDictItem: (data) => {
+    return http.post('/system/dict-admin/items', data)
+  },
+  
+  /**
+   * 更新字典项
+   * @param {number} id - 字典项ID
+   * @param {Object} data - 字典项数据
+   */
+  updateDictItem: (id, data) => {
+    return http.put(`/system/dict-admin/items/${id}`, data)
+  },
+  
+  /**
+   * 删除字典项
+   * @param {number} id - 字典项ID
+   */
+  deleteDictItem: (id) => {
+    return http.delete(`/system/dict-admin/items/${id}`)
+  },
+  
+  /**
+   * 清除字典缓存
+   */
+  clearDictCache: () => {
+    return http.post('/system/dict-admin/items/clear-cache')
   }
 }
 
