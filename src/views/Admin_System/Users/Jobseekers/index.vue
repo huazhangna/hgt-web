@@ -82,6 +82,8 @@ import { useRouter } from 'vue-router'
 import { adminAPI } from '@/apis/admin'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowDown } from '@element-plus/icons-vue'
+import { exportToCSV } from '@/utils/export'
+import { handleApiError, showSuccess } from '@/utils/errorHandler'
 
 const router = useRouter()
 
@@ -112,10 +114,11 @@ const fetchList = async () => {
     if (res.code === 200) {
       tableData.value = res.data?.list || []
       pagination.value.total = res.data?.total || 0
+    } else {
+      handleApiError(new Error(res.message || '获取数据失败'))
     }
   } catch (error) {
-    console.error('获取求职者列表失败:', error)
-    ElMessage.error('获取数据失败')
+    handleApiError(error, { defaultMessage: '获取数据失败' })
   } finally {
     loading.value = false
   }
@@ -162,12 +165,37 @@ const handleDelete = (row) => {
   }).then(async () => {
     try {
       await adminAPI.deleteUser(row.id)
-      ElMessage.success('删除成功')
+      showSuccess('删除成功')
       fetchList()
     } catch (error) {
-      ElMessage.error('删除失败')
+      handleApiError(error, { defaultMessage: '删除失败' })
     }
   }).catch(() => {})
+}
+
+// 导出
+const handleExport = () => {
+  if (tableData.value.length === 0) {
+    ElMessage.warning('没有数据可导出')
+    return
+  }
+  
+  const columns = [
+    { key: 'id', label: 'ID' },
+    { key: 'nickname', label: '姓名' },
+    { key: 'phone', label: '手机号' },
+    { key: 'gender', label: '性别' },
+    { key: 'region', label: '地区' },
+    { key: 'registerTime', label: '注册时间' }
+  ]
+  
+  const exportData = tableData.value.map(item => ({
+    ...item,
+    gender: item.gender === 1 ? '男' : item.gender === 2 ? '女' : '-'
+  }))
+  
+  const filename = `求职者列表_${new Date().toISOString().split('T')[0]}.csv`
+  exportToCSV(exportData, columns, filename)
 }
 
 // 分页
@@ -226,6 +254,11 @@ onMounted(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
   }
 
   .search-form {
