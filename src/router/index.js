@@ -1,5 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { useUserStore } from '@/stores/user'
+import { hasRole, hasAnyPermission } from '@/utils/permission'
+import { ElMessage } from 'element-plus'
 
 import UniversalView from '@/views/Universal/index.vue'
 import HomeIndex from '@/views/layout/index.vue'
@@ -622,6 +624,123 @@ const router = createRouter({
           component: EnterpriseManagement
         }
       ]
+    },
+    {
+      path: '/admin',
+      component: () => import('../views/Admin_System/index.vue'),
+      meta: { 
+        theme: 'black', 
+        title: '管理后台',
+        requiresAuth: true,
+        requiresRole: 'ADMIN'
+      },
+      children: [
+        {
+          path: '',
+          redirect: '/admin/dashboard',
+          meta: { theme: 'black', title: '数据看板' }
+        },
+        {
+          path: 'dashboard',
+          name: 'admin_dashboard',
+          component: () => import('../views/Admin_System/Dashboard/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '数据看板',
+            permissions: ['ADMIN_MANAGEMENT_JOBSEEKER_DASHBOARD']
+          }
+        },
+        {
+          path: 'users',
+          name: 'admin_users',
+          component: () => import('../views/Admin_System/Users/index.vue'),
+          meta: { theme: 'black', title: '用户管理' },
+          children: [
+            {
+              path: '',
+              redirect: '/admin/users/jobseekers'
+            },
+            {
+              path: 'jobseekers',
+              name: 'admin_users_jobseekers',
+              component: () => import('../views/Admin_System/Users/Jobseekers/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '求职者管理',
+                permissions: ['ADMIN_MANAGEMENT_JOBSEEKER_LIST']
+              }
+            },
+            {
+              path: 'recruiters',
+              name: 'admin_users_recruiters',
+              component: () => import('../views/Admin_System/Users/Recruiters/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '招聘者管理',
+                permissions: ['ADMIN_MANAGEMENT_RECRUITER_LIST']
+              }
+            }
+          ]
+        },
+        {
+          path: 'roles',
+          name: 'admin_roles',
+          component: () => import('../views/Admin_System/Roles/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '角色权限管理',
+            permissions: ['ADMIN_ROLE_CREATE']
+          }
+        },
+        {
+          path: 'complaints',
+          name: 'admin_complaints',
+          component: () => import('../views/Admin_System/Complaints/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '投诉管理',
+            permissions: ['ADMIN_MANAGEMENT_COMPLAINT_LIST']
+          }
+        },
+        {
+          path: 'feedback',
+          name: 'admin_feedback',
+          component: () => import('../views/Admin_System/Feedback/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '意见反馈',
+            permissions: ['ADMIN_MANAGEMENT_FEEDBACK_LIST']
+          }
+        },
+        {
+          path: 'customer-service',
+          name: 'admin_customer_service',
+          component: () => import('../views/Admin_System/CustomerService/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '客服管理',
+            permissions: ['ADMIN_MANAGEMENT_CUSTOMER_SERVICE_LIST']
+          }
+        },
+        {
+          path: 'dict',
+          name: 'admin_dict',
+          component: () => import('../views/Admin_System/Dict/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '字典管理'
+          }
+        },
+        {
+          path: 'system',
+          name: 'admin_system',
+          component: () => import('../views/Admin_System/System/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '系统设置'
+          }
+        }
+      ]
     }
   ]
 })
@@ -629,14 +748,40 @@ const router = createRouter({
 // 路由全局守卫
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
+  
+  // 检查是否需要登录
+  if (to.meta.requiresAuth && !userStore.userInfo) {
+    ElMessage.warning('请先登录')
+    next('/home')
+    return
+  }
+  
+  // 检查角色权限
+  if (to.meta.requiresRole) {
+    if (!hasRole(to.meta.requiresRole)) {
+      ElMessage.error('您没有权限访问该页面')
+      next('/home')
+      return
+    }
+  }
+  
+  // 检查细粒度权限
+  if (to.meta.permissions && to.meta.permissions.length > 0) {
+    if (!hasAnyPermission(to.meta.permissions)) {
+      ElMessage.error('您没有权限访问该功能')
+      next('/home')
+      return
+    }
+  }
+  
+  // 企业端访问检查（保留原有逻辑）
   if (to.meta.visit) {
     if (!userStore.userInfo) {
       return next(false)
     }
-    next()
-  } else {
-    next()
   }
+  
+  next()
 })
 
 export default router
