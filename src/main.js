@@ -25,11 +25,23 @@ app.use(router)
 // 开发环境：将 Pinia store 暴露到全局，方便调试
 if (import.meta.env.DEV) {
   import('./stores/user').then(({ useUserStore }) => {
-    window.__USER_STORE__ = useUserStore
+    // 获取 store 实例并暴露到全局
+    const userStore = useUserStore()
+    window.__USER_STORE__ = userStore
+    
     console.log('💡 调试提示：在控制台可以使用 window.__USER_STORE__ 访问用户Store')
     console.log('   例如：window.__USER_STORE__.userInfo')
     console.log('   例如：window.__USER_STORE__.roles')
+    console.log('   例如：window.__USER_STORE__.permissions')
     console.log('   例如：window.__USER_STORE__.isAdmin')
+    console.log('   例如：window.__USER_STORE__.hasRole("ADMIN")')
+    console.log('')
+    console.log('📊 当前用户信息：', {
+      userInfo: userStore.userInfo,
+      roles: userStore.roles,
+      permissions: userStore.permissions,
+      isAdmin: userStore.isAdmin
+    })
   })
 }
 
