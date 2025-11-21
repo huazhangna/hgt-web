@@ -51,8 +51,8 @@
     <!-- 分页 -->
     <div v-if="showPagination" class="pagination-container">
       <el-pagination
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
+        :current-page="currentPage"
+        :page-size="pageSize"
         :total="total"
         :page-sizes="pageSizes"
         :layout="paginationLayout"

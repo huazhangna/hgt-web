@@ -232,17 +232,52 @@ const fetchList = async () => {
       count: pagination.value.count,
       ...searchForm.value
     }
+    // 清理空值参数
+    Object.keys(params).forEach(key => {
+      if (params[key] === '' || params[key] === null || params[key] === undefined) {
+        delete params[key]
+      }
+    })
     const res = await adminAPI.getFeedbackList(params)
     if (res.code === 200) {
-      tableData.value = res.data?.list || []
+      // 后端返回的字段是 items，不是 list
+      tableData.value = res.data?.items || res.data?.list || []
       pagination.value.total = res.data?.total || 0
+      // 格式化日期
+      tableData.value.forEach(item => {
+        if (item.createTime) {
+          item.createTime = formatDateTime(item.createTime)
+        }
+        if (item.updateTime) {
+          item.updateTime = formatDateTime(item.updateTime)
+        }
+      })
+      if (tableData.value.length === 0) {
+        ElMessage.info('暂无数据')
+      }
+    } else {
+      ElMessage.error(res.message || '获取数据失败')
     }
   } catch (error) {
     console.error('获取反馈列表失败:', error)
-    ElMessage.error('获取数据失败')
+    ElMessage.error(error.message || '获取数据失败')
   } finally {
     loading.value = false
   }
+}
+
+// 格式化日期时间
+const formatDateTime = (dateTime) => {
+  if (!dateTime) return ''
+  const date = new Date(dateTime)
+  if (isNaN(date.getTime())) return dateTime
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+  const seconds = String(date.getSeconds()).padStart(2, '0')
+  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
 }
 
 // 搜索

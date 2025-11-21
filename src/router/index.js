@@ -758,6 +758,91 @@ const router = createRouter({
             theme: 'black',
             title: '创建管理员'
           }
+        },
+        // 内容管理
+        {
+          path: 'content/articles',
+          name: 'admin_content_articles',
+          component: () => import('../views/Admin_System/Content/Articles/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '文章管理'
+          }
+        },
+        {
+          path: 'content/categories',
+          name: 'admin_content_categories',
+          component: () => import('../views/Admin_System/Content/Categories/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '分类管理'
+          }
+        },
+        // 系统通知
+        {
+          path: 'notifications/list',
+          name: 'admin_notifications_list',
+          component: () => import('../views/Admin_System/Notifications/List/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '通知列表'
+          }
+        },
+        {
+          path: 'notifications/send',
+          name: 'admin_notifications_send',
+          component: () => import('../views/Admin_System/Notifications/Send/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '发送通知'
+          }
+        },
+        // CMS管理
+        {
+          path: 'cms/pages',
+          name: 'admin_cms_pages',
+          component: () => import('../views/Admin_System/CMS/Pages/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '页面管理'
+          }
+        },
+        {
+          path: 'cms/templates',
+          name: 'admin_cms_templates',
+          component: () => import('../views/Admin_System/CMS/Templates/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '模板管理'
+          }
+        },
+        {
+          path: 'cms/banners',
+          name: 'admin_cms_banners',
+          component: () => import('../views/Admin_System/CMS/Banners/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '轮播图管理'
+          }
+        },
+        // 权限管理
+        {
+          path: 'permissions/list',
+          name: 'admin_permissions_list',
+          component: () => import('../views/Admin_System/Permissions/List/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '权限列表'
+          }
+        },
+        {
+          path: 'permissions/assign',
+          name: 'admin_permissions_assign',
+          component: () => import('../views/Admin_System/Permissions/Assign/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '权限分配'
+          }
         }
       ]
     }
