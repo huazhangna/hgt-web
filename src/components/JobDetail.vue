@@ -61,7 +61,7 @@
                     {{ positionItem.eduBack || '暂无' }}
                 </span>
                 <span v-if="positionItem.type" class="tag">
-                    {{ positionItem.type || '暂无' }}
+                    {{ positionItem.type == 'FULL_TIME' ? '全职' : '兼职' }}
                 </span>
             </div>
             

@@ -1,17 +1,47 @@
 <template>
-    <div class="user-sub" v-show="!startEdit" v-if="form != null">
-        <div class="username" :id="id">
-            <h3>{{ form.name }}</h3>
+    <div class="user-sub">
+        <div class="avatar">
+            <div style="padding-left: 20px; position:absolute">
+                <img style="border-radius: 50%; width:97px; height:97px; margin-right:8px; margin-bottom:8px" v-if="form.avatar != ''" :src="form.avatar" />  
+                <img style="border-radius: 50%; width:97px; height:97px; margin-right:8px" v-else src="@/assets/images/男1.png" /> 
+                
+                <div class="updd" v-show="startEdit1">
+                    <input type="file" ref="fileInput" style="display: none;" accept="image/*" @change="handleFileChange">
+                  <img style="width:40px; height:40px;" @click="triggerFileInput"  v-if="!currentImage" src="@/assets/images/upload.png" />  
+                  <div class="preview-box" v-else @click="triggerFileInput">
+                    <div class="preview-item" :style="{ backgroundImage: `url(${currentImage.path})` }">
+                        <div class="preview-content">
+                            <span class="replace-text">点击更换图片</span>
+                        </div>
+                        <div class="del" @click.stop="clearImage">
+                            <span>×</span>
+                        </div>
+                    </div>
+                </div> 
+                </div> 
+            </div> 
+            <div class="edit1" @click="startEdit1 = true">
+                <img src="@/assets/images/编辑 icon@2x.png"
+                    style="height: 12px;vertical-align: middle;margin-right: 2px;">
+                编辑
+            </div>                   
+        </div>
+
+        
+        <div class="username" v-show="!startEdit" :id="id">
+            
+            <h3 v-if="form.name != ''">{{ form.name }}</h3>
+            <h3 v-else>姓名</h3>
             <div class="edit" @click="startEdit = true">
                 <img src="@/assets/images/编辑 icon@2x.png"
                     style="height: 12px;vertical-align: middle;margin-right: 2px;">
                 编辑
             </div>
         </div>
-        <div class="infoTag-box">
+        <div class="infoTag-box"  v-show="!startEdit" v-if="form">
             <div class="item">
                 <img src="@/assets/images/工作经验 icon@2x.png">
-                <span>{{ getYearsFromNow(form.startJobTime) || '尚未填写' }}</span>
+                <span v-if="form.startJobTime">{{ getYearsFromNow(form.startJobTime) || '尚未填写' }}</span>
             </div>
             <div class="item">
                 <img src="@/assets/images/学历 icon@2x.png">
@@ -39,8 +69,35 @@
                 <span>{{ form.email || '尚未填写' }}</span>
             </div>
         </div>
+
+        <div class="infoTag-box" v-else>
+            <div class="item">
+                <img src="@/assets/images/工作经验 icon@2x.png">
+                <span>尚未填写</span>
+            </div>
+            <div class="item">
+                <img src="@/assets/images/学历 icon@2x.png">
+                <span>尚未填写</span>
+            </div>
+            <div class="item">
+                <img src="@/assets/images/当前状态@2x.png">
+                <span>尚未填写</span>
+            </div>
+            <div class="item">
+                <img src="@/assets/images/性别@2x.png">
+                <span>尚未填写</span>
+            </div>
+            <div class="item">
+                <img src="@/assets/images/电话 icon@2x.png">
+                <span>尚未填写</span>
+            </div>
+            <div class="item">
+                <img src="@/assets/images/邮箱 icon@2x.png">
+                <span>尚未填写</span>
+            </div>
+        </div>
     </div>
-    <div class="editBox" v-show="startEdit" v-if="form != null">
+    <div class="editBox" v-show="startEdit">
         <h3>编辑个人信息</h3>
         <div class="column-box">
             <div class="column-item">
@@ -118,14 +175,144 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, unref, watch } from 'vue'
 import SecondConfirm from './SecondConfirm.vue'
 import deepEqual from './general/deepequal'
+import { UpdateAvatar, updateUserInfo, getMySelfInfo } from '@/apis/user'
 
 const props = defineProps(['id'])
 const startEdit = ref(false)
-const form = defineModel()
-console.log("ffffff", form)
+const startEdit1 = ref(false)
+const fileInput = ref(null)
+const currentImage = ref(null)
+const imgModel = ref(null)
+const form = defineModel({
+    default: () => ({
+    name: '',
+    avatar: '',
+    startJobTime: '',
+    highestEducation: '',
+    jobStatusOptions: '',
+    sex: '',
+    phone: '',
+    email: '',
+    wechat: '',
+    workStartTime: ''
+  })
+})
+
+// 触发文件选择
+const triggerFileInput = () => {
+    fileInput.value?.click()
+}
+
+
+// 处理文件选择
+const handleFileChange = (event) => {
+    const files = event.target.files
+    if (!files || files.length === 0) return
+
+    const file = files[0] // 只取第一个文件
+    console.log("file", file)
+    // 检查文件类型
+    if (!file.type.startsWith('image/')) {
+        alert('请选择图片文件')
+        return
+    }
+
+    // 检查文件大小（限制为5MB）
+    if (file.size > 5 * 1024 * 1024) {
+        alert('图片大小不能超过5MB')
+        return
+    }
+
+    // 创建本地URL预览
+    const reader = new FileReader()
+    reader.onload = async(e) => {
+        const imgLocalUrl = e.target.result
+
+        // 创建新的图片对象
+        const newImage = {
+            id: Date.now() + Math.random(), // 生成唯一ID
+            path: imgLocalUrl,
+            file: file, // 保留文件对象用于后续上传
+            name: file.name,
+            size: file.size,
+            type: file.type
+        }
+
+        // 更新当前图片
+        currentImage.value = newImage
+        imgModel.value = newImage
+     
+        // 触发变化事件
+        console.log('newImage', newImage)
+     const res = await UpdateAvatar(newImage.file)
+        console.log('头像上传', res)  
+        if(res.code == 200){
+            const rss = await getMySelfInfo()
+            console.log('rss', rss)
+            const formm = reactive({
+                avatar:res.data.url,
+                email:rss.email,
+                nickname:rss.nickname,
+                phone :rss.phone,
+                username:rss.username,
+                wechat:rss.wechat,
+            })
+          const ress = await updateUserInfo(formm)
+          ElMessage({
+                message: ress.message,
+                type: 'success',
+            })
+          console.log("更更", ress)
+        } 
+
+    }
+    reader.readAsDataURL(file)
+
+    // 清空input，允许重复选择相同文件
+    event.target.value = ''
+}
+
+// 清除图片
+const clearImage = () => {
+    currentImage.value = null
+    imgModel.value = null
+   // emit('clear')
+}
+
+// // 2. 核心判断：是否从初始空对象变为有属性的对象
+// const hasReceivedResponse = () => {
+//   const formObj = unref(form);
+//   // 排除非对象/空对象，判断是否有自身可枚举属性
+//   return (
+//     Object.prototype.toString.call(formObj) === "[object Object]" &&
+//     Object.keys(formObj).length > 0
+//   );
+// };
+
+// // 3. 实时监听响应值变化（可选，比如拿到响应后做后续操作）
+// watch(
+//   () => unref(form),
+//   (newForm) => {
+//     console.log('无')
+//     if (hasReceivedResponse()) {
+//         if(newForm){
+//             console.log("已接收到响应值：", newForm);
+//         }
+      
+//       // 后续操作：表单赋值、校验等
+//     }else{
+//             console.log('无响应值')
+//         const form = 
+//         {
+//             name : ''
+//            }
+//         }
+//   },
+//   { deep: true } // 深度监听对象内部字段变化
+// );
 const form_temp = ref(JSON.parse(JSON.stringify(form.value)))
 const confirmModel = ref(false)
 const options = reactive({
@@ -269,6 +456,7 @@ function getYearsFromNow(dateStr) {
 
 <style lang="scss" scoped>
 .user-sub {
+    padding-top: 32px;
     display: flex;
     flex-direction: column;
     gap: 13px;
@@ -278,9 +466,16 @@ function getYearsFromNow(dateStr) {
             .edit {
                 opacity: 1;
             }
+ 
         }
     }
-
+    &:hover {
+        .avatar{
+            .edit1 {
+                opacity: 1;
+            }    
+        }        
+    }
     .username {
         display: flex;
         align-items: center;
@@ -292,6 +487,26 @@ function getYearsFromNow(dateStr) {
 
         .edit {
             opacity: 0;
+            font-size: 14px;
+            padding: 4px 16px;
+            background-color: #e0e0e0;
+            border-radius: 28px;
+        }
+    }
+
+    .avatar {
+        display: flex;
+        align-items: center;
+
+        h3 {
+            font-size: 30px;
+            padding: 0 16px;
+        }
+
+        .edit1 {
+            opacity: 0;
+            margin-top: -32px;
+            margin-left: 109px;
             font-size: 14px;
             padding: 4px 16px;
             background-color: #e0e0e0;
@@ -318,7 +533,94 @@ function getYearsFromNow(dateStr) {
         }
     }
 }
+.updd{
+    position: relative;
+    top:-102px;
+    display:flex;
+    align-items: center;
+    justify-content: center;
+    width:97px;
+    height: 97px;
+    border-radius: 50%;
+    background-color: #000000;
+    opacity:0.5
+}
+.preview-box {
+    width: 100%;
 
+    .preview-item {
+        position: relative;
+        width: 100%;
+        height: 113px;
+        border-radius: 50%;
+        background-position: center center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-color: #f5f5f5;
+        cursor: pointer;
+        overflow: hidden;
+        transition: all 0.3s ease;
+
+        &:hover {
+            .preview-content {
+                opacity: 1;
+            }
+
+            .del {
+                opacity: 1;
+                transform: translate(0, 0);
+            }
+        }
+
+        .preview-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+
+            .replace-text {
+                color: white;
+                font-size: 14px;
+                text-align: center;
+                padding: 8px;
+            }
+        }
+
+        .del {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 26px;
+            top: 0;
+            right: 0;
+            width: 38px;
+            height: 38px;
+            border-radius: 0px 0px 0px 12px;
+            background-color: #fff;
+            color: #000;
+            cursor: pointer;
+            opacity: 0;
+            transform: translate(10px, -10px);
+            transition: all 0.3s ease;
+
+            &:hover {
+                background-color: #ff4d4f;
+
+                span {
+                    color: white;
+                }
+            }
+        }
+    }
+}
 .editBox {
     border-radius: 20px;
     padding: 16px;

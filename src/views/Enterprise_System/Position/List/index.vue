@@ -27,6 +27,21 @@
             <StatusItem v-for="(item, index) in filterStatisList" :key="index" :positionItem="item" @open="open"
                 @open-edit="openEdit(item.id)" @open-detail="openDetail(item.id)" @start-del="startDel(item.id)"></StatusItem>
         </div>
+        
+                 <div class="page">
+
+                    <el-pagination
+                       
+                        background
+                        layout="prev, pager, next, total"
+                        v-model:current-page="query.page"
+                        :page-size="query.size"
+                        :total="query.count"
+                        :disabled="isLoading"
+                        @current-change="handlePageChange"
+                        class="mt-4"
+                    />                    
+                </div>
     </div>
     <div>
         <PromptModel v-model="openPrompt">
@@ -36,8 +51,8 @@
             <template #default>
                 <div class="delbox">
                     <span class="msg">删除职位信息后不可恢复，确认删除吗？</span>
-                    <div class="btnBox">
-                        <div class="btn goldenBorder close" @click="openPrompt = false">
+                    <div class="btnBox">n
+                        <div class="btn goldenBorder close" @click="opePrompt = false">
                             <span>取消</span>
                         </div>
                         <div class="btn suss" @click="delItem">
@@ -63,13 +78,13 @@
 
 <script setup>
 import SelectBar from '@/components/SelectBar.vue';
-import { computed, ref, onMounted, provide } from 'vue';
+import { computed, ref, onMounted, provide, watch } from 'vue';
 import StatusItem from './components/StatusItem.vue';
 import PromptModel from '@/components/PromptModel_white.vue';
 import { ElMessage } from 'element-plus';
 import EditItem from './components/EditItem.vue';
 import DetailItem from './components/DetailItem.vue';
-import { getPositionListAPI, delPositionItemAPI, openPositionItemAPI } from '@/apis/position';
+import { getEnterprisePositionListAPI, delEnterprisePositionItemAPI } from '@/apis/enterprisePosition';
 import { getWorkCitiesAPI } from '@/apis/common';
 const cityList = ref([])
 const currentId = ref(null);
@@ -103,7 +118,8 @@ const query = ref({
     type: '',
     industry: '',
     page: 1,
-    count: 10
+    count: 10,
+    size: 10
 })
 
 
@@ -157,7 +173,7 @@ const delItem = () => {
         type: 'success',
         plain: true,
     })
-    delPositionItemAPI(currentDel_id.value).then((res)=>{
+    delEnterprisePositionItemAPI(currentDel_id.value).then((res)=>{
         getPositionListData()
         console.log("删除111：", res)
     }).catch((err)=>{
@@ -212,13 +228,23 @@ const positionStatusList = ref([])
 
 // 获取职位信息列表
 const getPositionListData = () => {
-    console.log("query", query.value)
-    getPositionListAPI(query.value).then((res) => {
-        console.log("职位列表", res)
-        positionStatusList.value = res.data.items
-     //   select_index.value = positionList.value[0]?.id || -1
-    })
+    console.log("query", query)
+    if(query){
+        getEnterprisePositionListAPI(query.value).then((res) => {
+            console.log("职位列表", res)
+            positionStatusList.value = res.data.records
+            query.value.count = res.data.total
+        //   select_index.value = positionList.value[0]?.id || -1
+        })
+    }
+
 }
+
+const handlePageChange = (newPage) => {
+  query.value.page = newPage; // 可选：v-model已同步，这里写更直观
+  getPositionListData(); // 关键：重新请求当前页数据
+};
+
 // 过滤状态的数据
 const filterStatisList = computed(() => {
     if (selectQuery.value.type === -1) return positionStatusList.value

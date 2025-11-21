@@ -9,8 +9,8 @@
                 <p><span>工作经历</span></p>
                 <p><span>项目经历</span></p>
                 <p><span>教育经历</span></p>
-                <p><span>资格证书</span></p>
-                <p><span>自定义添加</span></p>
+                <!-- <p><span>资格证书</span></p>
+                <p><span>自定义添加</span></p> -->
 
             </div>
         </div>

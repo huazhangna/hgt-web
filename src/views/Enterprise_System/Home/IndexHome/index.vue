@@ -14,11 +14,11 @@
                                 <img src="@/assets/images/认证icon@2x.png" class="rz">
                             </div>
                         </div>
-                        <div class="user-info-buttom">
+                        <!-- <div class="user-info-buttom">
                             <div class="item phone">{{userInfo.phone || '暂无'}}</div>
                             <div class="item wx">{{userInfo.wechat || '暂无'}}</div>
                             <div class="item email">{{ userInfo.email || '暂无'}}</div>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
                 <div class="top-statistics-box">

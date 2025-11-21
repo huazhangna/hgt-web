@@ -43,7 +43,11 @@ li {
 a {
   text-decoration: none;
 }
-
+.page{
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
 :root {
   --background-golden: linear-gradient(90deg, #b58542, #dfbd81 100%);
   --background-select-golden: linear-gradient(90deg, #dba253, #fadfb2 100%);

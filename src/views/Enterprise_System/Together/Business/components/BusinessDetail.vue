@@ -6,7 +6,7 @@
                     <h3>{{projects1.name}}</h3>
                 </div>
                 <div class="right">
-                    <div class="more goldenBorder">
+                    <!-- <div class="more goldenBorder">
                         <img src="@/assets/images/更多 icon@2x.png">
                     </div>
                     <div  v-if="flag==false" @click="adds(projects1)"  class="collect goldenBorder">
@@ -21,7 +21,7 @@
                             取消收藏
                         </span>
                     </div>
-                    <div class="fast-sub"><span>一键投递</span></div>
+                    <div class="fast-sub"><span>一键投递</span></div> -->
                     <div class="communication">立即沟通</div>
                 </div>
             </div>

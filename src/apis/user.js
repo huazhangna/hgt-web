@@ -33,16 +33,40 @@ export const GetExpectedPosition = () => {
     return http.get('/public/position-categories/tree')
 }
 
+ // 头像上传
+// export const UploadAvater = (file) => {
+//     const formData = new FormData();
+//     formData.append('file', file); 
+//     return http.post('/user/avatar/upload', formData, {
+//         headers: {
+//           'Content-Type': 'multipart/form-data',
+//         },
+//       })
+// }
+
 // 头像上传
 export const UploadAvater = (file) => {
     const formData = new FormData();
     formData.append('file', file); 
-    return http.post('/user/avatar/upload', formData, {
+    formData.append('uploadType', avatar); 
+    return http.post('/file/upload', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
       })
 }
+
+// 用户更换头像
+export const UpdateAvatar = (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return http.post('/user/upload/avatar', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      })
+}
+
 
 // 多文件上传
 export const UploadFiles = (files) => {
@@ -59,6 +83,28 @@ export const UploadFiles = (files) => {
         },
       })
 }
+
+// 更新用户信息
+export const updateUserInfo = (form) => {
+    console.log("更新", form)
+    const rawData = toRaw(form);
+    const formData = {
+        avatar : rawData.avatar,
+        email:rawData.email,
+        nickname:rawData.nickname,
+        phone :rawData.phone,
+        username:rawData.username,
+        wechat:rawData.wechat,
+    }
+    return http.put('/user', formData)
+}
+
+// 获取自己的信息
+export const getMySelfInfo = () => {
+
+    return http.get('/user/information')
+}
+
 
 //保存简历
 export const SaveResume = (form) => {
@@ -315,4 +361,9 @@ export const updatePhone = (form) => {
 //获取个人中心的个人信息
 export const getCenterInfo = () => {
     return http.get(`/user/center/my-info`)
+}
+
+// 获取用户信息
+export const getUserInfo = () => {
+    return http.get(`/user/information`)
 }

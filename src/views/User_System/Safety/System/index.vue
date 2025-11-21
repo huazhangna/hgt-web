@@ -32,7 +32,7 @@
                         <span class="sub">用于聊天时“交换微信”功能；若需要修改微信登陆，请前往账号与绑定-绑定微信号</span>
                     </div>
                 </div>
-                <div class="right"@click="openWxUpdate">
+                <div class="right" @click="openWxUpdate">
                     <div class="btn golden">
                         <span>修改</span>
                     </div>
