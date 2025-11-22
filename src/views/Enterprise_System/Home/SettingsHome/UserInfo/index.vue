@@ -18,20 +18,43 @@
             </div>
             <div class="item_edit" v-show="userInfoModel">
                 <div class="top inpt">
-                   <div style="width:40px">姓名:</div><el-input class="" v-model="userStore.userInfo.user.nickname"></el-input>
+                   <div style="width:50px">姓名:</div><el-input class="" v-model="userStore.userInfo.user.nickname"></el-input>
                    
                 </div>
-                <el-upload
-                        class="avatar-uploader"
-                        action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
-                        :show-file-list="false"
-                        :on-success="handleAvatarSuccess"
-                        :before-upload="beforeAvatarUpload"
-                      >
-                        <img v-if="userStore.userInfo.avatar && userStore.userInfo.avatar != ''" :src="userStore.userInfo.avatar" class="avatar" />
-                        <img v-else src="@/assets/images/头像2222@2x.png" class="avatar">
-                      </el-upload>
-                
+                <div>
+                    <div class="immg">
+                        <div class="updd" v-show="startEdit1">
+                            <input type="file" ref="fileInput" style="display: none;" accept="image/*" @change="handleFileChange">
+                          <img style="width:40px; height:40px;" @click="triggerFileInput"  v-if="!currentImage" src="@/assets/images/upload.png" />  
+                          <div class="preview-box" v-else @click="triggerFileInput">
+                            <div class="preview-item" :style="{ backgroundImage: `url(${currentImage.path})` }">
+                                <div class="preview-content">
+                                    <span class="replace-text">点击更换图片</span>
+                                </div>
+                                <div class="del" @click.stop="clearImage">
+                                    <span>×</span>
+                                </div>
+                            </div>
+                        </div> 
+                        </div>   
+                    <!-- <el-upload
+                            class="avatar-uploader"
+                            action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+                            :show-file-list="false"
+                            :on-success="handleAvatarSuccess"
+                            :before-upload="beforeAvatarUpload"
+                        >
+                            <img v-if="userStore.userInfo.avatar && userStore.userInfo.avatar != ''" :src="userStore.userInfo.avatar" class="avatar" />
+                            <img v-else src="@/assets/images/头像2222@2x.png" class="avatar">
+                    </el-upload>                         -->
+                    </div>
+
+                    <div class="bbtn">
+                        <button class="cancel" @click="userInfoModel=false">取消</button>
+                        <button  class="confirm">确定</button>
+                    </div>
+                </div>
+
             </div>
             <div class="item">
                 <div class="left">
@@ -193,6 +216,10 @@ const wx = ref("")
 const phoneCode = ref("")
 const canGetCode = ref(true)
 const wxModel = ref(false)
+const startEdit1 = ref(false)
+const fileInput = ref(null)
+const currentImage = ref(null)
+const imgModel = ref(null)
 const userInfoModel = ref(false)
 console.log("userStore", userStore.userInfo.user)
 const codeText = ref('获取验证码')
@@ -220,6 +247,88 @@ watch(phoneCode, (newVal, oldVal) => {
     phoneCode.value = oldVal
   }
 })
+
+// 触发文件选择
+const triggerFileInput = () => {
+    fileInput.value?.click()
+}
+
+
+// 处理文件选择
+const handleFileChange = (event) => {
+    const files = event.target.files
+    if (!files || files.length === 0) return
+
+    const file = files[0] // 只取第一个文件
+    console.log("file", file)
+    // 检查文件类型
+    if (!file.type.startsWith('image/')) {
+        alert('请选择图片文件')
+        return
+    }
+
+    // 检查文件大小（限制为5MB）
+    if (file.size > 5 * 1024 * 1024) {
+        alert('图片大小不能超过5MB')
+        return
+    }
+
+    // 创建本地URL预览
+    const reader = new FileReader()
+    reader.onload = async(e) => {
+        const imgLocalUrl = e.target.result
+
+        // 创建新的图片对象
+        const newImage = {
+            id: Date.now() + Math.random(), // 生成唯一ID
+            path: imgLocalUrl,
+            file: file, // 保留文件对象用于后续上传
+            name: file.name,
+            size: file.size,
+            type: file.type
+        }
+
+        // 更新当前图片
+        currentImage.value = newImage
+        imgModel.value = newImage
+     
+        // 触发变化事件
+        console.log('newImage', newImage)
+     const res = await UpdateAvatar(newImage.file)
+        console.log('头像上传', res)  
+        if(res.code == 200){
+            const rss = await getMySelfInfo()
+            console.log('rss', rss)
+            const formm = reactive({
+                avatar:res.data.url,
+                email:rss.email,
+                nickname:rss.nickname,
+                phone :rss.phone,
+                username:rss.username,
+                wechat:rss.wechat,
+            })
+          const ress = await updateUserInfo(formm)
+          ElMessage({
+                message: ress.message,
+                type: 'success',
+            })
+          console.log("更更", ress)
+        } 
+
+    }
+    reader.readAsDataURL(file)
+
+    // 清空input，允许重复选择相同文件
+    event.target.value = ''
+}
+
+// 清除图片
+const clearImage = () => {
+    currentImage.value = null
+    imgModel.value = null
+   // emit('clear')
+}
+
 
 /**
  * 隐藏手机号码中间内容
@@ -294,6 +403,7 @@ const submit = async() => {
 //编辑用户名和头像
 const handleEditUsername = () => {
     userInfoModel.value = true  
+    startEdit1.value = true
 }
 
 //编辑微信号
@@ -408,15 +518,22 @@ const openWxUpdate = () =>{
             display: flex;
             justify-content: space-between;
             align-items: center;
-            height: 129px;
+            height: 229px;
             background: #f8f8f8;
             border-radius: 20px;
             font-size: 16px;
             color: #000; 
-            padding: 0 16px;
+            padding: 0 32px 0 16px;
+            .immg{
+                display: flex;
+                justify-content: flex-end; 
+                padding-right:12px;               
+            }
             img.avatar{
                 width: 90px;
-                height:90px
+                height:90px;
+                border-radius: 50%;
+
             }
             .top {
                 display: flex;
@@ -426,6 +543,27 @@ const openWxUpdate = () =>{
                 .inpt{
                     background-color: #fff !important;
                 }
+            }
+            .bbtn{
+                margin-top:42px;
+                font-size: 18px;
+
+                .cancel{
+                    width: 132px;
+                    height: 41px;
+                    border: 1px solid #000000;
+                    border-radius: 8px;
+                    margin-right:24px;
+                }
+                .confirm{
+                    width: 132px;
+                    height: 41px;
+                    background-image: linear-gradient(90deg,#b58542, #dfbd81 100%) !important;    
+                    border-radius: 8px;
+                    border: none ;
+                    color:#fff
+                }
+                
             }
         }
         .item {
