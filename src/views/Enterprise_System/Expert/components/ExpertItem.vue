@@ -43,7 +43,7 @@
             <div class="btn white" @click="$emit('getResume', item)">
                 <span>看简历</span>
             </div>
-            <div class="btn gold" @click="$emit('getChat', 1)">
+            <div class="btn gold" @click="$emit('getChat', item.userId)">
                 <span>发消息</span>
             </div>
         </div>
@@ -52,12 +52,20 @@
 
 <script setup>
 import { onMounted, ref } from 'vue';
-const searchPersonList = defineModel()
+import { getSearch } from '@/apis/expert';
 const prop = defineProps([])
 const emit = defineEmits(['getResume', 'getChat'])
+const searchPersonList = ref([])
 
+onMounted(()=>{
+    getSearchPerson()
+})
 
-
+const getSearchPerson = async() =>{
+    const res = await getSearch()
+    searchPersonList.value = res.data.records
+    console.log("搜索牛人", searchPersonList, res)
+}
 </script>
 
 <style lang="scss" scoped>

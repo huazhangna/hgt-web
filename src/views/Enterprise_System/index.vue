@@ -40,9 +40,11 @@
                         routeName }}
                 </div>
                 <div class="control">
-                    <div class="message">
+                    <div class="message" @click="handleMessageClick" style="cursor: pointer;">
                         <span>消息</span>
-                        <span class="num">99+</span>
+                        <span class="num" v-if="totalUnreadCount && totalUnreadCount > 0">
+                            {{ totalUnreadCount > 99 ? '99+' : totalUnreadCount }}
+                        </span>
                     </div>
                     <!-- <div class="interview">
                         <span>面试</span>
@@ -107,20 +109,25 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, inject } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
+import { ElMessageBox } from 'element-plus';
 import CompanyProofDrawer from '../Other/CompanyProof/CompanyProofDrawer.vue';
+const userInfo = ref({})
+const userStore = useUserStore()
 import { useUserStore } from '@/stores/user';
+userInfo.value = userStore.userInfo.user
+console.log("ue", userInfo.value.nickname)
+
 const route = useRoute()
 const router = useRouter()
 const routeName = ref('')
 const proofDeawer = ref(false)
 const openUserFn = ref(false)
-const userInfo = ref({})
 
-const userStore = useUserStore()
-userInfo.value = userStore.userInfo.user
-console.log("ue", userInfo.value.nickname)
+// 注入聊天功能
+const globalChat = inject('chat');
+const { openChat, totalUnreadCount } = globalChat || {};
 
 // 获取路由名
 onMounted(() => {
@@ -131,7 +138,21 @@ onBeforeRouteUpdate(async (to) => {
 })
 
 
-
+// 打开消息抽屉
+const handleMessageClick = () => {
+    console.log('========================================');
+    console.log('💬 [企业端-消息] 点击消息按钮');
+    console.log('💬 [企业端-消息] 未读数量:', totalUnreadCount?.value);
+    
+    if (openChat) {
+        openChat();
+        console.log('💬 [企业端-消息] 聊天抽屉已打开');
+    } else {
+        console.error('💬 [企业端-消息] openChat 函数不存在');
+    }
+    
+    console.log('========================================');
+};
 
 const logoutFn = () => {
     ElMessageBox({

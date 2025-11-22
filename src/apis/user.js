@@ -367,3 +367,8 @@ export const getCenterInfo = () => {
 export const getUserInfo = () => {
     return http.get(`/user/information`)
 }
+
+//获取当前用户的默认简历
+export const getDefaultResumeAPI = () => {
+    return http.get(`/user/resume/get/default/my`)
+}

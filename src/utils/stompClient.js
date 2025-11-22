@@ -166,7 +166,7 @@ class StompWebSocketClient {
    */
   send(destination, message) {
     if (!this.isConnected || !this.stompClient) {
-      console.warn('STOMP WebSocket未连接，消息已加入队列');
+      console.warn('⚠️ WebSocket未连接，消息已加入队列');
       this.messageQueue.push({ destination, message });
       return false;
     }
@@ -176,9 +176,11 @@ class StompWebSocketClient {
         destination: destination,
         body: JSON.stringify(message)
       });
+      
+      console.log('✅ 消息已发送 →', destination);
       return true;
     } catch (error) {
-      console.error('发送消息失败:', error);
+      console.error('❌ 发送失败:', error);
       this.onErrorCallback && this.onErrorCallback(error);
       return false;
     }
@@ -193,8 +195,18 @@ class StompWebSocketClient {
       const message = {
         content: messageData.content,
         recvId: messageData.recvId,
-        contentType: messageData.contentType || 'text'
+        contentType: messageData.contentType || 'text',
+        conversationId: conversationId,
+        msgSendId: messageData.msgSendId || Date.now(), // 添加前端消息ID，用于去重
+        messageStatus: messageData.messageStatus || 'delivered',
+        priority: messageData.priority || 'normal'
       };
+      
+      // 添加可选字段
+      if (messageData.replyToId) message.replyToId = messageData.replyToId;
+      if (messageData.applicationId) message.applicationId = messageData.applicationId;
+      if (messageData.fileName) message.fileName = messageData.fileName;
+      if (messageData.fileSize) message.fileSize = messageData.fileSize;
       
       return this.send(`/app/chat.private.${conversationId}`, message);
     }
@@ -217,15 +229,26 @@ class StompWebSocketClient {
    * 标记消息为已读
    * @param {string} conversationId 会话ID
    * @param {string} senderId 发送者ID
-   * @param {string} messageId 消息ID
+   * @param {Array|string} messageIds 消息ID（数组或逗号分隔的字符串）
    */
-  markAsRead(conversationId, senderId, messageId) {
+  markAsRead(conversationId, senderId, messageIds) {
+    const messageIdsStr = Array.isArray(messageIds) 
+      ? messageIds.join(',') 
+      : messageIds;
+    
     const message = {
+      conversationId: conversationId,
       senderId: senderId,
-      messageIds: messageId
+      messageIds: messageIdsStr,
+      timestamp: new Date().toISOString()
     };
     
-    return this.send(`/app/chat.read.${conversationId}`, message);
+    console.log('📤 [发送已读标记] 目标:', `/app/chat.read.${conversationId}`);
+    console.log('📤 [发送已读标记] 数据:', message);
+    
+    const result = this.send(`/app/chat.read.${conversationId}`, message);
+    
+    return result;
   }
 
   /**
@@ -235,10 +258,57 @@ class StompWebSocketClient {
    */
   sendTypingStatus(conversationId, isTyping) {
     const message = {
-      isTyping: isTyping
+      conversationId: conversationId,
+      isTyping: isTyping,
+      timestamp: new Date().toISOString()
     };
     
     return this.send(`/app/chat.typing.${conversationId}`, message);
+  }
+
+  /**
+   * 订阅特定会话的输入状态
+   * @param {string} conversationId 会话ID
+   * @param {Function} callback 回调函数
+   */
+  subscribeTypingStatus(conversationId, callback) {
+    const destination = `/topic/chat.typing.${conversationId}`;
+    console.log('订阅输入状态:', destination);
+    
+    const subscription = this.subscribe(destination, (message) => {
+      console.log('收到输入状态:', message);
+      if (callback) {
+        callback(message);
+      }
+      
+      // 同时触发全局消息回调
+      this.onMessageCallback && this.onMessageCallback({
+        type: 'typing',
+        ...message
+      });
+    });
+    
+    // 保存订阅，便于后续取消
+    if (subscription) {
+      this.subscriptions.set(`typing_${conversationId}`, subscription);
+    }
+    
+    return subscription;
+  }
+
+  /**
+   * 取消订阅特定会话的输入状态
+   * @param {string} conversationId 会话ID
+   */
+  unsubscribeTypingStatus(conversationId) {
+    const key = `typing_${conversationId}`;
+    const subscription = this.subscriptions.get(key);
+    
+    if (subscription) {
+      this.unsubscribe(subscription);
+      this.subscriptions.delete(key);
+      console.log('已取消输入状态订阅:', conversationId);
+    }
   }
 
   /**
@@ -574,7 +644,11 @@ class StompWebSocketClient {
 
     // 订阅已读状态
     this.subscribe(`/user/queue/chat.read`, (message) => {
-      console.log('收到已读状态:', message);
+      console.log('========================================');
+      console.log('📥 [后端推送-已读通知]');
+      console.log('返回数据:', JSON.stringify(message, null, 2));
+      console.log('========================================');
+      
       this.onMessageCallback && this.onMessageCallback({
         type: 'read',
         ...message
@@ -585,32 +659,50 @@ class StompWebSocketClient {
     this.subscribe(`/user/queue/unread.count`, (message) => {
       console.log('收到未读消息数量:', message);
       this.onMessageCallback && this.onMessageCallback({
-        type: 'unread_count',
+        type: 'unread',
         count: message
       });
     });
 
-    // 订阅输入状态
-    this.subscribe(`/user/queue/chat.typing`, (message) => {
-      console.log('收到输入状态:', message);
-      this.onMessageCallback && this.onMessageCallback({
-        type: 'typing',
-        ...message
-      });
+    // 订阅用户在线状态（统一使用 /topic/chat.online）
+    this.subscribe('/topic/chat.online', (message) => {
+      console.log('🔔 [WebSocket] 收到用户在线状态变化原始消息:', message);
+      console.log('🔔 [WebSocket] 消息内容:', message.body);
+      
+      // 解析消息体
+      let parsedMessage;
+      try {
+        parsedMessage = typeof message.body === 'string' ? JSON.parse(message.body) : message.body;
+      } catch (error) {
+        console.error('解析在线状态消息失败:', error);
+        return;
+      }
+      
+      console.log('🔔 [WebSocket] 解析后的在线状态消息:', parsedMessage);
+      
+      if (parsedMessage.status === 'online') {
+        this.onMessageCallback && this.onMessageCallback({
+          type: 'online',
+          userId: parsedMessage.userId,
+          timestamp: parsedMessage.timestamp
+        });
+      } else if (parsedMessage.status === 'offline') {
+        this.onMessageCallback && this.onMessageCallback({
+          type: 'offline',
+          userId: parsedMessage.userId,
+          timestamp: parsedMessage.timestamp
+        });
+      }
     });
 
-    // 订阅用户上线/下线
-    this.subscribe('/topic/user.online', (message) => {
+    // 订阅错误消息
+    this.subscribe('/user/queue/chat.error', (message) => {
+      console.error('收到聊天错误消息:', message);
       this.onMessageCallback && this.onMessageCallback({
-        type: 'online',
-        userId: message
-      });
-    });
-
-    this.subscribe('/topic/user.offline', (message) => {
-      this.onMessageCallback && this.onMessageCallback({
-        type: 'offline',
-        userId: message
+        type: 'error',
+        errorCode: message.errorCode,
+        message: message.message,
+        timestamp: message.timestamp
       });
     });
   }

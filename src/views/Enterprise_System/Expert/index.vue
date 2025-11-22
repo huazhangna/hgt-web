@@ -35,18 +35,27 @@
             </div>
         </div> -->
         <div class="expert-list-content">
-            <ExpertItem v-model="searchPersonList"  @getResume="openDetailFn($event)"></ExpertItem>
+            <ExpertItem v-model="searchPersonList" @getResume="openDetailFn($event)" @getChat="handleChat($event)"></ExpertItem>
+            
         </div>
     </div>
     <DetailDrawer :detail = "detail" v-model="openDrawer"></DetailDrawer>
 </template>
 
 <script setup>
-import { ref, provide, onMounted } from 'vue';
+import { ref, provide, onMounted, inject } from 'vue';
 import SelectBox from './components/SelectBox.vue';
 import SelectItem from './components/SelectItem.vue';
 import ExpertItem from './components/ExpertItem.vue';
 import DetailDrawer from './components/DetailDrawer.vue';
+import { useUserStore } from '@/stores/user';
+
+
+// 注入全局聊天对象
+const chat = inject('chat')
+
+// 获取当前用户信息
+const userStore = useUserStore()
 import { getSearchDetail, getQuickSearch } from '@/apis/expert';
 import { getSearch } from '@/apis/expert';
 const searchPersonList = ref([])
@@ -88,6 +97,33 @@ const openDetailFn = async(item)=>{
     emit('detail', detail)
 }
 provide("openDetailFn", openDetailFn)
+
+// 处理发消息
+const handleChat = (targetUserId) => {
+    console.log('点击发消息，对方用户ID:', targetUserId)
+    
+    // 获取当前用户ID
+    const currentUserId = userStore.userInfo?.id || userStore.userInfo?.userId
+    
+    if (!currentUserId) {
+        console.error('无法获取当前用户ID')
+        return
+    }
+    
+    console.log('当前用户ID:', currentUserId, '对方用户ID:', targetUserId)
+    
+    if (chat && chat.chatWithUser) {
+        // 传递两个用户ID参数
+        // 注意：需要确认 chatWithUser 方法是否支持传递两个参数
+        // 如果不支持，可能需要修改全局聊天对象的实现
+        chat.chatWithUser(targetUserId, {
+            userId1: currentUserId,
+            userId2: targetUserId
+        })
+    } else {
+        console.error('聊天功能未初始化')
+    }
+}
 const cityList = ref([
     { label: '全国', value: '' },
     { label: '西安', value: '西安' }
