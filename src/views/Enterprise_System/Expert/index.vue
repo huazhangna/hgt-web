@@ -59,7 +59,6 @@ const userStore = useUserStore()
 import { getSearchDetail, getQuickSearch } from '@/apis/expert';
 import { getSearch } from '@/apis/expert';
 const searchPersonList = ref([])
-const details = ref({})
 const detail = ref({})
 const keyword = ref('')
 const emit = defineEmits(['detail']);
@@ -84,7 +83,7 @@ const getSearchPerson = async() =>{
 }
 
 const openDetailFn = async(item)=>{
-    details.value=item 
+    
     openDrawer.value = true
     const res = await getSearchDetail(item.userId, item.resumeId)
    detail.value = res.data
