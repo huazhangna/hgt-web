@@ -51,21 +51,12 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
-import { getSearch } from '@/apis/expert';
+
 const prop = defineProps([])
 const emit = defineEmits(['getResume', 'getChat'])
 const searchPersonList = defineModel()
 
-// onMounted(()=>{
-//     getSearchPerson()
-// })
 
-// const getSearchPerson = async() =>{
-//     const res = await getSearch()
-//     searchPersonList.value = res.data.records
-//     console.log("搜索牛人", searchPersonList, res)
-// }
 </script>
 
 <style lang="scss" scoped>
