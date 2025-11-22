@@ -24,7 +24,7 @@
                             取消收藏
                         </span>
                     </div> -->
-                    <div class="communication">立即沟通</div>
+                    <div class="communication" @click="handleCommunication">立即沟通</div>
                 </div>
             </div>
             <div class="bottom">
@@ -120,15 +120,23 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from 'vue';
+import { ref, watch, onMounted, inject } from 'vue';
 import { useRouter } from 'vue-router';
 import { isCollectionProjects, addCollectionProjects, cancleCollectionProjects } from '@/apis/cooperation';
+import { useUserStore } from '@/stores/user';
+import { chatAPI } from '@/apis/chat';
+import { ElMessage } from 'element-plus';
 const flag = ref(false)
 const props = defineProps({
     positionItem: { default: {}, type: Object },
     projects1: { default: () => ({}), type: Object }
 })
 let processedProject1 = ref({})
+
+// 注入全局聊天对象
+const chat = inject('chat')
+// 获取用户信息
+const userStore = useUserStore()
 //加入收藏
 const add = async(projects1) => {
     const ress = await addCollectionProjects(projects1)
@@ -198,6 +206,70 @@ watch(
     }
 );
 
+
+// 处理立即沟通
+const handleCommunication = async () => {
+    console.log('========================================');
+    console.log('🚀 [企业端-共创] 点击立即沟通');
+    console.log('🚀 [企业端-共创] 项目详情:', props.projects1);
+    console.log('🚀 [企业端-共创] 项目发布者ID:', props.projects1?.userDO?.id || props.projects1?.userId);
+    
+    if (!props.projects1) {
+        ElMessage.error('项目信息不存在');
+        return;
+    }
+    
+    // 获取目标用户ID（项目发布者）
+    const targetUserId = props.projects1?.userDO?.id || props.projects1?.userId;
+    if (!targetUserId) {
+        console.error('🚀 [企业端-共创] 无法获取项目发布者ID');
+        ElMessage.error('无法获取项目发布者信息');
+        return;
+    }
+    
+    // 获取当前用户ID
+    const currentUserId = userStore.userInfo?.id;
+    if (!currentUserId) {
+        console.error('🚀 [企业端-共创] 当前用户未登录');
+        ElMessage.error('请先登录');
+        return;
+    }
+    
+    console.log('🚀 [企业端-共创] 当前用户ID:', currentUserId);
+    console.log('🚀 [企业端-共创] 目标用户ID:', targetUserId);
+    
+    try {
+        if (chat?.chatWithUser) {
+            console.log('🚀 [企业端-共创] 调用全局chatWithUser方法');
+            await chat.chatWithUser(targetUserId, {
+                userId1: currentUserId,
+                userId2: targetUserId
+            });
+            console.log('🚀 [企业端-共创] 聊天窗口已打开');
+        } else {
+            // 如果没有全局方法，直接调用API
+            console.log('🚀 [企业端-共创] 全局chat对象不可用，直接调用API');
+            const res = await chatAPI.createConversation(currentUserId, targetUserId);
+            console.log('🚀 [企业端-共创] 创建会话成功:', res);
+            ElMessage.success('聊天会话已创建');
+        }
+        console.log('========================================');
+    } catch (error) {
+        console.error('🚀 [企业端-共创] 创建会话失败:', error);
+        ElMessage.error('创建会话失败，请稍后重试');
+        console.log('========================================');
+    }
+};
+
+// 跳转详情页
+const router = useRouter();
+const gotoDetail = () => {
+    const projectId = props.projects1?.id;
+    if (projectId) {
+        const _route = router.resolve({ path: `/together/project/${projectId}` });
+        window.open(_route.href, '_blank');
+    }
+};
 
 const requirement = ref("职位描述：\n1、负责基于Java的后端系统设计与开发，确保代码规范性和可维护性；\n2、熟练运用Redis和Mysql进行数据存储与处理，优化数据库性能；\n3、参与零售行业相关功能模块的技术实现，解决复杂业务场景问题；\n4、独立完成远程工作任务，按时交付高质量代码。\n\n岗位要求：\n1、具备3～5年Java后端开发经验，熟悉Spring/Spring Boot框架；\n2、精通Mysql数据库设计及查询优化，了解缓存技术如Redis；\n3、有零售行业项目经验者优先，能够快速理解业务需求并转化为技术方案；\n4、责任心强，具备独立解决问题的能力，适应远程工作模式。")
 // 薪水格式化 
@@ -319,6 +391,12 @@ const salaryFormat = (num) => {
                     width: 120px;
                     height: 41px;
                     background: var(--background-golden);
+                    cursor: pointer;
+                    transition: background .2s;
+                    
+                    &:hover {
+                        background: var(--background-select-golden);
+                    }
                 }
             }
         }
