@@ -10,7 +10,8 @@
                     </div>
                 </div>
                 <div class="right">
-                    <img src="@/assets/images/头像2222@2x.png" class="avatar">
+                    <img  v-if="userStore.userInfo.user.avatar != ''"  :src="userStore.userInfo.user.avatar" class="avatar">
+                    <img v-else src="@/assets/images/男1.png" class="avatar">
                     <div class="btn golden" @click="handleEditUsername">
                         <span>编辑</span>
                     </div>
@@ -23,6 +24,8 @@
                 </div>
                 <div>
                     <div class="immg">
+                        <img style="border-radius: 50%; width:97px; height:97px; margin-right:8px; margin-bottom:8px" v-if="userStore.userInfo.user.avatar != ''" :src="userStore.userInfo.user.avatar" />  
+                        <img style="border-radius: 50%; width:97px; height:97px; margin-right:8px" v-else src="@/assets/images/男1.png" /> 
                         <div class="updd" v-show="startEdit1">
                             <input type="file" ref="fileInput" style="display: none;" accept="image/*" @change="handleFileChange">
                           <img style="width:40px; height:40px;" @click="triggerFileInput"  v-if="!currentImage" src="@/assets/images/upload.png" />  
@@ -465,6 +468,96 @@ const openWxUpdate = () =>{
         }
     }
 }
+
+.updd{
+    position: relative;
+    top:0;
+    display:flex;
+    align-items: center;
+    justify-content: center;
+    width:97px;
+    height: 97px;
+    border-radius: 50%;
+    background-color: #000000;
+    opacity:0.5
+}
+.preview-box {
+    width: 100%;
+
+    .preview-item {
+        position: relative;
+        width: 100%;
+        height: 113px;
+        border-radius: 50%;
+        background-position: center center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-color: #f5f5f5;
+        cursor: pointer;
+        overflow: hidden;
+        transition: all 0.3s ease;
+
+        &:hover {
+            .preview-content {
+                opacity: 1;
+            }
+
+            .del {
+                opacity: 1;
+                transform: translate(0, 0);
+            }
+        }
+
+        .preview-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+
+            .replace-text {
+                color: white;
+                font-size: 14px;
+                text-align: center;
+                padding: 8px;
+            }
+        }
+
+        .del {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 26px;
+            top: 0;
+            right: 0;
+            width: 38px;
+            height: 38px;
+            border-radius: 0px 0px 0px 12px;
+            background-color: #fff;
+            color: #000;
+            cursor: pointer;
+            opacity: 0;
+            transform: translate(10px, -10px);
+            transition: all 0.3s ease;
+
+            &:hover {
+                background-color: #ff4d4f;
+
+                span {
+                    color: white;
+                }
+            }
+        }
+    }
+}
+
 .code {
     display: flex;
     gap: 10px;
