@@ -843,6 +843,28 @@ const router = createRouter({
             theme: 'black',
             title: '权限分配'
           }
+        },
+        {
+          path: 'permissions/statistics',
+          name: 'admin_permissions_statistics',
+          component: () => import('../views/Admin_System/Permissions/Statistics/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '权限统计',
+            requiresAuth: true,
+            requiresRole: 'ADMIN'
+          }
+        },
+        {
+          path: 'permissions/audit',
+          name: 'admin_permissions_audit',
+          component: () => import('../views/Admin_System/Permissions/Audit/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '审计日志',
+            requiresAuth: true,
+            requiresRole: 'ADMIN'
+          }
         }
       ]
     }

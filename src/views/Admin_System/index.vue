@@ -171,6 +171,14 @@
                             <el-icon><Connection /></el-icon>
                             <span>权限分配</span>
                         </el-menu-item>
+                        <el-menu-item index="/admin/permissions/statistics">
+                            <el-icon><DataAnalysis /></el-icon>
+                            <span>权限统计</span>
+                        </el-menu-item>
+                        <el-menu-item index="/admin/permissions/audit">
+                            <el-icon><Document /></el-icon>
+                            <span>审计日志</span>
+                        </el-menu-item>
                     </el-sub-menu>
 
                     <!-- 系统设置 -->

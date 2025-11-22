@@ -299,6 +299,66 @@ export const adminAPI = {
     return http.get('/system/permissions/tree')
   },
   
+  /**
+   * 创建权限
+   * @param {Object} data - 权限数据
+   */
+  createPermission: (data) => {
+    return http.post('/system/permissions', data)
+  },
+  
+  /**
+   * 更新权限
+   * @param {number} id - 权限ID
+   * @param {Object} data - 权限数据
+   */
+  updatePermission: (id, data) => {
+    return http.put(`/system/permissions/${id}`, data)
+  },
+  
+  /**
+   * 删除权限
+   * @param {number} id - 权限ID
+   */
+  deletePermission: (id) => {
+    return http.delete(`/system/permissions/${id}`)
+  },
+  
+  // ========== 权限统计 ==========
+  
+  /**
+   * 获取权限统计概览
+   */
+  getPermissionStatistics: () => {
+    return http.get('/system/permission/statistics/overview')
+  },
+  
+  /**
+   * 获取权限使用趋势
+   * @param {number} days - 天数
+   */
+  getPermissionUsageTrend: (days = 7) => {
+    return http.get('/system/permission/statistics/trend', { params: { days } })
+  },
+  
+  /**
+   * 获取热门权限
+   * @param {number} limit - 数量限制
+   */
+  getTopPermissions: (limit = 10) => {
+    return http.get('/system/permission/statistics/top', { params: { limit } })
+  },
+  
+  // ========== 权限审计 ==========
+  
+  /**
+   * 获取权限审计日志
+   * @param {Object} params - 查询参数
+   */
+  getPermissionAuditLogs: (params) => {
+    return http.get('/system/permission/audit/logs', { params })
+  },
+  
   // ========== 字典管理 ==========
   
   /**
