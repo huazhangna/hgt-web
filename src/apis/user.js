@@ -90,11 +90,11 @@ export const updateUserInfo = (form) => {
     const rawData = toRaw(form);
     const formData = {
         avatar : rawData.avatar,
-        email:rawData.email,
+        email:rawData.newEmail,
         nickname:rawData.nickname,
         phone :rawData.phone,
         username:rawData.username,
-        wechat:rawData.wechat,
+        wechat:rawData.newWechat,
     }
     return http.put('/user', formData)
 }
@@ -371,4 +371,9 @@ export const getUserInfo = () => {
 //获取当前用户的默认简历
 export const getDefaultResumeAPI = () => {
     return http.get(`/user/resume/get/default/my`)
+}
+
+// 获取当前登录人信息身份
+export const getBasicInfoAPI = (userType) => {
+    return http.get('/user/basic-info?userType='+userType)
 }

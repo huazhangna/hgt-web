@@ -17,6 +17,7 @@
                             :projectItem="item" />
                     </ul>
                     <!-- 加载状态提示 -->
+                    <div v-if="projectList.length == 0 " class="loading-text">暂无数据</div>
                     <div v-if="loading" class="loading-text">加载中...</div>
                     <div v-if="noMore" class="no-more-text">没有更多数据了</div>
                 </div>
@@ -116,7 +117,7 @@ const selectOne = (value) => {
         }).catch((err)=>{
             
         })
-        console.log("创业空间")
+        console.log("我的创业空间",projectList)
     }else if(selectType.value == "我的收藏"){
         getMyCollections(userId).then((res)=>{
            
@@ -247,7 +248,7 @@ const resetData = () => {
 watch(openDrawer, (newVal) => {
     if (newVal) {
         // resetData()
-        // getList()
+         getList()
     }
 })
 
