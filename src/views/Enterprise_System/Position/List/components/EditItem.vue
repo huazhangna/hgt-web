@@ -238,7 +238,7 @@
 
 <script setup>
 import { computed, ref, onBeforeMount, onMounted, watch, provide } from 'vue';
-import { getPositionItemAPI, updPositionItemAPI } from '@/apis/position';
+import { getEnterprisePositionItemAPI, updEnterprisePositionItemAPI } from '@/apis/enterprisePosition';
 import PositionInput from '@/components/PositionInput.vue';
 import { getWorkCitiesAPI } from '@/apis/common';
 import cityList from '@/assets/address.json'
@@ -411,20 +411,33 @@ const form = ref({
 
 //const maxLen = ref(2500)
 
-
 const getEveryId = (id) => {
-    console.log("everyId", props.everyId)
-    getPositionItemAPI(id).then((res) => {
-        form.value = res.data
-        form.value.positionArr = res.data.positionTags.split(",")
-        form.value.benefitsArr = res.data.benefits.split(",")
-        form.value.cityArr = res.data.city.split(",")
+    console.log("everyId", props.everyId, id)
+    getEnterprisePositionItemAPI(id).then((res) => {
         console.log("详情11", res, form)
+        form.value = res.data
+        if(res.data.positionTags){
+            form.value.positionArr = res.data.positionTags.split(",")
+        }
+        
+        if(res.data.benefits){
+            form.value.benefitsArr = res.data.benefits.split(",")
+        }
+        if(res.data.city){
+            form.value.cityArr = res.data.city.split(",")
+        }
+        
+       
     }).catch((err) => {
             console.log("err", err)
     })
 
 }
+
+const handleChange = (e) => {
+    console.log(e)
+}
+
 onBeforeMount(() => {
 
     getEveryId(props.everyId)
@@ -473,7 +486,7 @@ watch(
 // }
 // provide("getPositionTags", getPositionTags)
 const subb = () => {
-    updPositionItemAPI(form).then((res) => {
+    updEnterprisePositionItemAPI(form).then((res) => {
         ElMessage({
             message: res.message,
             type: 'success',

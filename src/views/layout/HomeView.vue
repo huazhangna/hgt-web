@@ -133,7 +133,7 @@
                     </div>
                     <div class="down">
                         <router-link to="/position" target="_blank">找工作</router-link>
-                        <router-link to="/compsystem/home" target="_blank">我要招聘</router-link>
+                        <router-link  to="/compsystem/home" target="_blank">我要招聘</router-link>
                     </div>
                 </div>
             </div>
@@ -399,6 +399,10 @@ onUnmounted(() => {
                 font-size: 20px;
                 width: 200px;
                 background: var(--background-golden);
+
+                &:hover{
+                    opacity: 0.9;
+                }
             }
         }
 
@@ -432,6 +436,7 @@ onUnmounted(() => {
                     display: flex;
                     gap: 20px;
 
+                  
                     .up,
                     .down {
                         display: flex;
@@ -441,7 +446,7 @@ onUnmounted(() => {
                         height: 36px;
                         border-radius: 50%;
                         background: #e0e0e0;
-
+              
                         img {
                             width: 25px;
                         }
@@ -575,7 +580,10 @@ onUnmounted(() => {
             flex: 1;
             min-width: calc(33% - 29px);
             background-image: var(--background-gray);
-
+            // 增加阴影
+            &:hover {
+                box-shadow: 4px 2px 15.9px 0px rgba(0, 0, 0, 0.229);
+            }
             // @include respond-to-down(small) {
             //     min-width: 80%;
             // }
@@ -787,6 +795,9 @@ onUnmounted(() => {
             height: 220px;
             background-color: rgba(255, 255, 255, 0.90);
 
+            &:hover {
+                box-shadow: 4px 2px 15.9px 0px rgba(0, 0, 0, 0.229);
+            }
             h3 {
                 font-size: 32px;
                 margin: 10px 0;
@@ -853,7 +864,9 @@ onUnmounted(() => {
                 width: 217px;
                 height: 78px;
                 background-color: rgba(0, 0, 0, 0.80);
-
+                &:hover{
+                    opacity: 0.9;
+                }
                 &:last-child {
                     background-color: rgba(255, 255, 255, 0.50);
                 }

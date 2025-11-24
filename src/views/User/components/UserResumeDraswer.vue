@@ -6,8 +6,8 @@
       <UserJobExperienceViewDetail   v-model="jobExperience" />
       <UserProjectExperienceViewDetail v-model="projectExperience" />
       <UserEducationalView  v-model="educationalList" />
-      <UserCertificateView v-model="certificateList" />
-      <UserCustomView v-model="userCustomData" />
+      <!-- <UserCertificateView v-model="certificateList" />
+      <UserCustomView v-model="userCustomData" /> -->
     </div>
     
 </template>

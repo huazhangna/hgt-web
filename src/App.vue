@@ -89,6 +89,30 @@ const chatWithHr = async (userId) => {
   }
 };
 
+// 企业端与指定用户发起聊天
+const chatWithUser = async (targetUserId, options = {}) => {
+  console.log("企业端发起聊天，目标用户ID:", targetUserId)
+  
+  // 如果传入了 options，使用 options 中的 userId1 和 userId2
+  let userId1 = options.userId1 || userStore.userInfo?.id;
+  let userId2 = options.userId2 || targetUserId;
+  
+  if (!userId1 || !userId2) {
+    console.error("缺少必要的用户ID参数");
+    return;
+  }
+
+  try {
+    console.log("创建会话参数 - userId1:", userId1, "userId2:", userId2);
+    const res = await chatAPI.getOrCreateConversation(userId1, userId2);
+    currentConversationId.value = res.data.conversationId;
+    openChat();
+    console.log("创建/获取会话成功", res);
+  } catch (err) {
+    console.error("创建/获取会话失败", err);
+  }
+};
+
 //获取会话列表
 const getConversationsList = async (userId) => {
   console.log('userId', userId)
@@ -105,6 +129,7 @@ onMounted(() => {
 provide('chat', {
   openChat,
   chatWithHr,
+  chatWithUser,
   getConversationsList,
   totalUnreadCount
 });

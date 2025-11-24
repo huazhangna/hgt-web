@@ -2,19 +2,25 @@
     <div class="user" :class="{ select: select }">
         <div class="user-pic">
             <img :src="conversation.avatar || 'https://foruda.gitee.com/avatar/1677158053675527853/8997850_smmcat_1647827708.png!avatar200'">
+            <span class="online-status" 
+                  :class="{ online: conversation.isOnline, offline: !conversation.isOnline }"
+                  :title="conversation.isOnline ? '在线' : '离线'"></span>
         </div>
         <div class="user-info">
             <div class="sub">
                 <div class="user-detail">
                     <div class="username">{{ conversation.userName || '未知用户' }}</div>
-                    <div class="for">{{ conversation.company || '未知公司' }} | {{ conversation.position || '未知职位' }}</div>
+                    <div class="for" v-if="conversation.displayInfo">{{ conversation.displayInfo }}</div>
+                    <div class="for empty" v-else>暂无信息</div>
                 </div>
                 <div class="time">{{ formatTime(conversation.lastMessageTime) }}</div>
             </div>
             <div class="msg-box">
                 <div class="msg">{{ conversation.lastMessage || '暂无消息' }}</div>
                 <div class="num" v-if="conversation.unreadCount > 0" 
-                     @click="debugUnreadCount">{{ conversation.unreadCount }}</div>
+                     @click="debugUnreadCount">
+                     {{ conversation.unreadCount > 99 ? '99+' : conversation.unreadCount }}
+                </div>
             </div>
         </div>
     </div>
@@ -52,30 +58,29 @@ const formatTime = (timeString) => {
   const diffMs = now - date;
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
   
-  // 如果是今天
-  if (diffDays === 0) {
-    return date.toLocaleTimeString('zh-CN', { 
-      hour: '2-digit', 
-      minute: '2-digit',
-      hour12: false 
-    });
+  // 获取今天的开始时间（00:00:00）
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const isToday = date >= todayStart;
+  
+  // 如果是今天，显示时:分
+  if (isToday) {
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+    return `${hours}:${minutes}`;
   }
   
-  // 如果是昨天
-  if (diffDays === 1) {
-    return '昨天';
+  // 如果是今年，显示月/日
+  if (date.getFullYear() === now.getFullYear()) {
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const day = date.getDate().toString().padStart(2, '0');
+    return `${month}/${day}`;
   }
   
-  // 如果是本周内
-  if (diffDays < 7) {
-    return date.toLocaleDateString('zh-CN', { weekday: 'short' });
-  }
-  
-  // 超过一周显示具体日期
-  return date.toLocaleDateString('zh-CN', { 
-    month: '2-digit', 
-    day: '2-digit' 
-  });
+  // 如果是往年，显示年/月/日
+  const year = date.getFullYear();
+  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  const day = date.getDate().toString().padStart(2, '0');
+  return `${year}/${month}/${day}`;
 };
 </script>
 
@@ -95,14 +100,35 @@ const formatTime = (timeString) => {
     }
 
     .user-pic {
+        position: relative;
         width: 42px;
         height: 42px;
         border-radius: 50%;
-        overflow: hidden;
+        overflow: visible;
 
         img {
             width: 100%;
             height: 100%;
+            border-radius: 50%;
+        }
+        
+        .online-status {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.2);
+            
+            &.online {
+                background-color: #52c41a; /* 在线：绿色 */
+            }
+            
+            &.offline {
+                background-color: #ff4d4f; /* 离线：红色 */
+            }
         }
     }
 
@@ -119,14 +145,21 @@ const formatTime = (timeString) => {
             .user-detail {
                 display: flex;
                 align-items: center;
+                gap: 8px;
 
                 .username {
                     font-size: 16px;
+                    font-weight: 500;
                 }
 
                 .for {
-                    font-size: 14px;
-                    color: #666666;
+                    font-size: 12px;
+                    color: #999999;
+                    
+                    &.empty {
+                        color: #cccccc;
+                        font-style: italic;
+                    }
                 }
             }
 
@@ -161,10 +194,12 @@ const formatTime = (timeString) => {
                 align-items: center;
                 font-size: 12px;
                 color: #fff;
-                width: 22px;
-                height: 22px;
-                border-radius: 50%;
+                min-width: 18px;
+                height: 18px;
+                padding: 2px 5px;
+                border-radius: 10px;
                 background-color: #ff383c;
+                font-weight: 500;
             }
         }
     }

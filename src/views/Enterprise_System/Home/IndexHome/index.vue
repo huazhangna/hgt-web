@@ -14,11 +14,11 @@
                                 <img src="@/assets/images/认证icon@2x.png" class="rz">
                             </div>
                         </div>
-                        <div class="user-info-buttom">
+                        <!-- <div class="user-info-buttom">
                             <div class="item phone">{{userInfo.phone || '暂无'}}</div>
                             <div class="item wx">{{userInfo.wechat || '暂无'}}</div>
                             <div class="item email">{{ userInfo.email || '暂无'}}</div>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
                 <div class="top-statistics-box">
@@ -83,7 +83,7 @@
                 </div>
                 <div class="fast-menu-box">
                     <!-- <div class="item" @click="$router.push({ path: '/compsystem/home/info/1' })"> -->
-                        <div class="item" @click="gotoRen">
+                        <div class="item" @click="gotoHomes">
                         <img src="@/assets/images/公司主页 icon@2x.png" class="menu-icon">
                         <span>公司主页</span>
                     </div>
@@ -151,7 +151,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, inject } from 'vue';
 import TogetherProjectDrawer from '@/views/Other/TogetherProject/TogetherProjectDrawer.vue';
 import CustormerDrawer from '@/views/Other/Feedback/Custormer/CustormerDrawer.vue';
 import CompanyProofDrawer from '@/views/Other/CompanyProof/CompanyProofDrawer.vue';
@@ -159,11 +159,14 @@ import Feedback from '../Feedback/index.vue'
 import CalendarCtx from './components/CalendarCtx.vue';
 import DynamicView from './components/DynamicView.vue';
 import { getHomeInfoAPI } from '@/apis/enterpriseHome';
+
+const  gotoHome  = inject('gotoHome', () => {})
 const proofDeawer = ref(false)
 const createProjectModel = ref(false)
 const CustormerModel = ref(false)
 const openDrawer = ref(false)
 const userInfo = ref({});
+const companyInfo = ref({});
 const stats = ref({});
 
 const highlightedDates = ref([
@@ -173,7 +176,26 @@ const highlightedDates = ref([
 ])
 onMounted(()=>{
     getHomeInfo()
+    getCompanyId('jobseeker')
 })
+
+//获取公司id
+const getCompanyId = async(userType) => {
+    const res = await gotoHome(userType)
+   // const res = await getBasicInfoAPI(userType)
+   companyInfo.value = res.data
+    console.log("公司id", res)
+}
+
+//公司主页
+const gotoHomes = () => {
+    if(companyInfo.value.jobseekerIdentityVerified == 0){
+        proofDeawer.value = true
+    }else{
+        router.push('/compsystem/home/info/1')
+    }
+}
+
 const gotoRen = () => {
     proofDeawer.value = true
 }

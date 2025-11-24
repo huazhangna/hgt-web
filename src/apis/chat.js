@@ -21,8 +21,10 @@ export const chatAPI = {
       },
     
     // 获取用户会话列表
-    getConversations: (userId) => 
-      http.get(`/communication/chat/conversations/${userId}`),
+    getConversations: (userId, status = 'all') => 
+      http.get(`/communication/chat/conversations/${userId}`, {
+        status
+      }),
     
     // 获取用户会话列表 (兼容旧方法)
     getUserConversations: (userId) => 
@@ -75,8 +77,25 @@ export const chatAPI = {
       http.get(`/communication/chat/stats/${userId}`),
 
     //企业端获取在线用户会话列表
-    getConversationsList:(userId) =>
-      http.get(`/enterprise/communication/conversations`),
+    getConversationsList:(page = 1, size = 10) =>
+      http.get(`/enterprise/communication/users`, {
+        page,
+        size
+      }),
     
-  };
+    // 企业端删除会话/申请
+    deleteConversationByApplication: (applicationId) =>
+      http.delete(`/enterprise/communication/conversation/application/${applicationId}`),
+    
+  // 发送面试邀请
+  sendInterviewInvitation: (applicationId) =>
+    http.post(`/application/chat/${applicationId}/interview-invitation`),
+  
+  // 创建或获取会话（通用接口）
+  createConversation: (userId1, userId2) =>
+    http.post('/communication/chat/conversation', {
+      userId1,
+      userId2
+    }),
+};
   

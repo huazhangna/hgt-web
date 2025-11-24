@@ -217,7 +217,9 @@ const subLogin = () => {
             if (route.query.refresh) {
               const query = { ...route.query };
               delete query.refresh;
+              closeModal()
               router.replace({ ...route, query });
+            
             }
           });
           emit("getInfo", userSotre)
@@ -235,6 +237,7 @@ const subLogin = () => {
             if (route.query.refresh) {
               const query = { ...route.query };
               delete query.refresh;
+              closeModal()
               router.replace({ ...route, query });
             }
             emit("getInfo", userSotre)
@@ -282,6 +285,7 @@ const subLogin = () => {
           if (route.query.refresh) {
             const query = { ...route.query };
             delete query.refresh;
+            closeModal()
             router.replace({ ...route, query });
           }
           emit("getInfo", userSotre)
@@ -300,6 +304,7 @@ const subLogin = () => {
             if (route.query.refresh) {
               const query = { ...route.query };
               delete query.refresh;
+              closeModal()
               router.replace({ ...route, query });
             }
             emit("getInfo", userSotre)

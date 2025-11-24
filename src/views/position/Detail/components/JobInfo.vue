@@ -1,5 +1,5 @@
 <template>
-    <div class="box-card">
+    <div class="box-card" v-if="form">
         <div class="title">
             <h3>公司介绍</h3>
             <div class="moreBox" @click='gotoComp'>

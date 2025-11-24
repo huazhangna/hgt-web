@@ -61,7 +61,7 @@
                     {{ positionItem.eduBack || '暂无' }}
                 </span>
                 <span v-if="positionItem.type" class="tag">
-                    {{ positionItem.type || '暂无' }}
+                    {{ positionItem.type == 'FULL_TIME' ? '全职' : '兼职' }}
                 </span>
             </div>
             
@@ -114,18 +114,124 @@
         <div class="moreDetail">
             <a href="JavaScript:;" @click="gotoDetail" class="moreBtn uselink">查看岗位详情</a>
         </div>
-
     </div>
 </template>
 
 <script setup>
 import { useRouter } from 'vue-router';
+import { inject } from 'vue';
+import { ElMessage } from 'element-plus';
+import { applyPositionAPI } from '@/apis/application';
+import { getDefaultResumeAPI } from '@/apis/user';
+import { useUserStore } from '@/stores/user';
+
+const userStore = useUserStore();
 const props = defineProps({
     positionItem: { default: {}, type: Object }
 })
+
+// 注入聊天功能
+const globalChat = inject('chat');
+const { chatWithHr } = globalChat || {};
+
 const emit = defineEmits(['chat']);
-const chat = () => {
-    emit("chat", props.positionItem)
+
+const chat = async () => {
+    console.log('========================================');
+    console.log('💬 [JobDetail-立即沟通] 点击立即沟通按钮');
+    console.log('💬 [JobDetail-立即沟通] 职位信息:', props.positionItem);
+    
+    // 检查是否登录
+    if (!userStore.userInfo || !userStore.userInfo.id) {
+        ElMessage.warning('请先登录');
+        console.warn('💬 [JobDetail-立即沟通] 用户未登录');
+        return;
+    }
+    
+    const positionId = props.positionItem.id;
+    const hrUserId = props.positionItem.userId || props.positionItem.hrId || props.positionItem.hrUserId;
+    
+    console.log('💬 [JobDetail-立即沟通] 职位ID:', positionId);
+    console.log('💬 [JobDetail-立即沟通] HR用户ID:', hrUserId);
+    
+    if (!hrUserId) {
+        ElMessage.error('无法获取HR信息');
+        console.error('💬 [JobDetail-立即沟通] 职位信息中没有HR用户ID');
+        return;
+    }
+    
+    try {
+        // 第一步：获取默认简历ID
+        console.log('💬 [JobDetail-立即沟通] 步骤1：获取默认简历');
+        let resumeId = 0;
+        
+        try {
+            const resumeRes = await getDefaultResumeAPI();
+            console.log('💬 [JobDetail-立即沟通] 获取默认简历成功:', resumeRes);
+            resumeId = resumeRes.data?.id || resumeRes.data?.resumeId || 0;
+            console.log('💬 [JobDetail-立即沟通] 简历ID:', resumeId);
+        } catch (resumeError) {
+            console.warn('💬 [JobDetail-立即沟通] 获取默认简历失败，使用0作为简历ID:', resumeError);
+            // 如果获取失败，继续使用0
+        }
+        
+        // 第二步：申请职位
+        console.log('💬 [JobDetail-立即沟通] 步骤2：开始申请职位');
+        
+        const applyData = {
+            positionId: positionId,
+            resumeId: resumeId,
+            coverLetter: '你好'
+        };
+        
+        console.log('💬 [JobDetail-立即沟通] 申请数据:', applyData);
+        
+        const applyRes = await applyPositionAPI(applyData);
+        console.log('💬 [JobDetail-立即沟通] 申请职位成功:', applyRes);
+        ElMessage.success('申请成功，正在为您打开聊天窗口...');
+        
+        // 第三步：发起聊天
+        console.log('💬 [JobDetail-立即沟通] 步骤3：发起与HR的聊天');
+        
+        if (chatWithHr) {
+            await chatWithHr(hrUserId);
+            console.log('💬 [JobDetail-立即沟通] 聊天窗口已打开');
+        } else {
+            // 兼容旧方式，触发 emit
+            emit("chat", props.positionItem);
+        }
+        
+    } catch (error) {
+        console.error('💬 [JobDetail-立即沟通] 操作失败:', error);
+        console.error('💬 [JobDetail-立即沟通] 错误详情:', error.response?.data);
+        
+        // 根据错误类型给出提示
+        if (error.response?.status === 400) {
+            const errorMsg = error.response?.data?.message || '申请失败';
+            if (errorMsg.includes('已申请') || errorMsg.includes('重复')) {
+                ElMessage.warning('您已申请过该职位，正在为您打开聊天窗口...');
+                // 即使申请失败（已申请过），仍然可以发起聊天
+                try {
+                    if (chatWithHr) {
+                        await chatWithHr(hrUserId);
+                    } else {
+                        emit("chat", props.positionItem);
+                    }
+                } catch (chatError) {
+                    console.error('💬 [JobDetail-立即沟通] 打开聊天失败:', chatError);
+                    ElMessage.error('打开聊天失败，请稍后重试');
+                }
+            } else {
+                ElMessage.error(errorMsg);
+            }
+        } else if (error.response?.status === 401) {
+            ElMessage.error('请先登录');
+        } else {
+            ElMessage.error('操作失败，请稍后重试');
+        }
+    }
+    
+    console.log('========================================');
 }
 // 新窗口打开详情页
 const router = useRouter()
@@ -295,6 +401,10 @@ function getDateDistanceInfoSimple(dateString) {
                     width: 120px;
                     height: 41px;
                     background: var(--background-golden);
+
+                    &:hover{
+                        opacity: 0.9;
+                    }
                 }
             }
         }

@@ -6,27 +6,28 @@
                 <div class="logo-container">
                     <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/home')" alt="和光通" class="logo">
                 </div>
+             
                 <div class="nav-links">
                     <RouterLink class="item home" to="/compsystem/home">
                         <span>首页</span>
                     </RouterLink>
-                    <RouterLink class="item position" to="/compsystem/position"
+                    <a class="item position" @click="gotoPosition"
                         :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('position') }">
                         <span>职位管理</span>
-                    </RouterLink>
-                    <RouterLink class="item expert" to="/compsystem/expert">
+                </a>
+                    <a class="item expert" @click="gotoExpert">
                         <span>搜索牛人</span>
-                    </RouterLink>
-                    <RouterLink class="item dialogue" to="/compsystem/dialogue">
+                    </a>
+                    <a class="item dialogue" @click="gotoDialogue">
                         <span>正在沟通</span>
                         <b class="num">1</b>
-                    </RouterLink>
-                    <RouterLink class="item together" to="/compsystem/together">
+                    </a>
+                    <a class="item together" @click="gotoTogether">
                         <span>共创合作</span>
-                    </RouterLink>
-                    <RouterLink class="item square" to="/compsystem/square">
+                    </a>
+                    <a class="item square" @click="gotoSquare">
                         <span>经验广场</span>
-                    </RouterLink>
+                    </a>
                     <!-- <RouterLink class="item management" to="/compsystem/management">
                         <span>公司管理</span>
                     </RouterLink> -->
@@ -40,9 +41,11 @@
                         routeName }}
                 </div>
                 <div class="control">
-                    <div class="message">
+                    <div class="message" @click="handleMessageClick" style="cursor: pointer;">
                         <span>消息</span>
-                        <span class="num">99+</span>
+                        <span class="num" v-if="totalUnreadCount && totalUnreadCount > 0">
+                            {{ totalUnreadCount > 99 ? '99+' : totalUnreadCount }}
+                        </span>
                     </div>
                     <!-- <div class="interview">
                         <span>面试</span>
@@ -107,31 +110,106 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, provide, inject } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
+import { ElMessageBox } from 'element-plus';
 import CompanyProofDrawer from '../Other/CompanyProof/CompanyProofDrawer.vue';
+import { getBasicInfoAPI } from '@/apis/user';
+const userInfo = ref({})
+const companyInfo = ref({})
+const userStore = useUserStore()
 import { useUserStore } from '@/stores/user';
+userInfo.value = userStore.userInfo.user
+console.log("ue", userInfo.value.nickname)
+
 const route = useRoute()
 const router = useRouter()
 const routeName = ref('')
 const proofDeawer = ref(false)
 const openUserFn = ref(false)
-const userInfo = ref({})
 
-const userStore = useUserStore()
-userInfo.value = userStore.userInfo.user
-console.log("ue", userInfo.value.nickname)
+// 注入聊天功能
+const globalChat = inject('chat');
+const { openChat, totalUnreadCount } = globalChat || {};
 
 // 获取路由名
 onMounted(() => {
     routeName.value = route.meta.title || ''
+    
 })
+const gotoHome = async(userType) => {
+    const res = await getBasicInfoAPI(userType)
+    companyInfo.value = res.data
+    console.log('首页', companyInfo)
+    return res
+}
+provide('gotoHome', gotoHome)
+
+//职位管理
+const gotoPosition = () => {
+    if(companyInfo.value.jobseekerIdentityVerified == 0){
+        proofDeawer.value = true
+    }else{
+        router.push('/compsystem/position')
+    }
+}
+
+//搜索年人
+const gotoExpert= () => {
+    if(companyInfo.value.jobseekerIdentityVerified == 0){
+        proofDeawer.value = true
+    }else{
+        router.push('/compsystem/expert')
+    }
+}
+
+//正在沟通
+const gotoDialogue= () => {
+    if(companyInfo.value.jobseekerIdentityVerified == 0){
+        proofDeawer.value = true
+    }else{
+        router.push('/compsystem/dialogue')
+    }
+}
+
+//共创合作
+const gotoTogether= () => {
+    if(companyInfo.value.jobseekerIdentityVerified == 0){
+        proofDeawer.value = true
+    }else{
+        router.push('/compsystem/together')
+    }
+}
+
+//经验广场
+const gotoSquare= () => {
+    if(companyInfo.value.jobseekerIdentityVerified == 0){
+        proofDeawer.value = true
+    }else{
+        router.push('/compsystem/square')
+    }
+}
+
 onBeforeRouteUpdate(async (to) => {
     routeName.value = to.meta.title || ''
 })
 
 
-
+// 打开消息抽屉
+const handleMessageClick = () => {
+    console.log('========================================');
+    console.log('💬 [企业端-消息] 点击消息按钮');
+    console.log('💬 [企业端-消息] 未读数量:', totalUnreadCount?.value);
+    
+    if (openChat) {
+        openChat();
+        console.log('💬 [企业端-消息] 聊天抽屉已打开');
+    } else {
+        console.error('💬 [企业端-消息] openChat 函数不存在');
+    }
+    
+    console.log('========================================');
+};
 
 const logoutFn = () => {
     ElMessageBox({

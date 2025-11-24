@@ -17,7 +17,7 @@
                     {{ positionItem.eduBack }}
                 </span>
                 <span v-if="positionItem.type" class="tag">
-                    {{ positionItem.type }}
+                    {{ positionItem.type == 'FULL_TIME' ? '全职' : '兼职' }}
                 </span>
             </div>
         </div>
@@ -61,7 +61,7 @@ const salaryFormat = (num) => {
     width: 459px;
     height: 186px;
 
-    &.select {
+    &.select, &:hover {
         box-shadow: 2px 2px 13.1px 0px rgba(0, 0, 0, 0.08);
     }
 

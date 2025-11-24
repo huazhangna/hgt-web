@@ -116,7 +116,7 @@
                     </div>
                 </div>
             </div>
-            <div class="column-box">
+            <!-- <div class="column-box">
                 <div class="nav-title">资格证书</div>
                 <div class="item">
                     <div class="tags-box">
@@ -135,7 +135,7 @@
                         <span>作品分为两种类型，游戏u(多种风格的游戏界面，字体设计，图标绘制)和平面类(海报，H5，插画)</span>
                     </div>
                 </div>
-            </div>
+            </div> -->
         </div>
     </div>
 </template>

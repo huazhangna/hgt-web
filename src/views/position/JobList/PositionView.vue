@@ -511,6 +511,10 @@ onMounted(() => {
                 padding: 1px 7.5px;
                 border-radius: 8px;
                 background-color: rgba(102, 102, 102, 0.35);
+
+                &:hover{
+                    opacity: 0.9;
+                }
             }
 
             .hunting {
@@ -576,6 +580,10 @@ onMounted(() => {
                 font-size: 20px;
                 width: 200px;
                 background: var(--background-golden);
+
+                &:hover{
+                    opacity: 0.9;
+                }
             }
         }
     }

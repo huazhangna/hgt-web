@@ -1,6 +1,6 @@
 <template>
     <div class="content-box" ref="baseCtx">
-        <div class="w">
+        <div class="w" v-if="userStore.userInfo.user.hasResume==1">
             <div class="nav-menu">
                 <div class="title">
                     简历内容
@@ -18,10 +18,10 @@
                         @click="jumpTo('_projectExperience')"><span>项目经历</span></a>
                     <a :class="{ item: true, select: selectItem == '_education' }"
                         @click="jumpTo('_education')"><span>教育经历</span></a>
-                    <a :class="{ item: true, select: selectItem == '_certificate' }"
+                    <!-- <a :class="{ item: true, select: selectItem == '_certificate' }"
                         @click="jumpTo('_certificate')"><span>资格证书</span></a>
                     <a :class="{ item: true, select: selectItem == '_custom' }"
-                        @click="jumpTo('_custom')"><span>自定义添加</span></a>
+                        @click="jumpTo('_custom')"><span>自定义添加</span></a> -->
                 </div>
             </div>
             <div class="fill"></div>
@@ -42,8 +42,8 @@
                         <UserJobExperienceView id="_jobExperience" @status="status" @idd="idd" :jobExperienceList="jobExperienceList" @currentForm="currentForm" v-model="jobExperience" />
                         <UserProjectExperienceView id="_projectExperience" @status="status" @idd="idd1" :projectExperienceList="projectExperienceList"  @currentForm="currentForm1" v-model="projectExperience" />
                         <UserEducationalView id="_education"  @status="status" @idd="idd2" :educationalLists="educationalLists" @currentForm="currentForm2" v-model="educationalList" />
-                        <UserCertificateView id="_certificate" v-model="certificateList" />
-                        <UserCustomView id="_custom" v-model="userCustomData" />
+                        <!-- <UserCertificateView id="_certificate" v-model="certificateList" />
+                        <UserCustomView id="_custom" v-model="userCustomData" /> -->
                     </div>
                 </div>
             </div>
@@ -54,6 +54,9 @@
         
                 
             </div>
+        </div>
+        <div style="height:600px" v-else>
+            <button @click="createRsume" class="createResume">发布在线简历</button>
         </div>
         <FooterView></FooterView>
         <ResumeUploadModal 
@@ -143,6 +146,7 @@ import work_3 from '@/assets/images/作品图3@2x.png'
 import UserCustomView from './components/userCustomView.vue';
 import AttachedAdd from './components/AttachedAdd.vue';
 import PrivacySettings from './components/PrivacySettings.vue';
+import router from '@/router';
 
 const fileList = ref([]);
 const selectItem = ref('')
@@ -161,6 +165,10 @@ const setRefTo = [
     '_certificate',
     '_custom'
 ]
+
+const createRsume = () =>{
+    router.push('/position')
+}
 
 //打开弹框
 const openNewModal = () =>{
@@ -579,6 +587,19 @@ const userCustomData = ref([
         }
     }
 }
+.createResume{
+    position: relative;
+    top:50%;
+    left:40%;
+    width:190px;
+    height: 74px;
+    font-size: 22px;
+    border-radius: 10px;
+    background-image: var(--background-golden);
+    border: none;
+    color: #fff;
+}
+
 .content-box {
     display: flex;
     flex-direction: column;
