@@ -49,8 +49,17 @@
                                     </div>
                                     <div class="useAi uselink">Ai帮填</div>
                                 </div>
-                                <textarea placeholder="请描述你最近参加工作的工作内容..." v-model="form.workExperiences.description"
-                                    class="textCtx"></textarea>
+                                    <!-- 富文本编辑器 -->
+                                    <TinymceEditor
+                                    v-model="articleContent"
+                                    :height="5000"
+                                    @input="handleContentChange"
+                                />
+
+                                <!-- 提交按钮 -->
+                                <button @click="submitArticle" class="submit-btn">提交文章</button>
+                                <!-- <textarea placeholder="请描述你最近参加工作的工作内容..." v-model="form.workExperiences.description"
+                                    class="textCtx"></textarea> -->
                             </div>
                         </div>
                     </div>
@@ -66,11 +75,44 @@
 
 <script setup>
 import { ref, reactive, watch } from 'vue'
-
+import TinymceEditor from '@/components/TinymceEditor.vue'
+import DOMPurify from 'dompurify' 
 const form = defineModel()
 const step = defineModel('step')
 const formRef = ref()
 
+
+// 文章内容（初始值可从接口获取）
+const articleContent = ref('<p>请输入文章内容...</p>')
+
+// 内容变化回调
+const handleContentChange = (value) => {
+  console.log('富文本内容变化', value)
+}
+
+// 提交文章（含 XSS 过滤）
+const submitArticle = async () => {
+  // 关键：提交前过滤 XSS 危险代码（避免注入攻击）
+  const safeContent = DOMPurify.sanitize(articleContent.value)
+
+  // 调用后端接口提交（示例）
+  try {
+    const res = await fetch('/api/article/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: '文章标题',
+        content: safeContent // 提交过滤后的内容
+      })
+    })
+    const data = await res.json()
+    if (data.code === 200) {
+      alert('提交成功！')
+    }
+  } catch (err) {
+    console.error('提交失败', err)
+  }
+}
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
 watch(() => form.value.workExperiences.description, (newVal) => {

@@ -51,6 +51,11 @@ const gotoComp = () => {
 .goldenBorder {
     z-index: 1;
     position: relative;
+
+    &:hover{
+       text-decoration: underline;
+       text-decoration-color:#dfbd81
+    } 
 }
 
 .goldenBorder::before {
@@ -68,6 +73,10 @@ const gotoComp = () => {
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     padding: 1px;
+
+    &:hover{
+        opacity: 0.9;
+    }
 }
 
 .box-card {

@@ -95,6 +95,10 @@
             span {
                 font-size: 16px;
                 color: #666666;
+
+                &:hover{
+                    text-decoration: underline;
+                }
             }
 
             img.update {
