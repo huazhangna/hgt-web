@@ -31,6 +31,15 @@
               </button>
           </div>
           <div class="users-box">
+              <!-- 联系客服按钮 -->
+              <div class="contact-service-btn" @click="handleContactService">
+                  <div class="service-icon">💬</div>
+                  <div class="service-text">
+                      <div class="service-title">联系客服</div>
+                      <div class="service-desc">在线咨询，快速响应</div>
+                  </div>
+              </div>
+              
               <div v-if="loading" class="loading">加载中...</div>
               <UserItem 
                   v-for="(item, index) in filteredConversations" 
@@ -169,6 +178,7 @@
 import UserItem from './components/UserItem.vue';
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { chatAPI } from '@/apis/chat';
+import { customerServiceAPI } from '@/apis/customerService';
 import { useUserStore } from '@/stores/user';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import stompClient from '@/utils/stompClient';

@@ -730,7 +730,43 @@ const router = createRouter({
             theme: 'black',
             title: '客服管理',
             permissions: ['ADMIN_MANAGEMENT_CUSTOMER_SERVICE_LIST']
-          }
+          },
+          children: [
+            {
+              path: '',
+              redirect: '/admin/customer-service/staff'
+            },
+            {
+              path: 'staff',
+              name: 'admin_customer_service_staff',
+              component: () => import('../views/Admin_System/CustomerService/Staff/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '客服人员管理',
+                permissions: ['ADMIN_MANAGEMENT_CUSTOMER_SERVICE_STAFF']
+              }
+            },
+            {
+              path: 'sessions',
+              name: 'admin_customer_service_sessions',
+              component: () => import('../views/Admin_System/CustomerService/Sessions/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '客服会话管理',
+                permissions: ['ADMIN_MANAGEMENT_CUSTOMER_SERVICE_SESSIONS']
+              }
+            },
+            {
+              path: 'workbench',
+              name: 'admin_customer_service_workbench',
+              component: () => import('../views/Admin_System/CustomerService/Workbench/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '客服工作台',
+                permissions: ['ADMIN_MANAGEMENT_CUSTOMER_SERVICE_WORKBENCH']
+              }
+            }
+          ]
         },
         {
           path: 'dict',
