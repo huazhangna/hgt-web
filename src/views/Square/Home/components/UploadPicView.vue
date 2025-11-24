@@ -1,12 +1,15 @@
 <template>
     <div class="upload-pic-box">
         <input type="file" ref="fileInput" style="display: none;" accept="image/*" @change="handleFileChange" multiple>
-        <div class="upload-ctx" @click="triggerFileInput">
-            <span>+</span>
+        <div class="upload-ctx" @click="triggerFileInput" :class="{ uploading }">
+            <span v-if="!uploading">+</span>
+            <div v-else class="loading-spinner">
+                <span class="spinner"></span>
+            </div>
         </div>
         <div class="img-box">
             <div class="item" v-for="(item, index) in imgList" :key="item.id || index"
-                :style="{ backgroundImage: `url(${item.path})` }">
+                :style="{ backgroundImage: `url(${item.url || item.path})` }">
                 <div class="del" @click="delItem(item, index)">
                     <span>×</span>
                 </div>
@@ -17,12 +20,15 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { uploadImages } from '@/apis/file'
+import { ElMessage } from 'element-plus'
 
 // 接收图片列表模型
 const imgList = defineModel({ default: [] })
 
 const emit = defineEmits(['delItem', 'uploadItem'])
 const fileInput = ref(null)
+const uploading = ref(false)
 
 // 触发文件选择
 const triggerFileInput = () => {
@@ -30,49 +36,78 @@ const triggerFileInput = () => {
 }
 
 // 处理文件选择
-const handleFileChange = (event) => {
+const handleFileChange = async (event) => {
     const files = event.target.files
     if (!files || files.length === 0) return
 
-    Array.from(files).forEach(file => {
+    // 验证所有文件
+    const validFiles = []
+    for (const file of Array.from(files)) {
         // 检查文件类型
         if (!file.type.startsWith('image/')) {
-            alert('请选择图片文件')
-            return
+            ElMessage.warning(`${file.name} 不是图片文件，已跳过`)
+            continue
         }
 
         // 检查文件大小（限制为5MB）
         if (file.size > 5 * 1024 * 1024) {
-            alert('图片大小不能超过5MB')
-            return
+            ElMessage.warning(`${file.name} 大小超过5MB，已跳过`)
+            continue
         }
 
-        // 创建本地URL预览
-        const reader = new FileReader()
-        reader.onload = (e) => {
-            const imgLocalUrl = e.target.result
+        validFiles.push(file)
+    }
 
-            // 创建新的图片对象
-            const newImage = {
-                id: Date.now() + Math.random(), // 生成唯一ID
-                path: imgLocalUrl,
-                file: file, // 保留文件对象用于后续上传
-                name: file.name,
-                size: file.size,
-                type: file.type
-            }
+    if (validFiles.length === 0) {
+        event.target.value = ''
+        return
+    }
 
-            // 添加到图片列表
-            imgList.value = [...imgList.value, newImage]
+    // 显示上传中状态
+    uploading.value = true
 
-            // 触发上传事件
-            emit('uploadItem', newImage)
+    try {
+        // 调用上传接口
+        console.log('📤 [上传图片]', validFiles.length, '个文件')
+        const response = await uploadImages(validFiles, 'public')
+
+        console.log('📥 [上传响应]', response)
+
+        if (response.code === 200 && response.data && Array.isArray(response.data)) {
+            // 处理上传成功的图片
+            response.data.forEach((uploadedFile, index) => {
+                const file = validFiles[index]
+                
+                // 创建新的图片对象
+                const newImage = {
+                    id: uploadedFile.id || Date.now() + Math.random(),
+                    key: uploadedFile.key,
+                    path: uploadedFile.path,
+                    url: uploadedFile.url, // 服务器返回的完整URL
+                    fileName: uploadedFile.fileName || file.name,
+                    fileSize: uploadedFile.fileSize || file.size,
+                    file: file
+                }
+
+                // 添加到图片列表
+                imgList.value = [...imgList.value, newImage]
+
+                // 触发上传事件
+                emit('uploadItem', newImage)
+            })
+
+            ElMessage.success(`成功上传 ${response.data.length} 张图片`)
+        } else {
+            ElMessage.error(response.message || '上传失败')
         }
-        reader.readAsDataURL(file)
-    })
-
-    // 清空input，允许重复选择相同文件
-    event.target.value = ''
+    } catch (error) {
+        console.error('❌ [上传失败]', error)
+        ElMessage.error('上传失败: ' + (error.message || '未知错误'))
+    } finally {
+        uploading.value = false
+        // 清空input，允许重复选择相同文件
+        event.target.value = ''
+    }
 }
 
 // 删除图片项
@@ -138,8 +173,13 @@ defineExpose({
         cursor: pointer;
         transition: all 0.3s ease;
 
-        &:hover {
+        &:hover:not(.uploading) {
             transform: scale(1.01);
+        }
+        
+        &.uploading {
+            cursor: not-allowed;
+            opacity: 0.7;
         }
 
         span {
@@ -148,6 +188,22 @@ defineExpose({
             background-clip: text;
             -webkit-background-clip: text;
             background-image: var(--background-golden);
+        }
+        
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            
+            .spinner {
+                width: 40px;
+                height: 40px;
+                border: 3px solid transparent;
+                border-top-color: #b58542;
+                border-right-color: #b58542;
+                border-radius: 50%;
+                animation: spin 0.8s linear infinite;
+            }
         }
 
         &::before {
@@ -234,6 +290,16 @@ defineExpose({
                 }
             }
         }
+    }
+}
+
+// 旋转动画
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
     }
 }
 

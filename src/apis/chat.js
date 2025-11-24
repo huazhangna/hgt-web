@@ -97,5 +97,68 @@ export const chatAPI = {
       userId1,
       userId2
     }),
+
+  // ==================== 新增：聊天系统请求接口 ====================
+  
+  // 1. 请求简历
+  requestResume: (conversationId, requestNote = '') =>
+    http.post('/communication/chat/request-resume', {
+      conversationId,
+      requestNote
+    }),
+  
+  // 2. 请求手机号
+  requestPhone: (conversationId, requestNote = '') =>
+    http.post('/communication/chat/request-phone', {
+      conversationId,
+      requestNote
+    }),
+  
+  // 3. 邀请面试
+  requestInterview: (conversationId, requestNote = '', suggestedTime = '', interviewLocation = '') =>
+    http.post('/communication/chat/request-interview', {
+      conversationId,
+      requestNote,
+      suggestedTime,
+      interviewLocation
+    }),
+  
+  // 4. 请求微信
+  requestWechat: (conversationId, requestNote = '') =>
+    http.post('/communication/chat/request-wechat', {
+      conversationId,
+      requestNote
+    }),
+  
+  // 5. 确认请求
+  confirmRequest: (requestMessageId, requestType, providedInfo = '', note = '') =>
+    http.post('/communication/chat/confirm-request', {
+      requestMessageId,
+      requestType,
+      providedInfo,
+      note
+    }),
+  
+  // 6. 拒绝请求
+  rejectRequest: (requestMessageId, requestType, rejectReason = '') =>
+    http.post('/communication/chat/reject-request', {
+      requestMessageId,
+      requestType,
+      rejectReason
+    }),
+  
+  // 7. 交换手机号
+  exchangePhone: (conversationId, exchangeNote = '') =>
+    http.post('/communication/chat/exchange-phone', {
+      conversationId,
+      exchangeNote
+    }),
+  
+  // 8. 交换微信号
+  exchangeWechat: (conversationId, exchangeNote = '') =>
+    http.post('/communication/chat/exchange-wechat', {
+      conversationId,
+      exchangeNote
+    }),
 };
   

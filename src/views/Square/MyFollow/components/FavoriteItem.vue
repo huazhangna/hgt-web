@@ -36,12 +36,14 @@
 </template>
 
 <script setup>
-import { watch, ref } from 'vue'
+import { watch, ref, computed } from 'vue'
+import { ElMessageBox } from 'element-plus'
 import ImgListBox from './ImgListBox.vue';
-import pic from '@/assets/images/图11@2x.png'
 
 const props = defineProps({
-    favoriteItem: { type: Object, default: {} }, showSelect: { type: Boolean, default: false }, isSelect: { type: Boolean, default: false }
+    favoriteItem: { type: Object, default: () => ({}) }, 
+    showSelect: { type: Boolean, default: false }, 
+    isSelect: { type: Boolean, default: false }
 })
 const emit = defineEmits(['cancel-follow', 'report', 'select-change'])
 
@@ -50,16 +52,29 @@ watch(() => props.isSelect, (value) => {
     _isSelect.value = value
 })
 
-// 取消收藏
+// 取消关注
 const cancelFollowfn = () => {
-    ElMessageBox.confirm('确定要取消该项收藏吗?').then(() => {
+    ElMessageBox.confirm('确定要取消关注吗?', '取消关注', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+    }).then(() => {
         emit('cancel-follow', props.favoriteItem?.id)
+    }).catch(() => {
+        // 用户取消
     })
 }
+
 // 发起举报
 const reportFn = () => {
-    ElMessageBox.confirm('确定要举报该帖子吗?').then(() => {
+    ElMessageBox.confirm('确定要举报该用户吗?', '举报', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+    }).then(() => {
         emit('report', props.favoriteItem?.id)
+    }).catch(() => {
+        // 用户取消
     })
 }
 
@@ -68,14 +83,71 @@ const selectChangeFn = (e) => {
     emit('select-change', { id: props.favoriteItem?.id, value: e.target.checked })
 }
 
-const imgList = ref([pic, pic, pic, pic, pic, pic])
 const isExpanded = ref(false)
-
-const textContent = 'HR招聘技巧\n1.明确岗位需求：在招聘前，与用人部门深入沟通，清晰了解岗位职责、技能要求、工作经验、性格特点等，形成准确详与用人部门深入沟通，清晰了解岗位职责、技能要求、工作经验、性格特点等，形成准确详与用人部门深入沟通，清晰了解岗位职责、技能要求、工作经验、性格特点等，形成准确详'
 
 const toggleExpand = () => {
     isExpanded.value = !isExpanded.value
 }
+
+// 计算属性: 从用户的文章字段解析图片列表
+const imgList = computed(() => {
+    if (!props.favoriteItem?.article) return []
+    
+    try {
+        // 尝试解析 article 字段（可能是 JSON 字符串或包含图片URL的字符串）
+        const article = props.favoriteItem.article
+        
+        // 如果是逗号分隔的图片URL字符串
+        if (typeof article === 'string' && article.includes(',')) {
+            return article.split(',').filter(url => url.trim())
+        }
+        
+        // 如果是单个图片URL
+        if (typeof article === 'string' && article.trim()) {
+            return [article.trim()]
+        }
+        
+        return []
+    } catch (error) {
+        console.warn('解析文章图片失败:', error)
+        return []
+    }
+})
+
+// 计算属性: 用户描述或文章内容
+const textContent = computed(() => {
+    const item = props.favoriteItem
+    
+    // 优先显示用户描述
+    if (item?.description) {
+        return item.description
+    }
+    
+    // 否则显示文章内容
+    if (item?.article && typeof item.article === 'string') {
+        return item.article
+    }
+    
+    return '暂无内容'
+})
+
+// 计算属性: 用户信息显示
+const userInfo = computed(() => {
+    const item = props.favoriteItem
+    const parts = []
+    
+    if (item?.userType === 'enterprise') {
+        // 企业用户
+        if (item?.companyName) parts.push(item.companyName)
+        if (item?.hrTitle) parts.push(item.hrTitle)
+    } else {
+        // 普通用户
+        if (item?.position) parts.push(item.position)
+        if (item?.workYears) parts.push(item.workYears)
+    }
+    
+    return parts.join(' · ') || '用户'
+})
 </script>
 
 <style lang="scss" scoped>

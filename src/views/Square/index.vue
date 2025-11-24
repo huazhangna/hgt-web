@@ -3,19 +3,57 @@
         <div class="w">
             <div class="left">
                 <div class="user-box card">
-                    <div class="avatar">
-                        <img src="@/assets/images/大头像@2x.png">
+                    <!-- 加载状态 -->
+                    <div v-if="loading" class="loading-state">
+                        <span>加载中...</span>
                     </div>
-                    <div class="user-title">
-                        <h3>钱小多</h3>
-                        <img src="@/assets/images/企业认证icon@2x.png" class="rz-icon">
+                    
+                    <!-- 用户信息 -->
+                    <template v-else-if="userInfo">
+                        <div class="avatar">
+                            <img :src="userInfo.avatar || '@/assets/images/大头像@2x.png'" :alt="userInfo.nickName">
+                        </div>
+                        <div class="user-title">
+                            <h3>{{ userInfo.nickName || '用户' }}</h3>
+                            <img v-if="userInfo.userType === 'enterprise'" 
+                                 src="@/assets/images/企业认证icon@2x.png" 
+                                 class="rz-icon"
+                                 title="企业认证">
+                        </div>
+                        
+                        <!-- 根据用户类型显示不同信息 -->
+                        <span class="sub" v-if="userInfo.userType === 'enterprise' && userInfo.companyName">
+                            {{ userInfo.companyName }}
+                            <template v-if="userInfo.hrTitle"> · {{ userInfo.hrTitle }}</template>
+                        </span>
+                        <span class="sub" v-else-if="userInfo.position">
+                            {{ userInfo.position }}
+                            <template v-if="userInfo.workYears"> · {{ userInfo.workYears }}</template>
+                        </span>
+                        
+                        <!-- 用户描述 -->
+                        <p v-if="userInfo.description" class="description">
+                            {{ userInfo.description }}
+                        </p>
+                        
+                        <!-- 标签 -->
+                        <div v-if="userInfo.label" class="label-box">
+                            <span class="label-tag" v-for="tag in (userInfo.label || '').split(',')" :key="tag">
+                                {{ tag }}
+                            </span>
+                        </div>
+                        
+                        <div class="btn-box">
+                            <div class="btn master">招聘大师</div>
+                            <div class="btn diligent">尽职认证</div>
+                        </div>
+                        <div class="sub-btn" @click="$router.push('/square')">我的主页</div>
+                    </template>
+                    
+                    <!-- 空状态 -->
+                    <div v-else class="empty-state">
+                        <span>暂无用户信息</span>
                     </div>
-                    <span class="sub">成名在线教育 · HR</span>
-                    <div class="btn-box">
-                        <div class="btn master">招聘大师</div>
-                        <div class="btn diligent">尽职认证</div>
-                    </div>
-                    <div class="sub-btn" @click="$router.push('/square')">我的主页</div>
                 </div>
 
                 <!-- 替换为 el-menu -->
@@ -67,23 +105,44 @@
                 <div class="contact-box card">
                     <div class="top">
                         <h3>最近联系人</h3>
-                        <div class="all">
+                        <div class="all" @click="handleContactTypeChange('all')">
                             全部
                             <img src="@/assets/images/icon2.png" class="more-icon">
                         </div>
                     </div>
-                    <div class="chat-box">
-                        <div class="item" v-for="item in 9">
-                            <img src="@/assets/images/头像333@2x.png" class="chat-avatar">
+                    
+                    <!-- 加载状态 -->
+                    <div v-if="contactLoading" class="contact-loading">
+                        <span>加载中...</span>
+                    </div>
+                    
+                    <!-- 联系人列表 -->
+                    <div v-else-if="contactList.length > 0" class="chat-box">
+                        <div 
+                            class="item" 
+                            v-for="contact in contactList" 
+                            :key="contact.userId"
+                            :title="`${formatLastTime(contact.lastTime)} · ${contact.lastInteraction || '最近互动'}`">
+                            <img 
+                                :src="contact.avatar || '@/assets/images/头像333@2x.png'" 
+                                class="chat-avatar"
+                                :alt="contact.nickName">
                             <div class="chat-sub">
                                 <div class="chat-item-top">
-                                    <h3>李晓飞</h3>
-                                    <span>西安鼎盛千帆</span>
+                                    <h3>{{ contact.nickName || '用户' }}</h3>
+                                    <span class="contact-type">{{ contact.contactType === 'chat' ? '聊天' : '互动' }}</span>
                                 </div>
-                                <div class="chat-status online">在线</div>
+                                <div class="chat-status" :class="{ online: contact.unreadCount > 0 }">
+                                    {{ contact.lastInteraction || '最近联系' }}
+                                </div>
                             </div>
-                            <div class="num">1</div>
+                            <div v-if="contact.unreadCount > 0" class="num">{{ contact.unreadCount }}</div>
                         </div>
+                    </div>
+                    
+                    <!-- 空状态 -->
+                    <div v-else class="contact-empty">
+                        <span>暂无联系人</span>
                     </div>
                 </div>
                 <div class="tip-box card"></div>
@@ -96,20 +155,118 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, inject } from 'vue'
+import { ref, computed, onMounted, inject, provide } from 'vue'
 import { useRoute } from 'vue-router'
-import { getSquareUserInfo } from '@/apis/square'
+import { getSquareUserInfo, getRecentContacts } from '@/apis/square'
+import { ElMessage } from 'element-plus'
 
 const route = useRoute()
 
-onMounted(()=>{
+// 用户信息
+const userInfo = ref(null)
+const loading = ref(false)
+
+// 最近联系人
+const contactList = ref([])
+const contactLoading = ref(false)
+const contactType = ref('all') // all, chat, interaction
+
+// 向子组件提供用户信息
+provide('squareUserInfo', userInfo)
+
+onMounted(() => {
     getUserInfo()
+    getRecentContactList()
 })
 
 // 获取经验广场用户信息
-const getUserInfo = async() => {
-    const res = await getSquareUserInfo()
-    console.log("用户信息", res)
+const getUserInfo = async () => {
+    try {
+        loading.value = true
+        const response = await getSquareUserInfo()
+        
+        console.log('📋 [广场用户信息]', response)
+        
+        if (response.code === 200 && response.data) {
+            userInfo.value = response.data
+            console.log('✅ 用户信息加载成功:', userInfo.value)
+        } else {
+            ElMessage.error(response.message || '获取用户信息失败')
+        }
+    } catch (error) {
+        console.error('❌ 获取用户信息失败:', error)
+        ElMessage.error('获取用户信息失败')
+    } finally {
+        loading.value = false
+    }
+}
+
+// 获取最近联系人列表
+const getRecentContactList = async (type = 'all') => {
+    try {
+        contactLoading.value = true
+        const response = await getRecentContacts(1, 20, type)
+        
+        console.log('📋 [最近联系人-原始响应]', response)
+        
+        // 兼容两种返回格式
+        let data = response
+        if (response.code === 200 && response.data) {
+            data = response.data
+        }
+        
+        if (data && (data.items || Array.isArray(data))) {
+            contactList.value = data.items || data || []
+            console.log('✅ 最近联系人加载成功，共', contactList.value.length, '位')
+        } else {
+            console.warn('⚠️ 数据格式异常:', response)
+            contactList.value = []
+        }
+    } catch (error) {
+        console.error('❌ 获取最近联系人失败:', error)
+        contactList.value = []
+    } finally {
+        contactLoading.value = false
+    }
+}
+
+// 切换联系人类型
+const handleContactTypeChange = (type) => {
+    contactType.value = type
+    getRecentContactList(type)
+}
+
+// 格式化最近互动时间
+const formatLastTime = (timeString) => {
+    if (!timeString) return ''
+    const date = new Date(timeString)
+    const now = new Date()
+    const diff = now - date
+    const seconds = Math.floor(diff / 1000)
+    const minutes = Math.floor(seconds / 60)
+    const hours = Math.floor(minutes / 60)
+    const days = Math.floor(hours / 24)
+    
+    if (seconds < 60) return '刚刚'
+    if (minutes < 60) return `${minutes}分钟前`
+    if (hours < 24) return `${hours}小时前`
+    if (days < 7) return `${days}天前`
+    
+    return date.toLocaleDateString('zh-CN', {
+        month: '2-digit',
+        day: '2-digit'
+    })
+}
+
+// 格式化时间
+const formatDate = (dateString) => {
+    if (!dateString) return ''
+    const date = new Date(dateString)
+    return date.toLocaleDateString('zh-CN', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    })
 }
 
 // 计算当前激活的菜单项
@@ -172,19 +329,34 @@ const openHelpChat = () => {
                 display: flex;
                 flex-direction: column;
                 padding: 40px;
-                // height: 365px;
+                min-height: 365px;
                 background-image: url(@/assets/images/bj@2x.png);
                 background-size: contain;
                 background-repeat: no-repeat;
+
+                .loading-state,
+                .empty-state {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    flex: 1;
+                    min-height: 200px;
+                    color: #999;
+                    font-size: 16px;
+                }
 
                 .avatar {
                     height: 132px;
                     width: 132px;
                     border-radius: 50%;
+                    overflow: hidden;
+                    border: 3px solid #f5f5f5;
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
                     img {
                         width: 100%;
                         height: 100%;
+                        object-fit: cover;
                     }
                 }
 
@@ -197,16 +369,47 @@ const openHelpChat = () => {
 
                     h3 {
                         font-size: 24px;
+                        font-weight: 600;
                     }
 
                     .rz-icon {
                         width: 22px;
                         height: 24px;
+                        cursor: help;
                     }
                 }
 
                 .sub {
                     font-size: 20px;
+                    color: #666;
+                }
+                
+                .description {
+                    margin-top: 12px;
+                    font-size: 14px;
+                    color: #999;
+                    line-height: 1.6;
+                    max-height: 60px;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 3;
+                    -webkit-box-orient: vertical;
+                }
+                
+                .label-box {
+                    margin-top: 12px;
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 8px;
+                    
+                    .label-tag {
+                        padding: 4px 12px;
+                        background: rgba(181, 133, 66, 0.1);
+                        border-radius: 12px;
+                        font-size: 12px;
+                        color: #b58542;
+                    }
                 }
 
                 .btn-box {
@@ -265,6 +468,12 @@ const openHelpChat = () => {
                     border-radius: 4px;
                     background-color: #f7f7f7;
                     font-size: 18px;
+                    cursor: pointer;
+                    transition: all 0.3s;
+                    
+                    &:hover {
+                        background-color: #ececec;
+                    }
                 }
             }
 
