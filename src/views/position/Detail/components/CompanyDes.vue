@@ -8,10 +8,10 @@
                 <img class="comIcon" :src="form.companyLogo">
                 <h3>{{form.companyName}}</h3>
             </div>
-            <span class="tag rz">
+             <span class="tag rz">
                 <img class="rzIcon" src="@/assets/images/企业认证 icon@2x.png">
-                {{ detail.companyVerificationStatusDesc }}
-            </span>
+                {{ form.isVerified == 1 ? '已认证':'未认证'}}
+            </span> 
         </div>
         <div class="assetBox">
             <div class="tag" >
@@ -35,7 +35,8 @@
 
 <script setup>
  const form = defineModel()
- const detail = defineModel('detail')
+ console.log('公信', form)
+ const detail = defineModel('positionDetail')
  import { useRouter } from 'vue-router';
  const router = useRouter()
 const gotoComp = () => {

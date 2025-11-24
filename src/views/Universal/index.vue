@@ -442,6 +442,9 @@ onBeforeRouteUpdate(async (to) => {
             height: 45px;
             background-image: linear-gradient(90deg, #b58542, #dfbd81 100%);
             border-radius: 45px;
+            &:hover{
+                opacity: 0.9;
+            }
         }
     }
 }

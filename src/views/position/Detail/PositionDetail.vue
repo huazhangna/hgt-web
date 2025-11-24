@@ -84,9 +84,9 @@
 </template>
 
 <script setup>
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import FooterView from '@/components/FooterView.vue';
-import { ref, onMounted, toRaw, watch } from 'vue';
+import { ref, onMounted, toRaw, watch, inject } from 'vue';
 import { getPositionItemAPI } from '@/apis/position'
 import { getCompanyInfo } from '@/apis/company'
 import JobInfo from './components/JobInfo.vue';
@@ -102,6 +102,71 @@ import { useUserStore } from '@/stores/user';
 
 const route = useRoute()
 const userStore = useUserStore();
+//公司信息
+const compInfo = ref({})
+// 初始化目标日期（空值，后续动态赋值）
+const targetDate = ref('');
+
+// 随机生成一个日期（示例逻辑）
+const setRandomDate = () => {
+  const today = new Date();
+  // 随机生成未来 30 天内的一个日期
+  const randomDays = Math.floor(Math.random() * 30);
+  const randomDate = new Date(today);
+  randomDate.setDate(today.getDate() + randomDays);
+
+  // 格式化为 'YYYY-MM-DD'
+  const year = randomDate.getFullYear();
+  const month = String(randomDate.getMonth() + 1).padStart(2, '0');
+  const day = String(randomDate.getDate()).padStart(2, '0');
+  targetDate.value = `${year}-${month}-${day}`;
+};
+
+// 判断函数（不变）
+const isToday = (date) => {
+  const target = new Date(date);
+  const today = new Date();
+  return (
+    target.getFullYear() === today.getFullYear() &&
+    target.getMonth() === today.getMonth() &&
+    target.getDate() === today.getDate()
+  );
+};
+const detail = ref({})
+const idd = ref(0)
+
+console.log(route.params.id);
+ idd.value = route.params.id
+ onMounted(()=>{
+    getPositionInfo(idd.value)
+ })
+ const getPositionInfo = async(id) => {
+    const res = await getPositionItemAPI(id)
+    detail.value = res.data
+    detail.value.releaseDate = (detail.value.releaseDate).substring(0,10)
+    detail.value['benefitsArr'] = detail.value.benefits.split(',')
+    detail.value['cityArr'] = detail.value.city.split(',')
+    detail.value['positionTagsArr'] = detail.value.positionTags.split(',')
+    getCompanyInfos(detail.value.companyId)
+    console.log("职位详情",toRaw(res), res.data, detail)
+ }
+
+const router = useRouter()
+const gotoComp = () => {
+    const route = router.resolve({ path: `/comany/${detail.value.companyId}` });
+    window.open(route.href, '_blank')
+}
+
+ //根据id 获取公司信息
+ const getCompanyInfos = async(companyId) =>{
+    compInfo.value = await getCompanyInfo(companyId)
+    if(compInfo.value.companyAlbum){
+      compInfo.value['companyAlbumArr'] = compInfo.value.companyAlbum.split(',')
+      console.log('公司信息', compInfo)
+    }
+
+ }
+
 
 console.log('========================================');
 console.log('🚀 [组件加载] PositionDetail 组件已加载');
@@ -258,23 +323,31 @@ onMounted(() => {
  
 // 面包屑自动生成导航
 const breadcrumbList = ref([])
-const generateBreadcrumb = () => {
-    let matched = route.matched.filter(item => item.meta && item.meta.title)
+watch(
+  () => detail.value.title, // 监听 title 变化
+  (newTitle) => {
+    if (newTitle) {
+      console.log('detail.value 已加载：', detail.value.city)
+      let matched = route.matched.filter(item => item.meta && item.meta.title)
     // 二次校验替换
     matched = matched.map((item) => {
         if (item.meta.title == '职位列表') {
-            item.meta.title = '西安招聘·客服经理招聘'
-            item.path += '?keyword=西安招聘·客服经理招聘'
+            console.log("detailll", detail, detail.value, detail.value.title)
+            item.meta.title = detail.value.cityArr[1] + '招聘·'+detail.value.title+'招聘'
+            item.path += '?keyword=' +detail.value.cityArr[1]+'招聘·'+detail.value.title+'招聘'
         }
         if (item.meta.title == '职位详情') {
-            item.meta.title = '教育客服经理'
+            item.meta.title = detail.value.name
         }
         return item
     })
     const home = { path: '/', meta: { title: '首页' } }
-    breadcrumbList.value = [home, ...matched]
-}
-watch(() => route.path, generateBreadcrumb, { immediate: true })
+    breadcrumbList.value = [home, ...matched]    
+      // 在这里执行依赖 detail.value 的逻辑
+    }
+  },
+  { immediate: true }
+)
 </script>
 
 <style lang="scss" scoped>
@@ -407,6 +480,10 @@ watch(() => route.path, generateBreadcrumb, { immediate: true })
                 width: 176px;
                 height: 52px;
                 background: var(--background-golden);
+
+                &:hover{
+                  opacity: 0.9;
+                }
             }
         }
     }

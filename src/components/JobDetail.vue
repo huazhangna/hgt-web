@@ -401,6 +401,10 @@ function getDateDistanceInfoSimple(dateString) {
                     width: 120px;
                     height: 41px;
                     background: var(--background-golden);
+
+                    &:hover{
+                        opacity: 0.9;
+                    }
                 }
             }
         }

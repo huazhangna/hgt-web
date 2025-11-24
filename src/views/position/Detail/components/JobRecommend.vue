@@ -214,6 +214,10 @@
                 height: 100%;
                 background-image: var(--background-golden);
                 font-size: 20px;
+
+                &:hover{
+                    opacity: 0.9;
+                }
             }
         }
 
