@@ -185,9 +185,22 @@ const subLogin = () => {
       console.log("2222", usePassword)
       // 获取用户信息详情
       GetUserDetailAPI().then((res) => {
-        console.log(res);
-        // 合并信息数据
-        userSotre.setInfo({ ...userSotre.userInfo, ...res.data })
+        console.log('LoginModel - 获取用户信息:', res);
+        // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
+        // 需要正确合并数据，保留 roles 和 permissions
+        if (res.data) {
+          userSotre.setInfo({ 
+            ...userSotre.userInfo, 
+            ...res.data.user,
+            roles: res.data.roles || [],
+            permissions: res.data.permissions || []
+          })
+          console.log('LoginModel - 用户信息已更新:', {
+            userInfo: userSotre.userInfo,
+            roles: userSotre.roles,
+            permissions: userSotre.permissions
+          })
+        }
         phone.value = ''
         code.value = ''
         emit('update:modelValue', false)
@@ -240,9 +253,22 @@ const subLogin = () => {
 
       // 获取用户信息详情
       GetUserDetailAPI().then((res) => {
-        console.log(res);
-        // 合并信息数据
-        userSotre.setInfo({ ...userSotre.userInfo, ...res.data })
+        console.log('LoginModel - 获取用户信息:', res);
+        // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
+        // 需要正确合并数据，保留 roles 和 permissions
+        if (res.data) {
+          userSotre.setInfo({ 
+            ...userSotre.userInfo, 
+            ...res.data.user,
+            roles: res.data.roles || [],
+            permissions: res.data.permissions || []
+          })
+          console.log('LoginModel - 用户信息已更新:', {
+            userInfo: userSotre.userInfo,
+            roles: userSotre.roles,
+            permissions: userSotre.permissions
+          })
+        }
         phone.value = ''
         password.value = ''
         emit('update:modelValue', false)

@@ -18,7 +18,7 @@
                 </div>
                 <template v-if="type == 1">
                     <div class="menu-list">
-                        <div class="item" v-for="(item, index) in helpList">
+                        <div class="item" v-for="(item, index) in helpList" :key="index" @click="handleHelpItemClick(item)" style="cursor: pointer;">
                             <span class="tip">{{ index + 1 }}</span>
                             {{ item }}
                         </div>

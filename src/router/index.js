@@ -1,5 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { useUserStore } from '@/stores/user'
+import { hasRole, hasAnyPermission } from '@/utils/permission'
+import { ElMessage } from 'element-plus'
 
 import UniversalView from '@/views/Universal/index.vue'
 import HomeIndex from '@/views/layout/index.vue'
@@ -622,6 +624,316 @@ const router = createRouter({
           component: EnterpriseManagement
         }
       ]
+    },
+    {
+      path: '/admin/login',
+      name: 'admin_login',
+      component: () => import('../views/Admin_System/Login/index.vue'),
+      meta: {
+        theme: 'black',
+        title: '管理员登录',
+        requiresAuth: false  // 登录页面不需要认证
+      }
+    },
+    {
+      path: '/support/login',
+      name: 'support_login',
+      component: () => import('../views/CustomerService/Login/index.vue'),
+      meta: {
+        theme: 'black',
+        title: '客服登录',
+        requiresAuth: false  // 登录页面不需要认证
+      }
+    },
+    {
+      path: '/support/workbench',
+      name: 'support_workbench',
+      component: () => import('../views/Admin_System/CustomerService/Workbench/index.vue'),
+      meta: {
+        theme: 'black',
+        title: '客服工作台',
+        requiresAuth: true,
+        requiresRole: 'SUPPORT'  // 允许 SUPPORT 或 ADMIN 角色（在路由守卫中处理）
+      }
+    },
+    {
+      path: '/admin',
+      component: () => import('../views/Admin_System/index.vue'),
+      meta: { 
+        theme: 'black', 
+        title: '管理后台',
+        requiresAuth: true,
+        requiresRole: 'ADMIN'
+      },
+      children: [
+        {
+          path: '',
+          redirect: '/admin/dashboard',
+          meta: { theme: 'black', title: '数据看板' }
+        },
+        {
+          path: 'dashboard',
+          name: 'admin_dashboard',
+          component: () => import('../views/Admin_System/Dashboard/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '数据看板',
+            permissions: ['ADMIN_MANAGEMENT_JOBSEEKER_DASHBOARD']
+          }
+        },
+        {
+          path: 'users',
+          name: 'admin_users',
+          component: () => import('../views/Admin_System/Users/index.vue'),
+          meta: { theme: 'black', title: '用户管理' },
+          children: [
+            {
+              path: '',
+              redirect: '/admin/users/jobseekers'
+            },
+            {
+              path: 'jobseekers',
+              name: 'admin_users_jobseekers',
+              component: () => import('../views/Admin_System/Users/Jobseekers/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '求职者管理',
+                permissions: ['ADMIN_MANAGEMENT_JOBSEEKER_LIST']
+              }
+            },
+            {
+              path: 'jobseekers/:id',
+              name: 'admin_users_jobseekers_detail',
+              component: () => import('../views/Admin_System/Users/Jobseekers/Detail.vue'),
+              meta: { 
+                theme: 'black',
+                title: '求职者详情',
+                permissions: ['ADMIN_MANAGEMENT_JOBSEEKER_DETAIL']
+              }
+            },
+            {
+              path: 'recruiters',
+              name: 'admin_users_recruiters',
+              component: () => import('../views/Admin_System/Users/Recruiters/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '招聘者管理',
+                permissions: ['ADMIN_MANAGEMENT_RECRUITER_LIST']
+              }
+            }
+          ]
+        },
+        {
+          path: 'roles',
+          name: 'admin_roles',
+          component: () => import('../views/Admin_System/Roles/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '角色权限管理',
+            permissions: ['ADMIN_ROLE_CREATE']
+          }
+        },
+        {
+          path: 'complaints',
+          name: 'admin_complaints',
+          component: () => import('../views/Admin_System/Complaints/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '投诉管理',
+            permissions: ['ADMIN_MANAGEMENT_COMPLAINT_LIST']
+          }
+        },
+        {
+          path: 'feedback',
+          name: 'admin_feedback',
+          component: () => import('../views/Admin_System/Feedback/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '意见反馈',
+            permissions: ['ADMIN_MANAGEMENT_FEEDBACK_LIST']
+          }
+        },
+        {
+          path: 'customer-service',
+          name: 'admin_customer_service',
+          component: () => import('../views/Admin_System/CustomerService/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '客服管理',
+            permissions: ['ADMIN_MANAGEMENT_CUSTOMER_SERVICE_LIST']
+          },
+          children: [
+            {
+              path: '',
+              redirect: '/admin/customer-service/staff'
+            },
+            {
+              path: 'staff',
+              name: 'admin_customer_service_staff',
+              component: () => import('../views/Admin_System/CustomerService/Staff/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '客服人员管理',
+                permissions: ['ADMIN_MANAGEMENT_CUSTOMER_SERVICE_STAFF']
+              }
+            },
+            {
+              path: 'sessions',
+              name: 'admin_customer_service_sessions',
+              component: () => import('../views/Admin_System/CustomerService/Sessions/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '客服会话管理',
+                permissions: ['ADMIN_MANAGEMENT_CUSTOMER_SERVICE_SESSIONS']
+              }
+            },
+            {
+              path: 'workbench',
+              name: 'admin_customer_service_workbench',
+              component: () => import('../views/Admin_System/CustomerService/Workbench/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '客服工作台',
+                permissions: ['ADMIN_MANAGEMENT_CUSTOMER_SERVICE_WORKBENCH']
+              }
+            }
+          ]
+        },
+        {
+          path: 'dict',
+          name: 'admin_dict',
+          component: () => import('../views/Admin_System/Dict/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '字典管理'
+          }
+        },
+        {
+          path: 'system',
+          name: 'admin_system',
+          component: () => import('../views/Admin_System/System/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '系统设置'
+          }
+        },
+        {
+          path: 'create-admin',
+          name: 'admin_create_admin',
+          component: () => import('../views/Admin_System/CreateAdmin/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '创建管理员'
+          }
+        },
+        // 内容管理
+        {
+          path: 'content/articles',
+          name: 'admin_content_articles',
+          component: () => import('../views/Admin_System/Content/Articles/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '文章管理'
+          }
+        },
+        {
+          path: 'content/categories',
+          name: 'admin_content_categories',
+          component: () => import('../views/Admin_System/Content/Categories/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '分类管理'
+          }
+        },
+        // 系统通知
+        {
+          path: 'notifications/list',
+          name: 'admin_notifications_list',
+          component: () => import('../views/Admin_System/Notifications/List/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '通知列表'
+          }
+        },
+        {
+          path: 'notifications/send',
+          name: 'admin_notifications_send',
+          component: () => import('../views/Admin_System/Notifications/Send/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '发送通知'
+          }
+        },
+        // CMS管理
+        {
+          path: 'cms/pages',
+          name: 'admin_cms_pages',
+          component: () => import('../views/Admin_System/CMS/Pages/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '页面管理'
+          }
+        },
+        {
+          path: 'cms/templates',
+          name: 'admin_cms_templates',
+          component: () => import('../views/Admin_System/CMS/Templates/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '模板管理'
+          }
+        },
+        {
+          path: 'cms/banners',
+          name: 'admin_cms_banners',
+          component: () => import('../views/Admin_System/CMS/Banners/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '轮播图管理'
+          }
+        },
+        // 权限管理
+        {
+          path: 'permissions/list',
+          name: 'admin_permissions_list',
+          component: () => import('../views/Admin_System/Permissions/List/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '权限列表'
+          }
+        },
+        {
+          path: 'permissions/assign',
+          name: 'admin_permissions_assign',
+          component: () => import('../views/Admin_System/Permissions/Assign/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '权限分配'
+          }
+        },
+        {
+          path: 'permissions/statistics',
+          name: 'admin_permissions_statistics',
+          component: () => import('../views/Admin_System/Permissions/Statistics/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '权限统计',
+            requiresAuth: true,
+            requiresRole: 'ADMIN'
+          }
+        },
+        {
+          path: 'permissions/audit',
+          name: 'admin_permissions_audit',
+          component: () => import('../views/Admin_System/Permissions/Audit/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '审计日志',
+            requiresAuth: true,
+            requiresRole: 'ADMIN'
+          }
+        }
+      ]
     }
   ]
 })
@@ -629,14 +941,186 @@ const router = createRouter({
 // 路由全局守卫
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
+  
+  // 开发环境：输出调试信息（减少重复日志，只在路径变化时输出）
+  if (import.meta.env.DEV && (to.path.startsWith('/admin') || to.path.startsWith('/support')) && from.path !== to.path) {
+    console.log('🔒 路由守卫检查:', {
+      path: to.path,
+      from: from.path,
+      requiresAuth: to.meta.requiresAuth,
+      requiresRole: to.meta.requiresRole,
+      userInfo: !!userStore.userInfo,
+      roles: userStore.roles
+    })
+  }
+  
+  // 已登录的管理员访问登录页，跳转到管理后台
+  if (to.path === '/admin/login' && userStore.userInfo && hasRole('ADMIN')) {
+    if (import.meta.env.DEV) {
+      console.log('✅ 已登录管理员访问登录页，跳转到管理后台')
+    }
+    next('/admin/dashboard')
+    return
+  }
+  
+  // 已登录的客服或管理员访问登录页，跳转到客服工作台
+  if (to.path === '/support/login' && userStore.userInfo && (hasRole('SUPPORT') || hasRole('ADMIN'))) {
+    if (import.meta.env.DEV) {
+      console.log('✅ 已登录客服/管理员访问登录页，跳转到客服工作台')
+    }
+    next('/support/workbench')
+    return
+  }
+  
+  // 访问客服工作台但未登录，跳转到登录页
+  if (to.path === '/support/workbench' && !userStore.userInfo) {
+    if (import.meta.env.DEV) {
+      console.warn('❌ 路由守卫：用户未登录，跳转到客服登录页')
+    }
+    ElMessage.warning('请先登录')
+    next('/support/login')
+    return
+  }
+  
+  // 访问客服工作台但角色不符，跳转到登录页（防止死循环）
+  if (to.path === '/support/workbench' && userStore.userInfo) {
+    if (to.meta.requiresRole) {
+      // 允许 SUPPORT 或 ADMIN 角色访问
+      const hasSupportRole = hasRole('SUPPORT')
+      const hasAdminRole = hasRole('ADMIN')
+      const hasRequiredRole = hasSupportRole || hasAdminRole
+      
+      if (!hasRequiredRole) {
+        // 防止死循环：如果从登录页跳转过来，阻止导航
+        if (from.path === '/support/login') {
+          if (import.meta.env.DEV) {
+            console.warn('⚠️ 路由守卫：检测到死循环，阻止导航', {
+              from: from.path,
+              to: to.path,
+              roles: userStore.roles
+            })
+          }
+          next(false) // 阻止导航，避免死循环
+          return
+        }
+        
+        if (import.meta.env.DEV) {
+          console.error('❌ 路由守卫：角色权限不足', {
+            required: to.meta.requiresRole,
+            current: userStore.roles,
+            rolesArray: Array.isArray(userStore.roles) ? [...userStore.roles] : [],
+            hasSupport: hasSupportRole,
+            hasAdmin: hasAdminRole
+    })
+  }
+        ElMessage.error('您没有客服权限，请确保账号已分配SUPPORT或ADMIN角色')
+        next('/support/login')
+        return
+      }
+    }
+  }
+  
+  // 访问管理后台但未登录，跳转到登录页
+  if (to.path.startsWith('/admin') && to.path !== '/admin/login') {
+    if (!userStore.userInfo) {
+      if (import.meta.env.DEV) {
+        console.warn('❌ 路由守卫：用户未登录，跳转到登录页')
+      }
+      ElMessage.warning('请先登录')
+      next('/admin/login')
+      return
+    }
+    
+    // 检查管理员角色
+    if (to.meta.requiresRole && !hasRole(to.meta.requiresRole)) {
+      if (import.meta.env.DEV) {
+        console.error('❌ 路由守卫：角色权限不足', {
+          required: to.meta.requiresRole,
+          current: userStore.roles
+        })
+      }
+      ElMessage.error('您没有管理员权限')
+      next('/admin/login')
+      return
+    }
+  }
+  
+  // 检查是否需要登录（其他路由）
+  if (to.meta.requiresAuth && !to.path.startsWith('/admin') && !userStore.userInfo) {
+    if (import.meta.env.DEV) {
+      console.warn('❌ 路由守卫：用户未登录')
+    }
+    ElMessage.warning('请先登录')
+    next('/home')
+    return
+  }
+  
+  // 检查角色权限（其他路由）
+  if (to.meta.requiresRole && !to.path.startsWith('/admin')) {
+    const hasRequiredRole = hasRole(to.meta.requiresRole)
+    if (import.meta.env.DEV) {
+      console.log('🔍 角色检查:', {
+        requiredRole: to.meta.requiresRole,
+        userRoles: userStore.roles,
+        hasRole: hasRequiredRole
+      })
+    }
+    if (!hasRequiredRole) {
+      if (import.meta.env.DEV) {
+        console.error('❌ 路由守卫：角色权限不足', {
+          required: to.meta.requiresRole,
+          current: userStore.roles
+        })
+      }
+      ElMessage.error('您没有权限访问该页面')
+      next('/home')
+      return
+    }
+  }
+  
+  // 检查细粒度权限
+  if (to.meta.permissions && to.meta.permissions.length > 0) {
+    const hasRequiredPermission = hasAnyPermission(to.meta.permissions)
+    if (import.meta.env.DEV) {
+      console.log('🔍 权限检查:', {
+        requiredPermissions: to.meta.permissions,
+        userPermissions: userStore.permissions,
+        hasPermission: hasRequiredPermission
+      })
+    }
+    if (!hasRequiredPermission) {
+      // 如果是管理员角色，允许访问（即使没有具体权限）
+      if (userStore.hasRole && userStore.hasRole('ADMIN')) {
+        if (import.meta.env.DEV) {
+          console.warn('⚠️ 权限不足，但用户是管理员，允许访问')
+        }
+        next()
+        return
+      }
+      if (import.meta.env.DEV) {
+        console.error('❌ 路由守卫：权限不足', {
+          required: to.meta.permissions,
+          current: userStore.permissions
+        })
+      }
+      ElMessage.error('您没有权限访问该功能')
+      next('/home')
+      return
+    }
+  }
+  
+  // 企业端访问检查（保留原有逻辑）
   if (to.meta.visit) {
     if (!userStore.userInfo) {
       return next(false)
     }
-    next()
-  } else {
-    next()
   }
+  
+  if (import.meta.env.DEV && to.path.startsWith('/admin')) {
+    console.log('✅ 路由守卫：通过检查，允许访问')
+  }
+  
+  next()
 })
 
 export default router

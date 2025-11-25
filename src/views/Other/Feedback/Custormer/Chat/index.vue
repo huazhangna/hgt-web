@@ -1,52 +1,28 @@
 <template>
     <div class="chat-base-box">
         <div class="chat-content">
-            <div class="time-item">2025-08-03 09:23</div>
-            <div class="chat-item left">
+            <template v-for="(message, index) in messages">
+                <!-- 时间显示（简化，只在第一条消息显示） -->
+                <div v-if="index === 0" :key="`time-${message.id}`" class="time-item">{{ new Date(message.timestamp).toLocaleString('zh-CN') }}</div>
+                
+                <!-- AI/客服消息 -->
+                <div v-if="message.type === 'bot'" :key="`bot-${message.id}`" class="chat-item left">
                 <div class="avatar">
-                    <img src="@/assets/images/客服头像@2x.png" />
+                    <!-- 根据消息来源显示不同的头像：优先使用消息标记，其次使用当前模式 -->
+                    <img 
+                        v-if="message._isAIMessage !== undefined ? message._isAIMessage : (chatMode === 'ai')" 
+                        src="@/assets/images/AI头像@2x.png" 
+                        alt="AI智能助手" 
+                        onerror="this.src='@/assets/images/客服头像@2x.png'"
+                    />
+                    <img 
+                        v-else 
+                        src="@/assets/images/客服头像@2x.png" 
+                        alt="人工客服" 
+                    />
                 </div>
-                <div class="chat-text">
-                    <span>您好，我是智能人-畅畅，请问有什么可以帮您？</span>
-                </div>
-            </div>
-            <div class="chat-item right">
-                <div class="avatar">
-                    <img src="@/assets/images/用户头像@2x.png" />
-                </div>
-                <div class="chat-text">
-                    <span>怎么发布职位？</span>
-                </div>
-            </div>
-            <div class="chat-item left">
-                <div class="avatar">
-                    <img src="@/assets/images/客服头像@2x.png" />
-                </div>
-                <div class="chat-text">
-                    <span>您好，点击职位管理-添加职位-填写职位信息-确认发布。</span>
-                </div>
-            </div>
-            <div class="chat-item right">
-                <div class="avatar">
-                    <img src="@/assets/images/用户头像@2x.png" />
-                </div>
-                <div class="chat-text">
-                    <span>好的，谢谢</span>
-                </div>
-            </div>
-            <div class="chat-item right">
-                <div class="avatar">
-                    <img src="@/assets/images/用户头像@2x.png" />
-                </div>
-                <div class="chat-text">
-                    <span>官方客服电话是多少？</span>
-                </div>
-            </div>
-            <div class="chat-item left">
-                <div class="avatar">
-                    <img src="@/assets/images/客服头像@2x.png" />
-                </div>
-                <div class="chat-card">
+                    <!-- 客服电话卡片 -->
+                    <div v-if="message.isPhoneCard" class="chat-card">
                     <div class="phone-box">
                         <div class="phone-top">
                             <div class="phone-icon"></div>
@@ -59,74 +35,53 @@
                             <span>工作时间为工作日的9:00-18:00</span>
                             <span>客服高峰期可能会忙，请耐心等待</span>
                         </div>
-                        <div class="btn phone-sub-btn">
+                            <div class="btn phone-sub-btn" @click="copyPhone">
                             复制电话
+                            </div>
                         </div>
                     </div>
-                </div>
+                    <!-- 普通文本消息 -->
+                    <div v-else class="chat-text">
+                        <span>{{ message.content }}</span>
             </div>
-            <div class="chat-item right">
+                </div>
+                
+                <!-- 用户消息 -->
+                <div v-else-if="message.type === 'user'" :key="`user-${message.id}`" class="chat-item right">
                 <div class="avatar">
                     <img src="@/assets/images/用户头像@2x.png" />
                 </div>
                 <div class="chat-text">
-                    <span>好的，谢谢</span>
-                </div>
+                        <span>{{ message.content }}</span>
             </div>
-            <div class="chat-item right">
-                <div class="avatar">
-                    <img src="@/assets/images/用户头像@2x.png" />
                 </div>
-                <div class="chat-text">
-                    <span>官方客服电话是多少？</span>
-                </div>
-            </div>
-            <div class="chat-item right">
-                <div class="avatar">
-                    <img src="@/assets/images/用户头像@2x.png" />
-                </div>
-                <div class="chat-text">
-                    <span>好的，谢谢</span>
-                </div>
-            </div>
-            <div class="chat-item right">
-                <div class="avatar">
-                    <img src="@/assets/images/用户头像@2x.png" />
-                </div>
-                <div class="chat-text">
-                    <span>官方客服电话是多少？</span>
-                </div>
-            </div>
-            <div class="chat-item right">
-                <div class="avatar">
-                    <img src="@/assets/images/用户头像@2x.png" />
-                </div>
-                <div class="chat-text">
-                    <span>好的，谢谢</span>
-                </div>
-            </div>
-            <div class="chat-item right">
-                <div class="avatar">
-                    <img src="@/assets/images/用户头像@2x.png" />
-                </div>
-                <div class="chat-text">
-                    <span>官方客服电话是多少？</span>
-                </div>
-            </div>
+            </template>
         </div>
         <div class="chat-edit-box">
             <div class="top">
-                <div class="item"><span>人工客服</span></div>
-                <div class="item select"><span>官方客服电话</span></div>
-                <div class="item"><span>意见反馈</span></div>
+                <div class="item" :class="{ select: chatMode === 'human' }" @click="switchMode('human')">
+                    <span>人工客服</span>
+                </div>
+                <div class="item" :class="{ select: chatMode === 'ai' }" @click="switchMode('ai')">
+                    <span>AI智能助手</span>
+                </div>
+                <div class="item" @click="showPhoneCard">
+                    <span>官方客服电话</span>
+                </div>
             </div>
             <div class="text-edit">
-                <textarea class="text-ctx" placeholder="请简短描述你的问题"></textarea>
+                <textarea 
+                    class="text-ctx" 
+                    v-model="inputContent"
+                    placeholder="请简短描述你的问题"
+                    @keydown.enter.exact.prevent="sendMessage"
+                    :disabled="sending"
+                ></textarea>
             </div>
             <div class="btn-box">
-                <div class="btn sub">
+                <div class="btn sub" @click="sendMessage" :disabled="sending">
                     <img src="@/assets/images/发送 icon@2x.png">
-                    发送
+                    {{ sending ? '发送中...' : '发送' }}
                 </div>
             </div>
         </div>
@@ -134,7 +89,1093 @@
 </template>
 
 <script setup>
+import { ref, nextTick, onMounted, onUnmounted } from 'vue'
+import { ElMessage } from 'element-plus'
+import { aiAPI } from '@/apis/ai'
+import { customerServiceAPI } from '@/apis/customerService'
+import { chatAPI } from '@/apis/chat'
+import { useUserStore } from '@/stores/user'
+import stompClient from '@/utils/stompClient'
 
+// 消息列表
+const messages = ref([
+    {
+        id: 1,
+        type: 'bot',
+        content: '您好，我是智能人-畅畅，请问有什么可以帮您？',
+        timestamp: new Date().toISOString()
+    }
+])
+
+// 输入内容
+const inputContent = ref('')
+const sending = ref(false)
+
+// 聊天模式：ai（AI智能人）或 human（人工客服）
+const chatMode = ref('ai')
+
+// 用户Store
+const userStore = useUserStore()
+
+// 客服会话相关
+const customerServiceSession = ref(null)
+const conversationId = ref(null)
+const isWebSocketConnected = ref(false)
+
+// AI对话相关
+const aiConversationId = ref(null) // AI对话的固定conversationId
+const AI_USER_ID = '0' // AI用户的固定ID（使用0作为AI的用户ID）
+
+// 初始化AI对话
+const initAIConversation = async () => {
+    try {
+        const currentUserId = userStore.userInfo?.id || userStore.userInfo?.user?.id
+        if (!currentUserId) {
+            console.log('🔍 [AI对话] 用户未登录，跳过初始化')
+            return
+        }
+
+        // 如果已有AI对话ID，直接返回
+        if (aiConversationId.value) {
+            console.log('🔍 [AI对话] 已存在AI对话ID:', aiConversationId.value)
+            return
+        }
+
+        console.log('🔍 [AI对话] 初始化AI对话，用户ID:', currentUserId)
+        
+        // 创建或获取AI对话（使用当前用户ID和AI用户ID）
+        const conversationRes = await chatAPI.createConversation(String(currentUserId), AI_USER_ID)
+        
+        if (conversationRes.code === 200 && conversationRes.data) {
+            aiConversationId.value = conversationRes.data.conversationId
+            console.log('🔍 [AI对话] AI对话创建/获取成功，conversationId:', aiConversationId.value)
+        } else {
+            console.error('🔍 [AI对话] 创建AI对话失败:', conversationRes)
+            ElMessage.error('初始化AI对话失败，请稍后重试')
+        }
+    } catch (error) {
+        console.error('🔍 [AI对话] 初始化AI对话异常:', error)
+        ElMessage.error('初始化AI对话失败: ' + (error.message || '未知错误'))
+    }
+}
+
+// 滚动到底部
+const scrollToBottom = () => {
+    nextTick(() => {
+        const chatContent = document.querySelector('.chat-content')
+        if (chatContent) {
+            chatContent.scrollTop = chatContent.scrollHeight
+        }
+    })
+}
+
+// 发送消息
+const sendMessage = async () => {
+    if (!inputContent.value.trim()) {
+        ElMessage.warning('请输入消息内容')
+        return
+    }
+
+    const userMessage = inputContent.value.trim()
+    inputContent.value = ''
+
+    // 如果是AI模式，调用AI接口
+    if (chatMode.value === 'ai') {
+        // 先添加用户消息（临时ID，后续会被数据库返回的真实ID替换）
+        const tempUserMessageId = 'temp_' + Date.now()
+        messages.value.push({
+            id: tempUserMessageId,
+            type: 'user',
+            content: userMessage,
+            timestamp: new Date().toISOString()
+        })
+        scrollToBottom()
+        await sendToAI(userMessage)
+    } else {
+        // 人工客服模式，发送消息给客服
+        await sendToCustomerService(userMessage)
+    }
+}
+
+// 发送给AI
+const sendToAI = async (message) => {
+    try {
+        sending.value = true
+        
+        const currentUserId = userStore.userInfo?.id || userStore.userInfo?.user?.id
+        if (!currentUserId) {
+            ElMessage.warning('请先登录')
+            sending.value = false
+            return
+        }
+
+        // 确保AI对话已初始化
+        if (!aiConversationId.value) {
+            await initAIConversation()
+            if (!aiConversationId.value) {
+                ElMessage.error('AI对话初始化失败，请稍后重试')
+                sending.value = false
+                return
+            }
+        }
+
+        // 保存用户消息到数据库，使用数据库返回的真实消息ID
+        let savedUserMessageId = null
+        try {
+            const userMessageData = {
+                content: message,
+                recvId: AI_USER_ID,
+                contentType: 'text',
+                conversationId: aiConversationId.value,
+                sendId: String(currentUserId)
+            }
+            const saveUserMsgRes = await chatAPI.sendMessage(userMessageData)
+            if (saveUserMsgRes.code === 200 && saveUserMsgRes.data) {
+                savedUserMessageId = saveUserMsgRes.data.id
+                console.log('🔍 [AI对话] 用户消息已保存到数据库，消息ID:', savedUserMessageId)
+                
+                // 更新前端显示的消息，使用数据库返回的真实ID和时间戳
+                // 查找最后一条匹配的用户消息（可能是临时ID）
+                // 从后往前查找，找到最后一条匹配的消息
+                let userMessageIndex = -1
+                for (let i = messages.value.length - 1; i >= 0; i--) {
+                    const m = messages.value[i]
+                    if (m.type === 'user' && m.content === message && 
+                        (String(m.id).startsWith('temp_') || m.id === savedUserMessageId)) {
+                        userMessageIndex = i
+                        break
+                    }
+                }
+                if (userMessageIndex !== -1) {
+                    messages.value[userMessageIndex].id = savedUserMessageId
+                    if (saveUserMsgRes.data.timestamp) {
+                        messages.value[userMessageIndex].timestamp = saveUserMsgRes.data.timestamp
+                    }
+                }
+            } else {
+                console.warn('🔍 [AI对话] 保存用户消息失败:', saveUserMsgRes)
+            }
+        } catch (error) {
+            console.error('🔍 [AI对话] 保存用户消息异常:', error)
+            // 继续执行，不阻塞AI回复
+        }
+        
+        // 显示AI正在输入
+        const typingId = 'typing_' + Date.now()
+        messages.value.push({
+            id: typingId,
+            type: 'bot',
+            content: '正在思考中...',
+            timestamp: new Date().toISOString(),
+            isTyping: true
+        })
+        scrollToBottom()
+
+        // 调用AI接口
+        const systemPrompt = '你是一个专业的客服助手，名字叫畅畅。请用友好、专业、简洁的方式回答用户的问题。'
+        const res = await aiAPI.simpleChat(message, systemPrompt)
+        
+        // 移除"正在思考"消息
+        const typingIndex = messages.value.findIndex(m => m.id === typingId)
+        if (typingIndex !== -1) {
+            messages.value.splice(typingIndex, 1)
+        }
+
+        if (res.code === 200 && res.data) {
+            const aiResponseContent = res.data.content || res.data
+            
+            // 保存AI回复到数据库，使用数据库返回的真实消息ID
+            let savedAiMessageId = null
+            let savedAiMessageTimestamp = null
+            try {
+                const aiMessageData = {
+                    content: aiResponseContent,
+                    sendId: AI_USER_ID,
+                    recvId: String(currentUserId),
+                    contentType: 'text',
+                    conversationId: aiConversationId.value
+                }
+                const saveAiMsgRes = await chatAPI.sendMessage(aiMessageData)
+                if (saveAiMsgRes.code === 200 && saveAiMsgRes.data) {
+                    savedAiMessageId = saveAiMsgRes.data.id
+                    savedAiMessageTimestamp = saveAiMsgRes.data.timestamp || saveAiMsgRes.data.createTime
+                    console.log('🔍 [AI对话] AI回复已保存到数据库，消息ID:', savedAiMessageId)
+                } else {
+                    console.warn('🔍 [AI对话] 保存AI回复失败:', saveAiMsgRes)
+                }
+            } catch (error) {
+                console.error('🔍 [AI对话] 保存AI回复异常:', error)
+                // 继续执行，不影响前端显示
+            }
+            
+            // 添加AI回复到前端显示，使用数据库返回的真实ID和时间戳
+            const aiMessage = {
+                id: savedAiMessageId || Date.now(),
+                type: 'bot',
+                content: aiResponseContent,
+                timestamp: savedAiMessageTimestamp || new Date().toISOString(),
+                _isAIMessage: true // 标记为AI消息，用于显示正确的头像
+            }
+            messages.value.push(aiMessage)
+        } else {
+            ElMessage.error(res.message || 'AI回复失败')
+            messages.value.push({
+                id: Date.now(),
+                type: 'bot',
+                content: '抱歉，我暂时无法回答这个问题，请稍后再试或联系人工客服。',
+                timestamp: new Date().toISOString()
+            })
+        }
+    } catch (error) {
+        console.error('AI回复失败:', error)
+        ElMessage.error(error.message || 'AI回复失败')
+        
+        // 移除"正在思考"消息
+        const typingIndex = messages.value.findIndex(m => m.isTyping)
+        if (typingIndex !== -1) {
+            messages.value.splice(typingIndex, 1)
+        }
+        
+        messages.value.push({
+            id: Date.now(),
+            type: 'bot',
+            content: '抱歉，我暂时无法回答这个问题，请稍后再试或联系人工客服。',
+            timestamp: new Date().toISOString()
+        })
+    } finally {
+        sending.value = false
+        scrollToBottom()
+    }
+}
+
+// 外部调用：发送问题（从BotHelp组件触发）
+const sendQuestion = (question) => {
+    inputContent.value = question
+    sendMessage()
+}
+
+// 切换聊天模式
+const switchMode = async (mode) => {
+    if (mode === chatMode.value) {
+        return
+    }
+    
+    const oldMode = chatMode.value
+    chatMode.value = mode
+    
+    if (mode === 'human') {
+        // 切换到人工客服模式，初始化客服会话
+        // 确保WebSocket回调已设置
+        await initCustomerServiceSession()
+    } else if (mode === 'ai') {
+        // 切换到AI模式，初始化AI会话并加载历史
+        // AI模式不需要WebSocket消息回调（使用HTTP请求）
+        // 回调函数内部会检查模式，所以不需要清除回调
+        await initAIConversation()
+        await loadChatHistory()
+    }
+}
+
+// 轮询检查会话状态（用于等待客服分配）
+let sessionCheckInterval = null
+
+// 初始化客服会话
+const initCustomerServiceSession = async () => {
+    try {
+        const userId = userStore.userInfo?.id || userStore.userInfo?.user?.id
+        if (!userId) {
+            ElMessage.warning('请先登录')
+            return
+        }
+
+        // 检查是否已有服务中的会话
+        let session = null
+        try {
+            const sessionsRes = await customerServiceAPI.getSessionsByUserId(userId, 'SERVING')
+            if (sessionsRes.code === 200 && sessionsRes.data && sessionsRes.data.length > 0) {
+                session = sessionsRes.data[0]
+                ElMessage.success('已连接到客服，可以开始对话')
+            }
+        } catch (error) {
+            console.log('检查现有会话失败:', error)
+        }
+
+        // 如果没有现有会话，检查是否有等待中的会话
+        if (!session) {
+            try {
+                const waitingRes = await customerServiceAPI.getSessionsByUserId(userId, 'WAITING')
+                if (waitingRes.code === 200 && waitingRes.data && waitingRes.data.length > 0) {
+                    session = waitingRes.data[0]
+                    ElMessage.info('您的咨询正在排队中，客服会尽快为您服务')
+                }
+            } catch (error) {
+                console.log('检查等待会话失败:', error)
+            }
+        }
+
+        // 如果没有现有会话，创建新的客服会话（后端会自动分配客服）
+        if (!session) {
+            ElMessage.info('正在为您连接客服...')
+            const res = await customerServiceAPI.createSession({
+                userId: userId,
+                priority: 'NORMAL',
+                initialMessage: '您好，我需要帮助'
+            })
+
+            if (res.code === 200 && res.data) {
+                session = res.data
+                // 后端会自动尝试分配客服，如果立即分配成功，状态为SERVING
+                if (session.sessionStatus === 'SERVING') {
+                    ElMessage.success('客服已分配，可以开始对话')
+                } else {
+                    ElMessage.info('客服会话创建成功，正在为您分配客服...')
+                    // 开始轮询检查会话状态
+                    startSessionStatusCheck(session.id)
+                }
+            } else {
+                ElMessage.error(res.message || '创建客服会话失败')
+                return
+            }
+        } else if (session.sessionStatus === 'WAITING') {
+            // 如果已有等待中的会话，开始轮询检查
+            startSessionStatusCheck(session.id)
+        }
+
+        // 保存会话信息
+        customerServiceSession.value = session
+        conversationId.value = session.conversationId
+
+        // 初始化WebSocket连接
+        await initWebSocket()
+
+        // 加载聊天历史
+        if (conversationId.value) {
+            await loadChatHistory()
+        }
+    } catch (error) {
+        console.error('初始化客服会话失败:', error)
+        ElMessage.error('连接客服失败，请稍后重试')
+    }
+}
+
+// 开始轮询检查会话状态
+const startSessionStatusCheck = (sessionId) => {
+    // 清除之前的定时器
+    if (sessionCheckInterval) {
+        clearInterval(sessionCheckInterval)
+    }
+
+    let checkCount = 0
+    const maxChecks = 30 // 最多检查30次（约1分钟）
+    
+    sessionCheckInterval = setInterval(async () => {
+        try {
+            checkCount++
+            
+            // 通过会话ID获取最新会话信息
+            const userId = userStore.userInfo?.id || userStore.userInfo?.user?.id
+            const sessionsRes = await customerServiceAPI.getSessionsByUserId(userId, 'SERVING')
+            
+            if (sessionsRes.code === 200 && sessionsRes.data && sessionsRes.data.length > 0) {
+                const updatedSession = sessionsRes.data.find(s => s.id === sessionId)
+                if (updatedSession && updatedSession.sessionStatus === 'SERVING') {
+                    // 客服已分配
+                    clearInterval(sessionCheckInterval)
+                    sessionCheckInterval = null
+                    
+                    // 更新会话信息
+                    customerServiceSession.value = updatedSession
+                    conversationId.value = updatedSession.conversationId
+                    
+                    ElMessage.success('客服已分配，可以开始对话')
+                    
+                    // 重新加载聊天历史（可能包含客服的欢迎消息）
+                    await loadChatHistory()
+                    
+                    // 重新设置回调并订阅消息
+                    setupMessageCallback()
+                    subscribeToMessages()
+                    return
+                }
+            }
+            
+            // 如果超过最大检查次数，停止轮询
+            if (checkCount >= maxChecks) {
+                clearInterval(sessionCheckInterval)
+                sessionCheckInterval = null
+                ElMessage.warning('客服分配超时，您可以继续发送消息，客服上线后会看到')
+            }
+        } catch (error) {
+            console.error('检查会话状态失败:', error)
+            // 出错时也停止轮询，避免无限重试
+            if (checkCount >= maxChecks) {
+                clearInterval(sessionCheckInterval)
+                sessionCheckInterval = null
+            }
+        }
+    }, 2000) // 每2秒检查一次
+}
+
+// 停止轮询检查
+const stopSessionStatusCheck = () => {
+    if (sessionCheckInterval) {
+        clearInterval(sessionCheckInterval)
+        sessionCheckInterval = null
+    }
+}
+
+// 初始化WebSocket连接
+const initWebSocket = async () => {
+    const userId = userStore.userInfo?.id || userStore.userInfo?.user?.id
+    const token = userStore.getToken()
+
+    if (!userId || !token) {
+        console.log('🔍 [企业端] 用户ID或Token不存在，跳过WebSocket连接')
+        return
+    }
+
+    console.log('🔍 [企业端] 初始化WebSocket连接，userId:', userId)
+
+    // 如果已经连接，设置回调并订阅
+    if (stompClient.isConnected) {
+        console.log('🔍 [企业端] WebSocket已连接，设置回调')
+        isWebSocketConnected.value = true
+        setupMessageCallback()
+        subscribeToMessages()
+        return
+    }
+
+    // 连接WebSocket
+    console.log('🔍 [企业端] 开始连接WebSocket')
+    stompClient.connect(userId, token)
+
+    // 等待连接完成
+    const checkConnection = setInterval(() => {
+        if (stompClient.isConnected) {
+            console.log('🔍 [企业端] WebSocket连接成功')
+            clearInterval(checkConnection)
+            isWebSocketConnected.value = true
+            setupMessageCallback()
+            subscribeToMessages()
+        }
+    }, 100)
+    
+    // 5秒后停止检查
+    setTimeout(() => {
+        clearInterval(checkConnection)
+        if (!stompClient.isConnected) {
+            console.warn('🔍 [企业端] WebSocket连接超时')
+        }
+    }, 5000)
+}
+
+// 设置消息回调（避免被其他组件覆盖）
+const setupMessageCallback = () => {
+    console.log('🔍 [客服消息] 设置消息回调')
+    
+    // 直接设置回调函数，不调用原始回调，避免重复处理
+    // 注意：如果其他组件也需要处理消息，应该在组件卸载时清理回调
+    stompClient.setOnMessageCallback((message) => {
+        // 只处理人工客服模式的消息
+        // handleCustomerServiceMessage 内部会检查模式
+        handleCustomerServiceMessage(message)
+    })
+    console.log('🔍 [客服消息] 消息回调已设置')
+}
+
+// 订阅消息
+const subscribeToMessages = () => {
+    if (!conversationId.value) {
+        console.log('🔍 [企业端] conversationId为空，跳过订阅')
+        return
+    }
+
+    console.log('🔍 [企业端] ========== 订阅消息检查 ==========')
+    console.log('🔍 [企业端] conversationId:', conversationId.value)
+    console.log('🔍 [企业端] WebSocket连接状态:', stompClient.isConnected)
+    console.log('🔍 [企业端] 订阅路径: /user/queue/chat.private')
+    console.log('🔍 [企业端] 回调函数存在:', !!stompClient.onMessageCallback)
+    console.log('🔍 [企业端] ===================================')
+    
+    // 注意：stompClient.js 中已经默认订阅了 /user/queue/chat.private
+    // 并且会调用 setOnMessageCallback 设置的回调函数
+    // 所以这里不需要重复订阅，只需要确保回调函数已设置即可
+}
+
+// 处理客服消息
+const handleCustomerServiceMessage = (message) => {
+    try {
+        // 只在人工客服模式下处理消息，避免与AI模式混淆
+        if (chatMode.value !== 'human') {
+            console.log('🔍 [客服消息] 当前不是人工客服模式，跳过处理')
+            return
+        }
+        
+        console.log('🔍 [客服消息] 收到WebSocket消息:', message)
+        
+        // 解析消息
+        let messageData
+        if (typeof message === 'string') {
+            messageData = JSON.parse(message)
+        } else if (message.type === 'alone') {
+            // 如果消息已经包装了类型，直接使用
+            messageData = message
+        } else {
+            messageData = message
+        }
+        
+        // 获取当前用户ID（多种方式尝试）
+        const currentUserId = userStore.userInfo?.id || userStore.userInfo?.user?.id
+        const currentUserIdStr = currentUserId ? String(currentUserId) : null
+        
+        console.log('🔍 [客服消息] 解析后的消息数据:', {
+            conversationId: messageData.conversationId,
+            currentConversationId: conversationId.value,
+            sendId: messageData.sendId,
+            recvId: messageData.recvId,
+            currentUserId: currentUserIdStr,
+            content: messageData.content?.substring(0, 50)
+        })
+        
+        // 检查是否是当前会话的消息
+        if (messageData.conversationId !== conversationId.value) {
+            console.log('🔍 [客服消息] 消息不属于当前会话，跳过')
+            return
+        }
+        
+            // 检查是否是自己发送的消息（避免重复显示）
+        // 后端会强制设置sendId为当前认证用户，所以如果sendId等于currentUserId，就是自己发送的
+        // 同时也要检查recvId，如果recvId等于currentUserId，说明这是别人发给我的消息
+        const sendIdStr = messageData.sendId ? String(messageData.sendId) : null
+        const recvIdStr = messageData.recvId ? String(messageData.recvId) : null
+        
+        // 判断是否是自己发送的消息：
+        // 1. sendId 等于 currentUserId（最直接）
+        // 2. 或者 recvId 不等于 currentUserId 且消息内容匹配最近发送的消息（兜底判断）
+        let isOwn = false
+        if (currentUserIdStr && sendIdStr) {
+            isOwn = sendIdStr === currentUserIdStr
+        }
+        
+        // 如果sendId判断失败，尝试通过conversationId和recvId判断
+        // 如果recvId不等于currentUserId，说明这是别人发给我的消息，不是我自己发送的
+        if (!isOwn && currentUserIdStr && recvIdStr) {
+            // 如果recvId等于currentUserId，说明这是别人发给我的消息
+            // 如果recvId不等于currentUserId，可能是系统消息或其他情况
+            // 但为了安全，我们只处理明确是自己发送的消息
+        }
+        
+        // 额外检查：如果消息内容匹配最近发送的消息，且时间很近，也认为是自己发送的
+        if (!isOwn && messageData.content) {
+            const recentUserMessage = messages.value
+                .filter(m => m.type === 'user')
+                .slice(-3) // 检查最近3条用户消息
+                .find(m => m.content === messageData.content)
+            
+            if (recentUserMessage) {
+                const timeDiff = Math.abs(
+                    new Date(recentUserMessage.timestamp).getTime() - 
+                    new Date(messageData.timestamp || messageData.createTime || 0).getTime()
+                )
+                // 如果时间差在5秒内，且内容相同，认为是自己发送的消息
+                if (timeDiff < 5000) {
+                    console.log('🔍 [客服消息] 通过内容匹配判断为自己发送的消息', {
+                        content: messageData.content?.substring(0, 30),
+                        timeDiff
+                    })
+                    isOwn = true
+                }
+            }
+        }
+            
+            if (isOwn) {
+            console.log('🔍 [客服消息] 是自己发送的消息，检查是否需要更新ID', {
+                messageId: messageData.id,
+                content: messageData.content?.substring(0, 30)
+            })
+            // 如果是自己发送的消息，尝试更新已显示消息的ID（使用数据库返回的真实ID）
+            if (messageData.id) {
+                // 查找最后一条匹配的用户消息（可能是临时ID）
+                let userMessageIndex = -1
+                for (let i = messages.value.length - 1; i >= 0; i--) {
+                    const m = messages.value[i]
+                    // 匹配条件：用户消息 + 内容相同 + (临时ID 或 ID不同)
+                    if (m.type === 'user' && 
+                        m.content === messageData.content && 
+                        (String(m.id).startsWith('temp_cs_') || m.id !== messageData.id)) {
+                        userMessageIndex = i
+                        break
+                    }
+                }
+                if (userMessageIndex !== -1) {
+                    // 更新消息ID和时间戳
+                    messages.value[userMessageIndex].id = messageData.id
+                    if (messageData.timestamp) {
+                        messages.value[userMessageIndex].timestamp = messageData.timestamp
+                    }
+                    console.log('🔍 [客服消息] 已更新用户消息ID:', messageData.id)
+                } else {
+                    console.log('🔍 [客服消息] 未找到匹配的用户消息，可能已更新或不存在')
+                }
+            }
+            return // 自己发送的消息已经在发送时添加了，不需要重复显示
+        }
+        
+        // 如果不是自己发送的消息，且接收者不是当前用户，也跳过（可能是系统消息或其他）
+        if (recvIdStr && currentUserIdStr && recvIdStr !== currentUserIdStr) {
+            console.log('🔍 [客服消息] 消息接收者不是当前用户，跳过', {
+                recvId: recvIdStr,
+                currentUserId: currentUserIdStr
+            })
+            return
+        }
+
+        // 检查消息是否已存在（去重）- 优先基于消息ID
+        const existingMessage = messages.value.find(msg => {
+            // 优先基于消息ID去重（最可靠）
+            if (messageData.id && msg.id === messageData.id) {
+                return true
+            }
+            // 如果消息没有ID，基于内容、发送者、会话ID和时间戳去重（5秒内认为是重复）
+            if (!messageData.id && msg.content === messageData.content &&
+                String(msg._sendId || msg.sendId || '') === String(messageData.sendId) &&
+                (msg.conversationId === messageData.conversationId || 
+                 (msg.type === 'bot' && messageData.conversationId === conversationId.value))) {
+                const timeDiff = Math.abs(
+                    new Date(msg.timestamp).getTime() - 
+                    new Date(messageData.timestamp || messageData.createTime || 0).getTime()
+                )
+                if (timeDiff < 5000) { // 增加到5秒，避免网络延迟导致的重复
+                    return true
+                }
+            }
+            return false
+        })
+        
+        if (existingMessage) {
+            console.log('🔍 [客服消息] 消息已存在，跳过（去重）', {
+                messageId: messageData.id,
+                existingId: existingMessage.id,
+                content: messageData.content?.substring(0, 30)
+            })
+            return
+        }
+
+        console.log('🔍 [客服消息] 添加客服回复消息到列表')
+        // 添加客服回复消息，使用数据库返回的真实ID和时间戳
+        messages.value.push({
+            id: messageData.id || Date.now(),
+            type: 'bot',
+            content: messageData.content,
+            timestamp: messageData.timestamp || messageData.createTime || new Date().toISOString(),
+            // 保存原始数据用于去重
+            _dbId: messageData.id,
+            _sendId: messageData.sendId,
+            _isAIMessage: false // 标记为人工客服消息，用于显示正确的头像
+        })
+            scrollToBottom()
+    } catch (error) {
+        console.error('🔍 [客服消息] 处理客服消息失败:', error, message)
+    }
+}
+
+// 发送消息给客服
+const sendToCustomerService = async (message) => {
+    try {
+        sending.value = true
+
+        // 确保当前是人工客服模式
+        if (chatMode.value !== 'human') {
+            console.warn('🔍 [客服消息] 当前不是人工客服模式，跳过发送')
+            sending.value = false
+            return
+        }
+
+        // 如果没有会话，先初始化
+        if (!customerServiceSession.value || !conversationId.value) {
+            await initCustomerServiceSession()
+            // 等待一下让会话创建完成
+            await new Promise(resolve => setTimeout(resolve, 500))
+        }
+
+        if (!conversationId.value) {
+            ElMessage.error('客服会话未创建，请稍后重试')
+            sending.value = false
+            return
+        }
+
+        // 获取当前用户ID和接收者ID（客服用户ID）
+        const currentUserId = userStore.userInfo?.id || userStore.userInfo?.user?.id
+        let recvId = customerServiceSession.value?.staffUserId
+
+        // 如果没有客服，尝试从会话中获取（可能客服刚分配）
+        if (!recvId && customerServiceSession.value) {
+            // 重新获取会话信息
+            try {
+                const userId = userStore.userInfo?.id || userStore.userInfo?.user?.id
+                const sessionsRes = await customerServiceAPI.getSessionsByUserId(userId, 'SERVING')
+                if (sessionsRes.code === 200 && sessionsRes.data && sessionsRes.data.length > 0) {
+                    const updatedSession = sessionsRes.data.find(s => s.conversationId === conversationId.value)
+                    if (updatedSession && updatedSession.staffUserId) {
+                        customerServiceSession.value = updatedSession
+                        recvId = updatedSession.staffUserId
+                    }
+                }
+            } catch (error) {
+                console.log('获取会话信息失败:', error)
+            }
+        }
+
+        // 构建消息数据
+        // 即使没有客服，也发送消息（消息会保存到数据库，客服上线后可以看到）
+        const messageData = {
+            content: message,
+            recvId: recvId || customerServiceSession.value?.userId || currentUserId, // 如果没有客服，暂时发送给自己（等待分配）
+            contentType: 'text',
+            conversationId: conversationId.value
+        }
+
+        console.log('🔍 [客服消息] 准备发送消息:', {
+            conversationId: conversationId.value,
+            currentUserId: currentUserId,
+            recvId: messageData.recvId,
+            session: customerServiceSession.value
+        })
+
+        // 先显示用户消息（使用临时ID，后续会被WebSocket返回的真实ID替换）
+        const tempUserMessageId = 'temp_cs_' + Date.now()
+        messages.value.push({
+            id: tempUserMessageId,
+            type: 'user',
+            content: message,
+            timestamp: new Date().toISOString()
+        })
+        scrollToBottom()
+
+        // 通过WebSocket发送消息（会自动保存到数据库）
+        if (stompClient.isConnected) {
+            console.log('🔍 [客服消息] 通过WebSocket发送消息:', conversationId.value, messageData)
+            const success = stompClient.sendPrivateMessage(conversationId.value, messageData)
+            if (success) {
+                // 消息已通过WebSocket发送并保存到数据库
+                // WebSocket会通过回调返回消息，我们会在handleCustomerServiceMessage中更新消息ID
+                if (!recvId) {
+                    ElMessage.info('消息已保存，客服分配后会看到')
+                } else {
+                    // 静默成功，不显示提示（避免频繁提示）
+                }
+            } else {
+                ElMessage.warning('消息发送失败，请检查网络连接')
+            }
+        } else {
+            ElMessage.warning('WebSocket未连接，正在尝试连接...')
+            await initWebSocket()
+            // 重试发送
+            if (stompClient.isConnected) {
+                const success = stompClient.sendPrivateMessage(conversationId.value, messageData)
+                if (success) {
+                    if (!recvId) {
+                        ElMessage.info('消息已保存，客服分配后会看到')
+                    }
+                } else {
+                    ElMessage.warning('消息发送失败')
+                }
+            } else {
+                ElMessage.error('WebSocket连接失败，请刷新页面重试')
+            }
+        }
+    } catch (error) {
+        console.error('发送消息给客服失败:', error)
+        ElMessage.error('发送消息失败: ' + (error.message || '未知错误'))
+    } finally {
+        sending.value = false
+    }
+}
+
+// 加载聊天历史
+const loadChatHistory = async () => {
+    // 根据当前模式选择conversationId
+    let targetConversationId = null
+    if (chatMode.value === 'ai') {
+        // AI模式：使用AI对话的conversationId
+        await initAIConversation()
+        targetConversationId = aiConversationId.value
+    } else {
+        // 人工客服模式：使用客服会话的conversationId
+        targetConversationId = conversationId.value
+    }
+
+    if (!targetConversationId) {
+        console.log('🔍 [加载历史] conversationId为空，跳过加载')
+        return
+    }
+
+    try {
+        console.log('🔍 [加载历史] 加载聊天历史，conversationId:', targetConversationId, '模式:', chatMode.value)
+        const res = await chatAPI.getChatHistory(targetConversationId, 1, 50)
+        if (res.code === 200 && res.data && res.data.records) {
+            const currentUserId = userStore.userInfo?.id || userStore.userInfo?.user?.id
+            
+            // 转换消息格式，使用数据库返回的真实ID和时间戳
+            const historyMessages = res.data.records
+                .map(msg => {
+                    // 判断消息类型：用户发送的或AI发送的
+                    // 注意：由于后端接口会强制设置sendId为当前用户ID，所以需要通过recvId来判断
+                    const sendIdStr = String(msg.sendId || '')
+                    const recvIdStr = String(msg.recvId || '')
+                    const currentUserIdStr = String(currentUserId || '')
+                    const aiUserIdStr = String(AI_USER_ID)
+                    
+                    let messageType = 'bot' // 默认为bot
+                    
+                    // 在AI对话模式下，判断逻辑：
+                    if (chatMode.value === 'ai') {
+                        // 1. 如果sendId是AI_USER_ID，肯定是AI消息
+                        if (sendIdStr === aiUserIdStr || sendIdStr === 'AI' || sendIdStr === '0') {
+                            messageType = 'bot'
+                        }
+                        // 2. 如果sendId是当前用户ID，且recvId是AI_USER_ID，说明是用户发送的消息
+                        else if (sendIdStr === currentUserIdStr && (recvIdStr === aiUserIdStr || recvIdStr === '0')) {
+                            messageType = 'user'
+                        }
+                        // 3. 如果sendId是当前用户ID，且recvId也是当前用户ID，说明是AI发送的消息（后端强制设置了sendId）
+                        else if (sendIdStr === currentUserIdStr && recvIdStr === currentUserIdStr) {
+                            messageType = 'bot'
+                        }
+                        // 4. 其他情况，默认显示为bot
+                        else {
+                            messageType = 'bot'
+                        }
+                    } else {
+                        // 人工客服模式下，使用原有逻辑
+                        messageType = sendIdStr === currentUserIdStr ? 'user' : 'bot'
+                    }
+                    
+                    console.log('🔍 [加载历史] 消息类型判断:', {
+                        messageId: msg.id,
+                        sendId: sendIdStr,
+                        recvId: recvIdStr,
+                        currentUserId: currentUserIdStr,
+                        aiUserId: aiUserIdStr,
+                        chatMode: chatMode.value,
+                        messageType,
+                        content: msg.content?.substring(0, 20)
+                    })
+                    
+                    // 判断是否为AI消息（用于显示正确的头像）
+                    const isAIMessage = (sendIdStr === aiUserIdStr || sendIdStr === 'AI' || sendIdStr === '0') ||
+                                       (sendIdStr === currentUserIdStr && recvIdStr === currentUserIdStr && chatMode.value === 'ai')
+                    
+                    return {
+                        id: msg.id, // 使用数据库返回的真实ID
+                        type: messageType, // 根据判断结果显示为user或bot
+                        content: msg.content,
+                        timestamp: msg.timestamp || msg.createTime || new Date().toISOString(),
+                        // 保存原始消息数据，用于去重
+                        _dbId: msg.id,
+                        _sendId: msg.sendId,
+                        _recvId: msg.recvId,
+                        // 标记消息来源（AI或人工客服），用于显示正确的头像
+                        _isAIMessage: messageType === 'bot' ? isAIMessage : false
+                    }
+                })
+                .sort((a, b) => {
+                    // 按时间升序排序
+                    const timeA = new Date(a.timestamp).getTime()
+                    const timeB = new Date(b.timestamp).getTime()
+                    return timeA - timeB
+                })
+
+            // 如果有历史消息，进行去重合并
+            if (historyMessages.length > 0) {
+                // 获取当前已显示的消息ID集合（用于去重）
+                const existingMessageIds = new Set(
+                    messages.value
+                        .filter(m => m.id && typeof m.id === 'number') // 只考虑数据库ID
+                        .map(m => m.id)
+                )
+                
+                // 过滤掉已存在的消息（基于数据库ID）
+                const newMessages = historyMessages.filter(msg => 
+                    !existingMessageIds.has(msg.id)
+                )
+                
+                // 检查是否已有欢迎消息
+                const hasWelcomeMessage = messages.value.some(m => 
+                    m.type === 'bot' && (m.content.includes('智能人-畅畅') || m.content.includes('客服'))
+                )
+                
+                if (chatMode.value === 'ai') {
+                    // AI模式：合并历史消息和当前消息
+                    if (newMessages.length > 0) {
+                        // 如果有新消息，合并到现有消息列表
+                        const allMessages = [...messages.value, ...newMessages]
+                        // 去重：基于ID
+                        const uniqueMessages = []
+                        const seenIds = new Set()
+                        for (const msg of allMessages) {
+                            // 如果是数据库消息（有数字ID），使用ID去重
+                            if (msg.id && typeof msg.id === 'number') {
+                                if (!seenIds.has(msg.id)) {
+                                    seenIds.add(msg.id)
+                                    uniqueMessages.push(msg)
+                                }
+                            } else {
+                                // 临时消息（如欢迎消息），保留
+                                uniqueMessages.push(msg)
+                            }
+                        }
+                        // 按时间排序
+                        uniqueMessages.sort((a, b) => {
+                            const timeA = new Date(a.timestamp).getTime()
+                            const timeB = new Date(b.timestamp).getTime()
+                            return timeA - timeB
+                        })
+                        
+                        // 如果没有欢迎消息，在开头添加
+                        if (!hasWelcomeMessage) {
+                            uniqueMessages.unshift({
+                                id: 'welcome_ai',
+                                type: 'bot',
+                                content: '您好，我是智能人-畅畅，请问有什么可以帮您？',
+                                timestamp: new Date().toISOString()
+                            })
+                        }
+                        
+                        messages.value = uniqueMessages
+                    } else if (!hasWelcomeMessage) {
+                        // 没有新消息但有历史消息，只添加欢迎消息
+                    messages.value = [
+                        {
+                                id: 'welcome_ai',
+                            type: 'bot',
+                            content: '您好，我是智能人-畅畅，请问有什么可以帮您？',
+                            timestamp: new Date().toISOString()
+                        },
+                        ...historyMessages
+                    ]
+                    }
+                } else {
+                    // 人工客服模式：直接使用历史消息
+                    if (newMessages.length > 0 || messages.value.length === 0) {
+                        if (!hasWelcomeMessage && historyMessages.length === 0) {
+                            // 没有历史消息，显示客服欢迎消息
+                            messages.value = [
+                                {
+                                    id: 'welcome_human',
+                                    type: 'bot',
+                                    content: '您好，我是客服，请问有什么可以帮您？',
+                                    timestamp: new Date().toISOString()
+                                }
+                            ]
+                        } else {
+                            // 有历史消息，使用历史消息（已去重）
+                    messages.value = historyMessages
+                        }
+                    }
+                }
+            } else if (chatMode.value === 'human') {
+                // 人工客服模式，如果没有历史消息，显示客服欢迎消息
+                const hasWelcomeMessage = messages.value.some(m => 
+                    m.type === 'bot' && m.content.includes('客服')
+                )
+                if (!hasWelcomeMessage) {
+                messages.value = [
+                    {
+                            id: 'welcome_human',
+                        type: 'bot',
+                        content: '您好，我是客服，请问有什么可以帮您？',
+                        timestamp: new Date().toISOString()
+                    }
+                ]
+            }
+            } else if (chatMode.value === 'ai') {
+                // AI模式，如果没有历史消息，显示AI欢迎消息
+                const hasWelcomeMessage = messages.value.some(m => 
+                    m.type === 'bot' && m.content.includes('智能人-畅畅')
+                )
+                if (!hasWelcomeMessage) {
+                    messages.value = [
+                        {
+                            id: 'welcome_ai',
+                            type: 'bot',
+                            content: '您好，我是智能人-畅畅，请问有什么可以帮您？',
+                            timestamp: new Date().toISOString()
+                        }
+                    ]
+                }
+            }
+            
+            console.log('🔍 [加载历史] 历史记录加载完成，消息数量:', messages.value.length)
+            scrollToBottom()
+        } else {
+            console.log('🔍 [加载历史] 没有历史记录')
+        }
+    } catch (error) {
+        console.error('🔍 [加载历史] 加载聊天历史失败:', error)
+        // 如果加载失败，至少显示欢迎消息
+        if (messages.value.length === 0) {
+            messages.value = [
+                {
+                    id: chatMode.value === 'ai' ? 'welcome_ai' : 'welcome_human',
+                    type: 'bot',
+                    content: chatMode.value === 'ai' 
+                        ? '您好，我是智能人-畅畅，请问有什么可以帮您？'
+                        : '您好，我是客服，请问有什么可以帮您？',
+                    timestamp: new Date().toISOString()
+                }
+            ]
+        }
+    }
+}
+
+// 显示客服电话卡片
+const showPhoneCard = () => {
+    messages.value.push({
+        id: Date.now(),
+        type: 'bot',
+        content: '',
+        timestamp: new Date().toISOString(),
+        isPhoneCard: true
+    })
+    scrollToBottom()
+}
+
+// 复制客服电话
+const copyPhone = () => {
+    const phone = '400-8888-888'
+    navigator.clipboard.writeText(phone).then(() => {
+        ElMessage.success('客服电话已复制到剪贴板')
+    }).catch(() => {
+        ElMessage.error('复制失败，请手动复制：' + phone)
+    })
+}
+
+// 组件挂载时，根据模式初始化会话
+onMounted(() => {
+    console.log('🔍 [组件挂载] 初始化，chatMode:', chatMode.value)
+    if (chatMode.value === 'human') {
+        initCustomerServiceSession()
+    } else if (chatMode.value === 'ai') {
+        // AI模式：初始化AI会话并加载历史
+        initAIConversation().then(() => {
+            loadChatHistory()
+        })
+    }
+})
+
+// 组件卸载时，清理资源
+onUnmounted(() => {
+    // 停止轮询检查会话状态
+    stopSessionStatusCheck()
+    // 注意：不要在这里断开WebSocket，因为可能其他组件也在使用
+    // 如果需要，可以取消订阅
+})
+
+// 暴露方法给父组件
+defineExpose({
+    sendQuestion
+})
 </script>
 
 <style lang="scss" scoped>

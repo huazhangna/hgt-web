@@ -6,10 +6,10 @@
         <template #default>
             <div class="custormer-box">
                 <div class="left">
-                    <BotHelp></BotHelp>
+                    <BotHelp @question-selected="handleQuestionSelected"></BotHelp>
                 </div>
                 <div class="right">
-                    <Chat></Chat>
+                    <Chat ref="chatRef"></Chat>
                 </div>
             </div>
         </template>
@@ -20,10 +20,19 @@
 import { ref } from 'vue';
 import BotHelp from './BotHelp/index.vue'
 import Chat from './Chat/index.vue'
+
 const openDrawer = defineModel()
+const chatRef = ref(null)
+
+// 处理问题选择
+const handleQuestionSelected = (question) => {
+    if (chatRef.value) {
+        chatRef.value.sendQuestion(question)
+    }
+}
 
 const closeFn = function () {
-    console.log(1);
+    console.log('关闭客服抽屉');
 }
 </script>
 

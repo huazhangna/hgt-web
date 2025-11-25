@@ -21,8 +21,24 @@ import CustormerDrawer from './views/Other/Feedback/Custormer/CustormerDrawer.vu
 const userStore = useUserStore()
 if (userStore.getToken()) {
   GetUserDetailAPI().then((res) => {
-    console.log(res);
-    userStore.setInfo({ ...userStore.userInfo, ...res.data.user })
+    console.log('App.vue - 获取用户信息:', res);
+    // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
+    // 需要正确合并数据，保留 roles 和 permissions
+    if (res.data) {
+      userStore.setInfo({ 
+        ...userStore.userInfo, 
+        ...res.data.user,
+        roles: res.data.roles || [],
+        permissions: res.data.permissions || []
+      })
+      console.log('App.vue - 用户信息已更新:', {
+        userInfo: userStore.userInfo,
+        roles: userStore.roles,
+        permissions: userStore.permissions
+      })
+    }
+  }).catch((error) => {
+    console.error('App.vue - 获取用户信息失败:', error)
   })
 }
 // 全局状态
