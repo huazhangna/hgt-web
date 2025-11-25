@@ -4,6 +4,26 @@
       <div class="workbench-layout">
         <!-- 左侧：会话列表 -->
         <div class="session-list-panel">
+          <!-- 客服个人信息卡片 -->
+          <div class="staff-info-card">
+            <div class="staff-avatar-section">
+              <el-avatar :size="64" :src="currentStaffInfo.avatar || userStore.userInfo?.avatar">
+                {{ (currentStaffInfo.nickname || userStore.userInfo?.nickname || '客服')?.charAt(0) }}
+              </el-avatar>
+              <div class="online-status" :class="{ online: currentStaffInfo.isOnline }">
+                <span class="status-dot"></span>
+                <span class="status-text">{{ currentStaffInfo.isOnline ? '在线' : '离线' }}</span>
+              </div>
+            </div>
+            <div class="staff-details">
+              <div class="staff-name">{{ currentStaffInfo.nickname || userStore.userInfo?.nickname || '客服' }}</div>
+              <div class="staff-meta">
+                <span class="staff-code" v-if="currentStaffInfo.staffCode">工号: {{ currentStaffInfo.staffCode }}</span>
+                <span class="staff-id" v-if="currentStaffInfo.id">ID: {{ currentStaffInfo.id }}</span>
+              </div>
+            </div>
+          </div>
+          
           <!-- 统计面板 -->
           <div class="stats-panel">
             <div class="stat-item">
@@ -372,6 +392,15 @@ const currentSession = ref(null)
 const searchKeyword = ref('')
 // 消息相关状态已移至 SupportChat 组件
 
+// 当前客服信息
+const currentStaffInfo = ref({
+  id: null,
+  staffCode: '',
+  nickname: '',
+  avatar: '',
+  isOnline: false
+})
+
 // 转接相关
 const transferDialogVisible = ref(false)
 const transferring = ref(false)
@@ -436,6 +465,15 @@ const fetchSessions = async () => {
 
     const staffId = staffRes.data.id
     console.log('🔍 [客服工作台] 客服ID:', staffId, '客服数据:', staffRes.data)
+    
+    // 更新当前客服信息
+    currentStaffInfo.value = {
+      id: staffRes.data.id,
+      staffCode: staffRes.data.staffCode || '',
+      nickname: staffRes.data.staffName || currentUser.nickname || currentUser.username || '客服',
+      avatar: currentUser.avatar || '',
+      isOnline: staffRes.data.isOnline || false
+    }
 
     // 获取服务中的会话
     const servingRes = await customerServiceAPI.getSessionsByStaffId(staffId, 'SERVING')
@@ -1065,7 +1103,10 @@ const goOnline = async () => {
       const res = await customerServiceAPI.setStaffOnline(staffId)
       if (res.code === 200) {
         console.log('客服已上线')
+        currentStaffInfo.value.isOnline = true
       }
+    } else {
+      currentStaffInfo.value.isOnline = true
     }
   } catch (error) {
     console.error('客服上线失败:', error)
@@ -1093,7 +1134,10 @@ const goOffline = async () => {
       const res = await customerServiceAPI.setStaffOffline(staffId)
       if (res.code === 200) {
         console.log('客服已下线')
+        currentStaffInfo.value.isOnline = false
       }
+    } else {
+      currentStaffInfo.value.isOnline = false
     }
   } catch (error) {
     console.error('客服下线失败:', error)
@@ -1169,8 +1213,15 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .customer-service-workbench {
+  padding: 16px;
+  background: #f0f2f5;
+  min-height: calc(100vh - 80px);
+
   .workbench-card {
     height: calc(100vh - 120px);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
     
     :deep(.el-card__body) {
       height: 100%;
@@ -1181,15 +1232,14 @@ onMounted(async () => {
   .workbench-layout {
     display: flex;
     height: 100%;
-    gap: 16px;
+    gap: 0;
     
-    .chat-panel {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      background: #fff;
-      border-radius: 8px;
-      overflow: hidden;
+      .chat-panel {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        overflow: hidden;
       
       .no-session-selected {
         display: flex;
@@ -1278,26 +1328,132 @@ onMounted(async () => {
     display: flex;
     flex-direction: column;
 
+    // 客服个人信息卡片
+    .staff-info-card {
+      padding: 20px 16px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+      .staff-avatar-section {
+        position: relative;
+        flex-shrink: 0;
+
+        :deep(.el-avatar) {
+          border: 3px solid rgba(255, 255, 255, 0.3);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .online-status {
+          position: absolute;
+          bottom: -2px;
+          right: -2px;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          background: rgba(255, 255, 255, 0.95);
+          padding: 2px 8px;
+          border-radius: 12px;
+          font-size: 11px;
+          font-weight: 500;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+          .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #c0c4cc;
+            display: inline-block;
+          }
+
+          &.online .status-dot {
+            background: #67c23a;
+            box-shadow: 0 0 4px rgba(103, 194, 58, 0.6);
+          }
+
+          .status-text {
+            color: #606266;
+            font-size: 10px;
+          }
+
+          &.online .status-text {
+            color: #67c23a;
+          }
+        }
+      }
+
+      .staff-details {
+        flex: 1;
+        min-width: 0;
+
+        .staff-name {
+          font-size: 18px;
+          font-weight: 600;
+          color: #fff;
+          margin-bottom: 8px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .staff-meta {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          font-size: 12px;
+          color: rgba(255, 255, 255, 0.85);
+
+          .staff-code,
+          .staff-id {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+          }
+        }
+      }
+    }
+
     .stats-panel {
       padding: 16px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
       display: flex;
       justify-content: space-around;
       border-bottom: 1px solid #e4e7ed;
 
       .stat-item {
         text-align: center;
-        color: white;
+        color: #303133;
+        padding: 8px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(10px);
+        transition: all 0.3s;
+        flex: 1;
+        margin: 0 4px;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.9);
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
 
         .stat-value {
-          font-size: 24px;
-          font-weight: bold;
-          margin-bottom: 4px;
+          font-size: 26px;
+          font-weight: 700;
+          margin-bottom: 6px;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
         }
 
         .stat-label {
           font-size: 12px;
-          opacity: 0.9;
+          color: #606266;
+          font-weight: 500;
         }
       }
     }
@@ -1308,19 +1464,37 @@ onMounted(async () => {
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid #e4e7ed;
+      background: #fff;
 
       h3 {
         margin: 0;
         font-size: 16px;
         font-weight: 600;
         color: #303133;
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
     }
 
     .search-box {
       padding: 12px 16px;
       border-bottom: 1px solid #e4e7ed;
-      background: #fafafa;
+      background: #fff;
+
+      :deep(.el-input__wrapper) {
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+        transition: all 0.3s;
+
+        &:hover {
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        &.is-focus {
+          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+      }
     }
 
     .session-tabs {

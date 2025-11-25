@@ -8,7 +8,18 @@
                 <!-- AI/客服消息 -->
                 <div v-if="message.type === 'bot'" :key="`bot-${message.id}`" class="chat-item left">
                 <div class="avatar">
-                    <img src="@/assets/images/客服头像@2x.png" />
+                    <!-- 根据消息来源显示不同的头像：优先使用消息标记，其次使用当前模式 -->
+                    <img 
+                        v-if="message._isAIMessage !== undefined ? message._isAIMessage : (chatMode === 'ai')" 
+                        src="@/assets/images/AI头像@2x.png" 
+                        alt="AI智能助手" 
+                        onerror="this.src='@/assets/images/客服头像@2x.png'"
+                    />
+                    <img 
+                        v-else 
+                        src="@/assets/images/客服头像@2x.png" 
+                        alt="人工客服" 
+                    />
                 </div>
                     <!-- 客服电话卡片 -->
                     <div v-if="message.isPhoneCard" class="chat-card">
@@ -302,7 +313,8 @@ const sendToAI = async (message) => {
                 id: savedAiMessageId || Date.now(),
                 type: 'bot',
                 content: aiResponseContent,
-                timestamp: savedAiMessageTimestamp || new Date().toISOString()
+                timestamp: savedAiMessageTimestamp || new Date().toISOString(),
+                _isAIMessage: true // 标记为AI消息，用于显示正确的头像
             }
             messages.value.push(aiMessage)
         } else {
@@ -751,15 +763,16 @@ const handleCustomerServiceMessage = (message) => {
 
         console.log('🔍 [客服消息] 添加客服回复消息到列表')
         // 添加客服回复消息，使用数据库返回的真实ID和时间戳
-            messages.value.push({
-                id: messageData.id || Date.now(),
-                type: 'bot',
-                content: messageData.content,
+        messages.value.push({
+            id: messageData.id || Date.now(),
+            type: 'bot',
+            content: messageData.content,
             timestamp: messageData.timestamp || messageData.createTime || new Date().toISOString(),
             // 保存原始数据用于去重
             _dbId: messageData.id,
-            _sendId: messageData.sendId
-            })
+            _sendId: messageData.sendId,
+            _isAIMessage: false // 标记为人工客服消息，用于显示正确的头像
+        })
             scrollToBottom()
     } catch (error) {
         console.error('🔍 [客服消息] 处理客服消息失败:', error, message)
@@ -907,17 +920,63 @@ const loadChatHistory = async () => {
             const historyMessages = res.data.records
                 .map(msg => {
                     // 判断消息类型：用户发送的或AI发送的
-                    const isUserMessage = String(msg.sendId) === String(currentUserId)
-                    const isAIMessage = String(msg.sendId) === AI_USER_ID || String(msg.sendId) === 'AI' || String(msg.sendId) === '0'
+                    // 注意：由于后端接口会强制设置sendId为当前用户ID，所以需要通过recvId来判断
+                    const sendIdStr = String(msg.sendId || '')
+                    const recvIdStr = String(msg.recvId || '')
+                    const currentUserIdStr = String(currentUserId || '')
+                    const aiUserIdStr = String(AI_USER_ID)
+                    
+                    let messageType = 'bot' // 默认为bot
+                    
+                    // 在AI对话模式下，判断逻辑：
+                    if (chatMode.value === 'ai') {
+                        // 1. 如果sendId是AI_USER_ID，肯定是AI消息
+                        if (sendIdStr === aiUserIdStr || sendIdStr === 'AI' || sendIdStr === '0') {
+                            messageType = 'bot'
+                        }
+                        // 2. 如果sendId是当前用户ID，且recvId是AI_USER_ID，说明是用户发送的消息
+                        else if (sendIdStr === currentUserIdStr && (recvIdStr === aiUserIdStr || recvIdStr === '0')) {
+                            messageType = 'user'
+                        }
+                        // 3. 如果sendId是当前用户ID，且recvId也是当前用户ID，说明是AI发送的消息（后端强制设置了sendId）
+                        else if (sendIdStr === currentUserIdStr && recvIdStr === currentUserIdStr) {
+                            messageType = 'bot'
+                        }
+                        // 4. 其他情况，默认显示为bot
+                        else {
+                            messageType = 'bot'
+                        }
+                    } else {
+                        // 人工客服模式下，使用原有逻辑
+                        messageType = sendIdStr === currentUserIdStr ? 'user' : 'bot'
+                    }
+                    
+                    console.log('🔍 [加载历史] 消息类型判断:', {
+                        messageId: msg.id,
+                        sendId: sendIdStr,
+                        recvId: recvIdStr,
+                        currentUserId: currentUserIdStr,
+                        aiUserId: aiUserIdStr,
+                        chatMode: chatMode.value,
+                        messageType,
+                        content: msg.content?.substring(0, 20)
+                    })
+                    
+                    // 判断是否为AI消息（用于显示正确的头像）
+                    const isAIMessage = (sendIdStr === aiUserIdStr || sendIdStr === 'AI' || sendIdStr === '0') ||
+                                       (sendIdStr === currentUserIdStr && recvIdStr === currentUserIdStr && chatMode.value === 'ai')
                     
                     return {
                         id: msg.id, // 使用数据库返回的真实ID
-                        type: isUserMessage ? 'user' : 'bot', // 用户消息显示为user，其他（包括AI）显示为bot
+                        type: messageType, // 根据判断结果显示为user或bot
                         content: msg.content,
                         timestamp: msg.timestamp || msg.createTime || new Date().toISOString(),
                         // 保存原始消息数据，用于去重
                         _dbId: msg.id,
-                        _sendId: msg.sendId
+                        _sendId: msg.sendId,
+                        _recvId: msg.recvId,
+                        // 标记消息来源（AI或人工客服），用于显示正确的头像
+                        _isAIMessage: messageType === 'bot' ? isAIMessage : false
                     }
                 })
                 .sort((a, b) => {
