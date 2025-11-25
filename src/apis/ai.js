@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-import http from "@/utils/http"
-import { toRaw } from 'vue';
-=======
 import http from '@/utils/http'
 
 /**
@@ -30,4 +26,3 @@ export const aiAPI = {
   }
 }
 
->>>>>>> a15859fdf27c9565a09c282f0243ecd2acc44246
