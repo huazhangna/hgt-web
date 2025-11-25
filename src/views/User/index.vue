@@ -1,6 +1,6 @@
 <template>
     <div class="content-box" ref="baseCtx">
-        <div class="w" v-if="userStore.userInfo.user.hasResume==1">
+        <div class="w" v-if="userStore.userInfo.user && userStore.userInfo.user.hasResume==1">
             <div class="nav-menu">
                 <div class="title">
                     简历内容
