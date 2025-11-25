@@ -50,11 +50,11 @@
                     <!-- <div class="interview">
                         <span>面试</span>
                     </div> -->
-                    <div class="myCustomer">
+                    <div class="myCustomer" @click="handleCustomerServiceClick" style="cursor: pointer;">
                         我的客服
                     </div>
                     <div class="userBox" @click.stop="openUserFn = !openUserFn">
-                        <span>{{userInfo.nickname}}</span>
+                        <span>{{userInfo?.nickname || userInfo?.username || '用户'}}</span>
                         <div class="pic">
                             <img src="@/assets/images/头像7_1@2x.png" class="picImg">
                         </div>
@@ -105,28 +105,38 @@
                 <RouterView></RouterView>
             </div>
         </div>
+        <CompanyProofDrawer v-model="proofDeawer"></CompanyProofDrawer>
+        <CustormerDrawer v-model="customerServiceDrawer"></CustormerDrawer>
     </div>
-    <CompanyProofDrawer v-model="proofDeawer"></CompanyProofDrawer>
 </template>
 
 <script setup>
 import { onMounted, ref, provide, inject } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
-import { ElMessageBox } from 'element-plus';
+import { ElMessageBox, ElMessage } from 'element-plus';
 import CompanyProofDrawer from '../Other/CompanyProof/CompanyProofDrawer.vue';
+import CustormerDrawer from '../Other/Feedback/Custormer/CustormerDrawer.vue';
 import { getBasicInfoAPI } from '@/apis/user';
 const userInfo = ref({})
 const companyInfo = ref({})
 const userStore = useUserStore()
 import { useUserStore } from '@/stores/user';
+
+// 安全地获取用户信息
+if (userStore.userInfo && userStore.userInfo.user) {
 userInfo.value = userStore.userInfo.user
-console.log("ue", userInfo.value.nickname)
+} else if (userStore.userInfo) {
+  // 如果 userInfo 直接就是用户对象
+  userInfo.value = userStore.userInfo
+}
+console.log("ue", userInfo.value?.nickname)
 
 const route = useRoute()
 const router = useRouter()
 const routeName = ref('')
 const proofDeawer = ref(false)
 const openUserFn = ref(false)
+const customerServiceDrawer = ref(false)
 
 // 注入聊天功能
 const globalChat = inject('chat');
@@ -203,6 +213,12 @@ onBeforeRouteUpdate(async (to) => {
     routeName.value = to.meta.title || ''
 })
 
+
+// 打开客服聊天
+const handleCustomerServiceClick = () => {
+  // 直接打开客服抽屉，抽屉内部会自动检查并创建会话
+  customerServiceDrawer.value = true
+}
 
 // 打开消息抽屉
 const handleMessageClick = () => {

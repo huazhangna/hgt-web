@@ -39,8 +39,17 @@ export const chatAPI = {
       http.get('/communication/chat/unread-count'),
     
     // 标记消息为已读
-    markMessagesAsRead: (conversationId, messageIds) => 
-      http.post(`/communication/chat/mark-read?conversationId=${conversationId}`, messageIds),
+    markMessagesAsRead: (conversationId, messageIds) => {
+      // 确保 messageIds 是数组，并且转换为数字类型
+      const ids = Array.isArray(messageIds) 
+        ? messageIds.map(id => typeof id === 'string' ? parseInt(id) : id)
+        : [typeof messageIds === 'string' ? parseInt(messageIds) : messageIds]
+      
+      return http.post('/communication/chat/mark-read', {
+        conversationId: conversationId,
+        messageIds: ids
+      })
+    },
     
     // 获取在线用户列表
     getOnlineUsers: () => 
@@ -97,5 +106,10 @@ export const chatAPI = {
       userId1,
       userId2
     }),
+    
+
+  // 通过HTTP发送消息（用于AI对话等场景）
+  sendMessage: (messageData) =>
+    http.post('/customerservice/chat/send-for-ai', messageData),
 };
   

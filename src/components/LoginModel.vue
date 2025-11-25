@@ -78,7 +78,7 @@
 <script setup>
 import { GetUserDetailAPI, LoginByPasswordCodeAPI, LoginByPhoneCodeAPI, SetPhoneCodeAPI } from '@/apis/user'
 import { useUserStore } from '@/stores/user'
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const props = defineProps({
@@ -179,20 +179,59 @@ const subLogin = () => {
 
   if (!usePassword.value) {
     // 手机验证码登录用户
-    LoginByPhoneCodeAPI({ phone: phone.value, code: code.value }).then((res) => {
+    LoginByPhoneCodeAPI({ phone: phone.value, code: code.value }).then(async (res) => {
       ElMessage.success({ message: res.message })
       userSotre.setInfo({ token: res.data?.access_token })
-      console.log("2222", usePassword)
       // 获取用户信息详情
-      GetUserDetailAPI().then((res) => {
-        console.log(res);
-        // 合并信息数据
-        userSotre.setInfo({ ...userSotre.userInfo, ...res.data })
+      GetUserDetailAPI().then(async (res) => {
+        console.log('LoginModel - 获取用户信息:', res);
+        // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
+        // 需要正确合并数据，保留 roles 和 permissions
+        if (res.data) {
+          // 确保 userInfo 是一个对象，如果为 null 则初始化为空对象
+          const currentUserInfo = userSotre.userInfo || {}
+          
+          // 合并用户信息，确保 token 被保留
+          userSotre.setInfo({ 
+            ...currentUserInfo,
+            ...res.data.user,
+            token: currentUserInfo.token || res.data.token, // 保留 token
+            roles: res.data.roles || [],
+            permissions: res.data.permissions || []
+          })
+          
+          console.log('LoginModel - 用户信息已更新:', {
+            userInfo: userSotre.userInfo,
+            roles: userSotre.roles,
+            permissions: userSotre.permissions
+          })
+          
+          // 确保 userInfo 不为 null（双重保险）
+          if (!userSotre.userInfo || Object.keys(userSotre.userInfo).length === 0) {
+            console.warn('LoginModel - 用户信息设置失败，尝试重新设置')
+            userSotre.setInfo({
+              ...res.data.user,
+              token: currentUserInfo.token,
+              roles: res.data.roles || [],
+              permissions: res.data.permissions || []
+            })
+          }
+          
+          // 验证登录状态
+          console.log('LoginModel - 登录状态验证:', {
+            userInfo: userSotre.userInfo,
+            hasUserInfo: !!userSotre.userInfo,
+            userInfoKeys: userSotre.userInfo ? Object.keys(userSotre.userInfo) : [],
+            isLoggedIn: !!userSotre.userInfo && Object.keys(userSotre.userInfo).length > 0
+          })
+        }
         phone.value = ''
         code.value = ''
         emit('update:modelValue', false)
         console.log("activeTab", activeTab)
         if(activeTab.value == 'jobseeker'){
+          // 刷新路由 - 使用 nextTick 确保数据已更新
+          await nextTick()
           // 刷新路由
           router.push({
             path: '/position',
@@ -239,14 +278,48 @@ const subLogin = () => {
       userSotre.setInfo({ token: res.data?.access_token })
 
       // 获取用户信息详情
-      GetUserDetailAPI().then((res) => {
-        console.log(res);
-        // 合并信息数据
-        userSotre.setInfo({ ...userSotre.userInfo, ...res.data })
+      GetUserDetailAPI().then(async (res) => {
+        console.log('LoginModel - 获取用户信息:', res);
+        // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
+        // 需要正确合并数据，保留 roles 和 permissions
+        if (res.data) {
+          // 确保 userInfo 是一个对象，如果为 null 则初始化为空对象
+          const currentUserInfo = userSotre.userInfo || {}
+          
+          // 合并用户信息，确保 token 被保留
+          userSotre.setInfo({ 
+            ...currentUserInfo,
+            ...res.data.user,
+            token: currentUserInfo.token || res.data.token, // 保留 token
+            roles: res.data.roles || [],
+            permissions: res.data.permissions || []
+          })
+          
+          // 确保 userInfo 不为 null（双重保险）
+          if (!userSotre.userInfo || Object.keys(userSotre.userInfo).length === 0) {
+            console.warn('LoginModel - 用户信息设置失败，尝试重新设置')
+            userSotre.setInfo({
+              ...res.data.user,
+              token: currentUserInfo.token,
+              roles: res.data.roles || [],
+              permissions: res.data.permissions || []
+            })
+          }
+          
+          // 验证登录状态
+          console.log('LoginModel - 登录状态验证:', {
+            userInfo: userSotre.userInfo,
+            hasUserInfo: !!userSotre.userInfo,
+            userInfoKeys: userSotre.userInfo ? Object.keys(userSotre.userInfo) : [],
+            isLoggedIn: !!userSotre.userInfo && Object.keys(userSotre.userInfo).length > 0
+          })
+        }
         phone.value = ''
         password.value = ''
         emit('update:modelValue', false)
         console.log("fullPath", route)
+        // 刷新路由 - 使用 nextTick 确保数据已更新
+        await nextTick()
         // 刷新路由
         if(activeTab.value == 'jobseeker'){
         router.push({

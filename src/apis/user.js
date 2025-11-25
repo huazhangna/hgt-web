@@ -364,6 +364,11 @@ export const getCenterInfo = () => {
 }
 
 // 获取用户信息
+/** 根据用户ID获取用户信息（不需要管理员权限） */
+export const GetUserInfoByUserIdAPI = (userId) => {
+    return http.get(`/user/information/${userId}`)
+}
+
 export const getUserInfo = () => {
     return http.get(`/user/information`)
 }
@@ -376,4 +381,15 @@ export const getDefaultResumeAPI = () => {
 // 获取当前登录人信息身份
 export const getBasicInfoAPI = (userType) => {
     return http.get('/user/basic-info?userType='+userType)
+}
+
+/**
+ * 切换用户类型
+ * @param {string} newUserType - 新的用户类型 ('recruiter' | 'jobseeker')
+ * @returns {Promise} 返回更新后的用户信息
+ */
+export const changeUserRole = (newUserType) => {
+    return http.post('/system/auth/switch-user-type', null, {
+        params: { newUserType }
+    })
 }

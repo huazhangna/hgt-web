@@ -1,0 +1,375 @@
+<template>
+  <div class="customer-service-sessions">
+    <el-card>
+      <template #header>
+        <div class="card-header">
+          <span>客服会话管理</span>
+          <div>
+            <el-button type="success" @click="handleAutoAssign" :loading="assigning">
+              自动分配等待队列
+            </el-button>
+          </div>
+        </div>
+      </template>
+
+      <!-- 标签页 -->
+      <el-tabs v-model="activeTab" @tab-change="handleTabChange">
+        <el-tab-pane label="等待队列" name="waiting">
+          <el-table v-loading="loading" :data="waitingQueue" border style="width: 100%">
+            <el-table-column prop="id" label="ID" width="80" />
+            <el-table-column prop="conversationId" label="会话ID" width="200" />
+            <el-table-column prop="userId" label="用户ID" width="100" />
+            <el-table-column prop="priority" label="优先级" width="100">
+              <template #default="{ row }">
+                <el-tag :type="getPriorityType(row.priority)">
+                  {{ getPriorityText(row.priority) }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="queueTime" label="进入队列时间" width="180">
+              <template #default="{ row }">
+                {{ formatDateTime(row.queueTime) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="200">
+              <template #default="{ row }">
+                <el-button type="primary" link @click="handleManualAssign(row)">
+                  手动分配
+                </el-button>
+                <el-button type="info" link @click="handleView(row)">查看</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
+
+        <el-tab-pane label="服务中" name="serving">
+          <el-table v-loading="loading" :data="servingSessions" border style="width: 100%">
+            <el-table-column prop="id" label="ID" width="80" />
+            <el-table-column prop="conversationId" label="会话ID" width="200" />
+            <el-table-column prop="userId" label="用户ID" width="100" />
+            <el-table-column prop="staffId" label="客服ID" width="100" />
+            <el-table-column prop="startTime" label="开始时间" width="180">
+              <template #default="{ row }">
+                {{ formatDateTime(row.startTime) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="150">
+              <template #default="{ row }">
+                <el-button type="info" link @click="handleView(row)">查看</el-button>
+                <el-button type="warning" link @click="handleClose(row)">关闭</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
+
+        <el-tab-pane label="已结束" name="closed">
+          <el-table v-loading="loading" :data="closedSessions" border style="width: 100%">
+            <el-table-column prop="id" label="ID" width="80" />
+            <el-table-column prop="conversationId" label="会话ID" width="200" />
+            <el-table-column prop="userId" label="用户ID" width="100" />
+            <el-table-column prop="staffId" label="客服ID" width="100" />
+            <el-table-column prop="endTime" label="结束时间" width="180">
+              <template #default="{ row }">
+                {{ formatDateTime(row.endTime) }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="userSatisfaction" label="满意度" width="100">
+              <template #default="{ row }">
+                {{ row.userSatisfaction ? `${row.userSatisfaction}/5` : '-' }}
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="100">
+              <template #default="{ row }">
+                <el-button type="info" link @click="handleView(row)">查看</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
+      </el-tabs>
+    </el-card>
+
+    <!-- 手动分配对话框 -->
+    <el-dialog v-model="assignDialogVisible" title="手动分配会话" width="500px">
+      <el-form :model="assignForm" label-width="100px">
+        <el-form-item label="选择客服">
+          <el-select v-model="assignForm.staffId" placeholder="请选择客服" style="width: 100%">
+            <el-option
+              v-for="staff in availableStaffs"
+              :key="staff.id"
+              :label="`${staff.staffName} (${staff.staffCode}) - 当前会话: ${staff.currentSessions}/${staff.maxConcurrentSessions}`"
+              :value="staff.id"
+            />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="assignDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitAssign" :loading="assigning">确定</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 详情对话框 -->
+    <el-dialog v-model="detailDialogVisible" title="会话详情" width="700px">
+      <el-descriptions v-if="currentDetail" :column="2" border>
+        <el-descriptions-item label="会话ID">{{ currentDetail.conversationId }}</el-descriptions-item>
+        <el-descriptions-item label="用户ID">{{ currentDetail.userId }}</el-descriptions-item>
+        <el-descriptions-item label="客服ID">{{ currentDetail.staffId || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="状态">
+          <el-tag :type="getStatusType(currentDetail.sessionStatus)">
+            {{ getStatusText(currentDetail.sessionStatus) }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="优先级">
+          <el-tag :type="getPriorityType(currentDetail.priority)">
+            {{ getPriorityText(currentDetail.priority) }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="进入队列时间">{{ formatDateTime(currentDetail.queueTime) }}</el-descriptions-item>
+        <el-descriptions-item label="分配时间">{{ formatDateTime(currentDetail.assignTime) || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="开始时间">{{ formatDateTime(currentDetail.startTime) || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="结束时间">{{ formatDateTime(currentDetail.endTime) || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="首次响应时间">{{ formatDateTime(currentDetail.firstResponseTime) || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="满意度">
+          {{ currentDetail.userSatisfaction ? `${currentDetail.userSatisfaction}/5` : '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="用户反馈" :span="2">
+          {{ currentDetail.userFeedback || '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="客服备注" :span="2">
+          {{ currentDetail.notes || '-' }}
+        </el-descriptions-item>
+      </el-descriptions>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { customerServiceAPI } from '@/apis/customerService'
+import { ElMessage, ElMessageBox } from 'element-plus'
+
+const loading = ref(false)
+const assigning = ref(false)
+const activeTab = ref('waiting')
+const waitingQueue = ref([])
+const servingSessions = ref([])
+const closedSessions = ref([])
+const availableStaffs = ref([])
+
+// 分配对话框
+const assignDialogVisible = ref(false)
+const currentAssignSession = ref(null)
+const assignForm = ref({
+  staffId: null
+})
+
+// 详情对话框
+const detailDialogVisible = ref(false)
+const currentDetail = ref(null)
+
+// 获取等待队列
+const fetchWaitingQueue = async () => {
+  try {
+    loading.value = true
+    const res = await customerServiceAPI.getWaitingQueue(100)
+    if (res.code === 200) {
+      waitingQueue.value = res.data || []
+    }
+  } catch (error) {
+    console.error('获取等待队列失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+// 获取服务中的会话（需要从所有会话中筛选）
+const fetchServingSessions = async () => {
+  // 这里需要根据实际情况获取，可能需要调用不同的接口
+  // 暂时使用空数组
+  servingSessions.value = []
+}
+
+// 获取已结束的会话
+const fetchClosedSessions = async () => {
+  // 这里需要根据实际情况获取
+  closedSessions.value = []
+}
+
+// 获取可用客服列表
+const fetchAvailableStaffs = async () => {
+  try {
+    const res = await customerServiceAPI.getAvailableStaffList()
+    if (res.code === 200) {
+      availableStaffs.value = res.data || []
+    }
+  } catch (error) {
+    console.error('获取可用客服列表失败:', error)
+  }
+}
+
+// 格式化日期时间
+const formatDateTime = (dateTime) => {
+  if (!dateTime) return '-'
+  return new Date(dateTime).toLocaleString('zh-CN')
+}
+
+// 获取状态类型
+const getStatusType = (status) => {
+  const map = {
+    'WAITING': 'info',
+    'SERVING': 'success',
+    'TRANSFERRED': 'warning',
+    'CLOSED': '',
+    'CANCELLED': 'danger'
+  }
+  return map[status] || 'info'
+}
+
+// 获取状态文本
+const getStatusText = (status) => {
+  const map = {
+    'WAITING': '等待中',
+    'SERVING': '服务中',
+    'TRANSFERRED': '已转接',
+    'CLOSED': '已结束',
+    'CANCELLED': '已取消'
+  }
+  return map[status] || status
+}
+
+// 获取优先级类型
+const getPriorityType = (priority) => {
+  const map = {
+    'URGENT': 'danger',
+    'HIGH': 'warning',
+    'NORMAL': 'info',
+    'LOW': ''
+  }
+  return map[priority] || 'info'
+}
+
+// 获取优先级文本
+const getPriorityText = (priority) => {
+  const map = {
+    'URGENT': '紧急',
+    'HIGH': '高',
+    'NORMAL': '普通',
+    'LOW': '低'
+  }
+  return map[priority] || priority
+}
+
+// 标签页切换
+const handleTabChange = (tab) => {
+  if (tab === 'waiting') {
+    fetchWaitingQueue()
+  } else if (tab === 'serving') {
+    fetchServingSessions()
+  } else if (tab === 'closed') {
+    fetchClosedSessions()
+  }
+}
+
+// 自动分配
+const handleAutoAssign = async () => {
+  if (waitingQueue.value.length === 0) {
+    ElMessage.info('等待队列为空')
+    return
+  }
+
+  try {
+    assigning.value = true
+    let successCount = 0
+    for (const session of waitingQueue.value) {
+      try {
+        const res = await customerServiceAPI.autoAssignSession(session.id)
+        if (res.code === 200 && res.data) {
+          successCount++
+        }
+      } catch (error) {
+        console.error(`分配会话 ${session.id} 失败:`, error)
+      }
+    }
+    ElMessage.success(`成功分配 ${successCount} 个会话`)
+    fetchWaitingQueue()
+  } catch (error) {
+    ElMessage.error('自动分配失败')
+  } finally {
+    assigning.value = false
+  }
+}
+
+// 手动分配
+const handleManualAssign = async (row) => {
+  currentAssignSession.value = row
+  await fetchAvailableStaffs()
+  assignForm.value.staffId = null
+  assignDialogVisible.value = true
+}
+
+// 提交分配
+const submitAssign = async () => {
+  if (!assignForm.value.staffId) {
+    ElMessage.warning('请选择客服')
+    return
+  }
+
+  try {
+    assigning.value = true
+    const res = await customerServiceAPI.manualAssignSession(
+      currentAssignSession.value.id,
+      assignForm.value.staffId
+    )
+    if (res.code === 200) {
+      ElMessage.success('分配成功')
+      assignDialogVisible.value = false
+      fetchWaitingQueue()
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '分配失败')
+  } finally {
+    assigning.value = false
+  }
+}
+
+// 查看详情
+const handleView = (row) => {
+  currentDetail.value = row
+  detailDialogVisible.value = true
+}
+
+// 关闭会话
+const handleClose = (row) => {
+  ElMessageBox.confirm('确定要关闭该会话吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(async () => {
+    try {
+      const res = await customerServiceAPI.closeSession(row.id)
+      if (res.code === 200) {
+        ElMessage.success('关闭成功')
+        fetchServingSessions()
+      }
+    } catch (error) {
+      ElMessage.error('关闭失败')
+    }
+  }).catch(() => {})
+}
+
+onMounted(() => {
+  fetchWaitingQueue()
+  fetchAvailableStaffs()
+})
+</script>
+
+<style lang="scss" scoped>
+.customer-service-sessions {
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+</style>
+

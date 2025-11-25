@@ -75,7 +75,7 @@
                 <div class="infoList-box" v-if="positionList.length > 0">
                     <div class="left">
                         
-                        <template v-if="userStore.userInfo">
+                        <template v-if="isLoggedIn">
                             
                             <JobTagItem v-for="(item, index) in positionList" :key="index" :positionItem="item"
                                 :select="select_index === item.id" @click="select_index = item.id"></JobTagItem>
@@ -91,7 +91,7 @@
                         </template>
                     </div>
                     <div class="right">
-                        <TouristCode v-if="!userStore.userInfo"></TouristCode>
+                        <TouristCode v-if="!isLoggedIn"></TouristCode>
                         <JobDetail @chat="chat" v-if="select_positonItem?.id" :positionItem="select_positonItem">
                         </JobDetail>
                     </div>
@@ -113,7 +113,7 @@
         <ReaumeDrawer v-model="openReaume"></ReaumeDrawer>
         <!-- <RealnameDrawer v-model="openRealname"></RealnameDrawer> -->
         <div v-if="userStore.userInfo">
-            <div v-if="userStore.userInfo.hasResume==0 || userStore.userInfo.user.hasResume==0">
+            <div v-if="(userStore.userInfo.hasResume == 0) || (userStore.userInfo.user?.hasResume == 0)">
             <div class="floatingWindow" v-show="!showMakeReaume" @click="showMakeReaume=true">
                 创 建<br />简 历
             </div>
@@ -156,6 +156,13 @@ const positionLists = ref([])
 const openModel = ref(false)
 const emit = defineEmits(['positionModel'])
 const userStore = useUserStore()
+
+// 使用计算属性确保响应式更新
+const isLoggedIn = computed(() => {
+  const userInfo = userStore.userInfo
+  // 检查 userInfo 是否存在且有实际内容（至少有一个属性）
+  return userInfo !== null && userInfo !== undefined && typeof userInfo === 'object' && Object.keys(userInfo).length > 0
+})
 
 const route = useRoute()
 
@@ -231,7 +238,9 @@ const showMakeReaume = ref(false)
 const checkOpenResumePromptFn = () => {
     console.log("uuuuuusssss", userStore, userStore.userInfo)
     if(userStore.userInfo){
-        if (userStore.userInfo.hasResume==0 || userStore.userInfo.user.hasResume==0) {
+        // 安全访问 hasResume，支持两种数据结构：扁平结构和嵌套结构
+        const hasResume = userStore.userInfo.hasResume ?? userStore.userInfo.user?.hasResume
+        if (hasResume == 0) {
             showMakeReaume.value = true
         }
     }

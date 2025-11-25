@@ -84,13 +84,14 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://39.104.58.220:8080',
-        //target: 'http://127.0.0.1:8080',
+        // target: 'http://127.0.0.1:8080',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, '/api/v1')
       },
       '/ws': {
+        // target: 'http://39.104.58.220:8080',
         target: 'http://39.104.58.220:8080',
-        //target: 'http://127.0.0.1:8080',
+        // target: 'http://127.0.0.1:8080',
         changeOrigin: true,
         ws: true, // 启用 WebSocket 代理
         rewrite: (path) => path
