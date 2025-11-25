@@ -17,7 +17,7 @@
                                     <div class="len">
                                         <span>{{ form.personalAdvantage.length }}</span><span class="max">{{ maxLen }}</span>
                                     </div>
-                                    <div class="useAi uselink">Ai帮填</div>
+                                    <!-- <div class="useAi uselink">Ai帮填</div> -->
                                 </div>
                                 <textarea placeholder="用1-2句话向老板快速介绍一下自己，请至少输入3个字也可以总结一下之前的工作成果，也可以向老板展示您的工作技能和经验"
                                     v-model="form.personalAdvantage" class="textCtx"></textarea>

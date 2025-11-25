@@ -36,7 +36,7 @@
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">项目标题</div>
+                    <div class="title">项目要求</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="detail" ref="detailItemRef1">
                             <TextareaBox style="height: 156px;background-color: #f2f2f2;" v-model="form.detail"

@@ -48,7 +48,7 @@ export const GetExpectedPosition = () => {
 export const UploadAvater = (file) => {
     const formData = new FormData();
     formData.append('file', file); 
-    formData.append('uploadType', avatar); 
+    formData.append('uploadType', 'avatar'); 
     return http.post('/file/upload', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
@@ -129,8 +129,8 @@ export const SaveResume = (form) => {
         personalAdvantage:rawData.personalAdvantage,
         avatar:rawData.avatar
     }
-  
-    return http.post('/user/resume/quick-create', formData)
+  console.log('formData', formData)
+   return http.post('/user/resume/quick-create', formData)
 }
 
 //上传简历

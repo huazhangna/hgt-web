@@ -66,7 +66,7 @@
                 <div class="column-item">
                     <div class="title">项目详情</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="detail" ref="detailItemRef">
+                        <el-form-item class="item" prop="detail" ref="detailItemRefs">
                             <TextareaBox style="height: 156px;background-color: #f2f2f2;" v-model="form.detail"
                                 :max-len="500" placeholder="请详细介绍您的项目，例如项目背景、目标用户、解决了什么市场痛痛点、商业模式等"
                                 :error="isDetailError">

@@ -189,11 +189,11 @@ const getCompanyId = async(userType) => {
 
 //公司主页
 const gotoHomes = () => {
-    if(companyInfo.value.jobseekerIdentityVerified == 0){
-        proofDeawer.value = true
-    }else{
+    // if(companyInfo.value.jobseekerIdentityVerified == 0){
+    //     proofDeawer.value = true
+    // }else{
         router.push('/compsystem/home/info/1')
-    }
+   // }
 }
 
 const gotoRen = () => {
@@ -201,7 +201,9 @@ const gotoRen = () => {
 }
 const getHomeInfo = async() => {
     const res = await getHomeInfoAPI()
+    console.log("wcng", res)
     userInfo.value = res.data.userInfo
+    
     stats.value = res.data.stats
     console.log("企业端首页信息", res, userInfo)
 }

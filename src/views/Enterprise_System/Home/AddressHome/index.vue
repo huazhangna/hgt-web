@@ -5,7 +5,7 @@
             <div class="menu-box">
                 <div class="left">
                     <div class="item select"><span>全部地址</span></div>
-                    <div class="item"><span>国外地址</span></div>
+                    <!-- <div class="item"><span>国外地址</span></div> -->
                 </div>
                 <div class="address-btn" @click="openDrawer = true">＋添加地址</div>
             </div>
@@ -43,9 +43,20 @@
 
 <script setup>
 import AddressDarwer from './components/AddressDarwer.vue';
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
+import { getCompanyInfoAPI } from '@/apis/company'
+const companyInfo = ref({})
 const openDrawer = ref(true)
 
+onMounted(() => {
+    getCompanyInfos()
+})
+
+const getCompanyInfos = async() => {
+    const res = await getCompanyInfoAPI()
+    companyInfo.value = res.data
+    console.log("公司idd", companyInfo)
+}
 </script>
 
 <style lang="scss" scoped>

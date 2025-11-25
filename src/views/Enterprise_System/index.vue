@@ -75,7 +75,7 @@
                                     </div>
                                     <img src="@/assets/images/后@2x.png" class="goto">
                                 </div> -->
-                                <div class="item">
+                                <div class="item" @click="gotoHomes">
                                     <div class="menu-text">
                                         <img src="@/assets/images/公司主页1 icon@2x.png" class="menu-icon">
                                         公司主页
@@ -152,6 +152,15 @@ const gotoPosition = () => {
     }else{
         router.push('/compsystem/position')
     }
+}
+
+//公司主页
+const gotoHomes = () => {
+    // if(companyInfo.value.jobseekerIdentityVerified == 0){
+    //     proofDeawer.value = true
+    // }else{
+        router.push('/compsystem/home/info/1')
+   // }
 }
 
 //搜索年人

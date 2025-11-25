@@ -103,8 +103,8 @@
         </div>
         <UploadCtxView disabled v-model="form"></UploadCtxView>
         <div class="subBtn">
-            <span>发布信息即表示遵守《和光通35职位信息发布规则》，如果违反规则则可能导致您的账号异常</span>
-            <div class="btn del">删除</div>
+            <span>发布信息即表示遵守《和光通35职位信息发布规则》，<br />如果违反规则则可能导致您的账号异常</span>
+            <div class="btn del" @click="step=4">上一步</div>
             <div class="btn submit useBtn" @click="save">确认</div>
         </div>
     </div>
@@ -119,6 +119,7 @@ import { GetTypiesList } from '@/apis/typies'
 import cityList from '@/assets/address.json'
 const form = defineModel()
 const treeDatas = ref([])
+const step = defineModel('step')
 const emit = defineEmits(['formDatas'])
 onMounted(()=>{
     getTypiesLists()

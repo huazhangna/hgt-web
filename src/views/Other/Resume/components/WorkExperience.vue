@@ -45,20 +45,23 @@
                             <div class="textBox">
                                 <div class="tip">
                                     <div class="len">
+                                        <!-- 富文本编辑器 -->
+                                        <!-- <MdEditor v-model="form.workExperiences.description" />                                         -->
                                         <span>{{ form.workExperiences.description.length }}</span><span class="max">{{ maxLen }}</span>
                                     </div>
-                                    <div class="useAi uselink">Ai帮填</div>
+                                    <!-- <div class="useAi uselink">Ai帮填</div> -->
                                 </div>
-                                    <!-- 富文本编辑器 -->
-                                    <TinymceEditor
-                                    v-model="articleContent"
-                                    :height="5000"
+
+                                    <!-- <TinymceEditor
+                                    v-model="form.workExperiences.description"
+                                    :height="150"
+                                    :config="editorConfig"                            
                                     @input="handleContentChange"
-                                />
+                                /> -->
 
                                 <!-- 提交按钮 -->
-                                <button @click="submitArticle" class="submit-btn">提交文章</button>
-                                <!-- <textarea placeholder="请描述你最近参加工作的工作内容..." v-model="form.workExperiences.description"
+                                <!-- <button @click="submitArticle" class="submit-btn">提交文章</button>
+                                <textarea placeholder="请描述你最近参加工作的工作内容..." v-model="form.workExperiences.description"
                                     class="textCtx"></textarea> -->
                             </div>
                         </div>
@@ -75,20 +78,20 @@
 
 <script setup>
 import { ref, reactive, watch } from 'vue'
-import TinymceEditor from '@/components/TinymceEditor.vue'
-import DOMPurify from 'dompurify' 
+import MdEditor from '@/components/MdEditor.vue'
 const form = defineModel()
 const step = defineModel('step')
 const formRef = ref()
 
 
+// 调试方法
+const checkEditorState = () => {
+  console.log('当前内容:', form.workExperiences.description)
+}
+
 // 文章内容（初始值可从接口获取）
 const articleContent = ref('<p>请输入文章内容...</p>')
 
-// 内容变化回调
-const handleContentChange = (value) => {
-  console.log('富文本内容变化', value)
-}
 
 // 提交文章（含 XSS 过滤）
 const submitArticle = async () => {

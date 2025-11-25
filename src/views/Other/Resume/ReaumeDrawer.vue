@@ -101,18 +101,17 @@ const form = reactive({
         "graduationProject": ""
       }
 })
-const sumit = (e)=>{
+const sumit = async(e)=>{
     Object.assign(form, e);
     //form.expectedPosition="程序员"
-    SaveResume(form).then((res)=>{
+    const res = SaveResume(form)
+    console.log("保存",res)
         ElMessage({
                 message: res.message,
                 type: 'success',
             })  
     //  alert(res.message)
-    }).catch((err)=>{
-        
-    })
+
 }
 </script>
 

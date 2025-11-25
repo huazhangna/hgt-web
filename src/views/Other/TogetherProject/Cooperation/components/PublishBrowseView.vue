@@ -170,14 +170,14 @@
                 </el-form-item>
             </div>
         </div>
-        <div class="top">
+        <!-- <div class="top">
             <div class="num">4</div>
             <h3>上传更多</h3>
-        </div>
+        </div> -->
         <div class="subBtn">
 
-            <span>发布信息即表示遵守《和光通35职位信息发布规则》，如果违反规则则可能导致您的账号异常</span>
-            <div class="btn del">删除</div>
+            <span>发布信息即表示遵守《和光通35职位信息发布规则》，<br />如果违反规则则可能导致您的账号异常</span>
+            <div class="btn del" @click="step = 3">上一步</div>
             <div class="btn submit useBtn" @click="subb">确认</div>
         </div>
     </el-form>
@@ -193,6 +193,7 @@ const isAdding = ref(false)
 const isAdding1 = ref(false)
 const value = ref([])
 const optionName = ref('')
+
 
 const value1 = ref([])
 const optionName1 = ref('')

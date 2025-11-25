@@ -47,17 +47,17 @@ const props = defineProps({
     }
 })
 console.log("flaa", props.flag)
-watch(step, () => {
-    if (drawerConfig.value) {
-        if (step.value !== 5) {
-            drawerConfig.value.showTitle = false
-            drawerConfig.value.size = '70%'
-        } else {
-            drawerConfig.value.showTitle = true
-            drawerConfig.value.size = '50%'
-        }
-    }
-})
+// watch(step, () => {
+//     if (drawerConfig.value) {
+//         if (step.value !== 5) {
+//             drawerConfig.value.showTitle = false
+//             drawerConfig.value.size = '70%'
+//         } else {
+//             drawerConfig.value.showTitle = true
+//             drawerConfig.value.size = '50%'
+//         }
+//     }
+// })
 
 const form = reactive({
     flag:0,

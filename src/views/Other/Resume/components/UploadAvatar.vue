@@ -59,13 +59,18 @@ const handleAvatarChange = (file) => {
         // 将文件转换为 Data URL 用于预览
         const reader = new FileReader()
         reader.onload = (e) => {
-            form.value.avatar = e.target.result
+        //    form.value.avatar = e.target.result
             UploadAvater(file.raw).then((res)=>{
+                console.log("头",res)
                 if(res.code==200){
-                    form.avatar = res.data.data.url
-                    alert(res.data.message)
+                    console.log("1111", form)
+                    form.value.avatar = res.data[0].url
+                    ElMessage({
+                        message: res.message,
+                        type: 'success',
+                    })
                 }
-                console.log("头像上传", res)
+                console.log("头像上传", res, form)
             }).catch((err)=>{
                 
             })
