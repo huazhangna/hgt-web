@@ -1,5 +1,4 @@
 import axios from 'axios'
-import router from '@/router'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
 

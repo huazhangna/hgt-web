@@ -1,6 +1,6 @@
 <template>
     <div class="content-box" ref="baseCtx">
-        <div class="w" v-if="userStore.userInfo.user && userStore.userInfo.user.hasResume==1">
+        <div class="w" v-if="userStore.userInfo && ((userStore.userInfo.user?.hasResume == 1) || (userStore.userInfo.hasResume == 1))">
             <div class="nav-menu">
                 <div class="title">
                     简历内容
@@ -146,7 +146,7 @@ import work_3 from '@/assets/images/作品图3@2x.png'
 import UserCustomView from './components/userCustomView.vue';
 import AttachedAdd from './components/AttachedAdd.vue';
 import PrivacySettings from './components/PrivacySettings.vue';
-import router from '@/router';
+import { useRouter } from 'vue-router';
 
 const fileList = ref([]);
 const selectItem = ref('')
@@ -155,6 +155,7 @@ let timer = null
 let offsetCount = 0;
 // 组件
 const baseCtx = ref(null)
+const router = useRouter()
 const setRefTo = [
     '_sub',
     '_adv',
@@ -234,7 +235,13 @@ const preview = () => {
 //获取简历信息
 const GetResumeInfo = async() => {
     console.log("个人", userStore.userInfo)
-    const res = await GetResumeAPI(userStore.userInfo.id || userStore.userInfo.user.id)
+    // 安全访问用户ID，支持两种数据结构
+    const userId = userStore.userInfo?.id || userStore.userInfo?.user?.id
+    if (!userId) {
+        console.error('无法获取用户ID')
+        return
+    }
+    const res = await GetResumeAPI(userId)
     userInfo.value = res.data.records[0]
     if(userInfo.value != null || userInfo.value != undefined){
         userAdv.content = userInfo.value.personalAdvantage

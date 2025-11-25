@@ -15,6 +15,10 @@ export const useUserStore = defineStore('userInfo', () => {
         }
         
         // 合并用户信息（保留原有信息）
+        // 如果 userInfo.value 是 null，先初始化为空对象
+        if (userInfo.value === null) {
+            userInfo.value = {}
+        }
         userInfo.value = { ...userInfo.value, ...data }
         
         // 从用户信息中提取权限和角色

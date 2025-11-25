@@ -27,8 +27,8 @@
                     </span>
                     <div class="user" @click.stop="userControl = !userControl">
                     
-                        <span v-if="userStore.userInfo">{{ userStore.userInfo.nickname || userStore.userInfo.user.nickname }}</span>
-                        <span v-else>{{ userStore.userInfo.nickname }}</span>
+                        <span v-if="userStore.userInfo">{{ userStore.userInfo.nickname || userStore.userInfo.user?.nickname || '用户' }}</span>
+                        <span v-else>用户</span>
                         <img src="@/assets/images/头像7_1@2x.png" class="pic">
                         <div class="user-control-bar" v-show="userControl" v-click-outside="() => userControl = false">
                             <div class="control-item" @click="gotoUser">
