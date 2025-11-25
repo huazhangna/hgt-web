@@ -83,7 +83,15 @@
             <div v-if="isForward && originalArticle" class="original-article">
                 <div class="original-header">
                     <img :src="originalAuthor.avatar || '@/assets/images/头像5@2x.png'" class="original-avatar">
-                    <span class="original-name">{{ originalAuthor.nickName || '原作者' }}</span>
+                    <div class="original-author-info">
+                        <span class="original-name">{{ originalAuthor.nickName || '原作者' }}</span>
+                        <span v-if="originalAuthor.position && originalAuthor.workYears" class="original-position">
+                            {{ originalAuthor.position }}·{{ originalAuthor.workYears }}
+                        </span>
+                        <span v-else-if="originalAuthor.companyName && originalAuthor.hrTitle" class="original-position">
+                            {{ originalAuthor.companyName }} · {{ originalAuthor.hrTitle }}
+                        </span>
+                    </div>
                 </div>
                 <h3 v-if="originalArticle.title" class="original-title">{{ originalArticle.title }}</h3>
                 <div class="original-content">{{ originalArticle.content || '暂无内容' }}</div>
@@ -103,10 +111,9 @@
                     <span>点赞</span>
                     <span v-if="article.likeNum > 0" class="count">{{ article.likeNum }}</span>
                 </div>
-                <div class="item" @click="handleComment">
+                <div class="item" @click="toggleComments" :class="{ active: showComments }">
                     <img class="icon" src="@/assets/images/评论 icon@2x.png">
-                    <span>评论</span>
-                    <span v-if="article.commentNum > 0" class="count">{{ article.commentNum }}</span>
+                    <span>{{ article.commentNum || 0 }}</span>
                 </div>
                 <div class="item" @click="handleForward">
                     <img class="icon" src="@/assets/images/转发 icon@2x.png">
@@ -120,13 +127,90 @@
                 </div>
             </div>
         </div>
+        
+        <!-- 评论区域 -->
+        <div v-if="showComments" class="comments-section">
+            <!-- 评论数量标题 -->
+            <div class="comments-header">
+                <span class="comments-count">{{ commentList.length }}条评论</span>
+            </div>
+            
+            <!-- 评论列表 -->
+            <div class="comments-list">
+                <!-- 加载状态 -->
+                <div v-if="commentLoading && commentList.length === 0" class="comment-loading">
+                    加载中...
+                </div>
+                
+                <!-- 空状态 -->
+                <div v-else-if="commentList.length === 0" class="comment-empty">
+                    暂无评论
+                </div>
+                
+                <!-- 评论内容 -->
+                <template v-else>
+                    <div 
+                        v-for="comment in commentList" 
+                        :key="comment.id"
+                        class="comment-item">
+                        <img :src="comment.author?.avatar || '@/assets/images/头像5@2x.png'" class="comment-avatar" />
+                        <div class="comment-body">
+                            <div class="comment-header">
+                                <span class="comment-author">{{ comment.author?.nickName || '匿名用户' }}</span>
+                                <span v-if="comment.parentUserName" class="reply-to">@ {{ comment.parentUserName }}</span>
+                                <span class="comment-time">{{ formatCommentTime(comment.createTime) }}</span>
+                            </div>
+                            <div class="comment-content">{{ comment.content }}</div>
+                            <div class="comment-actions">
+                                <span class="action-btn" @click="handleReplyComment(comment)">
+                                    回复
+                                </span>
+                                <span class="action-btn" @click="handleLikeComment(comment)" :class="{ active: comment.isLike === 'Y' }">
+                                    点赞
+                                    <span v-if="comment.likeNum > 0">({{ comment.likeNum }})</span>
+                                </span>
+                                <span v-if="comment.userId === currentUserId" class="action-btn delete-btn" @click="handleDeleteComment(comment)">
+                                    删除
+                                </span>
+                                <span v-else class="action-btn report-btn" @click="handleReportComment(comment)">
+                                    举报
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                  <!-- 查看更多 -->
+                    <div v-if="commentList.length >= 10" class="load-more-comments">
+                        查看更多 ~
+                    </div>
+                </template>
+            </div>
+            
+            <!-- 评论输入框（底部） -->
+            <div class="comment-input-area">
+                <el-input
+                    v-model="newCommentContent"
+                    :placeholder="commentPlaceholder"
+                    :maxlength="500"
+                    clearable
+                />
+                <el-button 
+                    type="primary" 
+                    @click="handlePostComment"
+                    :loading="commentLoading"
+                    :disabled="!newCommentContent.trim()"
+                    class="send-btn">
+                    发布
+                </el-button>
+            </div>
+        </div>
     </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue';
-import { getSquareUserInfoById, followUser, unfollowUser } from '@/apis/square';
-import { ElMessage } from 'element-plus';
+import { getSquareUserInfoById, followUser, unfollowUser, getArticleComments, postComment, likeComment, deleteComment } from '@/apis/square';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import ImgListBox from './ImgListBox.vue';
 
 const props = defineProps({
@@ -141,6 +225,32 @@ const emit = defineEmits(['like', 'comment', 'forward', 'favorite'])
 // 用户详细信息
 const userDetail = ref(null)
 const userDetailLoading = ref(false)
+
+// 评论相关状态
+const showComments = ref(false)
+const commentList = ref([])
+const commentLoading = ref(false)
+const newCommentContent = ref('')
+const currentUserId = ref(1) // TODO: 从用户信息中获取真实ID
+const replyToComment = ref(null) // 当前要回复的评论
+
+// 计算属性：评论输入框placeholder
+const commentPlaceholder = computed(() => {
+    if (replyToComment.value) {
+        return `回复 ${replyToComment.value.author?.nickName || '用户'}`
+    }
+    return '说点什么...'
+})
+
+// 计算属性：我的评论
+const myComments = computed(() => {
+    return commentList.value.filter(comment => comment.userId === currentUserId.value)
+})
+
+// 计算属性：其他人的评论
+const othersComments = computed(() => {
+    return commentList.value.filter(comment => comment.userId !== currentUserId.value)
+})
 
 // 获取用户详细信息
 const loadUserDetail = async () => {
@@ -354,9 +464,127 @@ const formatTime = (timeString) => {
     })
 }
 
+// 格式化评论时间
+const formatCommentTime = (timeString) => {
+    if (!timeString) return ''
+    const date = new Date(timeString)
+    return date.toLocaleTimeString('zh-CN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    })
+}
+
+// 切换评论显示
+const toggleComments = async () => {
+    showComments.value = !showComments.value
+    
+    // 如果打开评论区，加载评论
+    if (showComments.value && commentList.value.length === 0) {
+        await loadComments()
+    }
+}
+
+// 加载评论列表
+const loadComments = async () => {
+    try {
+        commentLoading.value = true
+        const response = await getArticleComments(props.article.id)
+        
+        console.log('📋 [评论列表]', response)
+        
+        let data = response
+        if (response.code === 200 || response.code === 0) {
+            data = response.data
+        }
+        
+        if (Array.isArray(data)) {
+            commentList.value = data
+        } else if (data && Array.isArray(data.items)) {
+            commentList.value = data.items
+        } else {
+            commentList.value = []
+        }
+    } catch (error) {
+        console.error('❌ 加载评论失败:', error)
+        commentList.value = []
+    } finally {
+        commentLoading.value = false
+    }
+}
+
+// 发表评论
+const handlePostComment = async () => {
+    const content = newCommentContent.value.trim()
+    if (!content) return
+    
+    try {
+        commentLoading.value = true
+        
+        const response = await postComment({
+            articleId: props.article.id,
+            content: content
+        })
+        
+        if (response.code === 200 || response.success) {
+            ElMessage.success('评论成功')
+            newCommentContent.value = ''
+            await loadComments()
+        } else {
+            ElMessage.error(response.message || '评论失败')
+        }
+    } catch (error) {
+        console.error('❌ 评论失败:', error)
+        ElMessage.error('评论失败')
+    } finally {
+        commentLoading.value = false
+    }
+}
+
+// 回复评论  
+const handleReplyComment = (comment) => {
+    replyToComment.value = comment
+    // 聚焦到输入框
+    newCommentContent.value = ''
+}
+
+// 点赞评论
+const handleLikeComment = async (comment) => {
+    try {
+        await likeComment(comment.id)
+        ElMessage.success('操作成功')
+        await loadComments()
+    } catch (error) {
+        ElMessage.error('操作失败')
+    }
+}
+
+// 删除评论
+const handleDeleteComment = async (comment) => {
+    try {
+        await ElMessageBox.confirm('确定要删除这条评论吗？', '提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+        })
+        
+        await deleteComment(comment.id)
+        ElMessage.success('删除成功')
+        await loadComments()
+    } catch (error) {
+        if (error !== 'cancel') {
+            ElMessage.error('删除失败')
+        }
+    }
+}
+
+// 举报评论
+const handleReportComment = (comment) => {
+    ElMessage.info('举报功能开发中...')
+}
+
 // 操作按钮点击
 const handleLike = () => emit('like')
-const handleComment = () => emit('comment')
 const handleForward = () => emit('forward')
 const handleFavorite = () => emit('favorite')
 </script>
@@ -532,56 +760,71 @@ const handleFavorite = () => emit('favorite')
 
         .msg-text {
             font-size: 18px;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 12px;
+            word-break: break-word;
         }
         
         // 转发评论
         .forward-comment {
-            font-size: 18px;
-            line-height: 1.6;
+            font-size: 16px;
             color: #333;
+            line-height: 1.6;
             margin-bottom: 12px;
+            word-break: break-word;
         }
-        
+
         // 原文内容卡片
         .original-article {
-            background: #f7f7f7;
+            background: #f5f5f5;
             border-radius: 12px;
             padding: 16px;
-            margin-top: 8px;
-            border-left: 3px solid #b58542;
-            
+            margin-top: 12px;
+
             .original-header {
                 display: flex;
                 align-items: center;
                 gap: 8px;
                 margin-bottom: 12px;
-                
+
                 .original-avatar {
                     width: 32px;
                     height: 32px;
                     border-radius: 50%;
-                    object-fit: cover;
+                    flex-shrink: 0;
                 }
-                
-                .original-name {
-                    font-size: 14px;
-                    color: #666;
-                    font-weight: 500;
+
+                .original-author-info {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2px;
+
+                    .original-name {
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: #333;
+                    }
+
+                    .original-position {
+                        font-size: 12px;
+                        color: #666;
+                    }
                 }
             }
-            
+
             .original-title {
-                font-size: 18px;
-                font-weight: 600;
-                margin-bottom: 8px;
-                color: #333;
-            }
-            
-            .original-content {
                 font-size: 16px;
-                line-height: 1.6;
-                color: #666;
+                font-weight: 600;
+                color: #333;
                 margin-bottom: 8px;
+            }
+
+            .original-content {
+                font-size: 14px;
+                color: #666;
+                line-height: 1.6;
+                margin-bottom: 12px;
                 word-break: break-word;
             }
         }
@@ -627,6 +870,152 @@ const handleFavorite = () => emit('favorite')
                 .count {
                     color: #b58542;
                 }
+            }
+        }
+    }
+}
+
+// 评论区域样式
+.comments-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #f0f0f0;
+    
+    .comments-header {
+        margin-bottom: 16px;
+        
+        .comments-count {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+    }
+    
+    .comments-list {
+        .comment-loading,
+        .comment-empty {
+            text-align: center;
+            padding: 40px 0;
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .comment-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            
+            .comment-avatar {
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                flex-shrink: 0;
+            }
+            
+            .comment-body {
+                flex: 1;
+                
+                .comment-header {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    margin-bottom: 8px;
+                    
+                    .comment-author {
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: #333;
+                    }
+                    
+                    .reply-to {
+                        font-size: 14px;
+                        color: #666;
+                    }
+                    
+                    .comment-time {
+                        font-size: 12px;
+                        color: #999;
+                        margin-left: auto;
+                    }
+                }
+                
+                .comment-content {
+                    font-size: 14px;
+                    color: #333;
+                    line-height: 1.6;
+                    margin-bottom: 8px;
+                    word-break: break-word;
+                }
+                
+                .comment-actions {
+                    display: flex;
+                    gap: 16px;
+                    
+                    .action-btn {
+                        font-size: 13px;
+                        color: #666;
+                        cursor: pointer;
+                        user-select: none;
+                        transition: all 0.2s;
+                        
+                        &:hover {
+                            color: #b58542;
+                        }
+                        
+                        &.active {
+                            color: #b58542;
+                            font-weight: 600;
+                        }
+                        
+                        &.delete-btn:hover {
+                            color: #ff4d4f;
+                        }
+                        
+                        &.report-btn:hover {
+                            color: #ff4d4f;
+                        }
+                        
+                        i {
+                            margin-right: 4px;
+                        }
+                    }
+                }
+            }
+        }
+        
+        .load-more-comments {
+            text-align: center;
+            padding: 16px 0;
+            color: #b58542;
+            font-size: 14px;
+            cursor: pointer;
+            
+            &:hover {
+                opacity: 0.8;
+            }
+        }
+    }
+    
+    .comment-input-area {
+        margin-top: 24px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding-top: 16px;
+        border-top: 1px solid #f0f0f0;
+        
+        :deep(.el-input__wrapper) {
+            border-radius: 20px;
+        }
+        
+        .send-btn {
+            min-width: 80px;
+            border-radius: 20px;
+            background-image: var(--background-golden);
+            border: none;
+            
+            &:hover:not(:disabled) {
+                opacity: 0.9;
             }
         }
     }

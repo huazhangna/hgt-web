@@ -54,18 +54,15 @@
             
             <!-- 作品列表 -->
             <template v-else>
-                <template v-for="(article, index) in articleList" :key="article.id">
-                    <DynamicItem 
-                        :article="article"
-                        @like="handleLike(article)"
-                        @favorite="handleFavorite(article)"
-                        @comment="handleComment(article)"
-                        @forward="handleForward(article)"
-                    />
-                    
-                    <!-- 每3篇文章后插入人才推荐 -->
-                    <TalentRecommend v-if="(index + 1) % 3 === 0" />
-                </template>
+                <DynamicItem 
+                    v-for="article in articleList"
+                    :key="article.id"
+                    :article="article"
+                    @like="handleLike(article)"
+                    @favorite="handleFavorite(article)"
+                    @comment="handleComment(article)"
+                    @forward="handleForward(article)"
+                />
             </template>
             
             <!-- 加载更多按钮 -->
@@ -90,21 +87,113 @@
         <el-dialog
             v-model="commentDialogVisible"
             title="评论"
-            width="600px"
+            width="700px"
             :close-on-click-modal="false">
             <div class="comment-dialog">
+                <!-- 评论数量 -->
+                <div class="comment-header">
+                    <span class="comment-count">{{ commentList.length }}条评论</span>
+                </div>
+                
+                <!-- 评论列表 -->
+                <div class="comment-list">
+                    <!-- 加载状态 -->
+                    <div v-if="commentLoading && commentList.length === 0" class="comment-loading">
+                        加载中...
+                    </div>
+                    
+                    <!-- 空状态 -->
+                    <div v-else-if="commentList.length === 0" class="comment-empty">
+                        暂无评论，快来发表第一条评论吧~
+                    </div>
+                    
+                    <!-- 有评论时显示 -->
+                    <template v-else>
+                        <!-- 我的评论 -->
+                        <div v-if="myComments.length > 0" class="comment-section">
+                            <div class="section-title">我的评论</div>
+                            <div class="comment-items">
+                                <div 
+                                    v-for="comment in myComments" 
+                                    :key="comment.id"
+                                    class="comment-item my-comment">
+                                    <div class="comment-avatar">
+                                        <img :src="comment.userAvatar || '@/assets/images/头像5@2x.png'" />
+                                    </div>
+                                    <div class="comment-content">
+                                        <div class="comment-user">
+                                            <span class="username">{{ comment.userName || '我' }}</span>
+                                            <span class="time">{{ formatCommentTime(comment.createTime) }}</span>
+                                        </div>
+                                        <div class="comment-text">{{ comment.content }}</div>
+                                        <div class="comment-actions">
+                                            <span class="action-btn" @click="handleReplyComment(comment)">
+                                                <i class="el-icon-chat-dot-round"></i> 回复
+                                            </span>
+                                            <span class="action-btn" @click="handleLikeComment(comment)">
+                                                <i class="el-icon-thumb"></i> 点赞
+                                                <span v-if="comment.likeNum > 0">({{ comment.likeNum }})</span>
+                                            </span>
+                                            <span class="action-btn" @click="handleDeleteComment(comment)">
+                                                <i class="el-icon-delete"></i> 删除
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 其他人的评论 -->
+                        <div v-if="othersComments.length > 0" class="comment-section">
+                            <div class="section-title">其他人的评论</div>
+                            <div class="comment-items">
+                                <div 
+                                    v-for="comment in othersComments" 
+                                    :key="comment.id"
+                                    class="comment-item">
+                                    <div class="comment-avatar">
+                                        <img :src="comment.userAvatar || '@/assets/images/头像5@2x.png'" />
+                                    </div>
+                                    <div class="comment-content">
+                                        <div class="comment-user">
+                                            <span class="username">{{ comment.userName || '匿名用户' }}</span>
+                                            <span v-if="comment.parentUserName" class="reply-to">
+                                                @ {{ comment.parentUserName }}
+                                            </span>
+                                            <span class="time">{{ formatCommentTime(comment.createTime) }}</span>
+                                        </div>
+                                        <div class="comment-text">{{ comment.content }}</div>
+                                        <div class="comment-actions">
+                                            <span class="action-btn" @click="handleReplyComment(comment)">
+                                                <i class="el-icon-chat-dot-round"></i> 回复
+                                            </span>
+                                            <span class="action-btn" @click="handleLikeComment(comment)">
+                                                <i class="el-icon-thumb"></i> 点赞
+                                                <span v-if="comment.likeNum > 0">({{ comment.likeNum }})</span>
+                                            </span>
+                                            <span class="action-btn" @click="handleReportComment(comment)">
+                                                <i class="el-icon-warning"></i> 举报
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                
                 <!-- 评论输入区 -->
                 <div class="comment-input-box">
                     <el-input
                         v-model="newCommentContent"
                         type="textarea"
+                        placeholder="说点什么..."
                         :rows="3"
-                        placeholder="说说你的想法..."
                         :maxlength="500"
                         show-word-limit
                         :disabled="commentLoading"
                     />
-                    <div class="comment-actions">
+                    <div class="comment-input-actions">
                         <el-button 
                             type="primary" 
                             @click="handlePostComment"
@@ -114,84 +203,69 @@
                         </el-button>
                     </div>
                 </div>
-                
-                <!-- 评论列表 -->
-                <div class="comment-list">
-                    <div v-if="commentLoading && commentList.length === 0" class="comment-loading">
-                        加载中...
-                    </div>
-                    <div v-else-if="commentList.length === 0" class="comment-empty">
-                        暂无评论，快来抢沙发吧~
-                    </div>
-                    <div v-else class="comment-items">
-                        <div 
-                            v-for="comment in commentList" 
-                            :key="comment.id" 
-                            class="comment-item">
-                            <div class="comment-header">
-                                <img 
-                                    :src="comment.author?.avatar || '@/assets/images/头像5@2x.png'" 
-                                    class="comment-avatar"
-                                    :alt="comment.author?.nickName">
-                                <div class="comment-author-info">
-                                    <span class="comment-author-name">{{ comment.author?.nickName || '用户' }}</span>
-                                    <span class="comment-time">{{ formatCommentTime(comment.createTime) }}</span>
-                                </div>
-                                <div class="comment-actions-right">
-                                    <el-button
-                                        text
-                                        type="danger"
-                                        size="small"
-                                        @click="handleDeleteComment(comment)">
-                                        删除
-                                    </el-button>
-                                </div>
+            </div>
+        </el-dialog>
+        
+        <!-- 转发弹窗 -->
+        <el-dialog
+            v-model="forwardDialogVisible"
+            title="转发到我的动态"
+            width="700px"
+            :close-on-click-modal="false"
+            class="forward-dialog">
+            <div class="forward-dialog-content">
+                <!-- 转发评论输入区 -->
+                <div class="forward-input-box">
+                    <el-input
+                        v-model="forwardComment"
+                        type="textarea"
+                        :rows="3"
+                        placeholder="有需要按我联系吧~"
+                        :maxlength="500"
+                        show-word-limit
+                        :disabled="forwardLoading"
+                    />
+                    <div class="forward-tools">
+                        <div class="tools-left">
+                            <div class="tool-item" @click="handleAddForwardTopic" title="添加话题">
+                                <img src="@/assets/images/加话题 icon@2x.png" class="tool-icon">
                             </div>
-                            <div class="comment-content">{{ comment.content }}</div>
-                            <div class="comment-footer">
-                                <span 
-                                    class="comment-like"
-                                    :class="{ active: comment.isLike === 'Y' }"
-                                    @click="handleLikeComment(comment)">
-                                    ❤️ {{ comment.likeNum || 0 }}
-                                </span>
-                                <span class="comment-reply">回复</span>
-                            </div>
-                            
-                            <!-- 子评论（回复） -->
-                            <div v-if="comment.children && comment.children.length > 0" class="comment-children">
-                                <div 
-                                    v-for="(child, childIndex) in comment.children" 
-                                    :key="child.id || childIndex"
-                                    class="comment-child-item">
-                                    <div class="comment-header">
-                                        <img 
-                                            :src="(typeof child === 'object' ? child.author?.avatar : null) || '@/assets/images/头像5@2x.png'" 
-                                            class="comment-avatar"
-                                            :alt="typeof child === 'object' ? child.author?.nickName : ''">
-                                        <div class="comment-author-info">
-                                            <span class="comment-author-name">
-                                                {{ typeof child === 'object' ? (child.author?.nickName || '用户') : '用户' }}
-                                            </span>
-                                            <span class="comment-time">
-                                                {{ typeof child === 'object' ? formatCommentTime(child.createTime) : '' }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div class="comment-content">
-                                        {{ typeof child === 'object' ? child.content : child }}
-                                    </div>
-                                    <div v-if="typeof child === 'object'" class="comment-footer">
-                                        <span 
-                                            class="comment-like"
-                                            :class="{ active: child.isLike === 'Y' }"
-                                            @click="handleLikeComment(child)">
-                                            ❤️ {{ child.likeNum || 0 }}
-                                        </span>
-                                    </div>
-                                </div>
+                            <div class="tool-item" title="添加表情（暂未开放）" style="opacity: 0.5; cursor: not-allowed;">
+                                <img src="@/assets/images/加表情 icon@2x.png" class="tool-icon">
                             </div>
                         </div>
+                        <el-button 
+                            type="primary" 
+                            @click="handleSubmitForward"
+                            :loading="forwardLoading"
+                            :disabled="forwardLoading"
+                            class="forward-btn">
+                            转发
+                        </el-button>
+                    </div>
+                </div>
+                
+                <!-- 原内容预览 -->
+                <div v-if="currentForwardArticle" class="original-content">
+                    <div class="original-header">
+                        <img 
+                            :src="currentForwardArticle.author?.avatar || '@/assets/images/头像5@2x.png'" 
+                            class="original-avatar"
+                            :alt="currentForwardArticle.author?.nickName">
+                        <div class="original-author-info">
+                            <span class="original-author-name">{{ currentForwardArticle.author?.nickName || '用户' }}</span>
+                            <span class="original-time">{{ formatCommentTime(currentForwardArticle.createTime) }}</span>
+                        </div>
+                    </div>
+                    <div class="original-text">{{ currentForwardArticle.content }}</div>
+                    <!-- 原文图片预览 -->
+                    <div v-if="forwardOriginalImages.length > 0" class="original-images">
+                        <img 
+                            v-for="(img, index) in forwardOriginalImages.slice(0, 4)" 
+                            :key="index"
+                            :src="img"
+                            class="original-img"
+                            :alt="`图片${index + 1}`">
                     </div>
                 </div>
             </div>
@@ -200,12 +274,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { getArticleList, publishArticle, forwardArticle, likeArticle, favoriteArticle, postComment, getArticleComments, likeComment, deleteComment } from '@/apis/square';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import UploadPicView from './components/UploadPicView.vue';
 import DynamicItem from './components/DynamicItem.vue';
-import TalentRecommend from './components/TalentRecommend.vue';
 
 const openUploadPic = ref(false)
 const imgList = ref([])
@@ -231,6 +304,38 @@ const currentArticle = ref(null)
 const commentList = ref([])
 const commentLoading = ref(false)
 const newCommentContent = ref('')
+
+// 当前用户ID（暂时用mock数据，实际需要从用户信息获取）
+const currentUserId = ref(1) // TODO: 从用户信息中获取真实ID
+
+// 计算属性：我的评论
+const myComments = computed(() => {
+    return commentList.value.filter(comment => comment.userId === currentUserId.value)
+})
+
+// 计算属性：其他人的评论
+const othersComments = computed(() => {
+    return commentList.value.filter(comment => comment.userId !== currentUserId.value)
+})
+
+// 回复评论占位符
+const handleReplyComment = (comment) => {
+    ElMessage.info('回复功能开发中...')
+    console.log('回复评论:', comment)
+}
+
+// 举报评论占位符
+const handleReportComment = (comment) => {
+    ElMessage.info('举报功能开发中...')
+    console.log('举报评论:', comment)
+}
+
+// 转发相关
+const forwardDialogVisible = ref(false)
+const currentForwardArticle = ref(null)
+const forwardComment = ref('')
+const forwardTopic = ref('')
+const forwardLoading = ref(false)
 
 // 获取作品列表
 const getArticles = async (page = 1, size = 10) => {
@@ -591,24 +696,27 @@ const formatCommentTime = (timeString) => {
     })
 }
 
-// 转发操作
-const handleForward = async (article) => {
+// 转发操作 - 打开转发弹窗
+const handleForward = (article) => {
+    currentForwardArticle.value = article
+    forwardDialogVisible.value = true
+    forwardComment.value = ''
+    forwardTopic.value = ''
+}
+
+// 提交转发
+const handleSubmitForward = async () => {
+    if (!currentForwardArticle.value) return
+    
     try {
-        const { value: forwardComment } = await ElMessageBox.prompt('说说你的想法...', '转发动态', {
-            confirmButtonText: '转发',
-            cancelButtonText: '取消',
-            inputType: 'textarea',
-            inputPlaceholder: '分享你对这条动态的看法（可选）'
-        })
-        
-        loading.value = true
+        forwardLoading.value = true
         
         console.log('📤 [转发作品]', {
-            articleId: article.id,
-            forwardComment: forwardComment || ''
+            articleId: currentForwardArticle.value.id,
+            forwardComment: forwardComment.value || ''
         })
         
-        const response = await forwardArticle(article.id, forwardComment || '')
+        const response = await forwardArticle(currentForwardArticle.value.id, forwardComment.value || '')
         
         // 兼容返回格式
         let data = response
@@ -620,7 +728,10 @@ const handleForward = async (article) => {
             ElMessage.success('转发成功！')
             
             // 更新原文章的转发数
-            article.forwardNum = (article.forwardNum || 0) + 1
+            currentForwardArticle.value.forwardNum = (currentForwardArticle.value.forwardNum || 0) + 1
+            
+            // 关闭弹窗
+            forwardDialogVisible.value = false
             
             // 刷新列表
             await getArticles(1, pagination.value.size)
@@ -630,14 +741,70 @@ const handleForward = async (article) => {
             ElMessage.error(response.message || '转发失败')
         }
     } catch (error) {
-        if (error !== 'cancel') {
-            console.error('❌ 转发失败:', error)
-            ElMessage.error('转发失败: ' + (error.message || '未知错误'))
-        }
+        console.error('❌ 转发失败:', error)
+        ElMessage.error('转发失败: ' + (error.message || '未知错误'))
     } finally {
-        loading.value = false
+        forwardLoading.value = false
     }
 }
+
+// 添加转发话题
+const handleAddForwardTopic = async () => {
+    try {
+        const { value } = await ElMessageBox.prompt('请输入话题标签', '添加话题', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            inputPlaceholder: '例如：求职经验'
+        })
+        
+        if (value) {
+            forwardTopic.value = value
+            // 将话题添加到转发评论中
+            if (forwardComment.value) {
+                forwardComment.value = `#${value}# ${forwardComment.value}`
+            } else {
+                forwardComment.value = `#${value}# `
+            }
+            ElMessage.success('话题已添加')
+        }
+    } catch (error) {
+        // 用户取消
+    }
+}
+
+// 计算属性：解析转发原文的图片列表
+const forwardOriginalImages = computed(() => {
+    if (!currentForwardArticle.value || !currentForwardArticle.value.images) return []
+    
+    try {
+        const images = currentForwardArticle.value.images
+        
+        // 如果是字符串
+        if (typeof images === 'string') {
+            const trimmed = images.trim()
+            
+            // 空字符串
+            if (!trimmed) return []
+            
+            // JSON数组格式: ["url1", "url2"]
+            if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+                return JSON.parse(trimmed)
+            }
+            
+            // 逗号分隔格式: url1,url2,url3
+            return trimmed.split(',').filter(Boolean)
+        }
+        
+        // 如果是数组，直接返回
+        if (Array.isArray(images)) {
+            return images
+        }
+    } catch (error) {
+        console.error('❌ 解析转发原文图片失败:', error, currentForwardArticle.value.images)
+    }
+    
+    return []
+})
 
 // 发布作品
 const handlePublish = async () => {
@@ -1094,6 +1261,151 @@ onMounted(() => {
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 转发弹窗样式
+:deep(.forward-dialog) {
+    .el-dialog__header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #e8e8e8;
+        
+        .el-dialog__title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+    }
+    
+    .el-dialog__body {
+        padding: 24px;
+    }
+    
+    .forward-dialog-content {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        
+        .forward-input-box {
+            .el-textarea__inner {
+                border: 1px solid #e0e0e0;
+                border-radius: 8px;
+                font-size: 16px;
+                resize: none;
+                
+                &:focus {
+                    border-color: #b58542;
+                }
+            }
+            
+            .forward-tools {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 12px;
+                
+                .tools-left {
+                    display: flex;
+                    gap: 16px;
+                    
+                    .tool-item {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 32px;
+                        height: 32px;
+                        cursor: pointer;
+                        transition: all 0.3s;
+                        
+                        &:hover:not([style*="cursor: not-allowed"]) {
+                            background: #f5f5f5;
+                            border-radius: 6px;
+                        }
+                        
+                        .tool-icon {
+                            width: 20px;
+                            height: 20px;
+                        }
+                    }
+                }
+                
+                .forward-btn {
+                    background-image: var(--background-golden);
+                    border: none;
+                    padding: 8px 32px;
+                    font-size: 16px;
+                    border-radius: 6px;
+                    
+                    &:hover {
+                        opacity: 0.9;
+                    }
+                }
+            }
+        }
+        
+        .original-content {
+            background: #f8f8f8;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid #e8e8e8;
+            
+            .original-header {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 12px;
+                
+                .original-avatar {
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 50%;
+                    object-fit: cover;
+                }
+                
+                .original-author-info {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
+                    
+                    .original-author-name {
+                        font-size: 16px;
+                        font-weight: 600;
+                        color: #333;
+                    }
+                    
+                    .original-time {
+                        font-size: 12px;
+                        color: #999;
+                    }
+                }
+            }
+            
+            .original-text {
+                font-size: 14px;
+                color: #666;
+                line-height: 1.6;
+                margin-bottom: 12px;
+                word-break: break-word;
+            }
+            
+            .original-images {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+                
+                .original-img {
+                    width: 100%;
+                    height: 100px;
+                    object-fit: cover;
+                    border-radius: 8px;
+                    cursor: pointer;
+                    transition: transform 0.3s;
+                    
+                    &:hover {
+                        transform: scale(1.05);
                     }
                 }
             }

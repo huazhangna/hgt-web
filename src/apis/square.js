@@ -15,9 +15,16 @@ export const followUser = (userId) => {
     return http.post(`/square/userInfo/follow/${userId}`)
 }
 
-// 取消关注用户
+// 取消关注用户（单个）
 export const unfollowUser = (userId) => {
     return http.post(`/square/userInfo/unfollow/${userId}`)
+}
+
+// 批量取消关注用户
+export const batchUnfollowUsers = (userIds) => {
+    // user Ids 可以是数组或逗号分隔的字符串
+    const ids = Array.isArray(userIds) ? userIds.join(',') : userIds
+    return http.post(`/square/userInfo/unfollows/${ids}`)
 }
 
 // 更新广场用户信息（昵称、头像、简介）
@@ -111,5 +118,13 @@ export const getRecentContacts = (page = 1, size = 10, type = 'all') => {
         page,
         size,
         type  // chat: 仅聊天, interaction: 仅互动, all: 全部(默认)
+    })
+}
+
+// 获取我的收藏列表（分页）
+export const getMyFavorites = (page = 1, size = 10) => {
+    return http.get('/square/user-data/my-favorites', {
+        page,
+        size
     })
 }

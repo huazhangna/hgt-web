@@ -31,7 +31,6 @@
         </div>
         <div class="dynamic-list-box">
             <DynamicItem></DynamicItem>
-            <TalentRecommend></TalentRecommend>
             <DynamicItem></DynamicItem>
             <DynamicItem></DynamicItem>
         </div>
@@ -42,7 +41,6 @@
 import { ref } from 'vue';
 import UploadPicView from './UploadPicView.vue';
 import DynamicItem from './DynamicItem.vue';
-import TalentRecommend from './TalentRecommend.vue';
 
 const openUploadPic = ref(false)
 const imgList = ref([])
