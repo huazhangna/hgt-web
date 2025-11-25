@@ -28,19 +28,40 @@
             </el-button>
           </div>
 
+          <!-- 搜索框 -->
+          <div class="search-box">
+            <el-input
+              v-model="searchKeyword"
+              placeholder="搜索用户昵称或ID"
+              clearable
+              @input="handleSearch"
+            >
+              <template #prefix>
+                <el-icon><Search /></el-icon>
+              </template>
+            </el-input>
+          </div>
+
           <!-- 标签页 -->
-          <el-tabs v-model="activeTab" @tab-change="handleTabChange">
+          <el-tabs v-model="activeTab" @tab-change="handleTabChange" class="session-tabs">
             <el-tab-pane label="服务中" name="serving">
+              <template #label>
+                <span class="tab-label">
+                  <el-icon><ChatLineRound /></el-icon>
+                  服务中
+                  <el-badge v-if="servingSessions.length > 0" :value="servingSessions.length" class="tab-badge" />
+                </span>
+              </template>
               <div class="session-list">
                 <div
-                  v-for="session in servingSessions"
+                  v-for="session in filteredServingSessions"
                   :key="session.id"
                   class="session-item"
                   :class="{ active: currentSession?.id === session.id }"
                   @click="selectSession(session)"
                 >
                   <div class="session-avatar" @click.stop="showUserDetail(session.userId)">
-                    <el-avatar :size="40" :src="getUserAvatar(session.userId)" style="cursor: pointer;">
+                    <el-avatar :size="48" :src="getUserAvatar(session.userId)" style="cursor: pointer;">
                       {{ getUserName(session.userId)?.charAt(0) || 'U' }}
                     </el-avatar>
                     <el-badge
@@ -48,66 +69,120 @@
                       :value="getUnreadCount(session.conversationId)"
                       class="unread-badge"
                     />
+                    <div class="online-indicator"></div>
                   </div>
                   <div class="session-info">
-                    <div class="session-name">{{ getUserName(session.userId) || `用户${session.userId}` }}</div>
+                    <div class="session-header">
+                      <div class="session-name">{{ getUserName(session.userId) || `用户${session.userId}` }}</div>
+                      <span class="session-time">{{ formatTime(session.startTime) }}</span>
+                    </div>
                     <div class="session-meta">
-                      <el-tag :type="getPriorityType(session.priority)" size="small">
+                      <el-tag :type="getPriorityType(session.priority)" size="small" effect="plain">
                         {{ getPriorityText(session.priority) }}
                       </el-tag>
-                      <span class="session-time">{{ formatTime(session.startTime) }}</span>
+                      <span class="session-duration">服务时长: {{ getServiceDuration(session.startTime) }}</span>
                     </div>
                   </div>
                 </div>
-                <div v-if="servingSessions.length === 0" class="empty-sessions">
-                  暂无服务中的会话
+                <div v-if="filteredServingSessions.length === 0" class="empty-sessions">
+                  <el-empty description="暂无服务中的会话" :image-size="80" />
                 </div>
               </div>
             </el-tab-pane>
 
             <el-tab-pane label="等待队列" name="waiting">
+              <template #label>
+                <span class="tab-label">
+                  <el-icon><Clock /></el-icon>
+                  等待队列
+                  <el-badge v-if="waitingQueue.length > 0" :value="waitingQueue.length" class="tab-badge" />
+                </span>
+              </template>
               <div class="session-list">
                 <div
-                  v-for="session in waitingQueue"
+                  v-for="session in filteredWaitingQueue"
                   :key="session.id"
                   class="session-item waiting"
                   @click="handleAssignSession(session)"
                 >
                   <div class="session-avatar">
-                    <el-avatar :size="40" :src="getUserAvatar(session.userId)">
+                    <el-avatar :size="48" :src="getUserAvatar(session.userId)">
                       {{ getUserName(session.userId)?.charAt(0) || 'U' }}
                     </el-avatar>
                   </div>
                   <div class="session-info">
-                    <div class="session-name">{{ getUserName(session.userId) || `用户${session.userId}` }}</div>
+                    <div class="session-header">
+                      <div class="session-name">{{ getUserName(session.userId) || `用户${session.userId}` }}</div>
+                      <span class="waiting-time">等待 {{ getWaitingTime(session.queueTime) }}</span>
+                    </div>
                     <div class="session-meta">
-                      <el-tag :type="getPriorityType(session.priority)" size="small">
+                      <el-tag :type="getPriorityType(session.priority)" size="small" effect="plain">
                         {{ getPriorityText(session.priority) }}
                       </el-tag>
-                      <span class="waiting-time">等待 {{ getWaitingTime(session.queueTime) }}</span>
                     </div>
                   </div>
                   <el-button type="primary" size="small" @click.stop="handleAssignSession(session)">
+                    <el-icon><Check /></el-icon>
                     接单
                   </el-button>
                 </div>
-                <div v-if="waitingQueue.length === 0" class="empty-sessions">
-                  等待队列为空
+                <div v-if="filteredWaitingQueue.length === 0" class="empty-sessions">
+                  <el-empty description="等待队列为空" :image-size="80" />
+                </div>
+              </div>
+            </el-tab-pane>
+
+            <el-tab-pane label="历史服务" name="history">
+              <template #label>
+                <span class="tab-label">
+                  <el-icon><Document /></el-icon>
+                  历史服务
+                </span>
+              </template>
+              <div class="session-list">
+                <div
+                  v-for="session in filteredHistorySessions"
+                  :key="session.id"
+                  class="session-item history"
+                  :class="{ active: currentSession?.id === session.id }"
+                  @click="selectSession(session)"
+                >
+                  <div class="session-avatar" @click.stop="showUserDetail(session.userId)">
+                    <el-avatar :size="48" :src="getUserAvatar(session.userId)" style="cursor: pointer;">
+                      {{ getUserName(session.userId)?.charAt(0) || 'U' }}
+                    </el-avatar>
+                    <div class="offline-indicator"></div>
+                  </div>
+                  <div class="session-info">
+                    <div class="session-header">
+                      <div class="session-name">{{ getUserName(session.userId) || `用户${session.userId}` }}</div>
+                      <span class="session-time">{{ formatTime(session.endTime || session.startTime) }}</span>
+                    </div>
+                    <div class="session-meta">
+                      <el-tag :type="getPriorityType(session.priority)" size="small" effect="plain">
+                        {{ getPriorityText(session.priority) }}
+                      </el-tag>
+                      <span class="session-status-closed">已关闭</span>
+                    </div>
+                  </div>
+                </div>
+                <div v-if="filteredHistorySessions.length === 0" class="empty-sessions">
+                  <el-empty description="暂无历史服务记录" :image-size="80" />
                 </div>
               </div>
             </el-tab-pane>
           </el-tabs>
         </div>
 
-        <!-- 右侧：聊天窗口 -->
+        <!-- 右侧：聊天窗口 - 使用 UserChat 组件 -->
         <div class="chat-panel">
           <div v-if="!currentSession" class="no-session-selected">
             <el-empty description="请选择一个会话开始服务" />
           </div>
 
-          <div v-else class="chat-container">
-            <!-- 聊天头部 -->
-            <div class="chat-header">
+          <div v-else class="chat-container-wrapper">
+            <!-- 客服专用工具栏 -->
+            <div class="support-toolbar">
               <div class="user-info" @click="showUserDetail(currentSession.userId)" style="cursor: pointer;">
                 <el-avatar :size="40" :src="getUserAvatar(currentSession.userId)">
                   {{ getUserName(currentSession.userId)?.charAt(0) || 'U' }}
@@ -134,71 +209,15 @@
               </div>
             </div>
 
-            <!-- 消息列表 -->
-            <div class="messages-container" ref="messagesContainer">
-              <div v-if="loadingMessages" class="loading">加载消息中...</div>
-              <div v-else-if="messages.length === 0" class="empty-messages">
-                暂无消息记录
-              </div>
-              <div v-else class="messages-list">
-                <div
-                  v-for="message in messages"
-                  :key="message.id"
-                  class="message-item"
-                  :class="{ 'own': message.isOwn, 'system': message.isSystemMessage }"
-                >
-                  <div v-if="!message.isSystemMessage" class="message-avatar">
-                    <el-avatar :size="32" :src="message.isOwn ? getCurrentUserAvatar() : getUserAvatar(message.sendId)">
-                      {{ message.isOwn ? '我' : getUserName(message.sendId)?.charAt(0) || 'U' }}
-                    </el-avatar>
-                  </div>
-                  <div class="message-content" :class="{ 'own': message.isOwn }">
-                    <div v-if="!message.isOwn && !message.isSystemMessage" class="message-username">
-                      {{ getUserName(message.sendId) }}
-                    </div>
-                    <div class="message-text">{{ message.content }}</div>
-                    <div class="message-time">{{ formatMessageTime(message.timestamp) }}</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 输入区域 -->
-            <div class="input-area">
-              <!-- 快捷回复 -->
-              <div class="quick-reply-bar" v-if="quickReplies.length > 0">
-                <el-button
-                  v-for="(reply, index) in quickReplies"
-                  :key="index"
-                  size="small"
-                  type="text"
-                  @click="insertQuickReply(reply.content)"
-                >
-                  {{ reply.label }}
-                </el-button>
-                <el-button
-                  size="small"
-                  type="text"
-                  @click="showQuickReplyDialog = true"
-                >
-                  <el-icon><Setting /></el-icon>
-                  管理
-                </el-button>
-              </div>
-              <el-input
-                v-model="messageContent"
-                type="textarea"
-                :rows="4"
-                placeholder="输入消息，按Enter发送，Ctrl+Enter换行"
-                @keydown="handleKeydown"
-                @input="handleInput"
+            <!-- 客服专用聊天组件 -->
+            <div class="support-chat-wrapper">
+              <SupportChat 
+                ref="supportChatRef"
+                :current-session="currentSession"
+                :quick-replies="quickReplies"
+                @message-sent="handleMessageSent"
+                @quick-reply-updated="handleQuickReplyUpdated"
               />
-              <div class="input-actions">
-                <div class="input-hint">按Enter键发送，按Ctrl+Enter键换行</div>
-                <el-button type="primary" @click="sendMessage" :disabled="!messageContent.trim() || sending">
-                  {{ sending ? '发送中...' : '发送' }}
-                </el-button>
-              </div>
             </div>
           </div>
         </div>
@@ -264,7 +283,7 @@
           <el-table-column prop="label" label="标签" width="150" />
           <el-table-column prop="content" label="内容" />
           <el-table-column label="操作" width="120">
-            <template #default="{ row, $index }">
+            <template #default="{ $index }">
               <el-button type="text" @click="editQuickReply($index)">编辑</el-button>
               <el-button type="text" danger @click="deleteQuickReply($index)">删除</el-button>
             </template>
@@ -328,27 +347,30 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
 import { customerServiceAPI } from '@/apis/customerService'
 import { chatAPI } from '@/apis/chat'
 import { adminAPI } from '@/apis/admin'
+import { GetUserInfoByUserIdAPI } from '@/apis/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Refresh, Switch, Close, Setting, Plus } from '@element-plus/icons-vue'
 import stompClient from '@/utils/stompClient'
 import { useUserStore } from '@/stores/user'
+import SupportChat from './SupportChat.vue'
 
 const userStore = useUserStore()
+
+// SupportChat 组件引用
+const supportChatRef = ref(null)
 
 // 响应式数据
 const activeTab = ref('serving')
 const servingSessions = ref([])
 const waitingQueue = ref([])
+const historySessions = ref([])
 const currentSession = ref(null)
-const messages = ref([])
-const messageContent = ref('')
-const loadingMessages = ref(false)
-const sending = ref(false)
-const messagesContainer = ref(null)
+const searchKeyword = ref('')
+// 消息相关状态已移至 SupportChat 组件
 
 // 转接相关
 const transferDialogVisible = ref(false)
@@ -401,33 +423,61 @@ const fetchSessions = async () => {
       return
     }
 
+    console.log('🔍 [客服工作台] 当前用户信息:', currentUser)
+
     // 获取客服信息
     const staffRes = await customerServiceAPI.getStaffByUserId(currentUser.id)
+    console.log('🔍 [客服工作台] 客服信息响应:', staffRes)
+    
     if (staffRes.code !== 200 || !staffRes.data) {
       ElMessage.warning('您不是客服人员')
       return
     }
 
     const staffId = staffRes.data.id
+    console.log('🔍 [客服工作台] 客服ID:', staffId, '客服数据:', staffRes.data)
 
     // 获取服务中的会话
     const servingRes = await customerServiceAPI.getSessionsByStaffId(staffId, 'SERVING')
+    console.log('🔍 [客服工作台] 服务中会话响应:', servingRes)
+    
     if (servingRes.code === 200) {
       servingSessions.value = servingRes.data || []
+      console.log('🔍 [客服工作台] 服务中会话列表:', servingSessions.value)
       statistics.value.activeSessions = servingSessions.value.length
+    } else {
+      console.warn('🔍 [客服工作台] 获取服务中会话失败:', servingRes.message)
     }
 
     // 获取等待队列
     const queueRes = await customerServiceAPI.getWaitingQueue(50)
+    console.log('🔍 [客服工作台] 等待队列响应:', queueRes)
+    
     if (queueRes.code === 200) {
       waitingQueue.value = queueRes.data || []
+      console.log('🔍 [客服工作台] 等待队列列表:', waitingQueue.value)
+    }
+
+    // 获取历史服务（已关闭的会话）
+    const historyRes = await customerServiceAPI.getSessionsByStaffId(staffId, 'CLOSED')
+    console.log('🔍 [客服工作台] 历史服务响应:', historyRes)
+    
+    if (historyRes.code === 200) {
+      // 只显示最近30天的历史记录
+      const thirtyDaysAgo = new Date()
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+      historySessions.value = (historyRes.data || []).filter(session => {
+        const endTime = session.endTime ? new Date(session.endTime) : new Date(session.startTime)
+        return endTime >= thirtyDaysAgo
+      }).slice(0, 50) // 最多显示50条
+      console.log('🔍 [客服工作台] 历史服务列表:', historySessions.value)
     }
 
     // 获取统计信息
     await fetchStatistics(staffId)
   } catch (error) {
-    console.error('获取会话列表失败:', error)
-    ElMessage.error('获取会话列表失败')
+    console.error('❌ [客服工作台] 获取会话列表失败:', error)
+    ElMessage.error('获取会话列表失败: ' + (error.message || '未知错误'))
   }
 }
 
@@ -459,98 +509,68 @@ const fetchStatistics = async (staffId) => {
 // 标签页切换
 const handleTabChange = (tab) => {
   fetchSessions()
+  searchKeyword.value = '' // 切换标签时清空搜索
 }
+
+// 搜索处理
+const handleSearch = () => {
+  // 搜索逻辑在计算属性中处理
+}
+
+// 过滤后的会话列表
+const filteredServingSessions = computed(() => {
+  if (!searchKeyword.value) return servingSessions.value
+  const keyword = searchKeyword.value.toLowerCase()
+  return servingSessions.value.filter(session => {
+    const userName = getUserName(session.userId)?.toLowerCase() || ''
+    const userId = session.userId?.toString() || ''
+    return userName.includes(keyword) || userId.includes(keyword)
+  })
+})
+
+const filteredWaitingQueue = computed(() => {
+  if (!searchKeyword.value) return waitingQueue.value
+  const keyword = searchKeyword.value.toLowerCase()
+  return waitingQueue.value.filter(session => {
+    const userName = getUserName(session.userId)?.toLowerCase() || ''
+    const userId = session.userId?.toString() || ''
+    return userName.includes(keyword) || userId.includes(keyword)
+  })
+})
+
+const filteredHistorySessions = computed(() => {
+  if (!searchKeyword.value) return historySessions.value
+  const keyword = searchKeyword.value.toLowerCase()
+  return historySessions.value.filter(session => {
+    const userName = getUserName(session.userId)?.toLowerCase() || ''
+    const userId = session.userId?.toString() || ''
+    return userName.includes(keyword) || userId.includes(keyword)
+  })
+})
 
 // 选择会话
 const selectSession = async (session) => {
+  console.log('🔍 [客服工作台] 选择会话:', session)
   currentSession.value = session
-  await loadMessages(session.conversationId)
-  
-  // 标记消息为已读
-  if (messages.value.length > 0) {
-    const messageIds = messages.value
-      .filter(msg => !msg.isOwn && !msg.isRead)
-      .map(msg => msg.id)
-    if (messageIds.length > 0) {
-      try {
-        await chatAPI.markMessagesAsRead(session.conversationId, messageIds)
-      } catch (error) {
-        console.error('标记消息已读失败:', error)
-      }
-    }
-  }
+  // 消息加载已由 SupportChat 组件通过 watch 监听 currentSession 变化自动处理
+  // 这里只需要设置会话即可
 }
 
-// 加载消息
-const loadMessages = async (conversationId) => {
-  try {
-    loadingMessages.value = true
-    const res = await chatAPI.getChatHistory(conversationId, 1, 50)
-    if (res.code === 200 && res.data) {
-      const currentUserId = userStore.userInfo?.id?.toString()
-      messages.value = (res.data.records || []).map(msg => ({
-        ...msg,
-        isOwn: msg.sendId === currentUserId,
-        timestamp: msg.timestamp || new Date().toISOString()
-      }))
-      
-      // 滚动到底部
-      nextTick(() => {
-        scrollToBottom()
-      })
-    }
-  } catch (error) {
-    console.error('加载消息失败:', error)
-    ElMessage.error('加载消息失败')
-  } finally {
-    loadingMessages.value = false
-  }
+// 处理消息发送事件（从 SupportChat 组件触发）
+const handleMessageSent = (message) => {
+  console.log('🔍 [客服工作台] 收到消息发送事件:', message)
+  // 可以在这里更新未读数量等
+  updateUnreadCount(message.conversationId)
+}
+
+// 处理快捷回复更新事件（从 SupportChat 组件触发）
+const handleQuickReplyUpdated = (quickReplies) => {
+  console.log('🔍 [客服工作台] 收到快捷回复更新事件')
+  // 快捷回复已由 SupportChat 组件管理，这里可以做一些额外处理
 }
 
 // 发送消息
-const sendMessage = async () => {
-  if (!messageContent.value.trim() || !currentSession.value) {
-    return
-  }
-
-  try {
-    sending.value = true
-    const conversationId = currentSession.value.conversationId
-    const currentUserId = userStore.userInfo?.id?.toString()
-    const recvId = currentSession.value.userId?.toString()
-
-    const messageData = {
-      content: messageContent.value.trim(),
-      recvId: recvId,
-      contentType: 'text',
-      conversationId: conversationId
-    }
-
-    // 使用WebSocket发送消息
-    const success = stompClient.sendPrivateMessage(conversationId, messageData)
-    if (success) {
-      // 立即添加到消息列表
-      const newMessage = {
-        ...messageData,
-        id: Date.now() + Math.random(),
-        sendId: currentUserId,
-        isOwn: true,
-        timestamp: new Date().toISOString(),
-        isRead: false
-      }
-      messages.value.push(newMessage)
-      messageContent.value = ''
-      scrollToBottom()
-    } else {
-      ElMessage.error('发送失败，请检查网络连接')
-    }
-  } catch (error) {
-    console.error('发送消息失败:', error)
-    ElMessage.error('发送消息失败')
-  } finally {
-    sending.value = false
-  }
-}
+// 消息发送已移至 SupportChat 组件
 
 // 处理分配会话
 const handleAssignSession = async (session) => {
@@ -633,7 +653,7 @@ const submitTransfer = async () => {
       transferDialogVisible.value = false
       await fetchSessions()
       currentSession.value = null
-      messages.value = []
+      // 消息清理已由 SupportChat 组件处理
     } else {
       ElMessage.warning(res.message || '转接失败')
     }
@@ -643,6 +663,13 @@ const submitTransfer = async () => {
   } finally {
     transferring.value = false
   }
+}
+
+// 处理会话关闭（从 UserChat 组件触发）
+const handleSessionClosed = () => {
+  // 会话已关闭，刷新会话列表
+  fetchSessions()
+  currentSession.value = null
 }
 
 // 关闭会话
@@ -660,7 +687,7 @@ const handleCloseSession = () => {
         ElMessage.success('会话已结束')
         await fetchSessions()
         currentSession.value = null
-        messages.value = []
+        // 消息清理已由 SupportChat 组件处理
       }
     } catch (error) {
       ElMessage.error('结束会话失败')
@@ -739,79 +766,53 @@ const getWaitingTime = (queueTime) => {
   return `${hours}小时${minutes % 60}分钟`
 }
 
+// 计算服务时长
+const getServiceDuration = (startTime) => {
+  if (!startTime) return '0分钟'
+  const start = new Date(startTime)
+  const now = new Date()
+  const diff = now - start
+  const minutes = Math.floor(diff / 60000)
+  
+  if (minutes < 1) return '刚刚开始'
+  if (minutes < 60) return `${minutes}分钟`
+  const hours = Math.floor(minutes / 60)
+  const remainingMinutes = minutes % 60
+  if (remainingMinutes === 0) return `${hours}小时`
+  return `${hours}小时${remainingMinutes}分钟`
+}
+
 const formatMessageTime = (timestamp) => {
   if (!timestamp) return ''
   const date = new Date(timestamp)
   return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
 }
 
-const scrollToBottom = () => {
-  if (messagesContainer.value) {
-    nextTick(() => {
-      messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
-    })
-  }
-}
+// 消息相关的函数已移至 SupportChat 组件
 
-const handleKeydown = (e) => {
-  if (e.key === 'Enter' && !e.ctrlKey) {
-    e.preventDefault()
-    sendMessage()
-  }
-}
-
-const handleInput = () => {
-  // 可以在这里添加输入状态发送逻辑
-}
-
-// WebSocket消息处理
+// WebSocket消息处理 - 统一处理所有消息，然后分发给 SupportChat 组件
 const handleWebSocketMessage = (message) => {
   try {
-    console.log('客服工作台 - 收到消息:', message)
+    console.log('🔍 [客服工作台] 收到WebSocket消息:', message)
     
     // 检查消息类型
     if (message.type === 'alone') {
       const messageData = message
       
-      // 如果当前有选中的会话，且消息属于该会话
-      if (currentSession.value && messageData.conversationId === currentSession.value.conversationId) {
-        const currentUserId = userStore.userInfo?.id?.toString()
-        const isOwn = String(messageData.sendId) === String(currentUserId)
-        
-        // 检查是否已存在（去重）
-        const existingMessage = messages.value.find(msg => 
-          msg.content === messageData.content && 
-          String(msg.sendId) === String(messageData.sendId) &&
-          msg.conversationId === messageData.conversationId &&
-          Math.abs(new Date(msg.timestamp).getTime() - new Date(messageData.timestamp).getTime()) < 3000
-        )
-        
-        if (existingMessage) {
-          return
-        }
-        
-        const newMessage = {
-          ...messageData,
-          id: messageData.id || Date.now() + Math.random(),
-          isOwn: isOwn,
-          timestamp: messageData.timestamp || new Date().toISOString()
-        }
-        
-        messages.value.push(newMessage)
-        scrollToBottom()
-        
-        // 如果是对方发送的消息，自动标记为已读
-        if (!isOwn) {
-          chatAPI.markMessagesAsRead(currentSession.value.conversationId, [newMessage.id])
-            .catch(err => console.error('标记已读失败:', err))
-        }
-      }
-      
       // 更新会话列表中的未读数量
       updateUnreadCount(messageData.conversationId)
+      
+      // 如果当前选中的会话有新消息，通过 ref 调用 SupportChat 组件的方法处理消息
+      if (currentSession.value && messageData.conversationId === currentSession.value.conversationId) {
+        console.log('🔍 [客服工作台] 消息属于当前会话，通知 SupportChat 组件')
+        // 通过 ref 调用 SupportChat 组件的消息处理方法
+        if (supportChatRef.value && typeof supportChatRef.value.handleIncomingMessage === 'function') {
+          supportChatRef.value.handleIncomingMessage(messageData)
+        }
+      }
     }
   } catch (error) {
-    console.error('处理WebSocket消息失败:', error)
+    console.error('🔍 [客服工作台] 处理WebSocket消息失败:', error)
   }
 }
 
@@ -848,8 +849,30 @@ const loadUserDetail = async (userId) => {
       return
     }
 
-    // 调用API获取用户详情
-    // 尝试获取求职者详情
+    // 优先使用通用用户信息接口（不需要管理员权限）
+    try {
+      const res = await GetUserInfoByUserIdAPI(userId)
+      if (res && (res.id || res.data)) {
+        const userData = res.data || res
+        // 转换数据格式以适配显示
+        userDetail.value = {
+          id: userData.id || userId,
+          nickname: userData.nickname || userData.username || `用户${userId}`,
+          username: userData.username || `user${userId}`,
+          avatar: userData.avatar || '',
+          email: userData.email || '',
+          phone: userData.phone || '',
+          userType: userData.userType || 'unknown',
+          createTime: userData.createTime
+        }
+        userInfoCache.value.set(userId?.toString(), userDetail.value)
+        return
+      }
+    } catch (error) {
+      console.log('使用通用接口获取用户信息失败，尝试管理员接口:', error)
+    }
+
+    // 如果通用接口失败，尝试管理员接口（需要管理员权限）
     try {
       const res = await adminAPI.getJobseekerDetail(userId)
       if (res.code === 200 && res.data) {
@@ -858,10 +881,22 @@ const loadUserDetail = async (userId) => {
         return
       }
     } catch (error) {
-      console.log('不是求职者，尝试其他方式获取')
+      console.log('管理员接口也失败，尝试招聘者接口:', error)
     }
 
-    // 如果获取失败，使用默认值
+    // 尝试招聘者详情接口
+    try {
+      const res = await adminAPI.getRecruiterDetail(userId)
+      if (res.code === 200 && res.data) {
+        userDetail.value = res.data
+        userInfoCache.value.set(userId?.toString(), res.data)
+        return
+      }
+    } catch (error) {
+      console.log('招聘者接口也失败，使用默认值:', error)
+    }
+
+    // 如果所有接口都失败，使用默认值
     userDetail.value = {
       id: userId,
       nickname: `用户${userId}`,
@@ -873,7 +908,7 @@ const loadUserDetail = async (userId) => {
     }
   } catch (error) {
     console.error('加载用户详情失败:', error)
-    ElMessage.error('加载用户详情失败')
+    ElMessage.error('加载用户详情失败: ' + (error.message || '未知错误'))
     userDetail.value = null
   } finally {
     loadingUserDetail.value = false
@@ -887,14 +922,32 @@ const loadUserInfo = async (userId) => {
   }
   
   try {
-    // 调用用户信息API获取用户详情
+    // 优先使用通用用户信息接口（不需要管理员权限）
+    const res = await GetUserInfoByUserIdAPI(userId)
+    if (res && (res.id || res.data)) {
+      const userData = res.data || res
+      const userInfo = {
+        id: userData.id || userId,
+        nickname: userData.nickname || userData.username || `用户${userId}`,
+        username: userData.username || `user${userId}`,
+        avatar: userData.avatar || ''
+      }
+      userInfoCache.value.set(userId?.toString(), userInfo)
+      return userInfo
+    }
+  } catch (error) {
+    console.log('通用接口获取用户信息失败，尝试管理员接口:', error)
+  }
+  
+  // 如果通用接口失败，尝试管理员接口（需要管理员权限）
+  try {
     const res = await adminAPI.getJobseekerDetail(userId)
     if (res.code === 200 && res.data) {
       userInfoCache.value.set(userId?.toString(), res.data)
       return res.data
     }
   } catch (error) {
-    console.log('获取用户信息失败，使用默认值')
+    console.log('管理员接口也失败，使用默认值:', error)
   }
   
   // 使用默认值
@@ -991,22 +1044,81 @@ const formatDateTime = (dateTime) => {
   return date.toLocaleString('zh-CN')
 }
 
+// 客服上线
+const goOnline = async () => {
+  try {
+    const currentUser = userStore.userInfo
+    if (!currentUser || !currentUser.id) {
+      return
+    }
+
+    // 获取客服信息
+    const staffRes = await customerServiceAPI.getStaffByUserId(currentUser.id)
+    if (staffRes.code !== 200 || !staffRes.data) {
+      return
+    }
+
+    const staffId = staffRes.data.id
+    
+    // 如果不在线，则上线
+    if (!staffRes.data.isOnline) {
+      const res = await customerServiceAPI.setStaffOnline(staffId)
+      if (res.code === 200) {
+        console.log('客服已上线')
+      }
+    }
+  } catch (error) {
+    console.error('客服上线失败:', error)
+  }
+}
+
+// 客服下线
+const goOffline = async () => {
+  try {
+    const currentUser = userStore.userInfo
+    if (!currentUser || !currentUser.id) {
+      return
+    }
+
+    // 获取客服信息
+    const staffRes = await customerServiceAPI.getStaffByUserId(currentUser.id)
+    if (staffRes.code !== 200 || !staffRes.data) {
+      return
+    }
+
+    const staffId = staffRes.data.id
+    
+    // 如果在线，则下线
+    if (staffRes.data.isOnline) {
+      const res = await customerServiceAPI.setStaffOffline(staffId)
+      if (res.code === 200) {
+        console.log('客服已下线')
+      }
+    }
+  } catch (error) {
+    console.error('客服下线失败:', error)
+  }
+}
+
 onMounted(async () => {
   // 加载快捷回复
   loadQuickRepliesFromLocal()
+  
+  // 客服自动上线
+  await goOnline()
   
   // 确保WebSocket已连接
   const userId = userStore.userInfo?.id?.toString()
   const token = userStore.getToken()
   
   if (userId && token) {
-    if (!stompClient.isConnected()) {
+    if (!stompClient.isConnected) {
       stompClient.connect(userId, token)
       
       // 等待连接完成
       await new Promise((resolve) => {
         const checkConnection = setInterval(() => {
-          if (stompClient.isConnected()) {
+          if (stompClient.isConnected) {
             clearInterval(checkConnection)
             resolve()
           }
@@ -1018,8 +1130,26 @@ onMounted(async () => {
       })
     }
     
-    // 设置消息回调
+    // 设置消息回调（统一处理所有消息）
+    // 这个回调会同时处理工作台的消息（更新未读数量）和聊天组件的消息（通过 ref 调用）
+    console.log('🔍 [客服工作台] 设置WebSocket消息回调')
     stompClient.setOnMessageCallback(handleWebSocketMessage)
+    console.log('🔍 [客服工作台] WebSocket回调已设置')
+    
+    // 验证订阅是否已建立
+    setTimeout(() => {
+      if (stompClient.isConnected) {
+        console.log('🔍 [客服工作台] ========== WebSocket连接验证 ==========')
+        console.log('🔍 [客服工作台] 连接状态: 已连接')
+        console.log('🔍 [客服工作台] 订阅路径: /user/queue/chat.private')
+        console.log('🔍 [客服工作台] 回调函数类型:', typeof handleWebSocketMessage)
+        console.log('🔍 [客服工作台] 回调函数存在:', !!stompClient.onMessageCallback)
+        console.log('🔍 [客服工作台] 用户ID:', userId)
+        console.log('🔍 [客服工作台] =========================================')
+      } else {
+        console.warn('🔍 [客服工作台] WebSocket连接状态验证: 未连接')
+      }
+    }, 1500)
   }
   
   await fetchSessions()
@@ -1031,6 +1161,8 @@ onMounted(async () => {
 
   onUnmounted(() => {
     clearInterval(refreshTimer)
+    // 离开时自动下线
+    goOffline()
   })
 })
 </script>
@@ -1049,6 +1181,95 @@ onMounted(async () => {
   .workbench-layout {
     display: flex;
     height: 100%;
+    gap: 16px;
+    
+    .chat-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      
+      .no-session-selected {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+      }
+      
+      .chat-container-wrapper {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        
+        .support-toolbar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 16px 20px;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          border-bottom: none;
+          flex-shrink: 0;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+          
+          .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            
+            :deep(.el-avatar) {
+              border: 2px solid rgba(255, 255, 255, 0.3);
+            }
+            
+            .user-details {
+              .user-name {
+                font-weight: 600;
+                margin-bottom: 6px;
+                font-size: 16px;
+                color: #fff;
+              }
+              
+              .session-status {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                
+                :deep(.el-tag) {
+                  background: rgba(255, 255, 255, 0.2);
+                  border-color: rgba(255, 255, 255, 0.3);
+                  color: #fff;
+                }
+                
+                .status-text {
+                  color: rgba(255, 255, 255, 0.9);
+                }
+              }
+            }
+          }
+          
+          .chat-actions {
+            :deep(.el-button) {
+              background: rgba(255, 255, 255, 0.2);
+              border-color: rgba(255, 255, 255, 0.3);
+              color: #fff;
+              
+              &:hover {
+                background: rgba(255, 255, 255, 0.3);
+                border-color: rgba(255, 255, 255, 0.5);
+              }
+            }
+          }
+        }
+        
+        .support-chat-wrapper {
+          flex: 1;
+          overflow: hidden;
+          background: #f0f2f5;
+        }
+      }
+    }
   }
 
   .session-list-panel {
@@ -1092,6 +1313,64 @@ onMounted(async () => {
         margin: 0;
         font-size: 16px;
         font-weight: 600;
+        color: #303133;
+      }
+    }
+
+    .search-box {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e4e7ed;
+      background: #fafafa;
+    }
+
+    .session-tabs {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+
+      :deep(.el-tabs__header) {
+        margin: 0;
+        padding: 0 16px;
+        border-bottom: 1px solid #e4e7ed;
+        background: #fff;
+      }
+
+      :deep(.el-tabs__nav-wrap) {
+        &::after {
+          display: none;
+        }
+      }
+
+      :deep(.el-tabs__item) {
+        padding: 12px 16px;
+        font-size: 14px;
+        color: #606266;
+        
+        &.is-active {
+          color: #409eff;
+          font-weight: 500;
+        }
+      }
+
+      :deep(.el-tabs__content) {
+        flex: 1;
+        overflow: hidden;
+      }
+
+      :deep(.el-tab-pane) {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .tab-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        .tab-badge {
+          margin-left: 4px;
+        }
       }
     }
 
@@ -1099,37 +1378,84 @@ onMounted(async () => {
       flex: 1;
       overflow-y: auto;
       padding: 8px;
+      background: #fafafa;
 
       .session-item {
         display: flex;
         align-items: center;
-        padding: 12px;
+        padding: 14px;
         margin-bottom: 8px;
-        border-radius: 8px;
+        border-radius: 12px;
         cursor: pointer;
-        transition: background-color 0.2s;
+        transition: all 0.2s;
+        background: #fff;
+        border: 1px solid transparent;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 
         &:hover {
-          background-color: #f5f7fa;
+          background-color: #f0f9ff;
+          border-color: #b3d8ff;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+          transform: translateY(-1px);
         }
 
         &.active {
-          background-color: #e6f7ff;
-          border: 1px solid #1890ff;
+          background: linear-gradient(135deg, #e6f7ff 0%, #bae7ff 100%);
+          border: 2px solid #1890ff;
+          box-shadow: 0 4px 12px rgba(24, 144, 255, 0.2);
         }
 
         &.waiting {
-          border: 1px dashed #ff9800;
+          border: 2px dashed #ff9800;
+          background: #fff7e6;
+          
+          &:hover {
+            background: #ffe7ba;
+          }
+        }
+
+        &.history {
+          opacity: 0.8;
+          
+          &:hover {
+            opacity: 1;
+          }
         }
 
         .session-avatar {
           position: relative;
-          margin-right: 12px;
+          margin-right: 14px;
+          flex-shrink: 0;
 
           .unread-badge {
             position: absolute;
-            top: -5px;
-            right: -5px;
+            top: -4px;
+            right: -4px;
+            z-index: 1;
+          }
+
+          .online-indicator {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 12px;
+            height: 12px;
+            background: #67c23a;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            z-index: 1;
+          }
+
+          .offline-indicator {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 12px;
+            height: 12px;
+            background: #c0c4cc;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            z-index: 1;
           }
         }
 
@@ -1137,12 +1463,29 @@ onMounted(async () => {
           flex: 1;
           min-width: 0;
 
-          .session-name {
-            font-weight: 500;
-            margin-bottom: 4px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+          .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+
+            .session-name {
+              font-weight: 600;
+              font-size: 15px;
+              color: #303133;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+              flex: 1;
+            }
+
+            .session-time,
+            .waiting-time {
+              font-size: 12px;
+              color: #909399;
+              margin-left: 8px;
+              flex-shrink: 0;
+            }
           }
 
           .session-meta {
@@ -1150,20 +1493,23 @@ onMounted(async () => {
             align-items: center;
             gap: 8px;
             font-size: 12px;
-            color: #909399;
+            color: #606266;
 
-            .session-time,
-            .waiting-time {
+            .session-duration,
+            .session-status-closed {
               margin-left: auto;
+              color: #909399;
             }
           }
         }
       }
 
       .empty-sessions {
-        text-align: center;
-        padding: 40px 20px;
-        color: #909399;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-height: 300px;
       }
     }
   }

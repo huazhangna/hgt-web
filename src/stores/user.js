@@ -7,7 +7,12 @@ export const useUserStore = defineStore('userInfo', () => {
     const roles = ref([])        // 用户角色列表
     
     const setInfo = (data) => {
-        if (!data) return
+        if (!data) {
+            if (import.meta.env.DEV) {
+                console.warn('setInfo: 数据为空')
+            }
+            return
+        }
         
         // 合并用户信息（保留原有信息）
         userInfo.value = { ...userInfo.value, ...data }
@@ -22,6 +27,7 @@ export const useUserStore = defineStore('userInfo', () => {
             permissions.value = Array.isArray(data.user.permissions) ? data.user.permissions : []
         }
         
+        // 处理角色数据
         if (data?.roles !== undefined) {
             roles.value = Array.isArray(data.roles) ? data.roles : []
         } else if (data?.user?.roles !== undefined) {
@@ -36,6 +42,14 @@ export const useUserStore = defineStore('userInfo', () => {
         // 如果用户信息中有userType，根据userType判断角色（兼容旧逻辑）
         if (data?.userType === 'admin' && !roles.value.includes('ADMIN')) {
             roles.value.push('ADMIN')
+        }
+        
+        // 只在开发环境且角色列表变化时输出（减少日志）
+        if (import.meta.env.DEV && roles.value.length > 0) {
+            console.log('setInfo: 角色列表已更新', {
+                roles: [...roles.value],
+                count: roles.value.length
+            })
         }
     }
     
@@ -55,18 +69,52 @@ export const useUserStore = defineStore('userInfo', () => {
      * @returns {boolean}
      */
     const hasRole = (role) => {
-        if (!role) return false
-        if (roles.value.length === 0) {
-            // 如果没有角色列表，尝试从userType判断
-            if (userInfo.value?.userType === 'admin' && role === 'ADMIN') {
-                return true
+        if (!role) {
+            if (import.meta.env.DEV) {
+                console.warn('hasRole: 角色参数为空')
             }
             return false
         }
-        // 支持多种角色格式：ADMIN, ROLE_ADMIN
-        return roles.value.includes(role) || 
-               roles.value.includes(`ROLE_${role}`) ||
-               roles.value.some(r => r.replace('ROLE_', '') === role)
+        
+        const rolesArray = roles.value || []
+        if (!Array.isArray(rolesArray) || rolesArray.length === 0) {
+            // 如果没有角色列表，尝试从userType判断
+            if (userInfo.value?.userType === 'admin' && role === 'ADMIN') {
+                if (import.meta.env.DEV) {
+                    console.log('hasRole: 通过userType判断为管理员')
+                }
+                return true
+            }
+            if (import.meta.env.DEV) {
+                console.warn('hasRole: 角色列表为空', {
+                    role,
+                    rolesArray,
+                    userInfo: userInfo.value
+                })
+            }
+            return false
+        }
+        
+        // 支持多种角色格式：SUPPORT, ROLE_SUPPORT
+        const hasRole = rolesArray.includes(role) || 
+                        rolesArray.includes(`ROLE_${role}`) ||
+                        rolesArray.some(r => r && String(r).replace('ROLE_', '') === role)
+        
+        // 只在需要时输出调试信息（减少日志）
+        if (import.meta.env.DEV && !hasRole) {
+            console.log('hasRole 检查结果:', {
+                role,
+                hasRole,
+                rolesArray: [...rolesArray],
+                checks: {
+                    direct: rolesArray.includes(role),
+                    withPrefix: rolesArray.includes(`ROLE_${role}`),
+                    some: rolesArray.some(r => r && String(r).replace('ROLE_', '') === role)
+                }
+            })
+        }
+        
+        return hasRole
     }
     
     /**

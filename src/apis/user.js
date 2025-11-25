@@ -364,6 +364,11 @@ export const getCenterInfo = () => {
 }
 
 // 获取用户信息
+/** 根据用户ID获取用户信息（不需要管理员权限） */
+export const GetUserInfoByUserIdAPI = (userId) => {
+    return http.get(`/user/information/${userId}`)
+}
+
 export const getUserInfo = () => {
     return http.get(`/user/information`)
 }

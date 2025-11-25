@@ -124,7 +124,7 @@ import { useUserStore } from '@/stores/user';
 
 // 安全地获取用户信息
 if (userStore.userInfo && userStore.userInfo.user) {
-  userInfo.value = userStore.userInfo.user
+userInfo.value = userStore.userInfo.user
 } else if (userStore.userInfo) {
   // 如果 userInfo 直接就是用户对象
   userInfo.value = userStore.userInfo

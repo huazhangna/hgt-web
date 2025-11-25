@@ -78,16 +78,18 @@ export const customerServiceAPI = {
    * 获取客服的会话列表
    */
   getSessionsByStaffId: (staffId, status) => {
-    const params = status ? { status } : {};
-    return http.get(`/customer-service/session/staff/${staffId}`, { params });
+    // 构建查询字符串
+    const queryString = status ? `?status=${encodeURIComponent(status)}` : '';
+    return http.get(`/customer-service/session/staff/${staffId}${queryString}`);
   },
   
   /**
    * 获取用户的会话列表
    */
   getSessionsByUserId: (userId, status) => {
-    const params = status ? { status } : {};
-    return http.get(`/customer-service/session/user/${userId}`, { params });
+    // 构建查询字符串
+    const queryString = status ? `?status=${encodeURIComponent(status)}` : '';
+    return http.get(`/customer-service/session/user/${userId}${queryString}`);
   },
   
   /**

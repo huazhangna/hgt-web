@@ -7,8 +7,52 @@ import { useUserStore } from '@/stores/user'
  */
 export const hasRole = (role) => {
   const userStore = useUserStore()
-  if (!userStore.userInfo) return false
-  return userStore.hasRole?.(role) || false
+  if (!userStore.userInfo) {
+    if (import.meta.env.DEV) {
+      console.warn('hasRole: 用户未登录')
+    }
+    return false
+  }
+  
+  // 如果 userStore.hasRole 存在，使用它
+  if (userStore.hasRole && typeof userStore.hasRole === 'function') {
+    const result = userStore.hasRole(role)
+    // 只在失败时输出调试信息（减少日志）
+    if (import.meta.env.DEV && !result) {
+      console.log('hasRole 检查:', {
+        role,
+        result,
+        roles: userStore.roles,
+        rolesArray: Array.isArray(userStore.roles) ? [...userStore.roles] : []
+      })
+    }
+    return result
+  }
+  
+  // 备用检查逻辑
+  const roles = userStore.roles || []
+  if (!Array.isArray(roles) || roles.length === 0) {
+    if (import.meta.env.DEV) {
+      console.warn('hasRole: 角色列表为空', { roles, userInfo: userStore.userInfo })
+    }
+    return false
+  }
+  
+  // 支持多种角色格式：SUPPORT, ROLE_SUPPORT
+  const hasRole = roles.includes(role) || 
+                  roles.includes(`ROLE_${role}`) ||
+                  roles.some(r => r && r.replace('ROLE_', '') === role)
+  
+  // 只在失败时输出调试信息（减少日志）
+  if (import.meta.env.DEV && !hasRole) {
+    console.log('hasRole 备用检查:', {
+      role,
+      hasRole,
+      roles: [...roles]
+    })
+  }
+  
+  return hasRole
 }
 
 /**

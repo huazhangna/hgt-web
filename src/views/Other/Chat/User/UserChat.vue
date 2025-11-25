@@ -1,6 +1,6 @@
 <template>
-  <div class="base-content">
-      <div class="left">
+  <div class="base-content" :class="{ 'support-mode': props.mode === 'support' }">
+      <div v-if="props.mode !== 'support'" class="left">
           <div class="search-box">
               <img src="@/assets/images/搜索 icon@2x.png" alt="" class="search-icon">
               <input 
@@ -31,15 +31,6 @@
               </button>
           </div>
           <div class="users-box">
-              <!-- 联系客服按钮 -->
-              <div class="contact-service-btn" @click="handleContactService">
-                  <div class="service-icon">💬</div>
-                  <div class="service-text">
-                      <div class="service-title">联系客服</div>
-                      <div class="service-desc">在线咨询，快速响应</div>
-                  </div>
-              </div>
-              
               <div v-if="loading" class="loading">加载中...</div>
               <UserItem 
                   v-for="(item, index) in filteredConversations" 
@@ -176,14 +167,30 @@
 
 <script setup>
 import UserItem from './components/UserItem.vue';
-import { ref, onMounted, onUnmounted, computed } from 'vue';
+import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
 import { chatAPI } from '@/apis/chat';
-import { customerServiceAPI } from '@/apis/customerService';
 import { useUserStore } from '@/stores/user';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import stompClient from '@/utils/stompClient';
 import { wsConfig } from '@/config';
+import { customerServiceAPI } from '@/apis/customerService';
+
 const userStore = useUserStore();
+
+// Props定义
+const props = defineProps({
+  mode: {
+    type: String,
+    default: 'user', // 'user' 或 'support'
+  },
+  conversationId: {
+    type: String,
+    default: null,
+  },
+});
+
+// Emits定义
+const emit = defineEmits(['sessionClosed']);
 
 // 响应式数据
 const content = ref('');
@@ -261,6 +268,11 @@ try {
 
 // 获取会话列表
 const getConversations = async (status = 'all') => {
+// 客服模式下不需要获取会话列表
+if (props.mode === 'support') {
+  return;
+}
+
 // 尝试从不同位置获取用户ID
 const userId = currentUser.value?.user?.id;
                
@@ -285,6 +297,11 @@ try {
   console.log('📋 [在线状态] 会话列表加载完成，在线状态将通过 WebSocket 更新');
   
   console.log('========================================');
+  
+  // 过滤掉客服对话（只在客服工作台显示）
+  conversations.value = conversations.value.filter(conv => {
+    return conv.conversationType !== 'CUSTOMER_SERVICE';
+  });
   
   // 处理会话数据，确保每个会话都有必要的显示字段
   conversations.value = conversations.value.map(conv => {
@@ -349,12 +366,21 @@ if (!content.value.trim()) {
   return;
 }
 
+// 客服模式下使用 currentConversation，普通模式下使用 conversations
+let conversation;
+if (props.mode === 'support') {
+  if (!currentConversation.value) {
+    ElMessage.warning('请选择聊天对象');
+    return;
+  }
+  conversation = currentConversation.value;
+} else {
 if (!conversations.value[selectUser.value]) {
   ElMessage.warning('请选择聊天对象');
   return;
+  }
+  conversation = conversations.value[selectUser.value];
 }
-
-const conversation = conversations.value[selectUser.value];
 
 try {
   loading.value = true;
@@ -1452,13 +1478,56 @@ try {
 }
 };
 
+// 监听 conversationId 变化（客服模式）
+watch(() => props.conversationId, async (newConversationId) => {
+  if (props.mode === 'support' && newConversationId) {
+    console.log('🔍 [UserChat] 客服模式，conversationId 变化:', newConversationId);
+    try {
+      // 获取会话信息
+      const res = await customerServiceAPI.getSessionByConversationId(newConversationId);
+      if (res.code === 200 && res.data) {
+        const sessionData = res.data;
+        // 构造 currentConversation 对象
+        currentConversation.value = {
+          conversationId: sessionData.conversationId,
+          id: sessionData.conversationId,
+          user1Id: sessionData.userId?.toString(), // 用户ID
+          user2Id: sessionData.staffUserId?.toString(), // 客服用户ID
+        };
+        // 加载聊天历史
+        await getChatHistory(newConversationId, 1, 30);
+      } else {
+        ElMessage.error(res.message || '获取会话信息失败');
+        currentConversation.value = null;
+        messages.value = [];
+      }
+    } catch (error) {
+      console.error('获取会话信息失败:', error);
+      ElMessage.error('获取会话信息失败');
+      currentConversation.value = null;
+      messages.value = [];
+    }
+  }
+}, { immediate: true });
+
 // 组件挂载时初始化数据
 onMounted(async () => {
 // 检查是否已登录
 if (checkLoginStatus()) {
   await getCurrentUser();
+  
+  // 客服模式下，只加载指定会话的消息
+  if (props.mode === 'support') {
+    if (props.conversationId) {
+      // conversationId 通过 watch 监听处理
+      console.log('🔍 [UserChat] 客服模式，等待 conversationId 加载');
+    }
+  } else {
+    // 普通用户模式，加载会话列表
   await getConversations();
   await getUnreadCount();
+  }
+  
   await initWebSocket();
 } else {
   ElMessage.warning('请先登录后再使用聊天功能');
@@ -1484,6 +1553,16 @@ removeScrollListener();
   width: 100%;
   height: 100%;
 
+  // 客服模式下，隐藏左侧面板，右侧占满
+  &.support-mode {
+    .left {
+      display: none;
+    }
+    .right {
+      flex: 1;
+      width: 100%;
+    }
+  }
 
   .left {
       flex: 1;

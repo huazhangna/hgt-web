@@ -101,7 +101,7 @@
                         </el-menu-item>
                         <el-sub-menu index="customer-service-management">
                             <template #title>
-                                <el-icon><Headset /></el-icon>
+                            <el-icon><Headset /></el-icon>
                                 <span>客服系统</span>
                             </template>
                             <el-menu-item index="/admin/customer-service/staff">
@@ -115,7 +115,7 @@
                             <el-menu-item index="/admin/customer-service/workbench">
                                 <el-icon><Monitor /></el-icon>
                                 <span>客服工作台</span>
-                            </el-menu-item>
+                        </el-menu-item>
                         </el-sub-menu>
                     </el-sub-menu>
 
