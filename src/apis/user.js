@@ -382,3 +382,14 @@ export const getDefaultResumeAPI = () => {
 export const getBasicInfoAPI = (userType) => {
     return http.get('/user/basic-info?userType='+userType)
 }
+
+/**
+ * 切换用户类型
+ * @param {string} newUserType - 新的用户类型 ('recruiter' | 'jobseeker')
+ * @returns {Promise} 返回更新后的用户信息
+ */
+export const changeUserRole = (newUserType) => {
+    return http.post('/system/auth/switch-user-type', null, {
+        params: { newUserType }
+    })
+}
