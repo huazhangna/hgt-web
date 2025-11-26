@@ -1,21 +1,19 @@
 <template>
     <div class="base-favorite-box">
         <div class="control-box">
-            <template v-if="!openSelect">
-                <div class="item" @click="openSelect = true">
-                    批量选择
-                </div>
-            </template>
-            <template v-else>
-                <div class="item" @click="selectAll">
-                    <input class="golden" type="checkbox" v-model="isAllSelected" />
-                    全选
-                </div>
-                <div class="item" @click="batchCancelFollow" :disabled="currentSelect.length === 0">
-                    取消关注 {{ currentSelect.length > 0 ? `(${currentSelect.length})` : '' }}
-                </div>
-                <div class="item golden" @click="closeSelectMode">
-                    关闭批量选择
+            <div class="left-title">批量选择</div>
+            <template v-if="openSelect">
+                <div class="right-actions">
+                    <div class="item" @click="selectAll">
+                        <input class="golden" type="checkbox" v-model="isAllSelected" />
+                        全选
+                    </div>
+                    <div class="item" @click="batchCancelFollow" :class="{ disabled: currentSelect.length === 0 }">
+                        取消关注 {{ currentSelect.length > 0 ? `(${currentSelect.length})` : '' }}
+                    </div>
+                    <div class="item golden" @click="closeSelectMode">
+                        关闭批量选择
+                    </div>
                 </div>
             </template>
         </div>
@@ -25,27 +23,25 @@
             <span>加载中...</span>
         </div>
         
-        <!-- 关注列表 -->
-        <div v-else-if="favoriteList.length > 0" class="favorite-list-box">
+        <!-- 关注列表 - 网格布局 -->
+        <div v-else-if="favoriteList.length > 0" class="favorite-grid-box">
             <FavoriteItem 
                 v-for="item in favoriteList" 
                 :key="item.id"
-                :show-select="openSelect" 
                 :favorite-item="item"
-                @select-change="selectChange" 
                 @cancel-follow="handleCancelFollow"
-                :is-select="currentSelect.includes(item.id)" 
+                @report="handleReport"
             />
-            
-            <!-- 加载更多按钮 -->
+        </div>
+        
+        <!-- 加载更多/没有更多 -->
+        <div v-if="favoriteList.length > 0" class="pagination-box">
             <div v-if="favoriteList.length < pagination.total" class="load-more-box">
                 <div class="load-more-btn" @click="loadMore" :disabled="loading">
                     {{ loading ? '加载中...' : '加载更多' }}
                 </div>
             </div>
-            
-            <!-- 没有更多 -->
-            <div v-if="favoriteList.length >= pagination.total" class="no-more">
+            <div v-else class="no-more">
                 已加载全部关注
             </div>
         </div>
@@ -257,14 +253,22 @@ const batchCancelFollow = async () => {
     }
 }
 
-// 选中状态改变 {id,value}
-const selectChange = (item) => {
-    if (item.value) {
-        if (!currentSelect.value.includes(item.id)) {
-            currentSelect.value.push(item.id)
+// 举报用户
+const handleReport = (userId) => {
+    console.log('📤 [举报用户]', userId)
+    ElMessage.success('举报成功')
+}
+
+// 选择/取消选择项目
+const selectChange = ({ id, value }) => {
+    if (value) {
+        // 添加到选中列表
+        if (!currentSelect.value.includes(id)) {
+            currentSelect.value.push(id)
         }
     } else {
-        currentSelect.value = currentSelect.value.filter((i) => i !== item.id)
+        // 从选中列表移除
+        currentSelect.value = currentSelect.value.filter(selectId => selectId !== id)
     }
     console.log('当前选中:', currentSelect.value)
 }
@@ -303,19 +307,46 @@ onMounted(() => {
     .control-box {
         flex-shrink: 0;
         display: flex;
-        gap: 16px;
+        justify-content: space-between;
+        align-items: center;
 
-        .item {
-            display: flex;
-            align-items: center;
+        .left-title {
             font-size: 18px;
-            gap: 7px;
-            padding: 8px 16px;
-            background: #ffffff;
-            border-radius: 8px;
+            font-weight: 600;
+            color: #333;
+        }
 
-            &.golden {
-                background-image: var(--background-lightGolden4);
+        .right-actions {
+            display: flex;
+            gap: 12px;
+
+            .item {
+                display: flex;
+                align-items: center;
+                font-size: 14px;
+                gap: 6px;
+                padding: 8px 16px;
+                background: #ffffff;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: all 0.2s;
+
+                &:hover {
+                    background: #f5f5f5;
+                }
+
+                &.golden {
+                    background-image: var(--background-lightGolden4);
+                    
+                    &:hover {
+                        opacity: 0.9;
+                    }
+                }
+
+                &.disabled {
+                    opacity: 0.5;
+                    cursor: not-allowed;
+                }
             }
         }
     }
@@ -331,18 +362,23 @@ onMounted(() => {
         padding: 60px 40px;
     }
 
-    .favorite-list-box {
+    .favorite-grid-box {
         flex: 1;
-        flex-shrink: 0;
         overflow: auto;
         padding-right: 40px;
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 20px;
+        align-content: start;
 
         &::-webkit-scrollbar {
             display: none;
         }
+    }
+
+    .pagination-box {
+        flex-shrink: 0;
+        padding-right: 40px;
 
         .load-more-box {
             display: flex;
@@ -360,6 +396,7 @@ onMounted(() => {
 
                 &:hover {
                     background: #f5f5f5;
+                    border-color: #b58542;
                 }
 
                 &:disabled {
