@@ -1,42 +1,69 @@
 <template>
     <div class="base-gc-box">
         <div class="left">
-            <div class="user-box card">
+            <!-- 用户信息卡片 -->
+            <div class="user-box card" v-loading="userLoading">
                 <div class="avatar">
-                    <img src="@/assets/images/大头像@2x.png">
+                    <img :src="userInfo?.avatar || '@/assets/images/大头像@2x.png'" :alt="userInfo?.nickName">
                 </div>
                 <div class="user-title">
-                    <h3>钱小多</h3>
-                    <img src="@/assets/images/企业认证icon@2x.png" class="rz-icon">
+                    <h3>{{ userInfo?.nickName || '加载中...' }}</h3>
+                    <img v-if="userInfo?.userType === 'enterprise'" src="@/assets/images/企业认证icon@2x.png" class="rz-icon">
                 </div>
-                <span class="sub">成名在线教育 · HR</span>
+                <span class="sub">
+                    {{ userInfo?.companyName || '公司名称' }} · {{ userInfo?.hrTitle || 'HR' }}
+                </span>
                 <div class="btn-box">
                     <div class="btn master">招聘大师</div>
                     <div class="btn diligent">尽职认证</div>
                 </div>
             </div>
+            
+            <!-- 最近联系人 -->
             <div class="contact-box card">
                 <div class="top">
                     <h3>最近联系人</h3>
-                    <div class="all">
+                    <div class="all" @click="handleContactTypeChange('all')">
                         全部
                         <img src="@/assets/images/icon2.png" class="more-icon">
                     </div>
                 </div>
-                <div class="chat-box">
-                    <div class="item" v-for="item in 9">
-                        <img src="@/assets/images/头像333@2x.png" class="chat-avatar">
+                
+                <!-- 加载状态 -->
+                <div v-if="contactLoading" class="contact-loading">
+                    <span>加载中...</span>
+                </div>
+                
+                <!-- 联系人列表 -->
+                <div v-else-if="contactList.length > 0" class="chat-box">
+                    <div 
+                        class="item" 
+                        v-for="contact in contactList" 
+                        :key="contact.userId"
+                        :title="`${formatLastTime(contact.lastTime)} · ${contact.lastInteraction || '最近互动'}`">
+                        <img 
+                            :src="contact.avatar || '@/assets/images/头像333@2x.png'" 
+                            class="chat-avatar"
+                            :alt="contact.nickName">
                         <div class="chat-sub">
                             <div class="chat-item-top">
-                                <h3>李晓飞</h3>
-                                <span>西安鼎盛千帆</span>
+                                <h3>{{ contact.nickName || '用户' }}</h3>
+                                <span class="contact-type">{{ contact.contactType === 'chat' ? '聊天' : '互动' }}</span>
                             </div>
-                            <div class="chat-status online">在线</div>
+                            <div class="chat-status" :class="{ online: contact.unreadCount > 0 }">
+                                {{ contact.lastInteraction || '最近联系' }}
+                            </div>
                         </div>
-                        <div class="num">1</div>
+                        <div v-if="contact.unreadCount > 0" class="num">{{ contact.unreadCount }}</div>
                     </div>
                 </div>
+                
+                <!-- 空状态 -->
+                <div v-else class="contact-empty">
+                    <span>暂无联系人</span>
+                </div>
             </div>
+            
             <div class="tip-box card"></div>
         </div>
         <div class="right">
@@ -46,10 +73,103 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
+import { getSquareUserInfo, getRecentContacts } from '@/apis/square';
+import { ElMessage } from 'element-plus';
 import DynamicView from './components/DynamicView.vue';
 
+// 用户信息
+const userInfo = ref(null);
+const userLoading = ref(false);
 
+// 最近联系人
+const contactList = ref([]);
+const contactLoading = ref(false);
+const contactType = ref('all'); // all, chat, interaction
+
+onMounted(() => {
+    getUserInfo();
+    getRecentContactList();
+});
+
+// 获取用户信息
+const getUserInfo = async () => {
+    try {
+        userLoading.value = true;
+        const response = await getSquareUserInfo();
+        
+        console.log('📋 [企业端-广场用户信息]', response);
+        
+        if (response.code === 200 && response.data) {
+            userInfo.value = response.data;
+            console.log('✅ 企业用户信息加载成功:', userInfo.value);
+        } else {
+            ElMessage.error(response.message || '获取用户信息失败');
+        }
+    } catch (error) {
+        console.error('❌ 获取用户信息失败:', error);
+        ElMessage.error('获取用户信息失败');
+    } finally {
+        userLoading.value = false;
+    }
+};
+
+// 获取最近联系人列表
+const getRecentContactList = async (type = 'all') => {
+    try {
+        contactLoading.value = true;
+        const response = await getRecentContacts(1, 20, type);
+        
+        console.log('📋 [企业端-最近联系人]', response);
+        
+        // 兼容两种返回格式
+        let data = response;
+        if (response.code === 200 && response.data) {
+            data = response.data;
+        }
+        
+        if (data && (data.items || Array.isArray(data))) {
+            contactList.value = data.items || data || [];
+            console.log('✅ 最近联系人加载成功，共', contactList.value.length, '位');
+        } else {
+            console.warn('⚠️ 数据格式异常:', response);
+            contactList.value = [];
+        }
+    } catch (error) {
+        console.error('❌ 获取最近联系人失败:', error);
+        contactList.value = [];
+    } finally {
+        contactLoading.value = false;
+    }
+};
+
+// 切换联系人类型
+const handleContactTypeChange = (type) => {
+    contactType.value = type;
+    getRecentContactList(type);
+};
+
+// 格式化最近互动时间
+const formatLastTime = (timeString) => {
+    if (!timeString) return '';
+    const date = new Date(timeString);
+    const now = new Date();
+    const diff = now - date;
+    const seconds = Math.floor(diff / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+    
+    if (seconds < 60) return '刚刚';
+    if (minutes < 60) return `${minutes}分钟前`;
+    if (hours < 24) return `${hours}小时前`;
+    if (days < 7) return `${days}天前`;
+    
+    return date.toLocaleDateString('zh-CN', {
+        month: '2-digit',
+        day: '2-digit'
+    });
+};
 </script>
 
 <style lang="scss" scoped>
@@ -279,6 +399,17 @@ import DynamicView from './components/DynamicView.vue';
                         height: 22px;
                     }
                 }
+            }
+            
+            .contact-loading,
+            .contact-empty {
+                flex: 1;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 60px 24px;
+                color: #999;
+                font-size: 14px;
             }
         }
 

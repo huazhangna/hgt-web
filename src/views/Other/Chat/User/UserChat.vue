@@ -57,7 +57,7 @@
                       <div class="btn mr">求简历</div>
                       <div class="btn mr">换电话</div>
                       <div class="btn mr">接微信</div>
-                      <div class="btn" @click="handleInterviewInvitation">约面试</div>                        
+                      <div class="btn" @click="handleInterviewInvitation">约面试</div>
                   </div>
 
               </div>
@@ -120,13 +120,73 @@
                           <div class="message-header" v-if="!message.isOwn && !message.isSystemMessage">
                               <span class="message-username">{{ getUserName(message) }}</span>
                           </div>
-                          <div class="message-text" :style="{ 
+                          <!-- 简历消息特殊显示 -->
+                          <div v-if="message.isResumeMessage && message.resumeData" class="resume-message">
+                              <div class="resume-header">
+                                  <span class="resume-icon">📄</span>
+                                  <span class="resume-title">{{ message.content || '已提供简历' }}</span>
+                              </div>
+                              <div class="resume-info">
+                                  <div class="resume-name">{{ message.resumeData.resumeName || message.resumeData.userName || '我的简历' }}</div>
+                                  <div class="resume-meta">
+                                      <span v-if="message.resumeData.resumeId">ID: {{ message.resumeData.resumeId }}</span>
+                                  </div>
+                              </div>
+                              <a
+                                  v-if="message.resumeData.resumeUrl"
+                                  :href="message.resumeData.resumeUrl"
+                                  target="_blank"
+                                  class="resume-download-btn"
+                                  @click.stop>
+                                  <span>📥 下载简历</span>
+                              </a>
+                          </div>
+
+                          <!-- 普通文本消息 -->
+                          <div v-else class="message-text" :style="{
                               fontStyle: message.isSystemMessage ? 'normal' : 'normal', 
                               fontSize: message.isSystemMessage ? '13px' : '15px',
                               whiteSpace: 'pre-wrap',
                               lineHeight: message.isSystemMessage ? '1.6' : '1.5'
                           }">{{ message.content }}</div>
-                          <div class="message-time" 
+
+                          <!-- 请求消息的操作按钮（仅对方发送的待处理请求显示） -->
+                          <div v-if="message.isRequestMessage && !message.isOwn && message.requestStatus === 'PENDING'"
+                               class="request-actions"
+                               :style="{ marginTop: '12px', display: 'flex', gap: '8px', justifyContent: 'center' }">
+                              <button
+                                  class="request-btn confirm-btn"
+                                  @click="handleConfirmRequest(message)"
+                                  :style="{
+                                      padding: '6px 16px',
+                                      background: '#4CAF50',
+                                      color: 'white',
+                                      border: 'none',
+                                      borderRadius: '4px',
+                                      cursor: 'pointer',
+                                      fontSize: '13px',
+                                      fontWeight: '500'
+                                  }">
+                                  ✓ 确认
+                              </button>
+                              <button
+                                  class="request-btn reject-btn"
+                                  @click="handleRejectRequest(message)"
+                                  :style="{
+                                      padding: '6px 16px',
+                                      background: '#f44336',
+                                      color: 'white',
+                                      border: 'none',
+                                      borderRadius: '4px',
+                                      cursor: 'pointer',
+                                      fontSize: '13px',
+                                      fontWeight: '500'
+                                  }">
+                                  ✗ 拒绝
+                              </button>
+                          </div>
+
+                          <div class="message-time"
                                :style="{ 
                                    textAlign: message.isSystemMessage ? 'center' : (message.isOwn ? 'right' : 'left'),
                                    color: message.isSystemMessage ? 'rgba(255, 255, 255, 0.8)' : (message.isOwn ? 'rgba(255, 255, 255, 0.9)' : 'inherit'),
@@ -145,12 +205,36 @@
               </div>
           </div>
           
-          <textarea 
+          <!-- 工具栏 -->
+          <div class="toolbar">
+              <div style="display:flex; align-items: center;">
+                  <div style="display:flex; align-items: center;">
+                      <img class="mr" src="@/assets/images/icon1.png" style="width: 24px; height: 24px; cursor: pointer;" title="图片" />
+                      <img class="mr" src="@/assets/images/icon2.png" style="width: 24px; height: 24px; cursor: pointer;" title="文件" />
+                      <img class="mr" src="@/assets/images/icon3.png" style="width: 24px; height: 24px; cursor: pointer;" title="表情" />
+                      <img class="mr" src="@/assets/images/icon4.png" style="width: 24px; height: 24px; cursor: pointer;" title="更多" />
+                  </div>
+                  <div style="display:flex; align-items: center; margin-left: 15px;">
+                      <div class="btn mr" @click="handleRequestResume" title="向对方请求简历">求简历</div>
+                      <div class="btn mr" @click="handleRequestPhone" title="向对方请求手机号">换电话</div>
+                      <div class="btn mr" @click="handleRequestWechat" title="向对方请求微信号">接微信</div>
+                      <div class="btn mr" @click="handleInterviewInvitation" title="发送面试邀请">约面试</div>
+                  </div>
+              </div>
+              <div>
+                  <div class="btn" @click="handleMarkUnsuitable" title="标记该候选人不合适">不合适</div>
+              </div>
+          </div>
+
+          <!-- 输入框 -->
+          <textarea
               v-model="content"
-              rows="8" 
               class="txtarea"
+              placeholder="输入消息内容..."
               @keydown="handleKeydown">
           </textarea>
+
+          <!-- 发送区域 -->
           <div class="sendd">
               <div></div>
               <div style="display:flex; align-items: center;">
@@ -159,7 +243,6 @@
                   </div>
                   <div class="send" @click="sendMessage" :disabled="loading">发送</div>                    
               </div>
-
           </div>
       </div>
   </div>
@@ -302,7 +385,7 @@ try {
   conversations.value = conversations.value.filter(conv => {
     return conv.conversationType !== 'CUSTOMER_SERVICE';
   });
-  
+
   // 处理会话数据，确保每个会话都有必要的显示字段
   conversations.value = conversations.value.map(conv => {
     // 判断显示信息：优先显示公司+职位，如果没有则只显示昵称
@@ -544,9 +627,29 @@ try {
     const processedMessages = messageList.map((msg, index) => {
       const isOwn = String(msg.sendId) === String(currentUserId);
       
+      // 检查是否是请求类型的消息
+      const isRequestMessage = msg.contentType === 'REQUEST' ||
+                              msg.messageType === 'REQUEST' ||
+                              (msg.requestType && ['REQUEST_PHONE', 'REQUEST_WECHAT', 'REQUEST_INTERVIEW', 'REQUEST_RESUME', 'EXCHANGE_PHONE', 'EXCHANGE_WECHAT'].includes(msg.requestType));
+
+      // 检查是否是简历类型的消息
+      const isResumeMessage = msg.contentType === 'RESUME' ||
+                             msg.messageType === 'RESUME' ||
+                             (msg.resumeUrl || msg.resumeData);
+
       return {
         ...msg,
         isOwn: isOwn,
+        isRequestMessage: isRequestMessage,
+        isResumeMessage: isResumeMessage,
+        resumeData: msg.resumeData || (isResumeMessage ? {
+          resumeUrl: msg.resumeUrl,
+          resumeName: msg.resumeName,
+          resumeId: msg.resumeId,
+          userName: msg.userName
+        } : null),
+        requestStatus: msg.requestStatus || msg.status || 'PENDING',
+        requestType: msg.requestType || msg.subType,
         // 确保时间戳格式正确
         timestamp: msg.timestamp || new Date().toISOString(),
         // 确保有唯一ID
@@ -913,13 +1016,43 @@ try {
       return;
     }
     
+    // 检查是否是请求类型的消息
+    const isRequestMessage = messageData.contentType === 'REQUEST' ||
+                            messageData.messageType === 'REQUEST' ||
+                            (messageData.requestType && ['REQUEST_PHONE', 'REQUEST_WECHAT', 'REQUEST_INTERVIEW', 'REQUEST_RESUME', 'EXCHANGE_PHONE', 'EXCHANGE_WECHAT'].includes(messageData.requestType));
+
+    // 检查是否是简历类型的消息
+    const isResumeMessage = messageData.contentType === 'RESUME' ||
+                           messageData.messageType === 'RESUME' ||
+                           (messageData.resumeUrl || messageData.resumeData);
+
     const newMessage = {
       ...messageData,
       id: messageData.id || Date.now() + Math.random(),
       isOwn: isOwn,
+      isRequestMessage: isRequestMessage,
+      isResumeMessage: isResumeMessage,
+      resumeData: messageData.resumeData || (isResumeMessage ? {
+        resumeUrl: messageData.resumeUrl,
+        resumeName: messageData.resumeName,
+        resumeId: messageData.resumeId,
+        userName: messageData.userName
+      } : null),
+      requestStatus: messageData.requestStatus || messageData.status || 'PENDING',
+      requestType: messageData.requestType || messageData.subType,
       timestamp: messageData.timestamp || new Date().toISOString()
     };
     
+    console.log('📨 [处理消息]', {
+      isRequestMessage,
+      contentType: messageData.contentType,
+      messageType: messageData.messageType,
+      requestType: messageData.requestType,
+      requestStatus: newMessage.requestStatus,
+      isOwn,
+      content: messageData.content
+    });
+
     messages.value.push(newMessage);
     
     // 性能优化：清理旧消息
@@ -1055,6 +1188,80 @@ try {
     });
     window.dispatchEvent(event);
     console.log('UserChat - 未读消息数量变化，发送全局事件:', unreadCount.value);
+  } else if (message.type === 'request') {
+    // 这是请求消息（简历、手机号、微信、面试）
+    console.log('📨 [收到请求消息]', message);
+
+    const currentUserId = currentUser.value?.user?.id || userStore.userInfo?.id;
+    const isOwn = String(message.sendId) === String(currentUserId);
+
+    // 构建请求消息内容
+    let requestContent = '';
+    const requestTypeMap = {
+      'REQUEST_RESUME': '📄 请求简历',
+      'REQUEST_PHONE': '📱 请求手机号',
+      'REQUEST_WECHAT': '💬 请求微信号',
+      'REQUEST_INTERVIEW': '📅 邀请面试',
+      'EXCHANGE_PHONE': '🔄 交换手机号',
+      'EXCHANGE_WECHAT': '🔄 交换微信号'
+    };
+
+    requestContent = requestTypeMap[message.requestType] || '收到请求';
+    if (message.requestNote) {
+      requestContent += '\n说明：' + message.requestNote;
+    }
+    if (message.suggestedTime) {
+      requestContent += '\n建议时间：' + message.suggestedTime;
+    }
+    if (message.interviewLocation) {
+      requestContent += '\n面试地点：' + message.interviewLocation;
+    }
+
+    const requestMessage = {
+      ...message,
+      id: message.id || Date.now() + Math.random(),
+      content: requestContent,
+      isOwn: isOwn,
+      isRequestMessage: true,
+      requestStatus: message.requestStatus || 'PENDING',
+      timestamp: message.timestamp || new Date().toISOString()
+    };
+
+    messages.value.push(requestMessage);
+    scrollToBottom();
+
+  } else if (message.type === 'request_confirmed' || message.type === 'request_rejected') {
+    // 请求被确认或拒绝
+    console.log('📬 [请求响应]', message);
+
+    const statusText = message.type === 'request_confirmed' ? '✅ 已确认' : '❌ 已拒绝';
+    let responseContent = statusText;
+
+    if (message.providedInfo) {
+      responseContent += '\n提供的信息：' + message.providedInfo;
+    }
+    if (message.note) {
+      responseContent += '\n备注：' + message.note;
+    }
+    if (message.rejectReason) {
+      responseContent += '\n拒绝原因：' + message.rejectReason;
+    }
+
+    const currentUserId = currentUser.value?.user?.id || userStore.userInfo?.id;
+    const isOwn = String(message.sendId) === String(currentUserId);
+
+    const responseMessage = {
+      ...message,
+      id: message.id || Date.now() + Math.random(),
+      content: responseContent,
+      isOwn: isOwn,
+      isSystemMessage: true,
+      timestamp: message.timestamp || new Date().toISOString()
+    };
+
+    messages.value.push(responseMessage);
+    scrollToBottom();
+
   } else if (message.type === 'error') {
     // 这是错误消息
     console.error('聊天错误通知:', message);
@@ -1210,6 +1417,144 @@ return date.toLocaleString('zh-CN', {
 });
 };
 
+// ==================== 新增：聊天请求功能 ====================
+
+// 请求简历
+const handleRequestResume = async () => {
+  if (!currentConversation.value) {
+    ElMessage.warning('请先选择一个会话');
+    return;
+  }
+
+  try {
+    await ElMessageBox.prompt('请输入请求说明（可选）', '请求简历', {
+      confirmButtonText: '发送',
+      cancelButtonText: '取消',
+      inputPlaceholder: '例如：想了解您的详细工作经历'
+    }).then(async ({ value }) => {
+      loading.value = true;
+      const response = await chatAPI.requestResume(
+        currentConversation.value.conversationId,
+        value || ''
+      );
+
+      if (response.code === 200) {
+        ElMessage.success('简历请求已发送');
+
+        // 添加系统消息到聊天中
+        const systemMessage = {
+          id: Date.now() + Math.random(),
+          content: `📄 已向对方发送简历请求${value ? '\n说明：' + value : ''}`,
+          contentType: 'system',
+          isOwn: true,
+          isSystemMessage: true,
+          timestamp: new Date().toISOString(),
+          conversationId: currentConversation.value.conversationId
+        };
+        messages.value.push(systemMessage);
+        scrollToBottom();
+      }
+    });
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('请求简历失败:', error);
+      ElMessage.error('请求简历失败: ' + (error.message || '未知错误'));
+    }
+  } finally {
+    loading.value = false;
+  }
+};
+
+// 请求手机号
+const handleRequestPhone = async () => {
+  if (!currentConversation.value) {
+    ElMessage.warning('请先选择一个会话');
+    return;
+  }
+
+  try {
+    await ElMessageBox.prompt('请输入请求说明（可选）', '请求手机号', {
+      confirmButtonText: '发送',
+      cancelButtonText: '取消',
+      inputPlaceholder: '例如：方便后续电话沟通'
+    }).then(async ({ value }) => {
+      loading.value = true;
+      const response = await chatAPI.requestPhone(
+        currentConversation.value.conversationId,
+        value || ''
+      );
+
+      if (response.code === 200) {
+        ElMessage.success('手机号请求已发送');
+
+        const systemMessage = {
+          id: Date.now() + Math.random(),
+          content: `📱 已向对方发送手机号请求${value ? '\n说明：' + value : ''}`,
+          contentType: 'system',
+          isOwn: true,
+          isSystemMessage: true,
+          timestamp: new Date().toISOString(),
+          conversationId: currentConversation.value.conversationId
+        };
+        messages.value.push(systemMessage);
+        scrollToBottom();
+      }
+    });
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('请求手机号失败:', error);
+      ElMessage.error('请求手机号失败: ' + (error.message || '未知错误'));
+    }
+  } finally {
+    loading.value = false;
+  }
+};
+
+// 请求微信
+const handleRequestWechat = async () => {
+  if (!currentConversation.value) {
+    ElMessage.warning('请先选择一个会话');
+    return;
+  }
+
+  try {
+    await ElMessageBox.prompt('请输入请求说明（可选）', '请求微信号', {
+      confirmButtonText: '发送',
+      cancelButtonText: '取消',
+      inputPlaceholder: '例如：方便微信沟通'
+    }).then(async ({ value }) => {
+      loading.value = true;
+      const response = await chatAPI.requestWechat(
+        currentConversation.value.conversationId,
+        value || ''
+      );
+
+      if (response.code === 200) {
+        ElMessage.success('微信号请求已发送');
+
+        const systemMessage = {
+          id: Date.now() + Math.random(),
+          content: `💬 已向对方发送微信号请求${value ? '\n说明：' + value : ''}`,
+          contentType: 'system',
+          isOwn: true,
+          isSystemMessage: true,
+          timestamp: new Date().toISOString(),
+          conversationId: currentConversation.value.conversationId
+        };
+        messages.value.push(systemMessage);
+        scrollToBottom();
+      }
+    });
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('请求微信号失败:', error);
+      ElMessage.error('请求微信号失败: ' + (error.message || '未知错误'));
+    }
+  } finally {
+    loading.value = false;
+  }
+};
+
 // 处理面试邀请
 const handleInterviewInvitation = async () => {
 try {
@@ -1357,6 +1702,249 @@ return currentUser.value?.user?.avatar || userStore.userInfo?.avatar || 'https:/
 // 获取当前用户名
 const getCurrentUserName = () => {
 return currentUser.value?.user?.nickname || currentUser.value?.user?.username || userStore.userInfo?.nickname || userStore.userInfo?.username || '我';
+};
+
+// 确认请求
+const handleConfirmRequest = async (message) => {
+  console.log('确认请求:', message);
+
+  try {
+    let providedInfo = '';
+    let note = '';
+
+    // 根据请求类型处理
+    if (message.requestType === 'REQUEST_INTERVIEW') {
+      // 面试请求需要提供面试时间
+      const result = await ElMessageBox.prompt(
+        '请输入您确认的面试时间',
+        '确认面试',
+        {
+          confirmButtonText: '确认',
+          cancelButtonText: '取消',
+          inputPlaceholder: '例如：2024-01-15 14:00',
+          inputValue: message.suggestedTime || ''
+        }
+      );
+      providedInfo = result.value;
+    } else if (message.requestType === 'REQUEST_RESUME') {
+      // 简历请求可以选择提供简历ID或使用默认简历
+      const result = await ElMessageBox.prompt(
+        '请输入简历ID（可选，留空使用默认简历）',
+        '确认提供简历',
+        {
+          confirmButtonText: '确认',
+          cancelButtonText: '取消',
+          inputPlaceholder: '留空使用默认简历'
+        }
+      );
+      providedInfo = result.value || '';
+    } else {
+      // 手机号、微信号等由系统自动获取
+      await ElMessageBox.confirm(
+        '确认提供您的信息吗？',
+        '确认请求',
+        {
+          confirmButtonText: '确认',
+          cancelButtonText: '取消',
+          type: 'info'
+        }
+      );
+    }
+
+    loading.value = true;
+
+    const response = await chatAPI.confirmRequest(
+      message.id,
+      message.requestType,
+      providedInfo,
+      note
+    );
+
+    if (response.code === 200) {
+      ElMessage.success('已确认请求');
+
+      // 更新本地消息状态
+      const msgIndex = messages.value.findIndex(m => m.id === message.id);
+      if (msgIndex !== -1) {
+        messages.value[msgIndex].requestStatus = 'CONFIRMED';
+      }
+
+      // 根据响应数据构建确认消息
+      // 后端应该返回简历链接、手机号、微信号等具体信息
+      let confirmContent = '';
+      let confirmMessageData = {};
+
+      if (message.requestType === 'REQUEST_RESUME') {
+        // 简历确认消息应该包含简历信息
+        if (response.data && response.data.resumeUrl) {
+          confirmContent = '已提供简历';
+          confirmMessageData = {
+            id: Date.now() + Math.random(),
+            contentType: 'RESUME', // 简历类型消息
+            isOwn: true,
+            isResumeMessage: true,
+            resumeData: response.data, // 包含 resumeUrl, resumeName, resumeId 等
+            timestamp: new Date().toISOString(),
+            conversationId: currentConversation.value.conversationId
+          };
+        } else {
+          confirmContent = '✅ 已确认提供简历';
+        }
+      } else if (message.requestType === 'REQUEST_PHONE') {
+        confirmContent = `✅ 已提供手机号${response.data?.phone ? '：' + response.data.phone : ''}`;
+      } else if (message.requestType === 'REQUEST_WECHAT') {
+        confirmContent = `✅ 已提供微信号${response.data?.wechat ? '：' + response.data.wechat : ''}`;
+      } else if (message.requestType === 'REQUEST_INTERVIEW') {
+        confirmContent = `✅ 已确认面试时间：${providedInfo}`;
+      } else {
+        confirmContent = '✅ 已确认对方的请求';
+      }
+
+      // 添加确认消息
+      const confirmMessage = confirmMessageData.contentType === 'RESUME' ? {
+        ...confirmMessageData,
+        content: confirmContent
+      } : {
+        id: Date.now() + Math.random(),
+        content: confirmContent,
+        contentType: 'system',
+        isOwn: true,
+        isSystemMessage: true,
+        timestamp: new Date().toISOString(),
+        conversationId: currentConversation.value.conversationId
+      };
+
+      messages.value.push(confirmMessage);
+      scrollToBottom();
+
+      console.log('✅ [确认请求成功]', {
+        requestType: message.requestType,
+        response: response.data,
+        confirmMessage
+      });
+    }
+
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('确认请求失败:', error);
+      ElMessage.error('确认请求失败: ' + (error.message || '未知错误'));
+    }
+  } finally {
+    loading.value = false;
+  }
+};
+
+// 拒绝请求
+const handleRejectRequest = async (message) => {
+  console.log('拒绝请求:', message);
+
+  try {
+    const result = await ElMessageBox.prompt(
+      '请输入拒绝原因（可选）',
+      '拒绝请求',
+      {
+        confirmButtonText: '确认拒绝',
+        cancelButtonText: '取消',
+        inputPlaceholder: '例如：暂时不方便提供'
+      }
+    );
+
+    loading.value = true;
+
+    const response = await chatAPI.rejectRequest(
+      message.id,
+      message.requestType,
+      result.value || ''
+    );
+
+    if (response.code === 200) {
+      ElMessage.success('已拒绝请求');
+
+      // 更新本地消息状态
+      const msgIndex = messages.value.findIndex(m => m.id === message.id);
+      if (msgIndex !== -1) {
+        messages.value[msgIndex].requestStatus = 'REJECTED';
+      }
+
+      // 添加拒绝消息
+      const rejectMessage = {
+        id: Date.now() + Math.random(),
+        content: `❌ 已拒绝对方的请求${result.value ? '\n原因：' + result.value : ''}`,
+        contentType: 'system',
+        isOwn: true,
+        isSystemMessage: true,
+        timestamp: new Date().toISOString(),
+        conversationId: currentConversation.value.conversationId
+      };
+      messages.value.push(rejectMessage);
+      scrollToBottom();
+    }
+
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('拒绝请求失败:', error);
+      ElMessage.error('拒绝请求失败: ' + (error.message || '未知错误'));
+    }
+  } finally {
+    loading.value = false;
+  }
+};
+
+// [调试功能] 模拟接收请求消息
+const simulateRequestMessage = () => {
+  if (!currentConversation.value) {
+    ElMessage.warning('请先选择一个会话');
+    return;
+  }
+
+  // 模拟一个来自对方的请求简历消息
+  const mockRequestMessage = {
+    id: Date.now() + Math.random(),
+    content: '请求获取您的简历：1',
+    contentType: 'REQUEST',
+    requestType: 'REQUEST_RESUME',
+    requestStatus: 'PENDING',
+    sendId: currentConversation.value.otherUserId || currentConversation.value.user2Id, // 对方的ID
+    recvId: currentUser.value?.user?.id || userStore.userInfo?.id,
+    conversationId: currentConversation.value.conversationId,
+    timestamp: new Date().toISOString(),
+    isOwn: false,
+    isRequestMessage: true,
+    requestNote: '想了解您的详细工作经历'
+  };
+
+  console.log('🧪 [测试] 模拟请求消息:', mockRequestMessage);
+  messages.value.push(mockRequestMessage);
+  scrollToBottom();
+  ElMessage.info('已添加测试请求消息（对方发送）');
+};
+
+// 标记不合适
+const handleMarkUnsuitable = async () => {
+  if (!currentConversation.value) {
+    ElMessage.warning('请先选择一个会话');
+    return;
+  }
+
+  try {
+    await ElMessageBox.confirm(
+      '确定标记该候选人为不合适吗？此操作不可撤销。',
+      '标记不合适',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    );
+
+    // TODO: 调用标记不合适的接口（如果后端有提供）
+    ElMessage.success('已标记为不合适');
+
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('标记不合适失败:', error);
+    }
+  }
 };
 
 // 格式化消息时间
@@ -1515,7 +2103,7 @@ onMounted(async () => {
 // 检查是否已登录
 if (checkLoginStatus()) {
   await getCurrentUser();
-  
+
   // 客服模式下，只加载指定会话的消息
   if (props.mode === 'support') {
     if (props.conversationId) {
@@ -1527,7 +2115,7 @@ if (checkLoginStatus()) {
   await getConversations();
   await getUnreadCount();
   }
-  
+
   await initWebSocket();
 } else {
   ElMessage.warning('请先登录后再使用聊天功能');
@@ -1732,14 +2320,35 @@ removeScrollListener();
       background: #f7f8fa;
       display: flex;
       flex-direction: column;
+      position: relative;
 
       .messages-container {
           flex: 1;
           overflow-y: auto;
+          overflow-x: hidden;
           padding: 20px;
-          margin-bottom: 120px; /* 为输入框留出空间 */
           background: #f5f5f5;
-          
+          min-height: 0; /* 防止flex子元素溢出 */
+
+          /* 美化滚动条 */
+          &::-webkit-scrollbar {
+              width: 6px;
+          }
+
+          &::-webkit-scrollbar-track {
+              background: #f1f1f1;
+              border-radius: 3px;
+          }
+
+          &::-webkit-scrollbar-thumb {
+              background: #c1c1c1;
+              border-radius: 3px;
+
+              &:hover {
+                  background: #a8a8a8;
+              }
+          }
+
           .loading, .empty-messages {
               display: flex;
               align-items: center;
@@ -1902,6 +2511,121 @@ removeScrollListener();
                       white-space: pre-wrap;
                   }
                   
+                  .resume-message {
+                      display: flex;
+                      flex-direction: column;
+                      gap: 12px;
+                      padding: 8px 0;
+
+                      .resume-header {
+                          display: flex;
+                          align-items: center;
+                          gap: 8px;
+                          font-weight: 600;
+                          font-size: 15px;
+
+                          .resume-icon {
+                              font-size: 20px;
+                          }
+                      }
+
+                      .resume-info {
+                          display: flex;
+                          flex-direction: column;
+                          gap: 4px;
+                          padding: 8px 12px;
+                          background: rgba(0, 0, 0, 0.05);
+                          border-radius: 8px;
+
+                          .resume-name {
+                              font-size: 14px;
+                              font-weight: 500;
+                              color: #333;
+                          }
+
+                          .resume-meta {
+                              font-size: 12px;
+                              color: #666;
+                          }
+                      }
+
+                      .resume-download-btn {
+                          display: inline-flex;
+                          align-items: center;
+                          justify-content: center;
+                          padding: 8px 16px;
+                          background: linear-gradient(90deg, #b58542, #dfbd81);
+                          color: white;
+                          border-radius: 6px;
+                          text-decoration: none;
+                          font-size: 14px;
+                          font-weight: 500;
+                          transition: all 0.3s;
+                          align-self: flex-start;
+
+                          &:hover {
+                              opacity: 0.9;
+                              transform: translateY(-1px);
+                              box-shadow: 0 2px 8px rgba(181, 133, 66, 0.3);
+                          }
+
+                          &:active {
+                              transform: translateY(0);
+                          }
+
+                          span {
+                              display: flex;
+                              align-items: center;
+                              gap: 4px;
+                          }
+                      }
+                  }
+
+                  .request-actions {
+                      margin-top: 12px;
+                      display: flex;
+                      gap: 8px;
+                      justify-content: center;
+
+                      .request-btn {
+                          padding: 6px 16px;
+                          border: none;
+                          border-radius: 4px;
+                          cursor: pointer;
+                          font-size: 13px;
+                          font-weight: 500;
+                          transition: all 0.3s;
+
+                          &:hover {
+                              opacity: 0.9;
+                              transform: translateY(-1px);
+                              box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+                          }
+
+                          &:active {
+                              transform: translateY(0);
+                          }
+
+                          &.confirm-btn {
+                              background: #4CAF50;
+                              color: white;
+
+                              &:hover {
+                                  background: #45a049;
+                              }
+                          }
+
+                          &.reject-btn {
+                              background: #f44336;
+                              color: white;
+
+                              &:hover {
+                                  background: #da190b;
+                              }
+                          }
+                      }
+                  }
+
                   .message-time {
                       font-size: 11px;
                       opacity: 0.8;
@@ -1911,58 +2635,113 @@ removeScrollListener();
           }
       }
 
-      .txtarea{
-          position: absolute;
-          border: none;
-          width: 100%;
-          bottom: 40px;
-          outline: none;
-          background-color: #f7f8fa;
-          padding: 0 15px;
-      }
       .toolbar{
-          width: 68%;
-          height: 40px;
-          
-          font-size: 16px;
-          position: absolute;
-          bottom: 180px;
-          box-shadow: #f0f0f0 5px 5px 30px;
+          width: 100%;
+          height: 56px;
+          font-size: 14px;
+          background: #fff;
+          border-top: 1px solid #e0e0e0;
+          border-bottom: 1px solid #e0e0e0;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 0 35px 0 15px;
+          padding: 0 20px;
+          flex-shrink: 0;
+          z-index: 10;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 
           .btn{
-              width: 80px;
-              height: 24px;
+              min-width: 70px;
+              height: 30px;
+              line-height: 30px;
               text-align: center;
               border: 1px solid #e0e0e0;
               border-radius: 4px;
-              box-shadow: 0px 1px 0px 0px rgba(0,0,0,0.10); 
+              cursor: pointer;
+              transition: all 0.3s;
+              background: #fff;
+              font-size: 13px;
+              padding: 0 12px;
+              white-space: nowrap;
+
+              &:hover {
+                  background: #f5f5f5;
+                  border-color: #b58542;
+                  color: #b58542;
+              }
+
+              &:active {
+                  transform: scale(0.98);
+              }
           }
           .mr{
-              margin-right: 10px;
+              margin-right: 12px;
           }
       }
-      .sendd{
-          width: 65%;
-          position: absolute;
-          bottom: 20px;
-          display: flex;
-          justify-content: space-between;
+
+      .txtarea{
+          width: 100%;
+          height: 100px;
+          border: none;
+          outline: none;
+          background-color: #fff;
+          padding: 15px 20px;
+          resize: none;
+          flex-shrink: 0;
           font-size: 14px;
+          line-height: 1.6;
+          font-family: inherit;
+
+          &::placeholder {
+              color: #999;
+          }
+
+          &:focus {
+              background-color: #fafafa;
+          }
+      }
+
+      .sendd{
+          width: 100%;
+          height: 56px;
+          background: #fff;
+          border-top: 1px solid #e0e0e0;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 20px;
+          font-size: 13px;
+          flex-shrink: 0;
+          box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.05);
       }
       .send{
           width: 76px;
           height: 32px;
-          margin-left: 7px;
+          margin-left: 10px;
           border-radius: 4px;
           color: #fff;
           display: flex;
           align-items: center;
           justify-content: center;
           background-image: linear-gradient(to right, #B58542, #DFBD81);
+          cursor: pointer;
+          transition: all 0.3s;
+          font-weight: 500;
+
+          &:hover {
+              opacity: 0.9;
+              transform: translateY(-1px);
+              box-shadow: 0 2px 8px rgba(181, 133, 66, 0.3);
+          }
+
+          &:active {
+              transform: translateY(0);
+          }
+
+          &:disabled {
+              opacity: 0.6;
+              cursor: not-allowed;
+          }
       }
   }
 }
