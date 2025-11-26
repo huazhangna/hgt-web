@@ -103,6 +103,7 @@ const submit = async (e) => {
         message: res.message,
         type: 'success',
     })
+    openDrawer.value = false
 };
 // const submit = async(e) => {
 //     console.log("eee",e, e.value.logo)

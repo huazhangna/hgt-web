@@ -109,7 +109,8 @@ const sumit = async(e)=>{
         ElMessage({
                 message: res.message,
                 type: 'success',
-            })  
+            }) 
+            openDrawer.value = false 
     //  alert(res.message)
 
 }

@@ -104,6 +104,14 @@ const sumb = (e) => {
         display: flex;
         justify-content: space-between;
         align-items: start;
+        .edit-box{
+            opacity: 0;
+        }
+        &:hover{
+            .edit-box{
+                opacity: 1;
+            }
+        }
         &.mrt{
             margin-top: 24px;
         }

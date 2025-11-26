@@ -284,10 +284,10 @@
         </div>
         <div class="title" data-label="公司地址">
             <h3>公司地址</h3>
-            <div class="edit-box" @click="openDrawer2=true">
+            <!-- <div class="edit-box" @click="openDrawer2=true">
                 <img src="@/assets/images/编辑 icon1@2x.png">
                 <span>编辑</span>
-            </div>
+            </div> -->
         </div>
         <div class="mapBox">
             <div class="address">
@@ -406,7 +406,14 @@ watch(currentY, (e) => {
         display: flex;
         justify-content: space-between;
         align-items: start;
-
+        .edit-box{
+            opacity: 0;
+        }
+        &:hover{
+            .edit-box{
+                opacity: 1;
+            }
+        }
         h3 {
             font-size: 24px;
         }
@@ -475,6 +482,10 @@ watch(currentY, (e) => {
             height: 37px;
             background: #f7f7f7;
             border-radius: 4px;
+            opacity: 0.3;
+            &:hover{
+                opacity: 1;
+            }
 
             span {
                 font-size: 18px;

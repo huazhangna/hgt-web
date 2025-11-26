@@ -60,7 +60,8 @@
                 <div class="companyInfo-box">
                     <div class="left">
                         <div class="company-pic">
-                            <img :src="companyInfo.companyLogo">
+                            <img v-if="companyInfo.companyLogo" :src="companyInfo.companyLogo">
+                            <img v-else src="@/assets/images/企业1@2x.png">
                         </div>
                         <div class="company-info">
                             <div class="title">

@@ -152,6 +152,7 @@
 
 <script setup>
 import { ref, onMounted, inject } from 'vue';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import TogetherProjectDrawer from '@/views/Other/TogetherProject/TogetherProjectDrawer.vue';
 import CustormerDrawer from '@/views/Other/Feedback/Custormer/CustormerDrawer.vue';
 import CompanyProofDrawer from '@/views/Other/CompanyProof/CompanyProofDrawer.vue';
@@ -168,6 +169,8 @@ const openDrawer = ref(false)
 const userInfo = ref({});
 const companyInfo = ref({});
 const stats = ref({});
+const route = useRoute()
+const router = useRouter()
 
 const highlightedDates = ref([
     '2025-09-15',
@@ -189,11 +192,11 @@ const getCompanyId = async(userType) => {
 
 //公司主页
 const gotoHomes = () => {
-    // if(companyInfo.value.jobseekerIdentityVerified == 0){
-    //     proofDeawer.value = true
-    // }else{
+    if(companyInfo.value.jobseekerIdentityVerified == 0){
+        proofDeawer.value = true
+    }else{
         router.push('/compsystem/home/info/1')
-   // }
+    }
 }
 
 const gotoRen = () => {

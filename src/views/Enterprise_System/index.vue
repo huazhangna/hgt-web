@@ -63,8 +63,8 @@
                             <div class="show-top">
                                 <img src="@/assets/images/头像7_1@2x.png" class="show-pic">
                                 <div class="show-user">
-                                    <h3>钱小多</h3>
-                                    <span>成名在线教育 · HR</span>
+                                    <h3>{{userInfo.nickname}}</h3>
+                                    <span>{{userInfo.hrTitle}}</span>
                                 </div>
                             </div>
                             <div class="show-content">
@@ -166,11 +166,11 @@ const gotoPosition = () => {
 
 //公司主页
 const gotoHomes = () => {
-    // if(companyInfo.value.jobseekerIdentityVerified == 0){
-    //     proofDeawer.value = true
-    // }else{
+    if(companyInfo.value.jobseekerIdentityVerified == 0){
+        proofDeawer.value = true
+    }else{
         router.push('/compsystem/home/info/1')
-   // }
+    }
 }
 
 //搜索年人
