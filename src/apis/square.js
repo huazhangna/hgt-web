@@ -128,3 +128,11 @@ export const getMyFavorites = (page = 1, size = 10) => {
         size
     })
 }
+
+// 获取我的动态列表（分页）
+export const getMyDynamicList = (page = 1, size = 10) => {
+    return http.get('/square/article/page', {
+        page,
+        size
+    })
+}
