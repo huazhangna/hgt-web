@@ -52,7 +52,7 @@ export const publishArticle = (articleData) => {
         content: articleData.content,
         images: articleData.images || '',
         videos: articleData.videos || '',
-        originalArticleId: articleData.originalArticleId || 0,
+        originalArticleId: articleData.originalArticleId || '',
         forwardComment: articleData.forwardComment || ''
     })
 }
