@@ -65,7 +65,7 @@
                   <div class="btn">不合适</div>
               </div> -->
           </div>
-          
+
           <!-- 消息显示区域 -->
           <div class="messages-container" ref="messagesContainer">
               <!-- 加载更多历史消息的指示器 -->
@@ -93,43 +93,31 @@
                   v-for="message in displayMessages" 
                   :key="message.id"
                   class="message-item"
-                  :class="{ 'own': message.isOwn, 'system': message.isSystemMessage }"
-                  :style="{ 
-                      display: message.isSystemMessage ? 'block' : 'flex',
-                      flexDirection: message.isOwn ? 'row-reverse' : 'row',
-                      gap: '12px',
-                      marginBottom: '20px',
-                      alignItems: 'flex-start',
-                      width: '100%',
-                      textAlign: message.isSystemMessage ? 'center' : 'left'
-                  }">
-                      <div v-if="!message.isSystemMessage" class="message-avatar">
+                  :class="{ 'own': message.isOwn }">
+                      <div class="message-avatar">
                           <img :src="message.isOwn ? getCurrentUserAvatar() : getUserAvatar(message)" 
                                :alt="message.isOwn ? getCurrentUserName() : getUserName(message)">
                       </div>
-                      <div class="message-content" 
-                           :style="{
-                               background: message.isSystemMessage ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : (message.isOwn ? 'linear-gradient(90deg, #b58542, #dfbd81 100%)' : 'white'),
-                               color: message.isSystemMessage ? 'white' : (message.isOwn ? 'white' : '#333'),
-                               borderRadius: message.isSystemMessage ? '12px' : (message.isOwn ? '12px 12px 0px 12px' : '12px 12px 12px 0px'),
-                               padding: message.isSystemMessage ? '12px 20px' : '10px 14px',
-                               maxWidth: message.isSystemMessage ? '80%' : '60%',
-                               margin: message.isSystemMessage ? '0 auto' : '0',
-                               boxShadow: message.isSystemMessage ? '0 4px 12px rgba(102, 126, 234, 0.3)' : '0 2px 4px rgba(0,0,0,0.08)'
-                           }">
-                          <div class="message-header" v-if="!message.isOwn && !message.isSystemMessage">
+                      <div class="message-content">
+                          <div class="message-header" v-if="!message.isOwn">
                               <span class="message-username">{{ getUserName(message) }}</span>
                           </div>
                           <!-- 简历消息特殊显示 -->
                           <div v-if="message.isResumeMessage && message.resumeData" class="resume-message">
-                              <div class="resume-header">
-                                  <span class="resume-icon">📄</span>
-                                  <span class="resume-title">{{ message.content || '已提供简历' }}</span>
-                              </div>
-                              <div class="resume-info">
-                                  <div class="resume-name">{{ message.resumeData.resumeName || message.resumeData.userName || '我的简历' }}</div>
-                                  <div class="resume-meta">
-                                      <span v-if="message.resumeData.resumeId">ID: {{ message.resumeData.resumeId }}</span>
+                              <div class="resume-card">
+                                  <div class="resume-card-header">
+                                      <div class="resume-icon-box">
+                                          <svg viewBox="0 0 24 24" fill="currentColor" class="resume-svg-icon">
+                                              <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M9,13V11H15V13H9M9,17V15H13V17H9"/>
+                                          </svg>
+                                      </div>
+                                      <div class="resume-text">
+                                          我想要一份您的附件简历，您是否愿意
+                                      </div>
+                                  </div>
+                                  <div class="resume-actions">
+                                      <button class="resume-btn reject" @click="handleRejectResumeRequest(message)">拒绝</button>
+                                      <button class="resume-btn accept" @click="handleAcceptResumeRequest(message)">同意</button>
                                   </div>
                               </div>
                               <a
@@ -144,7 +132,7 @@
 
                           <!-- 普通文本消息 -->
                           <div v-else class="message-text" :style="{
-                              fontStyle: message.isSystemMessage ? 'normal' : 'normal', 
+                              fontStyle: message.isSystemMessage ? 'normal' : 'normal',
                               fontSize: message.isSystemMessage ? '13px' : '15px',
                               whiteSpace: 'pre-wrap',
                               lineHeight: message.isSystemMessage ? '1.6' : '1.5'
@@ -625,29 +613,66 @@ try {
     });
     
     const processedMessages = messageList.map((msg, index) => {
-      const isOwn = String(msg.sendId) === String(currentUserId);
+      // 优先使用后端返回的 isOwn，如果没有则自己计算
+      const isOwn = msg.isOwn !== undefined
+        ? msg.isOwn
+        : String(msg.sendId) === String(currentUserId);
       
       // 检查是否是请求类型的消息
       const isRequestMessage = msg.contentType === 'REQUEST' ||
                               msg.messageType === 'REQUEST' ||
                               (msg.requestType && ['REQUEST_PHONE', 'REQUEST_WECHAT', 'REQUEST_INTERVIEW', 'REQUEST_RESUME', 'EXCHANGE_PHONE', 'EXCHANGE_WECHAT'].includes(msg.requestType));
 
+      // 尝试解析 content 中的 JSON（如果是简历消息）
+      let parsedContent = null;
+      if (msg.content && typeof msg.content === 'string' && msg.content.startsWith('{')) {
+        try {
+          parsedContent = JSON.parse(msg.content);
+        } catch (e) {
+          // 不是有效的 JSON，忽略
+        }
+      }
+
       // 检查是否是简历类型的消息
       const isResumeMessage = msg.contentType === 'RESUME' ||
                              msg.messageType === 'RESUME' ||
-                             (msg.resumeUrl || msg.resumeData);
+                             msg.type === 'resume' ||
+                             parsedContent?.type === 'resume' ||
+                             (msg.resumeUrl || msg.resumeData || msg.resumeId || parsedContent?.resumeId);
 
+      // 构建简历数据
+      let resumeData = null;
+      let displayContent = msg.content;
+      if (isResumeMessage) {
+        const data = parsedContent || msg;
+        console.log('========================================');
+        console.log('📄 [简历消息] 原始消息:', msg);
+        console.log('📄 [简历消息] 解析后的内容:', parsedContent);
+        console.log('📄 [简历消息] 合并后的数据:', data);
+        console.log('📄 [简历消息] 所有字段:', Object.keys(data));
+        console.log('========================================');
+
+        resumeData = msg.resumeData || {
+          resumeUrl: data.resumeUrl || data.url || data.link,
+          resumeName: data.resumeName || data.nickname || data.name,
+          resumeId: data.resumeId || data.id,
+          userName: data.userName || data.nickname || data.name,
+          avatar: data.avatar,
+          userId: data.userId
+        };
+        // 如果是简历消息，设置友好的显示内容
+        if (!msg.content || msg.content.startsWith('{')) {
+          displayContent = `📄 ${data.nickname || data.resumeName || '对方'}的简历`;
+        }
+      }
+      
       return {
         ...msg,
+        content: displayContent,
         isOwn: isOwn,
         isRequestMessage: isRequestMessage,
         isResumeMessage: isResumeMessage,
-        resumeData: msg.resumeData || (isResumeMessage ? {
-          resumeUrl: msg.resumeUrl,
-          resumeName: msg.resumeName,
-          resumeId: msg.resumeId,
-          userName: msg.userName
-        } : null),
+        resumeData: resumeData,
         requestStatus: msg.requestStatus || msg.status || 'PENDING',
         requestType: msg.requestType || msg.subType,
         // 确保时间戳格式正确
@@ -996,14 +1021,22 @@ try {
     // 这是私聊消息，直接使用消息数据
     const messageData = message;
     
-    // 验证消息数据完整性
-    if (!messageData.content || !messageData.conversationId) {
+    // 验证消息数据完整性（简历消息可能没有 content）
+    if (!messageData.conversationId) {
       return;
     }
     
+    // 如果是简历消息但没有 content，设置默认内容
+    if (messageData.type === 'resume' && !messageData.content) {
+      messageData.content = `📄 ${messageData.nickname || '对方'}的简历`;
+    }
+
     // 添加到消息列表
     const currentUserId = currentUser.value?.user?.id || userStore.userInfo?.id;
-    const isOwn = String(messageData.sendId) === String(currentUserId);
+    // 优先使用后端返回的 isOwn，如果没有则自己计算
+    const isOwn = messageData.isOwn !== undefined
+      ? messageData.isOwn
+      : String(messageData.sendId) === String(currentUserId);
     
     const existingMessage = messages.value.find(msg => 
       msg.content === messageData.content && 
@@ -1021,23 +1054,48 @@ try {
                             messageData.messageType === 'REQUEST' ||
                             (messageData.requestType && ['REQUEST_PHONE', 'REQUEST_WECHAT', 'REQUEST_INTERVIEW', 'REQUEST_RESUME', 'EXCHANGE_PHONE', 'EXCHANGE_WECHAT'].includes(messageData.requestType));
 
+    // 尝试解析 content 中的 JSON（如果是简历消息）
+    let parsedContent = null;
+    if (messageData.content && typeof messageData.content === 'string' && messageData.content.startsWith('{')) {
+      try {
+        parsedContent = JSON.parse(messageData.content);
+      } catch (e) {
+        // 不是有效的 JSON，忽略
+      }
+    }
+
     // 检查是否是简历类型的消息
     const isResumeMessage = messageData.contentType === 'RESUME' ||
                            messageData.messageType === 'RESUME' ||
-                           (messageData.resumeUrl || messageData.resumeData);
+                           messageData.type === 'resume' ||
+                           parsedContent?.type === 'resume' ||
+                           (messageData.resumeUrl || messageData.resumeData || messageData.resumeId || parsedContent?.resumeId);
 
+    // 构建简历数据
+    let resumeData = null;
+    if (isResumeMessage) {
+      const data = parsedContent || messageData;
+      resumeData = messageData.resumeData || {
+        resumeUrl: data.resumeUrl,
+        resumeName: data.resumeName || data.nickname,
+        resumeId: data.resumeId,
+        userName: data.userName || data.nickname,
+        avatar: data.avatar,
+        userId: data.userId
+      };
+      // 如果是简历消息，设置友好的显示内容
+      if (!messageData.content || messageData.content.startsWith('{')) {
+        messageData.content = `📄 ${data.nickname || data.resumeName || '对方'}的简历`;
+      }
+    }
+    
     const newMessage = {
       ...messageData,
       id: messageData.id || Date.now() + Math.random(),
       isOwn: isOwn,
       isRequestMessage: isRequestMessage,
       isResumeMessage: isResumeMessage,
-      resumeData: messageData.resumeData || (isResumeMessage ? {
-        resumeUrl: messageData.resumeUrl,
-        resumeName: messageData.resumeName,
-        resumeId: messageData.resumeId,
-        userName: messageData.userName
-      } : null),
+      resumeData: resumeData,
       requestStatus: messageData.requestStatus || messageData.status || 'PENDING',
       requestType: messageData.requestType || messageData.subType,
       timestamp: messageData.timestamp || new Date().toISOString()
@@ -1433,25 +1491,25 @@ const handleRequestResume = async () => {
       inputPlaceholder: '例如：想了解您的详细工作经历'
     }).then(async ({ value }) => {
       loading.value = true;
+      console.log('📤 [请求简历] 发送HTTP请求...');
       const response = await chatAPI.requestResume(
         currentConversation.value.conversationId,
         value || ''
       );
+      console.log('📤 [请求简历] HTTP响应:', response);
 
       if (response.code === 200) {
         ElMessage.success('简历请求已发送');
-
-        // 添加系统消息到聊天中
-        const systemMessage = {
+        
+        // 添加消息到本地聊天列表
+        const newMessage = {
           id: Date.now() + Math.random(),
           content: `📄 已向对方发送简历请求${value ? '\n说明：' + value : ''}`,
-          contentType: 'system',
           isOwn: true,
-          isSystemMessage: true,
           timestamp: new Date().toISOString(),
           conversationId: currentConversation.value.conversationId
         };
-        messages.value.push(systemMessage);
+        messages.value.push(newMessage);
         scrollToBottom();
       }
     });
@@ -1479,24 +1537,24 @@ const handleRequestPhone = async () => {
       inputPlaceholder: '例如：方便后续电话沟通'
     }).then(async ({ value }) => {
       loading.value = true;
+      console.log('📤 [请求手机号] 发送HTTP请求...');
       const response = await chatAPI.requestPhone(
         currentConversation.value.conversationId,
         value || ''
       );
+      console.log('📤 [请求手机号] HTTP响应:', response);
 
       if (response.code === 200) {
         ElMessage.success('手机号请求已发送');
-
-        const systemMessage = {
+        
+        const newMessage = {
           id: Date.now() + Math.random(),
           content: `📱 已向对方发送手机号请求${value ? '\n说明：' + value : ''}`,
-          contentType: 'system',
           isOwn: true,
-          isSystemMessage: true,
           timestamp: new Date().toISOString(),
           conversationId: currentConversation.value.conversationId
         };
-        messages.value.push(systemMessage);
+        messages.value.push(newMessage);
         scrollToBottom();
       }
     });
@@ -1524,24 +1582,24 @@ const handleRequestWechat = async () => {
       inputPlaceholder: '例如：方便微信沟通'
     }).then(async ({ value }) => {
       loading.value = true;
+      console.log('📤 [请求微信] 发送HTTP请求...');
       const response = await chatAPI.requestWechat(
         currentConversation.value.conversationId,
         value || ''
       );
+      console.log('📤 [请求微信] HTTP响应:', response);
 
       if (response.code === 200) {
         ElMessage.success('微信号请求已发送');
-
-        const systemMessage = {
+        
+        const newMessage = {
           id: Date.now() + Math.random(),
           content: `💬 已向对方发送微信号请求${value ? '\n说明：' + value : ''}`,
-          contentType: 'system',
           isOwn: true,
-          isSystemMessage: true,
           timestamp: new Date().toISOString(),
           conversationId: currentConversation.value.conversationId
         };
-        messages.value.push(systemMessage);
+        messages.value.push(newMessage);
         scrollToBottom();
       }
     });
@@ -1702,6 +1760,72 @@ return currentUser.value?.user?.avatar || userStore.userInfo?.avatar || 'https:/
 // 获取当前用户名
 const getCurrentUserName = () => {
 return currentUser.value?.user?.nickname || currentUser.value?.user?.username || userStore.userInfo?.nickname || userStore.userInfo?.username || '我';
+};
+
+// 查看简历（通过 resumeId 获取简历链接）
+const viewResume = async (resumeId) => {
+  if (!resumeId) {
+    ElMessage.warning('简历ID不存在');
+    return;
+  }
+
+  try {
+    // 调用 API 获取简历详情或链接
+    const response = await chatAPI.getResumeUrl(resumeId);
+    if (response.code === 200 && response.data) {
+      // 在新窗口打开简历链接
+      window.open(response.data, '_blank');
+    } else {
+      ElMessage.error('获取简历链接失败');
+    }
+  } catch (error) {
+    console.error('获取简历链接失败:', error);
+    ElMessage.error('获取简历链接失败');
+  }
+};
+
+// 同意简历请求
+const handleAcceptResumeRequest = async (message) => {
+  console.log('同意简历请求:', message);
+  try {
+    loading.value = true;
+    // TODO: 调用后端接口同意简历请求
+    // const response = await chatAPI.acceptResumeRequest(message.id);
+    ElMessage.success('已同意简历请求');
+
+    // 更新消息状态
+    const msgIndex = messages.value.findIndex(m => m.id === message.id);
+    if (msgIndex !== -1) {
+      messages.value[msgIndex].requestStatus = 'ACCEPTED';
+    }
+  } catch (error) {
+    console.error('同意简历请求失败:', error);
+    ElMessage.error('操作失败');
+  } finally {
+    loading.value = false;
+  }
+};
+
+// 拒绝简历请求
+const handleRejectResumeRequest = async (message) => {
+  console.log('拒绝简历请求:', message);
+  try {
+    loading.value = true;
+    // TODO: 调用后端接口拒绝简历请求
+    // const response = await chatAPI.rejectResumeRequest(message.id);
+    ElMessage.success('已拒绝简历请求');
+
+    // 更新消息状态
+    const msgIndex = messages.value.findIndex(m => m.id === message.id);
+    if (msgIndex !== -1) {
+      messages.value[msgIndex].requestStatus = 'REJECTED';
+    }
+  } catch (error) {
+    console.error('拒绝简历请求失败:', error);
+    ElMessage.error('操作失败');
+  } finally {
+    loading.value = false;
+  }
 };
 
 // 确认请求
@@ -2450,6 +2574,7 @@ removeScrollListener();
               .message-item.own {
                   flex-direction: row-reverse !important; /* 自己的消息：右边 */
                   justify-content: flex-start;
+                  margin-left: auto; /* 让整个消息靠右 */
               }
               
               .message-item.own .message-content {
@@ -2493,7 +2618,9 @@ removeScrollListener();
                   max-width: 60%;
                   padding: 10px 14px;
                   box-shadow: 0 2px 4px rgba(0,0,0,0.08);
-                  
+                  word-break: break-all;
+                  overflow-wrap: break-word;
+
                   .message-header {
                       margin-bottom: 6px;
                       
@@ -2507,45 +2634,110 @@ removeScrollListener();
                   .message-text {
                       font-size: 15px;
                       line-height: 1.5;
-                      word-wrap: break-word;
+                      word-break: break-all;
+                      overflow-wrap: break-word;
                       white-space: pre-wrap;
                   }
                   
                   .resume-message {
-                      display: flex;
-                      flex-direction: column;
-                      gap: 12px;
-                      padding: 8px 0;
+                      padding: 0;
 
-                      .resume-header {
-                          display: flex;
-                          align-items: center;
-                          gap: 8px;
-                          font-weight: 600;
-                          font-size: 15px;
-
-                          .resume-icon {
-                              font-size: 20px;
-                          }
-                      }
-
-                      .resume-info {
+                      .resume-card {
                           display: flex;
                           flex-direction: column;
-                          gap: 4px;
-                          padding: 8px 12px;
-                          background: rgba(0, 0, 0, 0.05);
-                          border-radius: 8px;
+                          gap: 12px;
+                          padding: 16px;
+                          background: #f5f5f5;
+                          border-radius: 12px;
+                          min-width: 240px;
 
-                          .resume-name {
-                              font-size: 14px;
-                              font-weight: 500;
-                              color: #333;
+                          .resume-card-header {
+                              display: flex;
+                              align-items: flex-start;
+                              gap: 12px;
+
+                              .resume-icon-box {
+                                  width: 44px;
+                                  height: 44px;
+                                  background: linear-gradient(135deg, #c9a86c, #b58542);
+                                  border-radius: 8px;
+                                  display: flex;
+                                  align-items: center;
+                                  justify-content: center;
+                                  flex-shrink: 0;
+
+                                  .resume-svg-icon {
+                                      width: 24px;
+                                      height: 24px;
+                                      color: white;
+                                  }
+                              }
+
+                              .resume-text {
+                                  font-size: 14px;
+                                  line-height: 1.6;
+                                  color: #333;
+                                  flex: 1;
+                              }
                           }
 
-                          .resume-meta {
-                              font-size: 12px;
-                              color: #666;
+                          .resume-actions {
+                              display: flex;
+                              gap: 12px;
+
+                              .resume-btn {
+                                  flex: 1;
+                                  height: 40px;
+                                  border-radius: 8px;
+                                  font-size: 14px;
+                                  font-weight: 500;
+                                  cursor: pointer;
+                                  transition: all 0.2s;
+                                  border: none;
+
+                                  &.reject {
+                                      background: #fff;
+                                      color: #666;
+                                      border: 1px solid #e0e0e0;
+
+                                      &:hover {
+                                          background: #f5f5f5;
+                                      }
+                                  }
+
+                                  &.accept {
+                                      background: linear-gradient(90deg, #e8dcc8, #d4c4a8);
+                                      color: #333;
+
+                                      &:hover {
+                                          opacity: 0.9;
+                                      }
+                                  }
+                              }
+                          }
+
+                          .resume-view-btn {
+                              display: inline-flex;
+                              align-items: center;
+                              justify-content: center;
+                              padding: 8px 16px;
+                              background: linear-gradient(90deg, #b58542, #dfbd81);
+                              color: white;
+                              border-radius: 6px;
+                              text-decoration: none;
+                              font-size: 14px;
+                              font-weight: 500;
+                              transition: all 0.3s;
+
+                              &:hover {
+                                  opacity: 0.9;
+                                  transform: translateY(-1px);
+                                  box-shadow: 0 2px 8px rgba(181, 133, 66, 0.3);
+                              }
+
+                              &:active {
+                                  transform: translateY(0);
+                              }
                           }
                       }
 
@@ -2628,8 +2820,8 @@ removeScrollListener();
 
                   .message-time {
                       font-size: 11px;
-                      opacity: 0.8;
                       margin-top: 6px;
+                      color: #999;
                   }
               }
           }
