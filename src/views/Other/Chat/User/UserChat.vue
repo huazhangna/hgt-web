@@ -49,9 +49,9 @@
               <div style="display:flex">
                   <div  style="display:flex">
                       <img class="mr" src="@/assets/images/icon1.png" />
-                      <img class="mr" src="@/assets/images/icon2.png" />
+                      <!-- <img class="mr" src="@/assets/images/icon2.png" /> -->
                       <img class="mr" src="@/assets/images/icon3.png" />
-                      <img class="mr" src="@/assets/images/icon4.png" />
+                      <!-- <img class="mr" src="@/assets/images/icon4.png" /> -->
                   </div>
                   <div style="display:flex">
                       <div class="btn mr">求简历</div>
@@ -61,9 +61,9 @@
                   </div>
 
               </div>
-              <div>
+              <!-- <div>
                   <div class="btn">不合适</div>
-              </div>
+              </div> -->
           </div>
           
           <!-- 消息显示区域 -->
