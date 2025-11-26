@@ -12,6 +12,7 @@ export const saveCompanyInfo = (form) => {
         overtimeType:rawData.overtimeType,
         companyBenefits:rawData.companyBenefitsArr.toString(),
         restType:rawData.restType,
+        companyIndustry:rawData.companyIndustry,
         financingStage:rawData.developmentStage,
         companyScale:rawData.companyScale,
         companyIndustry:rawData.companyIndustry,
@@ -77,4 +78,9 @@ export const getCompanyBusinessInfo = (companyId) => {
 //搜索公司
 export const searchCompany = (name, page, count) => {
     return http.get('/public/companies/search?keyword='+name+'&page='+page+'&count'+count)
+}
+
+//公司行业
+export const getCompanyIndustryAPI = () => {
+    return http.get('/public/system/dicts/types/company_industry/items')
 }
