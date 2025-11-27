@@ -1622,13 +1622,10 @@ try {
     return;
   }
   
-  // 获取当前会话的 applicationId
-  // 注意：需要确认会话数据中是否包含 applicationId 字段
-  const applicationId = currentConversation.value.applicationId;
+  const conversationId = currentConversation.value.conversationId;
   
-  if (!applicationId) {
-    console.log('当前会话数据:', currentConversation.value);
-    ElMessage.warning('当前会话没有关联的申请信息，无法发送面试邀请');
+  if (!conversationId) {
+    ElMessage.warning('会话信息异常，无法发送面试邀请');
     return;
   }
   
@@ -1645,8 +1642,8 @@ try {
   
   loading.value = true;
   
-  // 调用面试邀请接口
-  const response = await chatAPI.sendInterviewInvitation(applicationId);
+  // 调用面试邀请接口（使用 conversationId）
+  const response = await chatAPI.requestInterview(conversationId);
   
   if (response.code === 200 || response.data) {
     ElMessage.success('面试邀请已发送');

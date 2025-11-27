@@ -8,10 +8,9 @@ const isDevelopment = import.meta.env.DEV || import.meta.env.MODE === 'developme
 
 // WebSocket配置 - 开发环境使用相对路径（通过Vite代理），生产环境使用完整URL
 export const wsConfig = {
-  baseUrl: isDevelopment ? '' : `http://${SERVER_IP}`, // 开发环境使用相对路径
+  baseUrl: isDevelopment ? '' : `http://${SERVER_IP}:${SERVER_PORT}`,
   path: '/ws/chat',
-  // 开发环境使用相对路径（通过Vite代理），生产环境使用完整URL
-  fullUrl: isDevelopment ? '/ws/chat' : `http://${SERVER_IP}/ws/chat`,
+  fullUrl: isDevelopment ? '/ws/chat' : `http://${SERVER_IP}:${SERVER_PORT}/ws/chat`,
   reconnectInterval: 3000,
   heartbeatInterval: 30000
 };

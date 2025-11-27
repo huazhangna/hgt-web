@@ -28,6 +28,24 @@ class StompWebSocketClient {
   }
 
   /**
+   * 获取 WebSocket URL（将 http 转换为 ws）
+   */
+  getWebSocketUrl(token) {
+    // 开发环境使用相对路径，需要构建完整的 ws URL
+    const isDev = import.meta.env.DEV;
+    if (isDev) {
+      // 通过 Vite 代理，使用当前页面的 host
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const host = window.location.host;
+      return `${protocol}//${host}/ws/chat/websocket?token=${encodeURIComponent(token)}`;
+    } else {
+      // 生产环境直接连接后端
+      const wsUrl = this.url.replace(/^http/, 'ws');
+      return `${wsUrl}/websocket?token=${encodeURIComponent(token)}`;
+    }
+  }
+
+  /**
    * 连接STOMP WebSocket
    */
   connect(userId, token) {
@@ -63,6 +81,57 @@ class StompWebSocketClient {
     this.token = token;
 
     try {
+      // 尝试使用原生 WebSocket（绕过 SockJS 的 CORS 问题）
+      const wsUrl = this.getWebSocketUrl(token);
+      console.log('🔌 [WebSocket] 尝试连接:', wsUrl);
+      
+      this.stompClient = new Client({
+        brokerURL: wsUrl,
+        connectHeaders: {
+          Authorization: `Bearer ${token}`,
+          'heart-beat': '30000,30000'
+        },
+        heartbeatIncoming: 30000,
+        heartbeatOutgoing: 30000,
+        reconnectDelay: this.reconnectInterval,
+        debug: (str) => {
+          console.log('🔧 [STOMP]', str);
+        },
+        onConnect: (frame) => {
+          console.log('✅ [WebSocket] 连接成功');
+          this.handleConnect();
+        },
+        onStompError: (frame) => {
+          console.error('❌ [STOMP] 错误:', frame);
+          this.handleError(frame);
+        },
+        onWebSocketClose: (event) => {
+          console.log('🔌 [WebSocket] 连接关闭:', event);
+          this.handleClose(event);
+        },
+        onWebSocketError: (error) => {
+          console.error('❌ [WebSocket] 错误:', error);
+          // 如果原生 WebSocket 失败，回退到 SockJS
+          this.connectWithSockJS(userId, token);
+        }
+      });
+
+      this.stompClient.activate();
+
+    } catch (error) {
+      console.error('❌ [WebSocket] 连接异常:', error);
+      // 回退到 SockJS
+      this.connectWithSockJS(userId, token);
+    }
+  }
+
+  /**
+   * 使用 SockJS 连接（备用方案）
+   */
+  connectWithSockJS(userId, token) {
+    console.log('🔄 [WebSocket] 回退到 SockJS 连接');
+    
+    try {
       const urlWithToken = `${this.url}?token=${encodeURIComponent(token)}`;
       
       const sockJSOptions = {
@@ -73,10 +142,6 @@ class StompWebSocketClient {
       };
       
       const socket = new SockJS(urlWithToken, null, sockJSOptions);
-      
-      socket.onopen = () => {};
-      socket.onclose = (event) => {};
-      socket.onerror = (error) => {};
       
       this.stompClient = new Client({
         webSocketFactory: () => socket,
