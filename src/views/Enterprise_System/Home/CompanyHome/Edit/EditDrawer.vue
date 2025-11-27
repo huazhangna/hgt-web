@@ -50,6 +50,7 @@ const form = reactive({
     workTimeEnd: '',
     overtimeStatus: '',
     restTime: '',
+    companyIndustry:'',
     companyBenefitsArr:[], // 企业福利
     treatment: [], // 企业福利
     developmentStage: '',

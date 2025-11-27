@@ -51,7 +51,7 @@
             <template #default>
                 <div class="delbox">
                     <span class="msg">删除职位信息后不可恢复，确认删除吗？</span>
-                    <div class="btnBox">n
+                    <div class="btnBox">
                         <div class="btn goldenBorder close" @click="opePrompt = false">
                             <span>取消</span>
                         </div>

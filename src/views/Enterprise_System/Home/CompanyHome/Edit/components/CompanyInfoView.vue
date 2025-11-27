@@ -22,7 +22,9 @@
                     <div class="edit-tip">公司行业</div>
                     <el-form-item prop="" style="flex: 1;">
                         <div class="item">
-                           <el-select vv-model="form.companyIndustry" placeholder="请选择公司行业"></el-select>
+                           <el-select v-model="form.companyIndustry" placeholder="请选择公司行业">
+                            <el-option v-for="(item, index) in companyIndustryList" :key="index" :label="item.itemLabel" :value="item.itemLabel"></el-option>
+                           </el-select>
                         </div>
                     </el-form-item>
                 </div>
@@ -49,10 +51,23 @@
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue';
-import { ref, reactive } from 'vue';
+import { getCompanyIndustryAPI } from '@/apis/company'
+import { ref, reactive, onMounted } from 'vue';
 const step = defineModel('step')
 const form = defineModel()
+const companyIndustryList = ref([])
 const emit = defineEmits('sumb')
+
+onMounted(() => {
+    getCompanyIndustry()
+})
+
+//公司行业
+const getCompanyIndustry = async() => {
+    const res = await getCompanyIndustryAPI()
+    companyIndustryList.value=res
+    console.log("公行", res)
+}
 
 const rules = reactive({
     description: [

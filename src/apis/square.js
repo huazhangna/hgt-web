@@ -52,7 +52,7 @@ export const publishArticle = (articleData) => {
         content: articleData.content,
         images: articleData.images || '',
         videos: articleData.videos || '',
-        originalArticleId: articleData.originalArticleId || 0,
+        originalArticleId: articleData.originalArticleId || '',
         forwardComment: articleData.forwardComment || ''
     })
 }
@@ -124,6 +124,14 @@ export const getRecentContacts = (page = 1, size = 10, type = 'all') => {
 // 获取我的收藏列表（分页）
 export const getMyFavorites = (page = 1, size = 10) => {
     return http.get('/square/user-data/my-favorites', {
+        page,
+        size
+    })
+}
+
+// 获取我的动态列表（分页）
+export const getMyDynamicList = (page = 1, size = 10) => {
+    return http.get('/square/article/page', {
         page,
         size
     })

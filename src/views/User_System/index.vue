@@ -58,7 +58,7 @@
             </div>
             <div class="right">
                 <div class="sub-btn-box">
-                    <div class="btn golden">
+                    <div class="btn golden" @click="openPublishDialog">
                         <span>发动态</span>
                     </div>
                     <div class="btn dark" @click="$router.push('/user')">
@@ -90,13 +90,24 @@
             </div>
         </div>
     </div>
+    
+    <!-- 发布动态弹窗 -->
+    <PublishDialog v-model="showPublishDialog" @success="onPublishSuccess" />
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, provide } from 'vue'
 import { RouterLink, RouterView } from 'vue-router';
 import { getCenterInfo } from '@/apis/user';
+import PublishDialog from './Dynamic/components/PublishDialog.vue';
+
 const form = ref({})
+const showPublishDialog = ref(false);
+
+// 提供刷新方法给子组件
+const refreshDynamic = ref(null);
+provide('refreshDynamic', refreshDynamic);
+
 onMounted(() => {
     getCenterInfos()
 })
@@ -107,6 +118,17 @@ const getCenterInfos = async() => {
     form.value = res.data
     console.log("个人", res)
 }
+
+const openPublishDialog = () => {
+    showPublishDialog.value = true;
+};
+
+const onPublishSuccess = () => {
+    // 刷新动态列表
+    if (refreshDynamic.value) {
+        refreshDynamic.value();
+    }
+};
 </script>
 
 <style lang="scss" scoped>
