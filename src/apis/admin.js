@@ -4,10 +4,57 @@ import http from '@/utils/http'
  * 管理员系统 API
  */
 export const adminAPI = {
+  // ========== 数据看板 ==========
+  
+  /**
+   * 获取总览数据看板
+   */
+  getOverviewDashboard: () => {
+    return http.get('/admin/dashboard/overview')
+  },
+  
+  /**
+   * 获取求职者统计
+   * @param {number} days - 统计天数，默认7天
+   */
+  getJobseekerStats: (days = 7) => {
+    return http.get('/admin/dashboard/jobseeker/stats', { days })
+  },
+  
+  /**
+   * 获取招聘者统计
+   * @param {number} days - 统计天数，默认7天
+   */
+  getRecruiterStats: (days = 7) => {
+    return http.get('/admin/dashboard/recruiter/stats', { days })
+  },
+  
+  /**
+   * 获取职位统计
+   * @param {number} days - 统计天数，默认7天
+   */
+  getPositionStats: (days = 7) => {
+    return http.get('/admin/dashboard/position/stats', { days })
+  },
+  
+  /**
+   * 获取趋势数据
+   * @param {number} days - 统计天数，默认30天
+   * @param {string} type - 类型：jobseeker, recruiter, position, application
+   */
+  getTrendData: (days = 30, type) => {
+    const params = { days }
+    if (type) {
+      params.type = type
+    }
+    return http.get('/admin/dashboard/trend', params)
+  },
+  
   // ========== 求职者管理 ==========
   
   /**
-   * 获取求职者看板数据
+   * 获取求职者看板数据（兼容旧接口）
+   * @deprecated 使用 getJobseekerStats 替代
    */
   getJobseekerDashboard: () => {
     return http.get('/system/management/jobseeker/dashboard')
@@ -338,7 +385,7 @@ export const adminAPI = {
    * @param {number} days - 天数
    */
   getPermissionUsageTrend: (days = 7) => {
-    return http.get('/system/permission/statistics/trend', { params: { days } })
+    return http.get('/system/permission/statistics/trend', { days })
   },
   
   /**
@@ -346,7 +393,7 @@ export const adminAPI = {
    * @param {number} limit - 数量限制
    */
   getTopPermissions: (limit = 10) => {
-    return http.get('/system/permission/statistics/top', { params: { limit } })
+    return http.get('/system/permission/statistics/top', { limit })
   },
   
   // ========== 权限审计 ==========
@@ -356,7 +403,7 @@ export const adminAPI = {
    * @param {Object} params - 查询参数
    */
   getPermissionAuditLogs: (params) => {
-    return http.get('/system/permission/audit/logs', { params })
+    return http.get('/system/permission/statistics/audit/logs', params)
   },
   
   // ========== 字典管理 ==========
@@ -381,7 +428,7 @@ export const adminAPI = {
    * @param {string} typeCode - 字典类型编码
    */
   getEnabledDictItems: (typeCode) => {
-    return http.get('/system/dict-admin/items/list', { params: { typeCode } })
+    return http.get('/system/dict-admin/items/list', { typeCode })
   },
   
   /**
@@ -439,6 +486,734 @@ export const adminAPI = {
    */
   clearDictCache: () => {
     return http.post('/system/dict-admin/items/clear-cache')
+  },
+  
+  // ========== 账户治理 ==========
+  
+  /**
+   * 获取用户列表（新接口）
+   * @param {Object} params - 查询参数
+   * @param {string} params.keyword - 关键词
+   * @param {string} params.role - 角色
+   * @param {number} params.status - 状态
+   * @param {number} params.page - 页码
+   * @param {number} params.size - 每页数量
+   */
+  getUserList: (params) => {
+    return http.get('/admin/account/users', params)
+  },
+  
+  /**
+   * 获取用户详情（新接口）
+   * @param {number} userId - 用户ID
+   */
+  getUserDetail: (userId) => {
+    return http.get(`/admin/account/users/${userId}`)
+  },
+  
+  /**
+   * 更新用户信息（新接口）
+   * @param {number} userId - 用户ID
+   * @param {Object} data - 用户数据
+   */
+  updateUserInfo: (userId, data) => {
+    return http.put(`/admin/account/users/${userId}`, data)
+  },
+  
+  /**
+   * 更新用户状态（启用/禁用）
+   * @param {number} userId - 用户ID
+   * @param {boolean} enabled - 是否启用
+   */
+  updateUserStatus: (userId, enabled) => {
+    return http.put(`/admin/account/users/${userId}/status`, null, { params: { enabled } })
+  },
+  
+  /**
+   * 批量更新用户状态
+   * @param {Object} data - { ids: [], enabled: boolean }
+   */
+  batchUpdateUserStatus: (data) => {
+    return http.put('/admin/account/users/batch/status', data)
+  },
+  
+  /**
+   * 导出用户列表
+   * @param {Object} params - 查询参数
+   */
+  exportUserList: (params) => {
+    return http.get('/admin/account/users/export', params, { responseType: 'blob' })
+  },
+  
+  /**
+   * 获取HR列表
+   * @param {Object} params - 查询参数
+   */
+  getHrList: (params) => {
+    return http.get('/admin/account/hrs', params)
+  },
+  
+  /**
+   * 获取HR详情
+   * @param {number} hrId - HR ID
+   */
+  getHrDetail: (hrId) => {
+    return http.get(`/admin/account/hrs/${hrId}`)
+  },
+  
+  /**
+   * 更新HR信息
+   * @param {number} hrId - HR ID
+   * @param {Object} data - HR数据
+   */
+  updateHrInfo: (hrId, data) => {
+    return http.put(`/admin/account/hrs/${hrId}`, data)
+  },
+  
+  /**
+   * 获取公司列表
+   * @param {Object} params - 查询参数
+   */
+  getCompanyList: (params) => {
+    return http.get('/admin/account/companies', params)
+  },
+  
+  /**
+   * 获取公司详情
+   * @param {number} companyId - 公司ID
+   */
+  getCompanyDetail: (companyId) => {
+    return http.get(`/admin/account/companies/${companyId}`)
+  },
+  
+  /**
+   * 更新公司信息
+   * @param {number} companyId - 公司ID
+   * @param {Object} data - 公司数据
+   */
+  updateCompanyInfo: (companyId, data) => {
+    return http.put(`/admin/account/companies/${companyId}`, data)
+  },
+  
+  /**
+   * 审核公司认证
+   * @param {number} companyId - 公司ID
+   * @param {boolean} verified - 是否通过
+   * @param {string} remark - 备注
+   */
+  verifyCompany: (companyId, verified, remark) => {
+    return http.put(`/admin/account/companies/${companyId}/verify`, null, { 
+      params: { verified, remark } 
+    })
+  },
+  
+  /**
+   * 批量审核公司认证
+   * @param {Object} data - { ids: [], verified: boolean }
+   */
+  batchVerifyCompany: (data) => {
+    return http.put('/admin/account/companies/batch/verify', data)
+  },
+  
+  // ========== 内容管理 ==========
+  
+  /**
+   * 获取广场内容列表
+   * @param {Object} params - 查询参数
+   */
+  getSquareArticleList: (params) => {
+    return http.get('/admin/content/square/articles', params)
+  },
+  
+  /**
+   * 审核广场内容
+   * @param {number} articleId - 文章ID
+   * @param {Object} data - 审核数据 { status, remark }
+   */
+  auditSquareArticle: (articleId, data) => {
+    return http.post(`/admin/content/square/articles/${articleId}/audit`, data)
+  },
+  
+  /**
+   * 获取职位列表（审核）
+   * @param {Object} params - 查询参数
+   */
+  getPositionAuditList: (params) => {
+    return http.get('/admin/content/positions', params)
+  },
+  
+  /**
+   * 审核职位
+   * @param {number} positionId - 职位ID
+   * @param {Object} data - 审核数据 { status, remark }
+   */
+  auditPosition: (positionId, data) => {
+    return http.post(`/admin/content/positions/${positionId}/audit`, data)
+  },
+  
+  /**
+   * 获取简历列表（审核）
+   * @param {Object} params - 查询参数
+   */
+  getResumeAuditList: (params) => {
+    return http.get('/admin/content/resumes', params)
+  },
+  
+  /**
+   * 审核简历
+   * @param {number} resumeId - 简历ID
+   * @param {Object} data - 审核数据 { status, remark }
+   */
+  auditResume: (resumeId, data) => {
+    return http.post(`/admin/content/resumes/${resumeId}/audit`, data)
+  },
+  
+  /**
+   * 获取举报列表
+   * @param {Object} params - 查询参数
+   */
+  getReportList: (params) => {
+    return http.get('/admin/content/reports', params)
+  },
+  
+  /**
+   * 处理举报
+   * @param {number} reportId - 举报ID
+   * @param {string} action - 处理动作
+   * @param {string} remark - 备注
+   */
+  handleReport: (reportId, action, remark) => {
+    return http.post(`/admin/content/reports/${reportId}/handle`, null, {
+      params: { action, remark }
+    })
+  },
+  
+  // ========== 客服中心 ==========
+  
+  /**
+   * 获取客服人员列表
+   * @param {Object} params - 查询参数
+   */
+  getCustomerServiceStaffList: (params) => {
+    return http.get('/admin/customer-service/staffs', params)
+  },
+  
+  /**
+   * 获取客服人员详情
+   * @param {number} staffId - 客服ID
+   */
+  getCustomerServiceStaffDetail: (staffId) => {
+    return http.get(`/admin/customer-service/staffs/${staffId}`)
+  },
+  
+  /**
+   * 更新客服人员状态
+   * @param {number} staffId - 客服ID
+   * @param {string} status - 状态
+   */
+  updateCustomerServiceStaffStatus: (staffId, status) => {
+    return http.put(`/admin/customer-service/staffs/${staffId}/status`, null, {
+      params: { status }
+    })
+  },
+  
+  /**
+   * 获取会话列表
+   * @param {Object} params - 查询参数
+   */
+  getCustomerServiceSessionList: (params) => {
+    return http.get('/admin/customer-service/sessions', params)
+  },
+  
+  /**
+   * 获取会话详情
+   * @param {number} sessionId - 会话ID
+   */
+  getCustomerServiceSessionDetail: (sessionId) => {
+    return http.get(`/admin/customer-service/sessions/${sessionId}`)
+  },
+  
+  /**
+   * 分配会话
+   * @param {number} sessionId - 会话ID
+   * @param {number} staffId - 客服ID
+   */
+  assignCustomerServiceSession: (sessionId, staffId) => {
+    return http.post(`/admin/customer-service/sessions/${sessionId}/assign`, null, {
+      params: { staffId }
+    })
+  },
+  
+  /**
+   * 关闭会话
+   * @param {number} sessionId - 会话ID
+   * @param {string} remark - 备注
+   */
+  closeCustomerServiceSession: (sessionId, remark) => {
+    return http.post(`/admin/customer-service/sessions/${sessionId}/close`, null, {
+      params: { remark }
+    })
+  },
+  
+  /**
+   * 获取服务质量统计
+   * @param {number} days - 天数，默认7天
+   */
+  getCustomerServiceStats: (days = 7) => {
+    return http.get('/admin/customer-service/stats', { days })
+  },
+  
+  /**
+   * 获取客服人员统计
+   * @param {number} staffId - 客服ID
+   * @param {number} days - 天数，默认30天
+   */
+  getCustomerServiceStaffStats: (staffId, days = 30) => {
+    return http.get(`/admin/customer-service/staffs/${staffId}/stats`, { days })
+  },
+  
+  // ========== 系统通知 ==========
+  
+  /**
+   * 发送系统通知
+   * @param {Object} data - 通知数据
+   */
+  sendNotification: (data) => {
+    return http.post('/admin/notification/send', data)
+  },
+  
+  /**
+   * 批量发送通知
+   * @param {Object} data - 通知数据
+   */
+  batchSendNotification: (data) => {
+    return http.post('/admin/notification/batch-send', data)
+  },
+  
+  /**
+   * 获取通知模板列表
+   * @param {Object} params - 查询参数
+   */
+  getNotificationTemplateList: (params) => {
+    return http.get('/admin/notification/templates', params)
+  },
+  
+  /**
+   * 创建通知模板
+   * @param {Object} data - 模板数据
+   */
+  createNotificationTemplate: (data) => {
+    return http.post('/admin/notification/templates', data)
+  },
+  
+  /**
+   * 更新通知模板
+   * @param {number} templateId - 模板ID
+   * @param {Object} data - 模板数据
+   */
+  updateNotificationTemplate: (templateId, data) => {
+    return http.put(`/admin/notification/templates/${templateId}`, data)
+  },
+  
+  /**
+   * 删除通知模板
+   * @param {number} templateId - 模板ID
+   */
+  deleteNotificationTemplate: (templateId) => {
+    return http.delete(`/admin/notification/templates/${templateId}`)
+  },
+  
+  /**
+   * 获取通知历史记录
+   * @param {Object} params - 查询参数
+   */
+  getNotificationHistory: (params) => {
+    return http.get('/admin/notification/history', params)
+  },
+  
+  // ========== CMS管理 ==========
+  
+  /**
+   * 获取主页内容
+   */
+  getHomeContent: () => {
+    return http.get('/admin/cms/home')
+  },
+  
+  /**
+   * 更新主页内容
+   * @param {Object} data - 内容数据
+   */
+  updateHomeContent: (data) => {
+    return http.put('/admin/cms/home', data)
+  },
+  
+  /**
+   * 获取轮播图列表
+   * @param {Object} params - 查询参数
+   */
+  getBannerList: (params) => {
+    return http.get('/admin/cms/banners', params)
+  },
+  
+  /**
+   * 创建轮播图
+   * @param {Object} data - 轮播图数据
+   */
+  createBanner: (data) => {
+    return http.post('/admin/cms/banners', data)
+  },
+  
+  /**
+   * 更新轮播图
+   * @param {number} bannerId - 轮播图ID
+   * @param {Object} data - 轮播图数据
+   */
+  updateBanner: (bannerId, data) => {
+    return http.put(`/admin/cms/banners/${bannerId}`, data)
+  },
+  
+  /**
+   * 删除轮播图
+   * @param {number} bannerId - 轮播图ID
+   */
+  deleteBanner: (bannerId) => {
+    return http.delete(`/admin/cms/banners/${bannerId}`)
+  },
+  
+  /**
+   * 获取公告列表
+   * @param {Object} params - 查询参数
+   */
+  getAnnouncementList: (params) => {
+    return http.get('/admin/cms/announcements', params)
+  },
+  
+  /**
+   * 创建公告
+   * @param {Object} data - 公告数据
+   */
+  createAnnouncement: (data) => {
+    return http.post('/admin/cms/announcements', data)
+  },
+  
+  /**
+   * 更新公告
+   * @param {number} announcementId - 公告ID
+   * @param {Object} data - 公告数据
+   */
+  updateAnnouncement: (announcementId, data) => {
+    return http.put(`/admin/cms/announcements/${announcementId}`, data)
+  },
+  
+  /**
+   * 删除公告
+   * @param {number} announcementId - 公告ID
+   */
+  deleteAnnouncement: (announcementId) => {
+    return http.delete(`/admin/cms/announcements/${announcementId}`)
+  },
+  
+  // ========== 系统设置 ==========
+  
+  /**
+   * 获取系统信息
+   */
+  getSystemInfo: () => {
+    return http.get('/admin/system/info')
+  },
+  
+  /**
+   * 获取缓存统计
+   */
+  getCacheStats: () => {
+    return http.get('/admin/system/cache/stats')
+  },
+  
+  /**
+   * 清除指定缓存
+   * @param {string} key - 缓存key
+   */
+  clearCache: (key) => {
+    return http.delete(`/admin/system/cache/${key}`)
+  },
+  
+  /**
+   * 清除所有缓存
+   */
+  clearAllCache: () => {
+    return http.delete('/admin/system/cache/all')
+  },
+  
+  /**
+   * 获取系统监控数据
+   */
+  getSystemMonitor: () => {
+    return http.get('/admin/system/monitor')
+  },
+  
+  /**
+   * 获取日志列表
+   * @param {Object} params - 查询参数
+   */
+  getLogList: (params) => {
+    return http.get('/admin/system/logs', params)
+  },
+  
+  /**
+   * 导出日志
+   * @param {Object} params - 查询参数
+   */
+  exportLogs: (params) => {
+    return http.get('/admin/system/logs/export', params, { responseType: 'blob' })
+  },
+  
+  /**
+   * 获取部署信息
+   */
+  getDeployInfo: () => {
+    return http.get('/admin/system/deploy/info')
+  },
+  
+  // ========== OBS管理 ==========
+  
+  /**
+   * 获取OBS配置
+   */
+  getObsConfig: () => {
+    return http.get('/admin/obs/config')
+  },
+  
+  /**
+   * 更新OBS配置
+   * @param {Object} data - 配置数据
+   */
+  updateObsConfig: (data) => {
+    return http.put('/admin/obs/config', data)
+  },
+  
+  /**
+   * 获取文件列表
+   * @param {Object} params - 查询参数
+   */
+  getObsFileList: (params) => {
+    return http.get('/admin/obs/files', params)
+  },
+  
+  /**
+   * 删除文件
+   * @param {string} fileKey - 文件key
+   */
+  deleteObsFile: (fileKey) => {
+    return http.delete(`/admin/obs/files/${encodeURIComponent(fileKey)}`)
+  },
+  
+  /**
+   * 批量删除文件
+   * @param {Array<string>} fileKeys - 文件key列表
+   */
+  batchDeleteObsFiles: (fileKeys) => {
+    return http.delete('/admin/obs/files/batch', { data: fileKeys })
+  },
+  
+  /**
+   * 获取存储统计
+   */
+  getObsStorageStats: () => {
+    return http.get('/admin/obs/stats')
+  },
+  
+  // ========== 菜单管理 ==========
+  
+  /**
+   * 获取菜单树
+   */
+  getMenuTree: () => {
+    return http.get('/admin/menu/tree')
+  },
+  
+  /**
+   * 获取菜单列表
+   */
+  getMenuList: () => {
+    return http.get('/admin/menu/list')
+  },
+  
+  /**
+   * 获取菜单详情
+   * @param {number} menuId - 菜单ID
+   */
+  getMenuDetail: (menuId) => {
+    return http.get(`/admin/menu/${menuId}`)
+  },
+  
+  /**
+   * 创建菜单
+   * @param {Object} data - 菜单数据
+   */
+  createMenu: (data) => {
+    return http.post('/admin/menu', data)
+  },
+  
+  /**
+   * 更新菜单
+   * @param {number} menuId - 菜单ID
+   * @param {Object} data - 菜单数据
+   */
+  updateMenu: (menuId, data) => {
+    return http.put(`/admin/menu/${menuId}`, data)
+  },
+  
+  /**
+   * 删除菜单
+   * @param {number} menuId - 菜单ID
+   */
+  deleteMenu: (menuId) => {
+    return http.delete(`/admin/menu/${menuId}`)
+  },
+  
+  /**
+   * 更新菜单排序
+   * @param {Array<number>} menuIds - 菜单ID列表（按排序顺序）
+   */
+  updateMenuSort: (menuIds) => {
+    return http.put('/admin/menu/sort', menuIds)
+  },
+  
+  // ========== 统计分析 ==========
+  
+  /**
+   * 获取用户注册趋势
+   * @param {Object} params - 查询参数 { startDate, endDate, granularity }
+   */
+  getUserRegisterTrend: (params) => {
+    return http.get('/admin/statistics/user/register-trend', params)
+  },
+  
+  /**
+   * 获取职位发布趋势
+   * @param {Object} params - 查询参数 { startDate, endDate, granularity }
+   */
+  getPositionPublishTrend: (params) => {
+    return http.get('/admin/statistics/position/publish-trend', params)
+  },
+  
+  /**
+   * 获取申请趋势
+   * @param {Object} params - 查询参数 { startDate, endDate, granularity }
+   */
+  getApplicationTrend: (params) => {
+    return http.get('/admin/statistics/application/trend', params)
+  },
+  
+  /**
+   * 获取行业分布统计
+   */
+  getIndustryDistribution: () => {
+    return http.get('/admin/statistics/industry/distribution')
+  },
+  
+  /**
+   * 获取地区分布统计
+   */
+  getRegionDistribution: () => {
+    return http.get('/admin/statistics/region/distribution')
+  },
+  
+  /**
+   * 获取活跃度统计
+   * @param {Object} params - 查询参数 { startDate, endDate }
+   */
+  getActivityStatistics: (params) => {
+    return http.get('/admin/statistics/activity', params)
+  },
+  
+  // ========== 职位分类管理 ==========
+  
+  /**
+   * 获取分类树
+   */
+  getCategoryTree: () => {
+    return http.get('/recruitment/position-categories/tree')
+  },
+  
+  /**
+   * 获取分类列表（分页）
+   * @param {Object} params - 查询参数
+   */
+  getCategoryList: (params) => {
+    return http.get('/recruitment/position-categories/page', params)
+  },
+  
+  /**
+   * 获取分类详情
+   * @param {number} categoryId - 分类ID
+   */
+  getCategoryDetail: (categoryId) => {
+    return http.get(`/recruitment/position-categories/${categoryId}`)
+  },
+  
+  /**
+   * 创建分类
+   * @param {Object} data - 分类数据
+   */
+  createCategory: (data) => {
+    return http.post('/recruitment/position-categories', data)
+  },
+  
+  /**
+   * 更新分类
+   * @param {number} categoryId - 分类ID
+   * @param {Object} data - 分类数据
+   */
+  updateCategory: (categoryId, data) => {
+    return http.put(`/recruitment/position-categories/${categoryId}`, data)
+  },
+  
+  /**
+   * 删除分类
+   * @param {number} categoryId - 分类ID
+   */
+  deleteCategory: (categoryId) => {
+    return http.delete(`/recruitment/position-categories/${categoryId}`)
+  },
+  
+  /**
+   * 搜索分类
+   * @param {string} keyword - 关键词
+   */
+  searchCategories: (keyword) => {
+    return http.get('/recruitment/position-categories/search', { keyword })
+  },
+  
+  /**
+   * 更新分类排序
+   * @param {Array<number>} categoryIds - 分类ID列表（按排序顺序）
+   */
+  updateCategorySort: (categoryIds) => {
+    return http.put('/recruitment/position-categories/sort', categoryIds)
+  },
+  
+  /**
+   * 检查分类名称是否存在
+   * @param {string} name - 分类名称
+   * @param {number} excludeId - 排除的ID（编辑时使用）
+   */
+  checkCategoryName: (name, excludeId) => {
+    return http.get('/recruitment/position-categories/check-name', { 
+      params: { name, excludeId } 
+    })
+  },
+  
+  /**
+   * 检查分类编码是否存在
+   * @param {string} code - 分类编码
+   * @param {number} excludeId - 排除的ID（编辑时使用）
+   */
+  checkCategoryCode: (code, excludeId) => {
+    return http.get('/recruitment/position-categories/check-code', { 
+      params: { code, excludeId } 
+    })
   }
 }
 

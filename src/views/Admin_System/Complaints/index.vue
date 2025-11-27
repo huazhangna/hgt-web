@@ -3,7 +3,7 @@
     <el-card>
       <template #header>
         <div class="card-header">
-          <span>投诉管理</span>
+          <span>内容举报管理</span>
           <el-button type="primary" @click="handleRefresh">刷新</el-button>
         </div>
       </template>
@@ -12,18 +12,17 @@
       <el-form :inline="true" :model="searchForm" class="search-form">
         <el-form-item label="处理状态">
           <el-select v-model="searchForm.status" placeholder="请选择状态" clearable style="width: 150px">
-            <el-option label="待处理" value="pending" />
-            <el-option label="处理中" value="processing" />
-            <el-option label="已解决" value="resolved" />
-            <el-option label="已驳回" value="rejected" />
+            <el-option label="待处理" value="PENDING" />
+            <el-option label="已处理" value="HANDLED" />
+            <el-option label="已拒绝" value="REJECTED" />
           </el-select>
         </el-form-item>
-        <el-form-item label="投诉类型">
+        <el-form-item label="举报类型">
           <el-select v-model="searchForm.type" placeholder="请选择类型" clearable style="width: 150px">
-            <el-option label="不当行为" value="inappropriate_behavior" />
-            <el-option label="虚假信息" value="false_information" />
-            <el-option label="骚扰" value="harassment" />
-            <el-option label="其他" value="other" />
+            <el-option label="不当行为" value="INAPPROPRIATE_BEHAVIOR" />
+            <el-option label="虚假信息" value="FALSE_INFORMATION" />
+            <el-option label="骚扰" value="HARASSMENT" />
+            <el-option label="其他" value="OTHER" />
           </el-select>
         </el-form-item>
         <el-form-item label="开始日期">
@@ -78,7 +77,7 @@
           <template #default="{ row }">
             <el-button type="primary" link @click="handleView(row)">查看</el-button>
             <el-button 
-              v-if="row.status === 'pending' || row.status === 'processing'"
+              v-if="row.status === 'PENDING'"
               type="warning" 
               link 
               @click="handleHandle(row)"
@@ -149,9 +148,9 @@
       <el-form :model="handleForm" :rules="handleRules" ref="handleFormRef" label-width="100px">
         <el-form-item label="处理状态" prop="status">
           <el-select v-model="handleForm.status" placeholder="请选择处理状态" style="width: 100%">
-            <el-option label="处理中" value="processing" />
-            <el-option label="已解决" value="resolved" />
-            <el-option label="已驳回" value="rejected" />
+            <el-option label="已处理" value="HANDLED" />
+            <el-option label="已拒绝" value="REJECTED" />
+            <el-option label="忽略" value="IGNORED" />
           </el-select>
         </el-form-item>
         <el-form-item label="处理备注" prop="adminRemark">
@@ -175,6 +174,7 @@
 import { ref, onMounted } from 'vue'
 import { adminAPI } from '@/apis/admin'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { handleApiError, showSuccess } from '@/utils/errorHandler'
 
 const loading = ref(false)
 const tableData = ref([])
@@ -200,14 +200,14 @@ const handleDialogVisible = ref(false)
 const handleFormRef = ref(null)
 const handleLoading = ref(false)
 const handleForm = ref({
-  status: '',
+  status: 'HANDLED',
   adminRemark: ''
 })
 const currentHandleId = ref(null)
 
 const handleRules = {
   status: [{ required: true, message: '请选择处理状态', trigger: 'change' }],
-  adminRemark: [{ required: true, message: '请输入处理备注', trigger: 'blur' }]
+  adminRemark: [{ required: false, message: '请输入处理备注', trigger: 'blur' }]
 }
 
 // 获取列表数据
@@ -216,17 +216,24 @@ const fetchList = async () => {
     loading.value = true
     const params = {
       page: pagination.value.page,
-      count: pagination.value.count,
+      size: pagination.value.count,
       ...searchForm.value
     }
-    const res = await adminAPI.getComplaintList(params)
+    // 移除空值
+    Object.keys(params).forEach(key => {
+      if (params[key] === '' || params[key] === null || params[key] === undefined) {
+        delete params[key]
+      }
+    })
+    const res = await adminAPI.getReportList(params)
     if (res.code === 200) {
-      tableData.value = res.data?.list || []
+      tableData.value = res.data?.items || res.data?.records || []
       pagination.value.total = res.data?.total || 0
+    } else {
+      handleApiError(new Error(res.message || '获取数据失败'))
     }
   } catch (error) {
-    console.error('获取投诉列表失败:', error)
-    ElMessage.error('获取数据失败')
+    handleApiError(error, { defaultMessage: '获取数据失败' })
   } finally {
     loading.value = false
   }
@@ -255,23 +262,16 @@ const handleRefresh = () => {
 }
 
 // 查看详情
-const handleView = async (row) => {
-  try {
-    const res = await adminAPI.getComplaintDetail(row.id)
-    if (res.code === 200) {
-      currentDetail.value = res.data
-      detailDialogVisible.value = true
-    }
-  } catch (error) {
-    ElMessage.error('获取详情失败')
-  }
+const handleView = (row) => {
+  currentDetail.value = row
+  detailDialogVisible.value = true
 }
 
-// 处理投诉
+// 处理举报
 const handleHandle = (row) => {
   currentHandleId.value = row.id
   handleForm.value = {
-    status: '',
+    status: 'HANDLED',
     adminRemark: ''
   }
   handleDialogVisible.value = true
@@ -285,17 +285,19 @@ const submitHandle = async () => {
     if (valid) {
       try {
         handleLoading.value = true
-        const res = await adminAPI.handleComplaint(currentHandleId.value, {
-          status: handleForm.value.status,
-          adminRemark: handleForm.value.adminRemark
-        })
-        if (res.code === 200) {
-          ElMessage.success('处理成功')
-          handleDialogVisible.value = false
-          fetchList()
-        }
+        // action: APPROVE, REJECT, IGNORE
+        const action = handleForm.value.status === 'HANDLED' ? 'APPROVE' : 
+                      handleForm.value.status === 'REJECTED' ? 'REJECT' : 'IGNORE'
+        await adminAPI.handleReport(
+          currentHandleId.value,
+          action,
+          handleForm.value.adminRemark
+        )
+        showSuccess('处理成功')
+        handleDialogVisible.value = false
+        fetchList()
       } catch (error) {
-        ElMessage.error('处理失败')
+        handleApiError(error, { defaultMessage: '处理失败' })
       } finally {
         handleLoading.value = false
       }

@@ -145,8 +145,9 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { customerServiceAPI } from '@/apis/customerService'
+import { adminAPI } from '@/apis/admin'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { handleApiError, showSuccess } from '@/utils/errorHandler'
 
 const loading = ref(false)
 const assigning = ref(false)
@@ -167,43 +168,64 @@ const assignForm = ref({
 const detailDialogVisible = ref(false)
 const currentDetail = ref(null)
 
-// 获取等待队列
-const fetchWaitingQueue = async () => {
+const pagination = ref({
+  page: 1,
+  size: 10,
+  total: 0
+})
+
+// 获取会话列表
+const fetchSessionList = async (status) => {
   try {
     loading.value = true
-    const res = await customerServiceAPI.getWaitingQueue(100)
+    const params = {
+      page: pagination.value.page,
+      size: pagination.value.size,
+      status
+    }
+    const res = await adminAPI.getCustomerServiceSessionList(params)
     if (res.code === 200) {
-      waitingQueue.value = res.data || []
+      const records = res.data?.items || res.data?.records || []
+      if (status === 'WAITING') {
+        waitingQueue.value = records
+      } else if (status === 'SERVING') {
+        servingSessions.value = records
+      } else if (status === 'CLOSED') {
+        closedSessions.value = records
+      }
+      pagination.value.total = res.data?.total || 0
     }
   } catch (error) {
-    console.error('获取等待队列失败:', error)
+    handleApiError(error, { defaultMessage: '获取会话列表失败' })
   } finally {
     loading.value = false
   }
 }
 
-// 获取服务中的会话（需要从所有会话中筛选）
+// 获取等待队列
+const fetchWaitingQueue = async () => {
+  await fetchSessionList('WAITING')
+}
+
+// 获取服务中的会话
 const fetchServingSessions = async () => {
-  // 这里需要根据实际情况获取，可能需要调用不同的接口
-  // 暂时使用空数组
-  servingSessions.value = []
+  await fetchSessionList('SERVING')
 }
 
 // 获取已结束的会话
 const fetchClosedSessions = async () => {
-  // 这里需要根据实际情况获取
-  closedSessions.value = []
+  await fetchSessionList('CLOSED')
 }
 
 // 获取可用客服列表
 const fetchAvailableStaffs = async () => {
   try {
-    const res = await customerServiceAPI.getAvailableStaffList()
+    const res = await adminAPI.getCustomerServiceStaffList({ status: 'ACTIVE', size: 100 })
     if (res.code === 200) {
-      availableStaffs.value = res.data || []
+      availableStaffs.value = res.data?.items || res.data?.records || []
     }
   } catch (error) {
-    console.error('获取可用客服列表失败:', error)
+    handleApiError(error, { defaultMessage: '获取客服列表失败' })
   }
 }
 
@@ -270,33 +292,9 @@ const handleTabChange = (tab) => {
   }
 }
 
-// 自动分配
+// 自动分配（暂时不支持，需要后端实现）
 const handleAutoAssign = async () => {
-  if (waitingQueue.value.length === 0) {
-    ElMessage.info('等待队列为空')
-    return
-  }
-
-  try {
-    assigning.value = true
-    let successCount = 0
-    for (const session of waitingQueue.value) {
-      try {
-        const res = await customerServiceAPI.autoAssignSession(session.id)
-        if (res.code === 200 && res.data) {
-          successCount++
-        }
-      } catch (error) {
-        console.error(`分配会话 ${session.id} 失败:`, error)
-      }
-    }
-    ElMessage.success(`成功分配 ${successCount} 个会话`)
-    fetchWaitingQueue()
-  } catch (error) {
-    ElMessage.error('自动分配失败')
-  } finally {
-    assigning.value = false
-  }
+  ElMessage.info('自动分配功能需要后端支持')
 }
 
 // 手动分配
@@ -316,43 +314,48 @@ const submitAssign = async () => {
 
   try {
     assigning.value = true
-    const res = await customerServiceAPI.manualAssignSession(
+    await adminAPI.assignCustomerServiceSession(
       currentAssignSession.value.id,
       assignForm.value.staffId
     )
-    if (res.code === 200) {
-      ElMessage.success('分配成功')
-      assignDialogVisible.value = false
-      fetchWaitingQueue()
-    }
+    showSuccess('分配成功')
+    assignDialogVisible.value = false
+    fetchWaitingQueue()
   } catch (error) {
-    ElMessage.error(error.message || '分配失败')
+    handleApiError(error, { defaultMessage: '分配失败' })
   } finally {
     assigning.value = false
   }
 }
 
 // 查看详情
-const handleView = (row) => {
-  currentDetail.value = row
-  detailDialogVisible.value = true
+const handleView = async (row) => {
+  try {
+    const res = await adminAPI.getCustomerServiceSessionDetail(row.id)
+    if (res.code === 200) {
+      currentDetail.value = res.data
+      detailDialogVisible.value = true
+    }
+  } catch (error) {
+    handleApiError(error, { defaultMessage: '获取详情失败' })
+  }
 }
 
 // 关闭会话
 const handleClose = (row) => {
-  ElMessageBox.confirm('确定要关闭该会话吗？', '提示', {
+  ElMessageBox.prompt('请输入关闭备注（可选）', '关闭会话', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
+    type: 'warning',
+    inputType: 'textarea',
+    inputPlaceholder: '请输入关闭原因'
+  }).then(async ({ value }) => {
     try {
-      const res = await customerServiceAPI.closeSession(row.id)
-      if (res.code === 200) {
-        ElMessage.success('关闭成功')
-        fetchServingSessions()
-      }
+      await adminAPI.closeCustomerServiceSession(row.id, value || '')
+      showSuccess('关闭成功')
+      fetchServingSessions()
     } catch (error) {
-      ElMessage.error('关闭失败')
+      handleApiError(error, { defaultMessage: '关闭失败' })
     }
   }).catch(() => {})
 }

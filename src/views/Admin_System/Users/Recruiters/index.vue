@@ -3,15 +3,24 @@
     <el-card>
       <template #header>
         <div class="card-header">
-          <span>招聘者列表</span>
-          <el-button type="primary" @click="handleRefresh">刷新</el-button>
+          <span>招聘者管理</span>
+          <div class="header-actions">
+            <el-button type="success" @click="handleExport">导出</el-button>
+            <el-button type="primary" @click="handleRefresh">刷新</el-button>
+          </div>
         </div>
       </template>
       
       <!-- 搜索表单 -->
       <el-form :inline="true" :model="searchForm" class="search-form">
         <el-form-item label="关键词">
-          <el-input v-model="searchForm.keyword" placeholder="姓名/手机号" clearable />
+          <el-input 
+            v-model="searchForm.keyword" 
+            placeholder="姓名/手机号" 
+            clearable
+            @input="handleSearchInput"
+            @clear="handleSearch"
+          />
         </el-form-item>
         <el-form-item label="公司名称">
           <el-input v-model="searchForm.companyName" placeholder="公司名称" clearable />
@@ -19,25 +28,69 @@
         <el-form-item label="行业">
           <el-input v-model="searchForm.industry" placeholder="行业" clearable />
         </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="searchForm.status" placeholder="请选择" clearable>
+            <el-option label="全部" :value="null" />
+            <el-option label="启用" :value="true" />
+            <el-option label="禁用" :value="false" />
+          </el-select>
+        </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch">搜索</el-button>
+          <el-button type="primary" @click="handleSearch" :loading="loading">搜索</el-button>
           <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
 
+      <!-- 批量操作栏 -->
+      <transition name="fade">
+        <div v-if="selectedRows.length > 0" class="batch-actions">
+          <span class="selected-count">已选择 <strong>{{ selectedRows.length }}</strong> 项</span>
+          <el-button type="success" size="small" @click="handleBatchEnable" :loading="batchLoading">
+            批量启用
+          </el-button>
+          <el-button type="warning" size="small" @click="handleBatchDisable" :loading="batchLoading">
+            批量禁用
+          </el-button>
+          <el-button type="info" size="small" @click="handleClearSelection">取消选择</el-button>
+        </div>
+      </transition>
+
       <!-- 数据表格 -->
-      <el-table v-loading="loading" :data="tableData" border style="width: 100%">
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="nickname" label="姓名" width="120" />
+      <el-table 
+        v-loading="loading" 
+        :data="tableData" 
+        border 
+        style="width: 100%"
+        @selection-change="handleSelectionChange"
+        @sort-change="handleSortChange"
+        empty-text="暂无数据"
+      >
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column type="index" label="序号" width="60" align="center" :index="indexMethod" />
+        <el-table-column prop="id" label="ID" width="80" sortable="custom" />
+        <el-table-column prop="nickname" label="姓名" width="120" sortable="custom" />
         <el-table-column prop="phone" label="手机号" width="130" />
-        <el-table-column prop="companyName" label="公司名称" width="200" />
+        <el-table-column prop="companyName" label="公司名称" width="200" show-overflow-tooltip />
         <el-table-column prop="industry" label="行业" width="120" />
-        <el-table-column prop="registerTime" label="注册时间" width="180" />
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column prop="enabled" label="状态" width="100" sortable="custom">
+          <template #default="{ row }">
+            <el-tag :type="row.enabled ? 'success' : 'danger'" size="small">
+              {{ row.enabled ? '启用' : '禁用' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="registerTime" label="注册时间" width="180" sortable="custom" />
+        <el-table-column label="操作" width="280" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" link @click="handleView(row)">查看</el-button>
             <el-button type="warning" link @click="handleEdit(row)">编辑</el-button>
-            <el-button type="danger" link @click="handleDelete(row)">删除</el-button>
+            <el-button 
+              :type="row.enabled ? 'danger' : 'success'" 
+              link 
+              @click="handleToggleStatus(row)"
+            >
+              {{ row.enabled ? '禁用' : '启用' }}
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -46,7 +99,7 @@
       <div class="pagination-container">
         <el-pagination
           v-model:current-page="pagination.page"
-          v-model:page-size="pagination.count"
+          v-model:page-size="pagination.size"
           :total="pagination.total"
           :page-sizes="[10, 20, 50, 100]"
           layout="total, sizes, prev, pager, next, jumper"
@@ -55,27 +108,103 @@
         />
       </div>
     </el-card>
+
+    <!-- 详情对话框 -->
+    <el-dialog v-model="viewDialogVisible" title="招聘者详情" width="800px">
+      <el-descriptions v-if="currentRow" :column="2" border>
+        <el-descriptions-item label="用户ID">{{ currentRow.id }}</el-descriptions-item>
+        <el-descriptions-item label="姓名">{{ currentRow.nickname }}</el-descriptions-item>
+        <el-descriptions-item label="手机号">{{ currentRow.phone }}</el-descriptions-item>
+        <el-descriptions-item label="邮箱">{{ currentRow.email || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="公司名称">{{ currentRow.companyName || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="行业">{{ currentRow.industry || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="状态">
+          <el-tag :type="currentRow.enabled ? 'success' : 'danger'">
+            {{ currentRow.enabled ? '启用' : '禁用' }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="注册时间">{{ formatDateTime(currentRow.registerTime) }}</el-descriptions-item>
+      </el-descriptions>
+    </el-dialog>
+
+    <!-- 编辑对话框 -->
+    <el-dialog v-model="editDialogVisible" title="编辑招聘者" width="600px">
+      <el-form 
+        :model="editForm" 
+        :rules="editRules" 
+        ref="editFormRef" 
+        label-width="100px"
+        v-if="editForm"
+      >
+        <el-form-item label="姓名" prop="nickname">
+          <el-input v-model="editForm.nickname" placeholder="请输入姓名" />
+        </el-form-item>
+        <el-form-item label="手机号" prop="phone">
+          <el-input v-model="editForm.phone" placeholder="请输入手机号" />
+        </el-form-item>
+        <el-form-item label="邮箱" prop="email">
+          <el-input v-model="editForm.email" placeholder="请输入邮箱" />
+        </el-form-item>
+        <el-form-item label="状态" prop="enabled">
+          <el-switch v-model="editForm.enabled" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="editDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleSubmitEdit" :loading="submitting">确定</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { adminAPI } from '@/apis/admin'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { handleApiError, showSuccess } from '@/utils/errorHandler'
 
 const loading = ref(false)
+const batchLoading = ref(false)
+const submitting = ref(false)
 const tableData = ref([])
-const searchForm = ref({
+const selectedRows = ref([])
+const searchForm = reactive({
   keyword: '',
   companyName: '',
-  industry: ''
+  industry: '',
+  status: null,
+  userType: 'RECRUITER'
 })
 
 const pagination = ref({
   page: 1,
-  count: 10,
+  size: 10,
   total: 0
 })
+
+const viewDialogVisible = ref(false)
+const editDialogVisible = ref(false)
+const currentRow = ref(null)
+const editFormRef = ref(null)
+const editForm = ref(null)
+
+const editRules = {
+  nickname: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
+  phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }]
+}
+
+let searchTimer = null
+
+// 序号计算
+const indexMethod = (index) => {
+  return (pagination.value.page - 1) * pagination.value.size + index + 1
+}
+
+// 格式化日期时间
+const formatDateTime = (dateTime) => {
+  if (!dateTime) return '-'
+  return new Date(dateTime).toLocaleString('zh-CN')
+}
 
 // 获取列表数据
 const fetchList = async () => {
@@ -83,20 +212,39 @@ const fetchList = async () => {
     loading.value = true
     const params = {
       page: pagination.value.page,
-      count: pagination.value.count,
-      ...searchForm.value
+      size: pagination.value.size,
+      userType: 'RECRUITER',
+      ...searchForm
     }
-    const res = await adminAPI.getRecruiterList(params)
+    // 移除空值
+    Object.keys(params).forEach(key => {
+      if (params[key] === '' || params[key] === null || params[key] === undefined) {
+        delete params[key]
+      }
+    })
+    const res = await adminAPI.getUserList(params)
     if (res.code === 200) {
-      tableData.value = res.data?.list || []
+      // 后端返回的是 items，不是 records
+      tableData.value = res.data?.items || res.data?.records || []
       pagination.value.total = res.data?.total || 0
+    } else {
+      handleApiError(new Error(res.message || '获取数据失败'))
     }
   } catch (error) {
-    console.error('获取招聘者列表失败:', error)
-    ElMessage.error('获取数据失败')
+    handleApiError(error, { defaultMessage: '获取数据失败' })
   } finally {
     loading.value = false
   }
+}
+
+// 搜索输入防抖
+const handleSearchInput = () => {
+  if (searchTimer) {
+    clearTimeout(searchTimer)
+  }
+  searchTimer = setTimeout(() => {
+    handleSearch()
+  }, 500)
 }
 
 // 搜索
@@ -107,11 +255,10 @@ const handleSearch = () => {
 
 // 重置
 const handleReset = () => {
-  searchForm.value = {
-    keyword: '',
-    companyName: '',
-    industry: ''
-  }
+  searchForm.keyword = ''
+  searchForm.companyName = ''
+  searchForm.industry = ''
+  searchForm.status = null
   handleSearch()
 }
 
@@ -120,36 +267,181 @@ const handleRefresh = () => {
   fetchList()
 }
 
+// 选择变化
+const handleSelectionChange = (selection) => {
+  selectedRows.value = selection
+}
+
+// 清除选择
+const handleClearSelection = () => {
+  selectedRows.value = []
+}
+
+// 排序变化
+const handleSortChange = ({ prop, order }) => {
+  fetchList()
+}
+
 // 查看详情
-const handleView = (row) => {
-  ElMessage.info('查看详情功能待实现')
+const handleView = async (row) => {
+  try {
+    const res = await adminAPI.getUserDetail(row.id)
+    if (res.code === 200 && res.data) {
+      currentRow.value = res.data
+      viewDialogVisible.value = true
+    }
+  } catch (error) {
+    handleApiError(error, { defaultMessage: '获取详情失败' })
+  }
 }
 
 // 编辑
-const handleEdit = (row) => {
-  ElMessage.info('编辑功能待实现')
+const handleEdit = async (row) => {
+  try {
+    const res = await adminAPI.getUserDetail(row.id)
+    if (res.code === 200 && res.data) {
+      const data = res.data
+      editForm.value = {
+        id: data.id,
+        nickname: data.nickname || '',
+        phone: data.phone || '',
+        email: data.email || '',
+        enabled: data.enabled !== undefined ? data.enabled : true
+      }
+      editDialogVisible.value = true
+    }
+  } catch (error) {
+    handleApiError(error, { defaultMessage: '获取详情失败' })
+  }
 }
 
-// 删除
-const handleDelete = (row) => {
-  ElMessageBox.confirm('确定要删除该用户吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
+// 提交编辑
+const handleSubmitEdit = async () => {
+  if (!editFormRef.value) return
+  
+  await editFormRef.value.validate(async (valid) => {
+    if (!valid) return
+    
     try {
-      await adminAPI.deleteUser(row.id)
-      ElMessage.success('删除成功')
+      submitting.value = true
+      await adminAPI.updateUserInfo(editForm.value.id, editForm.value)
+      showSuccess('更新成功')
+      editDialogVisible.value = false
       fetchList()
     } catch (error) {
-      ElMessage.error('删除失败')
+      handleApiError(error, { defaultMessage: '更新失败' })
+    } finally {
+      submitting.value = false
+    }
+  })
+}
+
+// 切换状态
+const handleToggleStatus = async (row) => {
+  const newStatus = !row.enabled
+  try {
+    await adminAPI.updateUserStatus(row.id, newStatus)
+    showSuccess(newStatus ? '启用成功' : '禁用成功')
+    fetchList()
+  } catch (error) {
+    handleApiError(error, { defaultMessage: '操作失败' })
+  }
+}
+
+// 批量启用
+const handleBatchEnable = async () => {
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning('请选择要启用的用户')
+    return
+  }
+  
+  ElMessageBox.confirm(
+    `确定要批量启用 ${selectedRows.value.length} 个用户吗？`,
+    '批量操作确认',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  ).then(async () => {
+    try {
+      batchLoading.value = true
+      await adminAPI.batchUpdateUserStatus({
+        ids: selectedRows.value.map(row => row.id),
+        enabled: true
+      })
+      showSuccess(`成功启用 ${selectedRows.value.length} 个用户`)
+      selectedRows.value = []
+      fetchList()
+    } catch (error) {
+      handleApiError(error, { defaultMessage: '批量操作失败' })
+    } finally {
+      batchLoading.value = false
     }
   }).catch(() => {})
 }
 
+// 批量禁用
+const handleBatchDisable = async () => {
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning('请选择要禁用的用户')
+    return
+  }
+  
+  ElMessageBox.confirm(
+    `确定要批量禁用 ${selectedRows.value.length} 个用户吗？`,
+    '批量操作确认',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  ).then(async () => {
+    try {
+      batchLoading.value = true
+      await adminAPI.batchUpdateUserStatus({
+        ids: selectedRows.value.map(row => row.id),
+        enabled: false
+      })
+      showSuccess(`成功禁用 ${selectedRows.value.length} 个用户`)
+      selectedRows.value = []
+      fetchList()
+    } catch (error) {
+      handleApiError(error, { defaultMessage: '批量操作失败' })
+    } finally {
+      batchLoading.value = false
+    }
+  }).catch(() => {})
+}
+
+// 导出
+const handleExport = async () => {
+  try {
+    const params = { ...searchForm, userType: 'RECRUITER' }
+    // 移除空值
+    Object.keys(params).forEach(key => {
+      if (params[key] === '' || params[key] === null || params[key] === undefined) {
+        delete params[key]
+      }
+    })
+    const blob = await adminAPI.exportUserList(params)
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `招聘者列表_${new Date().getTime()}.xlsx`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+    showSuccess('导出成功')
+  } catch (error) {
+    handleApiError(error, { defaultMessage: '导出失败' })
+  }
+}
+
 // 分页
 const handleSizeChange = (size) => {
-  pagination.value.count = size
+  pagination.value.size = size
   pagination.value.page = 1
   fetchList()
 }
@@ -170,16 +462,66 @@ onMounted(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    font-size: 18px;
+    font-weight: 600;
+    
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
   }
 
   .search-form {
     margin-bottom: 20px;
   }
 
+  .batch-actions {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+    
+    .selected-count {
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      
+      strong {
+        color: #ffd700;
+        font-size: 16px;
+      }
+    }
+    
+    :deep(.el-button) {
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #fff;
+      
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.5);
+      }
+    }
+  }
+
   .pagination-container {
     margin-top: 20px;
     display: flex;
     justify-content: flex-end;
+  }
+  
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  
+  .fade-enter-from,
+  .fade-leave-to {
+    opacity: 0;
+    transform: translateY(-10px);
   }
 }
 </style>

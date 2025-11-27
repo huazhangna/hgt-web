@@ -126,7 +126,7 @@ const filteredRoles = computed(() => {
 // 获取角色列表
 const fetchRoles = async () => {
   try {
-    const res = await adminAPI.getRoles({ page: 1, size: 1000 })
+    const res = await adminAPI.getRoles({ page: 1, size: 100 })
     if (res.code === 200) {
       const roleList = res.data?.items || res.data?.list || []
       roles.value = Array.isArray(roleList) ? roleList : []
