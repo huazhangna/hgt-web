@@ -26,7 +26,7 @@
                                 <span>工作经验 | {{ form.education }}</span>
                             </div>
                         </div>
-                        <div class="btn">
+                        <!-- <div class="btn">
                             <div class="custom-select">
                                 <select>
                                     <option value="" selected>
@@ -38,7 +38,7 @@
                                     </option>
                                 </select>
                             </div>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
             </div>
@@ -193,11 +193,14 @@ const onPublishSuccess = () => {
                             img.icon {
                                 width: 14px;
                                 height: 16px;
+                                
                             }
 
                             &.rz {
                                 color: #5d8ef0;
                                 background-color: #dfe8fc;
+
+                               
                             }
                         }
                     }
