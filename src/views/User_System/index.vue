@@ -153,8 +153,8 @@ const onPublishSuccess = () => {
                 width: 97px;
 
                 img.avatar {
-                    width: 100%;
-                    height: 100%;
+                    width: 97px;
+                    height: 97px;
                     border-radius: 50%;
                     overflow: hidden;
                 }

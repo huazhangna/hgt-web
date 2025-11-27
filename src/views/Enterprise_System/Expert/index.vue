@@ -1,14 +1,14 @@
 <template>
     <div class="base-expert-box">
         <div class="search-box">
-            <div class="address-select">
+            <!-- <div class="address-select">
                 <SelectBox :options="cityList" placeholder="选择地址"></SelectBox>
-            </div>
+            </div> -->
             <div class="search-bar">
                 <div class="left">
-                    <div class="select-job">
+                    <!-- <div class="select-job">
                         <SelectBox :options="jobList" placeholder="选择职位"></SelectBox>
-                    </div>
+                    </div> -->
                     <input class="select-ctx" @keyup.enter = "searchExpert" v-model="keyword" type="text" placeholder="搜索技能、职位...">
                 </div>
                 <div class="btn" @click="searchExpert">搜索</div>
