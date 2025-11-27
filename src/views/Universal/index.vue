@@ -126,8 +126,8 @@ import GeneralModel from '@/components/GeneralModel.vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import ChatDrawer from '../Other/Chat/ChatDrawer.vue';
 import { chatAPI } from '@/apis/chat';
-import { changeUserRole, GetUserDetailAPI } from '@/apis/user';
-import { ElMessage, ElLoading } from 'element-plus';
+import { GetUserDetailAPI } from '@/apis/user';
+import { switchUserTypeAndRedirect } from '@/utils/userTypeSwitch';
 
 const modelRef = ref(false) // 登录
 const chatRef = ref(false) // 聊天
@@ -197,7 +197,7 @@ const logout = () => {
           });
 }
 
-// 新窗口打开企业端页面
+// 切换到企业端页面（当前窗口）
 const gotoEnterprise = async () => {
     // 根据当前用户类型判断要切换到的类型
     const currentUserType = userStore.userInfo?.userType || userStore.userInfo?.user?.userType;
@@ -205,57 +205,16 @@ const gotoEnterprise = async () => {
     
     // 如果已经是目标类型，直接跳转
     if (currentUserType === 'recruiter') {
-        const _route = router.resolve({ path: '/compsystem' });
-        window.open(_route.href, '_blank');
+        await router.push('/compsystem');
         return;
     }
     
-    // 调用后端接口切换用户身份
-    let loadingInstance = null;
-    try {
-        // 显示加载提示
-        loadingInstance = ElLoading.service({
-            lock: true,
-            text: '正在切换用户类型...',
-            background: 'rgba(0, 0, 0, 0.7)'
-        });
-        
-        const response = await changeUserRole(targetUserType);
-        
-        // 切换成功后，重新获取用户信息以获取最新的角色和权限
-        try {
-            const userInfoResponse = await GetUserDetailAPI();
-            if (userInfoResponse?.data) {
-                userStore.setInfo(userInfoResponse.data);
-            }
-        } catch (infoError) {
-            console.warn('Universal - 获取用户信息失败，使用接口返回的数据:', infoError);
-            // 如果获取用户信息失败，至少更新用户类型
-            if (response?.data) {
-                userStore.setInfo(response.data);
-            }
-        }
-        
-        // 关闭加载提示
-        if (loadingInstance) {
-            loadingInstance.close();
-        }
-        
-        ElMessage.success('用户类型切换成功');
-        
-        // 切换成功后打开企业端页面
-        const _route = router.resolve({ path: '/compsystem' });
-        window.open(_route.href, '_blank');
-    } catch (error) {
-        // 关闭加载提示
-        if (loadingInstance) {
-            loadingInstance.close();
-        }
-        
-        const errorMessage = error?.response?.data?.message || error?.message || '切换用户身份失败，请稍后重试';
-        ElMessage.error(errorMessage);
-        console.error('Universal - 切换用户身份失败:', error);
-    }
+    // 使用统一的切换函数
+    await switchUserTypeAndRedirect(targetUserType, {
+        redirectPath: '/compsystem',
+        reload: true, // 刷新页面以确保权限生效
+        router: router // 传入 router 实例
+    });
 }
 
 const gotoUser = () => {
