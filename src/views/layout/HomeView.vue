@@ -138,6 +138,27 @@
                 </div>
             </div>
         </div>
+        <div @mouseleave="state=false">
+            <div class="fixed">
+                <img src="@/assets/images/置顶2 icon@2x.png" />
+                <img @mouseover="state=true"  src="@/assets/images/更多 hover  icon@2x.png" />
+            </div>
+            <div class="fixed1" @mouseover="state=true"  v-show="state">
+                <ul>
+                    <li @mouseover="over1" @mouseleave="leave1" @click="handleHelp">
+                        <img v-if="status1==false" src="@/assets/images/使用帮助 icon.png" />
+                        <img v-if="status1==true" src="@/assets/images/使用帮助 hover icon.png" />
+                        <span>使用帮助</span>
+                    </li>
+                    <li @mouseover="over2" @mouseleave="leave2">
+                        <img v-if="status2==false" src="@/assets/images/联系客服 icon.png" />
+                        <img v-if="status2==true" src="@/assets/images/联系客服hover  icon.png" />
+                        <span>联系客服</span>
+                    </li>
+                </ul>
+            </div>            
+        </div>
+
         <FooterView></FooterView>
     </div>
 </template>
@@ -155,11 +176,30 @@ const userWitnessList = ref([])
 import { useUserStore } from '@/stores/user';
 const userStore = useUserStore()
 const flag = ref(true)
+const state = ref(false)
+const status1 = ref(false)
+const status2 = ref(false)
 console.log("userStore", userStore.userInfo)
 if(userStore.userInfo==null){
     flag.value=true
 }else{
     flag.value=false
+}
+
+const over1 = () => {
+    status1.value = true
+}
+
+const leave1 = () => {
+    status1.value = false
+}
+
+const over2 = () => {
+    status2.value = true
+}
+
+const leave2 = () => {
+    status2.value = false
 }
 
 // 获取功能区域数据
@@ -215,6 +255,11 @@ const nextOne = () => {
         selectItem.value++
         scrollToSelected()
     }
+}
+
+// 使用帮助
+const handleHelp = () => {
+    router.push('/home/help')
 }
 
 // 精准偏移量滚动方案
@@ -879,6 +924,63 @@ onUnmounted(() => {
             height: 408px;
             bottom: 0;
             right: 10%;
+        }
+    }
+}
+
+.fixed{
+    width: 56px;
+    height:160px;
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap:10px;
+    right:0;
+    bottom: 20%;
+
+    img {
+        width: 48px;
+        height: 48px;
+    }
+}
+.fixed1{
+    width: 138px;
+    height:120px;
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap:10px;
+    right:56px;
+    bottom: 15%;
+
+    img {
+        width: 48px;
+        height: 48px;
+    }
+    ul li{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 138px;
+        height: 48px;
+        gap:5px;
+        &:hover{
+            background: linear-gradient(90deg,rgba(181, 133, 66, 0.6), rgba(223, 189, 129, 0.6) 10%);
+            color:#B58542;
+            border-radius: 7px;
+            box-shadow: 0px 3px 12.6px 0px rgba(255,237,184,0.04); 
+        }
+        img{
+            width:20px;
+            height: 20px;
+        }
+
+        span{
+            font-size: 16px;
         }
     }
 }

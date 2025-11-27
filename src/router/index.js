@@ -6,6 +6,8 @@ import { ElMessage } from 'element-plus'
 import UniversalView from '@/views/Universal/index.vue'
 import HomeIndex from '@/views/layout/index.vue'
 import HomeView from '@/views/layout/HomeView.vue'
+import Help from '@/views/layout/help.vue'
+import AboutUs from '@/views/layout/aboutUs.vue'
 import PositionView from '@/views/position/JobList/PositionView.vue'
 import PositionDetail from '@/views/position/Detail/PositionDetail.vue'
 import PositionHome from '@/views/position/index.vue'
@@ -129,6 +131,18 @@ const router = createRouter({
                   name: 'home',
                   meta: { theme: 'white', title: '首页' },
                   component: HomeView
+                },
+                {
+                  path: 'help',
+                  name: 'help',
+                  meta: { theme: 'white', title: '使用帮助' },
+                  component: Help
+                },
+                {
+                  path: 'aboutUs',
+                  name: 'aboutUs',
+                  meta: { theme: 'white', title: '关于我们' },
+                  component: AboutUs
                 },
                 {
                   path: 'my',

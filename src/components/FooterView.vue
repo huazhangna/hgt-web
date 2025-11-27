@@ -8,14 +8,14 @@
                         <li>找工作</li>
                         <li>找人才</li>
                         <li>企业服务</li>
-                        <li>关于我们</li>
+                        <li @click="handleHelp">使用帮助</li>
                     </ul>
                     <ul>
                         <h3>服务中心</h3>
                         <li>找工作</li>
                         <li>找人才</li>
                         <li>企业服务</li>
-                        <li>关于我们</li>
+                        <li @click="handleUs">关于我们</li>
                     </ul>
                     <ul>
                         <h3>帮助中心</h3>
@@ -52,7 +52,14 @@
 </template>
 
 <script setup>
-
+import { useRouter } from 'vue-router';
+const router = useRouter()
+const handleHelp = () => {
+    router.push('/home/help')
+}
+const handleUs = () => {
+    router.push('/home/aboutUs')
+}
 </script>
 
 <style lang="scss" scoped>
@@ -80,6 +87,7 @@
                     color: #333333;
                     font-size: 16px;
                     margin: 10px 0;
+                    cursor: pointer;
                 }
             }
 
