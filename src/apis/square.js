@@ -44,6 +44,14 @@ export const getArticleList = (page = 1, size = 10) => {
     })
 }
 
+// 获取我的动态列表（个人中心）
+export const getMyArticles = (page = 1, size = 10) => {
+    return http.get('/square/article/page', {
+        page,
+        size
+    })
+}
+
 // 发布作品
 export const publishArticle = (articleData) => {
     return http.post('/square/article', {

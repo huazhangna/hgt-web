@@ -2,18 +2,18 @@
     <div class="msg-box">
         <div class="user-box">
             <div class="user">
-                <img src="@/assets/images/头像5@2x.png" alt="" class="pic">
+                <img :src="author.avatar || '@/assets/images/头像5@2x.png'" alt="" class="pic">
                 <div class="name">
-                    <h3>王小明</h3>
-                    <span>算法工程师·10年+</span>
+                    <h3>{{ author.nickName || '用户' }}</h3>
+                    <span>{{ positionText }}</span>
                 </div>
             </div>
             <img src="@/assets/images/更多_icon@2x.png" class="more">
         </div>
         <div class="msg-content">
-            <h3 class="msg-title">裁员失业的“顶梁柱”小伙</h3>
+            <h3 class="msg-title">{{ article.title || '无标题' }}</h3>
             <div class="msg-text">
-                “被优化时以为天塌了，房贷、孩子学费压得喘不过气。在和光通35刷到车企智能座舱架构师岗位，要求10年嵌入式开发经验——这正是我的优势！平台隐藏年龄字段，突出我的项目经历（如主导车规级系统开发），面试官根本没想到我38岁。现年薪80万+股权，比失业前翻倍。”
+                {{ article.content || '暂无内容' }}
             </div>
             <div class="operation-box">
                 <div class="item"><img class="icon" src="@/assets/images/点赞 icon@2x.png">点赞</div>
@@ -26,7 +26,49 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 
+const props = defineProps({
+    article: {
+        type: Object,
+        default: () => ({})
+    }
+})
+
+// 从article中提取author信息
+const author = computed(() => {
+    return props.article?.author || props.article || {}
+})
+
+// 计算职位文本
+const positionText = computed(() => {
+    const user = author.value
+    
+    // 求职者：职位·工作年限
+    if (user.position && user.workYears) {
+        const yearsMap = {
+            'ONE_TO_THREE': '1-3年',
+            'THREE_TO_FIVE': '3-5年',
+            'FIVE_TO_EIGHT': '5-8年',
+            'EIGHT_TO_TEN': '8-10年',
+            'TEN_PLUS': '10年+'
+        }
+        const years = yearsMap[user.workYears] || user.workYears
+        return `${user.position}·${years}`
+    }
+    
+    // HR：公司·职位
+    if (user.companyName && user.hrTitle) {
+        return `${user.companyName} · ${user.hrTitle}`  
+    }
+    
+    // 只有职位
+    if (user.position) {
+        return user.position
+    }
+    
+    return '职场人'
+})
 </script>
 
 <style lang="scss" scoped>

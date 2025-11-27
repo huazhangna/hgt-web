@@ -86,15 +86,50 @@ export default defineConfig({
         target: 'http://39.104.58.220:8080',
         // target: 'http://127.0.0.1:8080',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, '/api/v1')
+        rewrite: (path) => path.replace(/^\/api/, '/api/v1'),
+        configure: (proxy, _options) => {
+          proxy.on('error', (err, _req, _res) => {
+            console.log('proxy error', err);
+          });
+          proxy.on('proxyReq', (proxyReq, req, _res) => {
+            console.log('Sending Request to the Target:', req.method, req.url);
+            // 移除可能导致问题的请求头
+            proxyReq.removeHeader('origin');
+            proxyReq.removeHeader('referer');
+            // 确保Content-Type正确
+            if (req.method === 'POST' || req.method === 'PUT') {
+              proxyReq.setHeader('Content-Type', 'application/json');
+            }
+          });
+          proxy.on('proxyRes', (proxyRes, req, _res) => {
+            console.log('Received Response from the Target:', proxyRes.statusCode, req.url);
+          });
+        }
       },
       '/ws': {
         // target: 'http://39.104.58.220:8080',
         target: 'http://39.104.58.220:8080',
         // target: 'http://127.0.0.1:8080',
         changeOrigin: true,
-        ws: true, // 启用 WebSocket 代理
-        rewrite: (path) => path
+        ws: true,
+        secure: false,
+        rewrite: (path) => path,
+        configure: (proxy, _options) => {
+          proxy.on('error', (err, _req, _res) => {
+            console.log('WebSocket proxy error:', err);
+          });
+          proxy.on('proxyReq', (proxyReq, req, _res) => {
+            // 移除 origin 头，避免后端 CORS 检查失败
+            proxyReq.removeHeader('origin');
+            proxyReq.setHeader('Origin', 'http://39.104.58.220:8080');
+            console.log('WebSocket HTTP request:', req.url);
+          });
+          proxy.on('proxyReqWs', (proxyReq, req) => {
+            proxyReq.removeHeader('origin');
+            proxyReq.setHeader('Origin', 'http://39.104.58.220:8080');
+            console.log('WebSocket upgrade request:', req.url);
+          });
+        }
       }
     }
   }
