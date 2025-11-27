@@ -23,13 +23,7 @@
         
         <!-- 职位信息 -->
         <div class="position-info">
-            <span v-if="favoriteItem.position && favoriteItem.workYears">
-                {{ favoriteItem.position }}·{{ formatWorkYears(favoriteItem.workYears) }}
-            </span>
-            <span v-else-if="favoriteItem.hrTitle">
-                {{ favoriteItem.hrTitle }}
-            </span>
-            <span v-else>-</span>
+            <span>{{ positionText }}</span>
         </div>
         
         <!-- 发消息按钮 -->
@@ -40,7 +34,15 @@
 </template>
 
 <script setup>
-import { ElMessageBox, ElMessage } from 'element-plus'
+import { computed, inject } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { chatAPI } from '@/apis/chat'
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
+
+// 注入chatCtx来打开聊天抽屉
+const chatCtx = inject('chatCtx', null)
 
 const props = defineProps({
     favoriteItem: { 
@@ -50,6 +52,41 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['cancel-follow', 'report'])
+
+// 计算职位文本
+const positionText = computed(() => {
+    const item = props.favoriteItem
+    
+    // 求职者：职位·工作年限
+    if (item.position && item.workYears) {
+        const yearsMap = {
+            'ONE_TO_THREE': '1-3年',
+            'THREE_TO_FIVE': '3-5年',
+            'FIVE_TO_EIGHT': '5-8年',
+            'EIGHT_TO_TEN': '8-10年',
+            'TEN_PLUS': '10年以上'
+        }
+        const years = yearsMap[item.workYears] || item.workYears
+        return `${item.position}·${years}`
+    }
+    
+    // HR：公司·职位
+    if (item.companyName && item.hrTitle) {
+        return `${item.companyName}·${item.hrTitle}`
+    }
+    
+    // 只有职位
+    if (item.position) {
+        return item.position
+    }
+    
+    // 只有HR职位
+    if (item.hrTitle) {
+        return item.hrTitle
+    }
+    
+    return '-'
+})
 
 // 取消关注
 const cancelFollowFn = () => {
@@ -71,20 +108,39 @@ const reportFn = () => {
 }
 
 // 发消息
-const sendMessage = () => {
-    ElMessage.info('发消息功能开发中...')
-}
-
-// 格式化工作年限
-const formatWorkYears = (workYears) => {
-    const yearsMap = {
-        'ONE_TO_THREE': '1-3年',
-        'THREE_TO_FIVE': '3-5年',
-        'FIVE_TO_EIGHT': '5-8年',
-        'EIGHT_TO_TEN': '8-10年',
-        'TEN_PLUS': '10年以上'
+const sendMessage = async () => {
+    try {
+        // 获取当前用户ID
+        const currentUserId = userStore.userInfo?.id
+        
+        if (!currentUserId) {
+            ElMessage.error('请先登录')
+            return
+        }
+        
+        // 创建或获取会话
+        const response = await chatAPI.getOrCreateConversation(currentUserId, props.favoriteItem.userId)
+        
+        console.log('📧 [创建会话响应]', response)
+        
+        // 获取会话ID
+        const conversationId = response.data?.conversationId || response.conversationId || response.data?.id
+        
+        if (conversationId) {
+            // 打开聊天抽屉
+            if (chatCtx && chatCtx.openChat) {
+                chatCtx.openChat()
+                ElMessage.success('会话已创建')
+            } else {
+                ElMessage.warning('无法打开聊天窗口')
+            }
+        } else {
+            ElMessage.warning('无法创建会话')
+        }
+    } catch (error) {
+        console.error('❌ 创建会话失败:', error)
+        ElMessage.error('发送消息失败')
     }
-    return yearsMap[workYears] || workYears
 }
 </script>
 
