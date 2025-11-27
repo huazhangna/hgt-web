@@ -41,7 +41,7 @@
           </div>
 
           <div class="panel-header">
-            <h3>我的会话</h3>
+            <h3>{{ userStore.hasRole('ADMIN') && !currentStaffInfo.id ? '所有会话' : '我的会话' }}</h3>
             <el-button type="primary" size="small" @click="refreshSessions">
               <el-icon><Refresh /></el-icon>
               刷新
@@ -445,7 +445,7 @@ const quickReplyForm = ref({
 // 获取会话列表
 const fetchSessions = async () => {
   try {
-    // 获取当前客服信息
+    // 获取当前用户信息
     const currentUser = userStore.userInfo
     if (!currentUser || !currentUser.id) {
       ElMessage.warning('请先登录')
@@ -454,40 +454,87 @@ const fetchSessions = async () => {
 
     console.log('🔍 [客服工作台] 当前用户信息:', currentUser)
 
-    // 获取客服信息
+    // 检查用户角色：管理员或客服
+    const isAdmin = userStore.hasRole('ADMIN')
+    const isSupport = userStore.hasRole('SUPPORT')
+    
+    if (!isAdmin && !isSupport) {
+      ElMessage.warning('您没有客服权限，请确保账号已分配SUPPORT或ADMIN角色')
+      return
+    }
+
+    let staffId = null
+    let isAdminMode = false
+
+    // 获取客服信息（如果是管理员且不是客服人员，使用管理员模式）
     const staffRes = await customerServiceAPI.getStaffByUserId(currentUser.id)
     console.log('🔍 [客服工作台] 客服信息响应:', staffRes)
     
-    if (staffRes.code !== 200 || !staffRes.data) {
+    if (staffRes.code === 200 && staffRes.data) {
+      // 是客服人员
+      staffId = staffRes.data.id
+      console.log('🔍 [客服工作台] 客服ID:', staffId, '客服数据:', staffRes.data)
+      
+      // 更新当前客服信息
+      currentStaffInfo.value = {
+        id: staffRes.data.id,
+        staffCode: staffRes.data.staffCode || '',
+        nickname: staffRes.data.staffName || currentUser.nickname || currentUser.username || '客服',
+        avatar: currentUser.avatar || '',
+        isOnline: staffRes.data.isOnline || false
+      }
+    } else if (isAdmin) {
+      // 管理员但不是客服人员，使用管理员模式
+      isAdminMode = true
+      staffId = null // 管理员可以查看所有会话
+      console.log('🔍 [客服工作台] 管理员模式，可查看所有会话')
+      
+      // 更新当前客服信息（使用管理员信息）
+      currentStaffInfo.value = {
+        id: null,
+        staffCode: 'ADMIN',
+        nickname: currentUser.nickname || currentUser.username || '管理员',
+        avatar: currentUser.avatar || '',
+        isOnline: true
+      }
+    } else {
+      // 既不是客服也不是管理员
       ElMessage.warning('您不是客服人员')
       return
     }
 
-    const staffId = staffRes.data.id
-    console.log('🔍 [客服工作台] 客服ID:', staffId, '客服数据:', staffRes.data)
-    
-    // 更新当前客服信息
-    currentStaffInfo.value = {
-      id: staffRes.data.id,
-      staffCode: staffRes.data.staffCode || '',
-      nickname: staffRes.data.staffName || currentUser.nickname || currentUser.username || '客服',
-      avatar: currentUser.avatar || '',
-      isOnline: staffRes.data.isOnline || false
-    }
-
     // 获取服务中的会话
-    const servingRes = await customerServiceAPI.getSessionsByStaffId(staffId, 'SERVING')
-    console.log('🔍 [客服工作台] 服务中会话响应:', servingRes)
-    
-    if (servingRes.code === 200) {
-      servingSessions.value = servingRes.data || []
-      console.log('🔍 [客服工作台] 服务中会话列表:', servingSessions.value)
-      statistics.value.activeSessions = servingSessions.value.length
+    if (isAdminMode) {
+      // 管理员模式：获取所有服务中的会话
+      try {
+        const allSessionsRes = await adminAPI.getCustomerServiceSessionList({ 
+          status: 'SERVING',
+          page: 1,
+          size: 100
+        })
+        if (allSessionsRes.code === 200) {
+          servingSessions.value = allSessionsRes.data?.items || allSessionsRes.data?.records || []
+          console.log('🔍 [客服工作台] 管理员模式 - 所有服务中会话:', servingSessions.value)
+          statistics.value.activeSessions = servingSessions.value.length
+        }
+      } catch (error) {
+        console.warn('🔍 [客服工作台] 管理员模式获取会话失败:', error)
+      }
     } else {
-      console.warn('🔍 [客服工作台] 获取服务中会话失败:', servingRes.message)
+      // 客服模式：获取自己的会话
+      const servingRes = await customerServiceAPI.getSessionsByStaffId(staffId, 'SERVING')
+      console.log('🔍 [客服工作台] 服务中会话响应:', servingRes)
+      
+      if (servingRes.code === 200) {
+        servingSessions.value = servingRes.data || []
+        console.log('🔍 [客服工作台] 服务中会话列表:', servingSessions.value)
+        statistics.value.activeSessions = servingSessions.value.length
+      } else {
+        console.warn('🔍 [客服工作台] 获取服务中会话失败:', servingRes.message)
+      }
     }
 
-    // 获取等待队列
+    // 获取等待队列（管理员和客服都可以查看）
     const queueRes = await customerServiceAPI.getWaitingQueue(50)
     console.log('🔍 [客服工作台] 等待队列响应:', queueRes)
     
@@ -497,22 +544,52 @@ const fetchSessions = async () => {
     }
 
     // 获取历史服务（已关闭的会话）
-    const historyRes = await customerServiceAPI.getSessionsByStaffId(staffId, 'CLOSED')
-    console.log('🔍 [客服工作台] 历史服务响应:', historyRes)
-    
-    if (historyRes.code === 200) {
-      // 只显示最近30天的历史记录
-      const thirtyDaysAgo = new Date()
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
-      historySessions.value = (historyRes.data || []).filter(session => {
-        const endTime = session.endTime ? new Date(session.endTime) : new Date(session.startTime)
-        return endTime >= thirtyDaysAgo
-      }).slice(0, 50) // 最多显示50条
-      console.log('🔍 [客服工作台] 历史服务列表:', historySessions.value)
+    if (isAdminMode) {
+      // 管理员模式：获取所有历史会话
+      try {
+        const allHistoryRes = await adminAPI.getCustomerServiceSessionList({ 
+          status: 'CLOSED',
+          page: 1,
+          size: 50
+        })
+        if (allHistoryRes.code === 200) {
+          const allHistory = allHistoryRes.data?.items || allHistoryRes.data?.records || []
+          // 只显示最近30天的历史记录
+          const thirtyDaysAgo = new Date()
+          thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+          historySessions.value = allHistory.filter(session => {
+            const endTime = session.endTime ? new Date(session.endTime) : new Date(session.startTime)
+            return endTime >= thirtyDaysAgo
+          }).slice(0, 50) // 最多显示50条
+          console.log('🔍 [客服工作台] 管理员模式 - 历史服务列表:', historySessions.value)
+        }
+      } catch (error) {
+        console.warn('🔍 [客服工作台] 管理员模式获取历史会话失败:', error)
+      }
+    } else {
+      // 客服模式：获取自己的历史会话
+      const historyRes = await customerServiceAPI.getSessionsByStaffId(staffId, 'CLOSED')
+      console.log('🔍 [客服工作台] 历史服务响应:', historyRes)
+      
+      if (historyRes.code === 200) {
+        // 只显示最近30天的历史记录
+        const thirtyDaysAgo = new Date()
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+        historySessions.value = (historyRes.data || []).filter(session => {
+          const endTime = session.endTime ? new Date(session.endTime) : new Date(session.startTime)
+          return endTime >= thirtyDaysAgo
+        }).slice(0, 50) // 最多显示50条
+        console.log('🔍 [客服工作台] 历史服务列表:', historySessions.value)
+      }
     }
 
     // 获取统计信息
-    await fetchStatistics(staffId)
+    if (staffId) {
+      await fetchStatistics(staffId)
+    } else {
+      // 管理员模式：使用通用统计
+      await fetchStatistics(null)
+    }
   } catch (error) {
     console.error('❌ [客服工作台] 获取会话列表失败:', error)
     ElMessage.error('获取会话列表失败: ' + (error.message || '未知错误'))
@@ -538,6 +615,12 @@ const fetchStatistics = async (staffId) => {
     if (servingSessions.value.length > 0) {
       // 模拟计算平均响应时间（实际应该从后端获取）
       statistics.value.avgResponseTime = 120000 // 2分钟，单位：毫秒
+    }
+    
+    // 如果是管理员模式且没有staffId，使用通用统计
+    if (!staffId && userStore.hasRole('ADMIN')) {
+      // 管理员模式：可以查看所有统计，这里使用当前会话数
+      statistics.value.activeSessions = servingSessions.value.length
     }
   } catch (error) {
     console.error('获取统计信息失败:', error)
@@ -613,12 +696,24 @@ const handleQuickReplyUpdated = (quickReplies) => {
 // 处理分配会话
 const handleAssignSession = async (session) => {
   try {
-    const res = await customerServiceAPI.autoAssignSession(session.id)
+    // 兼容不同的会话对象结构：sessionId 或 id
+    const sessionId = session.sessionId || session.id
+    if (!sessionId) {
+      ElMessage.error('无法获取会话ID')
+      console.error('会话对象:', session)
+      return
+    }
+    
+    const res = await customerServiceAPI.autoAssignSession(sessionId)
     if (res.code === 200) {
       ElMessage.success('接单成功')
       await fetchSessions()
       // 等待会话列表更新后，找到更新后的会话并选择
-      const updatedSession = servingSessions.value.find(s => s.id === session.id)
+      const conversationId = session.conversationId
+      const updatedSession = servingSessions.value.find(s => 
+        (s.sessionId === sessionId || s.id === sessionId) || 
+        (conversationId && (s.conversationId === conversationId))
+      )
       if (updatedSession) {
         await selectSession(updatedSession)
       }
@@ -638,12 +733,13 @@ const handleTransfer = async () => {
   if (!currentSession.value) return
 
   try {
+    // 获取可用客服列表（管理员和客服都可以转接）
     const res = await customerServiceAPI.getAvailableStaffList()
     if (res.code === 200) {
       availableStaffs.value = res.data || []
-      // 过滤掉当前客服
+      // 如果是客服人员，过滤掉当前客服
       const currentUser = userStore.userInfo
-      if (currentUser?.id) {
+      if (currentUser?.id && currentStaffInfo.value.id) {
         const staffRes = await customerServiceAPI.getStaffByUserId(currentUser.id)
         if (staffRes.code === 200 && staffRes.data) {
           availableStaffs.value = availableStaffs.value.filter(
@@ -682,8 +778,16 @@ const submitTransfer = async () => {
 
   try {
     transferring.value = true
+    // 兼容不同的会话对象结构：sessionId 或 id
+    const sessionId = currentSession.value.sessionId || currentSession.value.id
+    if (!sessionId) {
+      ElMessage.error('无法获取会话ID')
+      console.error('会话对象:', currentSession.value)
+      return
+    }
+    
     const res = await customerServiceAPI.manualAssignSession(
-      currentSession.value.id,
+      sessionId,
       transferForm.value.staffId
     )
     if (res.code === 200) {
@@ -720,15 +824,26 @@ const handleCloseSession = () => {
     type: 'warning'
   }).then(async () => {
     try {
-      const res = await customerServiceAPI.closeSession(currentSession.value.id)
+      // 兼容不同的会话对象结构：sessionId 或 id
+      const sessionId = currentSession.value.sessionId || currentSession.value.id
+      if (!sessionId) {
+        ElMessage.error('无法获取会话ID')
+        console.error('会话对象:', currentSession.value)
+        return
+      }
+      
+      const res = await customerServiceAPI.closeSession(sessionId)
       if (res.code === 200) {
         ElMessage.success('会话已结束')
         await fetchSessions()
         currentSession.value = null
         // 消息清理已由 SupportChat 组件处理
+      } else {
+        ElMessage.error(res.message || '结束会话失败')
       }
     } catch (error) {
-      ElMessage.error('结束会话失败')
+      console.error('结束会话失败:', error)
+      ElMessage.error('结束会话失败: ' + (error.message || '未知错误'))
     }
   }).catch(() => {})
 }
@@ -1090,9 +1205,17 @@ const goOnline = async () => {
       return
     }
 
+    // 管理员模式：不需要上线操作，直接设置为在线状态
+    if (userStore.hasRole('ADMIN') && !currentStaffInfo.value.id) {
+      currentStaffInfo.value.isOnline = true
+      ElMessage.success('管理员模式已启用')
+      return
+    }
+
     // 获取客服信息
     const staffRes = await customerServiceAPI.getStaffByUserId(currentUser.id)
     if (staffRes.code !== 200 || !staffRes.data) {
+      ElMessage.warning('您不是客服人员，无法执行上线操作')
       return
     }
 
@@ -1104,12 +1227,14 @@ const goOnline = async () => {
       if (res.code === 200) {
         console.log('客服已上线')
         currentStaffInfo.value.isOnline = true
+        ElMessage.success('上线成功')
       }
     } else {
       currentStaffInfo.value.isOnline = true
     }
   } catch (error) {
     console.error('客服上线失败:', error)
+    ElMessage.error('上线失败: ' + (error.message || '未知错误'))
   }
 }
 
@@ -1121,9 +1246,17 @@ const goOffline = async () => {
       return
     }
 
+    // 管理员模式：不需要下线操作，直接设置为离线状态
+    if (userStore.hasRole('ADMIN') && !currentStaffInfo.value.id) {
+      currentStaffInfo.value.isOnline = false
+      ElMessage.success('管理员模式已禁用')
+      return
+    }
+
     // 获取客服信息
     const staffRes = await customerServiceAPI.getStaffByUserId(currentUser.id)
     if (staffRes.code !== 200 || !staffRes.data) {
+      ElMessage.warning('您不是客服人员，无法执行下线操作')
       return
     }
 
@@ -1135,12 +1268,14 @@ const goOffline = async () => {
       if (res.code === 200) {
         console.log('客服已下线')
         currentStaffInfo.value.isOnline = false
+        ElMessage.success('下线成功')
       }
     } else {
       currentStaffInfo.value.isOnline = false
     }
   } catch (error) {
     console.error('客服下线失败:', error)
+    ElMessage.error('下线失败: ' + (error.message || '未知错误'))
   }
 }
 

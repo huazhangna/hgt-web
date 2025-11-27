@@ -115,9 +115,9 @@
                     </div>
                 </div>
                 <div class="right">
-                    <router-link class="btn" to="/home">
+                    <div class="btn" @click="handleSwitchToJobseeker">
                         <span>切换为 人才身份</span>
-                    </router-link>
+                    </div>
                 </div>
             </div>
         </div>
@@ -230,11 +230,14 @@
 
 <script setup>
 import { ref, reactive, watch, onMounted } from 'vue';
-import { SetPhoneCodeAPI, UpdateAvatar, updatePhone, updatePhoneCode, updateUserInfo } from '@/apis/user'
+import { SetPhoneCodeAPI, UpdateAvatar, updatePhone, updatePhoneCode, updateUserInfo, GetUserDetailAPI } from '@/apis/user'
 import { useUserStore } from '@/stores/user';
 import safetyConfirm from '@/components/PromptModel_white.vue'
 import { getUserInfo } from '@/apis/user'
+import { switchUserTypeAndRedirect } from '@/utils/userTypeSwitch'
+import { useRouter } from 'vue-router'
 const userStore = useUserStore()
+const router = useRouter()
 const userInfo = ref({})
 const userInfos = reactive({
     avatar:'',
@@ -492,6 +495,15 @@ const updateWx = async() => {
 const handleEditUsername = () => {
     userInfoModel.value = true  
     startEdit1.value = true
+}
+
+// 切换到求职者身份
+const handleSwitchToJobseeker = async () => {
+    await switchUserTypeAndRedirect('jobseeker', {
+        redirectPath: '/home',
+        reload: true,
+        router: router // 传入 router 实例
+    })
 }
 
 //编辑微信号
@@ -819,6 +831,18 @@ const updateEmail = async() => {
                     padding: 8px 16px;
                     background: #f2f2f2;
                     border-radius: 8px;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    user-select: none;
+
+                    &:hover {
+                        background: #e0e0e0;
+                        transform: translateY(-1px);
+                    }
+
+                    &:active {
+                        transform: translateY(0);
+                    }
 
                     &.golden {
                         padding: 0;

@@ -9,18 +9,38 @@
                 </div>
                 <div class="nav-title">管理后台</div>
                 <div class="nav-control">
-                    <div class="userBox" @click.stop="openUserFn = !openUserFn">
-                        <span>{{ userInfo?.nickname || userInfo?.username || '管理员' }}</span>
-                        <div class="pic">
-                            <img :src="userInfo?.avatar || '@/assets/images/头像7_1@2x.png'" class="picImg">
-                        </div>
+                    <div class="userBox" :class="{ active: openUserFn }" @click.stop="openUserFn = !openUserFn">
+                        <span class="user-name">{{ userInfo?.nickname || userInfo?.username || '管理员' }}</span>
+                        <el-avatar 
+                            :size="32" 
+                            :src="userInfo?.avatar" 
+                            class="user-avatar"
+                        >
+                            {{ (userInfo?.nickname || userInfo?.username || '管理员')?.charAt(0) }}
+                        </el-avatar>
+                        <el-icon class="dropdown-icon"><ArrowDown /></el-icon>
                         <div class="show-user-detail" v-show="openUserFn" @click.stop
                             v-click-outside="() => openUserFn = false">
                             <div class="show-top">
-                                <img :src="userInfo?.avatar || '@/assets/images/头像7_1@2x.png'" class="show-pic">
+                                <el-avatar 
+                                    :size="56" 
+                                    :src="userInfo?.avatar" 
+                                    class="show-pic"
+                                >
+                                    {{ (userInfo?.nickname || userInfo?.username || '管理员')?.charAt(0) }}
+                                </el-avatar>
                                 <div class="show-user">
                                     <h3>{{ userInfo?.nickname || userInfo?.username || '管理员' }}</h3>
-                                    <span>系统管理员</span>
+                                    <div class="user-role">
+                                        <el-tag size="small" type="info" effect="plain">
+                                            <el-icon><UserFilled /></el-icon>
+                                            系统管理员
+                                        </el-tag>
+                                    </div>
+                                    <div class="user-email" v-if="userInfo?.email">
+                                        <el-icon><Message /></el-icon>
+                                        <span>{{ userInfo.email }}</span>
+                                    </div>
                                 </div>
                             </div>
                             <div class="show-content">
@@ -242,9 +262,11 @@ import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useUserStore } from '@/stores/user';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import {
+    UserFilled,
+    Message,
+    ArrowDown,
     DataAnalysis,
     Odometer,
-    UserFilled,
     User,
     Lock,
     Service,
@@ -257,7 +279,6 @@ import {
     DocumentCopy,
     Folder,
     Bell,
-    Message,
     Promotion,
     Setting,
     Files,
@@ -472,111 +493,221 @@ const logoutFn = () => {
             .userBox {
                 display: flex;
                 align-items: center;
-                gap: 8px;
-                padding: 4px 12px;
-                border-radius: 20px;
+                gap: 10px;
+                padding: 6px 12px 6px 16px;
+                border-radius: 24px;
                 cursor: pointer;
-                transition: background-color 0.3s;
+                transition: all 0.3s ease;
                 position: relative;
+                background: rgba(255, 255, 255, 0.08);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
 
                 &:hover {
-                    background-color: rgba(255, 255, 255, 0.1);
+                    background: rgba(255, 255, 255, 0.15);
+                    border-color: rgba(255, 255, 255, 0.2);
+                    transform: translateY(-1px);
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
                 }
 
-                span {
+                .user-name {
                     font-size: 14px;
+                    font-weight: 500;
                     color: #fff;
+                    max-width: 120px;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
                 }
 
-                .pic {
-                    width: 32px;
-                    height: 32px;
-                    border-radius: 50%;
-                    overflow: hidden;
-
-                    .picImg {
-                        width: 100%;
-                        height: 100%;
-                        object-fit: cover;
+                .user-avatar {
+                    border: 2px solid rgba(255, 255, 255, 0.3);
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+                    transition: all 0.3s ease;
+                    
+                    &:hover {
+                        border-color: rgba(255, 255, 255, 0.5);
+                        transform: scale(1.05);
                     }
+                }
+
+                .dropdown-icon {
+                    font-size: 12px;
+                    color: rgba(255, 255, 255, 0.7);
+                    transition: transform 0.3s ease;
+                }
+
+                &.active .dropdown-icon {
+                    transform: rotate(180deg);
                 }
 
                 .show-user-detail {
                     position: absolute;
-                    top: calc(100% + 8px);
+                    top: calc(100% + 12px);
                     right: 0;
-                    width: 240px;
-                    background-color: #fff;
-                    border-radius: 8px;
-                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                    width: 280px;
+                    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+                    border-radius: 12px;
+                    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
                     z-index: 1000;
                     overflow: hidden;
+                    animation: slideDown 0.3s ease-out;
+                    border: 1px solid rgba(0, 0, 0, 0.06);
+
+                    @keyframes slideDown {
+                        from {
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        }
+                        to {
+                            opacity: 1;
+                            transform: translateY(0);
+                        }
+                    }
 
                     .show-top {
                         display: flex;
-                        align-items: center;
-                        padding: 16px;
-                        border-bottom: 1px solid #e8e8e8;
+                        align-items: flex-start;
+                        padding: 20px;
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        border-bottom: none;
+                        position: relative;
+                        overflow: hidden;
+
+                        &::before {
+                            content: '';
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            right: 0;
+                            bottom: 0;
+                            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+                            opacity: 0.3;
+                        }
 
                         .show-pic {
-                            width: 48px;
-                            height: 48px;
+                            width: 56px;
+                            height: 56px;
                             border-radius: 50%;
-                            margin-right: 12px;
+                            margin-right: 14px;
+                            border: 3px solid rgba(255, 255, 255, 0.3);
+                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+                            position: relative;
+                            z-index: 1;
+                            flex-shrink: 0;
                         }
 
                         .show-user {
                             flex: 1;
+                            position: relative;
+                            z-index: 1;
 
                             h3 {
-                                margin: 0 0 4px 0;
-                                font-size: 16px;
-                                font-weight: 500;
-                                color: #333;
+                                margin: 0 0 8px 0;
+                                font-size: 18px;
+                                font-weight: 600;
+                                color: #fff;
+                                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+                                line-height: 1.4;
                             }
 
-                            span {
-                                font-size: 12px;
-                                color: #999;
+                            .user-role {
+                                margin-bottom: 8px;
+
+                                :deep(.el-tag) {
+                                    background: rgba(255, 255, 255, 0.2);
+                                    border-color: rgba(255, 255, 255, 0.3);
+                                    color: #fff;
+                                    backdrop-filter: blur(10px);
+                                    
+                                    .el-icon {
+                                        margin-right: 4px;
+                                    }
+                                }
+                            }
+
+                            .user-email {
+                                display: flex;
+                                align-items: center;
+                                gap: 6px;
+                                font-size: 13px;
+                                color: rgba(255, 255, 255, 0.9);
+                                margin-top: 4px;
+
+                                .el-icon {
+                                    font-size: 14px;
+                                }
+
+                                span {
+                                    overflow: hidden;
+                                    text-overflow: ellipsis;
+                                    white-space: nowrap;
+                                }
                             }
                         }
                     }
 
                     .show-content {
                         padding: 8px 0;
+                        background: #fff;
 
                         .item {
                             display: flex;
                             align-items: center;
                             justify-content: space-between;
-                            padding: 12px 16px;
+                            padding: 14px 20px;
                             cursor: pointer;
-                            transition: background-color 0.3s;
+                            transition: all 0.3s ease;
+                            position: relative;
+                            margin: 0 8px;
+                            border-radius: 8px;
 
                             &:hover {
-                                background-color: #f5f5f5;
+                                background: linear-gradient(90deg, #f0f4ff 0%, #e8f0fe 100%);
+                                transform: translateX(4px);
+                                
+                                .menu-text {
+                                    color: #1890ff;
+                                }
                             }
 
                             .menu-text {
                                 display: flex;
                                 align-items: center;
                                 font-size: 14px;
+                                font-weight: 500;
                                 color: #333;
+                                transition: color 0.3s ease;
 
                                 &.logout {
                                     color: #ff4d4f;
+                                    
+                                    &:hover {
+                                        color: #ff7875;
+                                    }
                                 }
 
                                 .menu-icon {
                                     width: 20px;
                                     height: 20px;
-                                    margin-right: 8px;
+                                    margin-right: 10px;
+                                    transition: transform 0.3s ease;
                                 }
+                            }
+
+                            &:hover .menu-text .menu-icon {
+                                transform: scale(1.1);
                             }
 
                             .goto {
                                 width: 16px;
                                 height: 16px;
+                                opacity: 0.5;
+                                transition: opacity 0.3s ease;
+                            }
+
+                            &:hover .goto {
+                                opacity: 1;
                             }
                         }
                     }
