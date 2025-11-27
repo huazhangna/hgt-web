@@ -319,8 +319,8 @@ const submitAssign = async () => {
       assignForm.value.staffId
     )
     showSuccess('分配成功')
-    assignDialogVisible.value = false
-    fetchWaitingQueue()
+      assignDialogVisible.value = false
+      fetchWaitingQueue()
   } catch (error) {
     handleApiError(error, { defaultMessage: '分配失败' })
   } finally {
@@ -334,7 +334,7 @@ const handleView = async (row) => {
     const res = await adminAPI.getCustomerServiceSessionDetail(row.id)
     if (res.code === 200) {
       currentDetail.value = res.data
-      detailDialogVisible.value = true
+  detailDialogVisible.value = true
     }
   } catch (error) {
     handleApiError(error, { defaultMessage: '获取详情失败' })
@@ -353,7 +353,7 @@ const handleClose = (row) => {
     try {
       await adminAPI.closeCustomerServiceSession(row.id, value || '')
       showSuccess('关闭成功')
-      fetchServingSessions()
+        fetchServingSessions()
     } catch (error) {
       handleApiError(error, { defaultMessage: '关闭失败' })
     }

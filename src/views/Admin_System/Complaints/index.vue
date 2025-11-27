@@ -264,7 +264,7 @@ const handleRefresh = () => {
 // 查看详情
 const handleView = (row) => {
   currentDetail.value = row
-  detailDialogVisible.value = true
+      detailDialogVisible.value = true
 }
 
 // 处理举报
@@ -294,8 +294,8 @@ const submitHandle = async () => {
           handleForm.value.adminRemark
         )
         showSuccess('处理成功')
-        handleDialogVisible.value = false
-        fetchList()
+          handleDialogVisible.value = false
+          fetchList()
       } catch (error) {
         handleApiError(error, { defaultMessage: '处理失败' })
       } finally {

@@ -144,13 +144,13 @@
 
           <!-- 分类编辑 -->
           <el-tab-pane label="分类编辑" name="edit">
-            <el-card>
-              <template #header>
-                <div class="card-header">
+    <el-card>
+      <template #header>
+        <div class="card-header">
                   <span>{{ currentCategory?.id ? '编辑分类' : '添加分类' }}</span>
                   <el-button v-if="currentCategory?.id" @click="handleCancel">取消编辑</el-button>
-                </div>
-              </template>
+        </div>
+      </template>
               
               <el-form 
                 :model="categoryForm" 
@@ -204,7 +204,7 @@
                   <el-button @click="handleResetForm">重置</el-button>
                 </el-form-item>
               </el-form>
-            </el-card>
+    </el-card>
           </el-tab-pane>
         </el-tabs>
       </el-col>
