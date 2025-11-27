@@ -707,6 +707,23 @@ export const adminAPI = {
   },
   
   /**
+   * 创建客服人员
+   * @param {Object} data - 客服人员信息
+   */
+  createCustomerServiceStaff: (data) => {
+    return http.post('/admin/customer-service/staffs', data)
+  },
+  
+  /**
+   * 更新客服人员信息
+   * @param {number} staffId - 客服ID
+   * @param {Object} data - 更新的信息
+   */
+  updateCustomerServiceStaff: (staffId, data) => {
+    return http.put(`/admin/customer-service/staffs/${staffId}`, data)
+  },
+  
+  /**
    * 更新客服人员状态
    * @param {number} staffId - 客服ID
    * @param {string} status - 状态
@@ -715,6 +732,14 @@ export const adminAPI = {
     return http.put(`/admin/customer-service/staffs/${staffId}/status`, null, {
       params: { status }
     })
+  },
+  
+  /**
+   * 删除客服人员
+   * @param {number} staffId - 客服ID
+   */
+  deleteCustomerServiceStaff: (staffId) => {
+    return http.delete(`/admin/customer-service/staffs/${staffId}`)
   },
   
   /**
