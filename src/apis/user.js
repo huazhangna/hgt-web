@@ -60,11 +60,7 @@ export const UploadAvater = (file) => {
 export const UpdateAvatar = (file) => {
     const formData = new FormData();
     formData.append('file', file);
-    return http.post('/user/upload/avatar', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      })
+    return http.post('/user/upload/avatar', formData)
 }
 
 
@@ -141,7 +137,8 @@ export const UploadResume = (form) => {
     const formData = new FormData();
     formData.append("file", rawData.value.file) 
     formData.append("resumeId", rawData.value.resumeId) 
-    formData.append("attachmentType", rawData.value.attachmentType) 
+    formData.append("attachmentType", rawData.value.attachmentType)
+    console.log("formData", formData) 
     return http.post('/user/resume/attachment/upload', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',

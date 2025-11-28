@@ -25,10 +25,10 @@
                         <li>关于我们</li>
                     </ul>
                 </div>
-                <div class="right">
+                <!-- <div class="right">
                     <p>下载和光通app</p>
                     <img src="@/assets/images/二维码@2x.png" alt="">
-                </div>
+                </div> -->
             </div>
             <div class="buttom">
                 <div class="left">

@@ -1,13 +1,13 @@
 <template>
     <div class="user-sub">
         <div class="avatar">
-            <div style="padding-left: 20px; position:absolute">
-                <img style="border-radius: 50%; width:97px; height:97px; margin-right:8px; margin-bottom:8px" v-if="form.avatar != ''" :src="form.avatar" />  
-                <img style="border-radius: 50%; width:97px; height:97px; margin-right:8px" v-else src="@/assets/images/男1.png" /> 
-                
+            <div class="image" :style="{backgroundImage:`url(${form.avatar})`}">
+                <!-- <img style="border-radius: 50%; max-width:100%; max-height:100%; margin-right:8px; margin-bottom:8px" v-if="form.avatar != ''" :src="form.avatar" />  
+                <img style="border-radius: 50%; max-width:100%; max-height:100%; margin-right:8px" v-else src="@/assets/images/男1.png" />  -->
+                <!-- max- -->
                 <div class="updd" v-show="startEdit1">
                     <input type="file" ref="fileInput" style="display: none;" accept="image/*" @change="handleFileChange">
-                  <img style="width:40px; height:40px;" @click="triggerFileInput"  v-if="!currentImage" src="@/assets/images/upload.png" />  
+                  <img style="width:40px; height:40px; margin:0 auto" @click="triggerFileInput"  v-if="!currentImage" src="@/assets/images/upload.png" />  
                   <div class="preview-box" v-else @click="triggerFileInput">
                     <div class="preview-item" :style="{ backgroundImage: `url(${currentImage.path})` }">
                         <div class="preview-content">
@@ -455,6 +455,13 @@ function getYearsFromNow(dateStr) {
 </script>
 
 <style lang="scss" scoped>
+.image{
+   // padding-left: 20px; 
+    width:97px; 
+    height:97px;
+    border-radius: 50%;
+    background-size: cover;
+}
 .user-sub {
     padding-top: 32px;
     display: flex;
@@ -479,7 +486,9 @@ function getYearsFromNow(dateStr) {
     .username {
         display: flex;
         align-items: center;
-
+        &:hover{
+            background-color: #f2f2f2;
+        }
         h3 {
             font-size: 30px;
             padding: 0 16px;
@@ -489,14 +498,22 @@ function getYearsFromNow(dateStr) {
             opacity: 0;
             font-size: 14px;
             padding: 4px 16px;
-            background-color: #e0e0e0;
+            background-image: var(--background-lightGolden2);
+          //  background-color: #e0e0e0;
             border-radius: 28px;
         }
     }
 
     .avatar {
+        padding: 0 20px;
+        width:100%;
         display: flex;
         align-items: center;
+        justify-content: space-between;
+
+        &:hover{
+            background-color: #f2f2f2;
+        }
 
         h3 {
             font-size: 30px;
@@ -509,7 +526,8 @@ function getYearsFromNow(dateStr) {
             margin-left: 109px;
             font-size: 14px;
             padding: 4px 16px;
-            background-color: #e0e0e0;
+            //background-color: #e0e0e0;
+            background-image: var(--background-lightGolden2);
             border-radius: 28px;
         }
     }
@@ -534,8 +552,8 @@ function getYearsFromNow(dateStr) {
     }
 }
 .updd{
-    position: relative;
-    top:-102px;
+    position: absolute;
+    top:195px;
     display:flex;
     align-items: center;
     justify-content: center;

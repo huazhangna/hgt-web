@@ -200,11 +200,14 @@ const jumpTo = (id) => {
 // 获取每个下标的位置区域
 const getDomScrollLocal = (val) => {
   
-    const offsetInfo = setRefTo.map((keys) => {       
+    const offsetInfo = setRefTo.map((keys) => { 
+        if(document.querySelector(`#${keys}`) != null){
             return {
                 name: keys,
                 offset: document.querySelector(`#${keys}`).offsetTop
-            }            
+            }  
+        }
+          
         
     })
     const data = offsetInfo.reverse().find((item) => val + 10 > item.offset)
