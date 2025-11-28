@@ -13,10 +13,10 @@
              
               <h3>微信扫码&nbsp;快捷登录</h3>
               <img src="../assets/images/二维码@2x.png" alt="微信二维码">
-              <span>首次验证通过即注册和光通35账号</span>
+              <span>首次验证通过即注册职畅35+账号</span>
             </div>
             <div class="right">
-              <h3>验证登录/注册</h3>
+              <h3>验证登录</h3>
               <div class="loginType">
                 <div class="slider" :style="sliderStyle"></div>
                 <div :class="{ active: activeTab === 'jobseeker' }" @click="activeTab = 'jobseeker'">我要找工作</div>
