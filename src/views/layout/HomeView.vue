@@ -11,12 +11,12 @@
                         <div class="search-content">
                             <div class="text">
                                 <img class="logo" src="@/assets/images/搜索icon@2x.png" alt="">
-                                <input type="text" placeholder="搜索职位、公司、技能" v-model="searchQuery">
+                                <input type="text" placeholder="搜索职位、公司" v-model="searchQuery">
                             </div>
-                            <div class="text">
+                            <!-- <div class="text">
                                 <img class="logo" src="@/assets/images/定位 icon@2x.png" alt="">
                                 西安
-                            </div>
+                            </div> -->
                         </div>
                         <div @click="gotoSearch" class="search-btn">搜索</div>
                     </div>
@@ -70,7 +70,7 @@
         </div>
         <div class="ask-why">
             <div class="introduce">
-                <h3>为什么选择和光通35？</h3>
+                <h3>为什么选择职畅35+？</h3>
                 <span v-show="flag">
                     即刻使用
                     <img src="@/assets/images/进入 icon@2x.png">
@@ -89,7 +89,7 @@
         <div class="w dis">
             <div class="navText">
                 <div class="introduce">
-                    <h3>因为和光通35 他们变得更好</h3>
+                    <h3>因为职畅35+ 他们变得更好</h3>
                     <span>
                         <div class="advance">
                             <div :class="{ up: true, over: selectItem == 0 }" @click="preOne">

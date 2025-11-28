@@ -3,7 +3,7 @@
         <div class="nav-bar w">
             <div class="left-nav">
                 <div class="logo-container">
-                    <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/home')" alt="和光通" class="logo">
+                    <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/home')" alt="职畅35+" class="logo">
                 </div>
                 <div class="nav-links">
                     <RouterLink to="/home">首页</RouterLink>
@@ -14,9 +14,9 @@
                 </div>
             </div>
             <div class="right-actions">
-                <template v-if="!userStore.userInfo">
-                    <span>我要招聘</span>
-                    <a class="gold-outline-button" @click="modelRef = true">登录/注册</a>
+                <template v-if="!userStore.userInfo" >
+                    <span @click="hire">我要招聘</span>
+                    <a class="gold-outline-button" @click="login">登录</a>
                 </template>
                 <template v-else>
                     <span class="msg" @click="openChat" style="cursor: pointer;">
@@ -113,7 +113,7 @@
             </div>
         </template>
     </GeneralModel>
-    <LoginModel @getInfo="getInfo" v-model="modelRef"></LoginModel>
+    <LoginModel @getInfo="getInfo" :status="status" v-model="modelRef"></LoginModel>
     <ChatDrawer v-model="chatRef"></ChatDrawer>
 
 </template>
@@ -133,14 +133,27 @@ const modelRef = ref(false) // 登录
 const chatRef = ref(false) // 聊天
 const totalUnreadCount = ref(0) // 总未读消息数量
 const userControl = ref(false)
-const emit = defineEmits(['getInfo'])
+const emit = defineEmits(['getInfo', 'status'])
 const logoutModel = ref(false)
+const status = ref(0)
 const userInfos = ref({})
 const userStore = useUserStore()
 
 const router = useRouter()
 const route = useRoute()
 
+//登录
+const login = () => {
+    status.value = 0
+    modelRef.value = true
+    emit("status", status)
+}
+//登录
+const hire = () => {
+    status.value = 1
+    modelRef.value = true
+    emit("status", status)
+}
 // 获取未读消息数量
 const getUnreadCount = async () => {
     if (!userStore.userInfo) {

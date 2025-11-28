@@ -10,6 +10,7 @@
         <div class="loginBox">
           <div class="top">
             <div class="left">
+             
               <h3>微信扫码&nbsp;快捷登录</h3>
               <img src="../assets/images/二维码@2x.png" alt="微信二维码">
               <span>首次验证通过即注册和光通35账号</span>
@@ -43,7 +44,7 @@
                 <span class="uselink" v-show="usePassword" @click="usePassword = false"
                   style="font-size: 10px;margin-left: 2px;">切换为手机号登录</span>
               </div>
-              <button class="login-btn" @click="subLogin" :disabled="!canLogin">登录/注册</button>
+              <button class="login-btn" @click="subLogin" :disabled="!canLogin">登录</button>
             </div>
           </div>
         </div>
@@ -85,8 +86,14 @@ const props = defineProps({
   modelValue: {
     type: Boolean,
     required: true
+  },
+  status:{
+    type:Number,
+    default:0
   }
 })
+console.log("ssstt", props.status)
+
 
 const usePassword = ref(false)
 
@@ -97,11 +104,23 @@ const closeModal = () => {
   emit('update:modelValue', false)
 }
 
+
 // 登录类型切换
 const activeTab = ref('jobseeker')
 const sliderStyle = computed(() => ({
   transform: `translateX(${activeTab.value == 'jobseeker' ? 0 : 1 * 100}%)`
 }))
+
+watch(
+  () => props.status,
+  (newStatus) => {
+    console.log('登录状态变化:', newStatus)
+    // 根据状态执行相应的业务逻辑
+   newStatus === 1 ? activeTab.value = 'recruiter' : activeTab.value = 'jobseeker'
+
+  },
+  { immediate: true } // 组件创建时立即执行一次
+)
 
 // 表单数据
 const phone = ref('')

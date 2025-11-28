@@ -15,12 +15,12 @@
                     <div class="search-content">
                         <div class="text">
                             <img class="logo" src="@/assets/images/搜索icon@2x.png" alt="">
-                            <input type="text" placeholder="搜索职位、公司、技能..." v-model="query.keyword">
+                            <input type="text" placeholder="搜索职位、公司..." v-model="query.keyword">
                         </div>
-                        <div class="text">
+                        <!-- <div class="text">
                             <img class="logo" src="@/assets/images/定位 icon@2x.png" alt="">
                             西安
-                        </div>
+                        </div> -->
                     </div>
                     <div class="search-btn" @click="getPositionListData">搜索</div>
                 </div>
