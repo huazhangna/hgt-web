@@ -445,8 +445,13 @@ const GetAllEducationsList = async(resumeId) => {
     educationalLists.value = res.data
     console.log("教育", educationalLists)
     for(let i = 0; i < educationalLists.value.length; i++){
-        educationalLists.value[i].enrollmentDate = (educationalLists.value[i].enrollmentDate).substring(0,10)
-        educationalLists.value[i].graduationDate = (educationalLists.value[i].graduationDate).substring(0,10)
+        // 安全地处理日期字段，避免 undefined 或 null 导致的错误
+        if (educationalLists.value[i].enrollmentDate) {
+            educationalLists.value[i].enrollmentDate = String(educationalLists.value[i].enrollmentDate).substring(0, 10)
+        }
+        if (educationalLists.value[i].graduationDate) {
+            educationalLists.value[i].graduationDate = String(educationalLists.value[i].graduationDate).substring(0, 10)
+        }
     }  
 }
 

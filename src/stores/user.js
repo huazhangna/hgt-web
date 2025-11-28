@@ -14,31 +14,50 @@ export const useUserStore = defineStore('userInfo', () => {
             return
         }
         
+        // 提取权限和角色（在合并之前，避免被覆盖）
+        // 支持两种数据结构：
+        // 1. { user: {...}, roles: [...], permissions: [...] } - 后端返回的格式
+        // 2. { ..., roles: [...], permissions: [...] } - 合并后的格式
+        let newPermissions = undefined
+        let newRoles = undefined
+        
+        if (data?.permissions !== undefined) {
+            newPermissions = Array.isArray(data.permissions) ? data.permissions : []
+        } else if (data?.user?.permissions !== undefined) {
+            newPermissions = Array.isArray(data.user.permissions) ? data.user.permissions : []
+        }
+        
+        if (data?.roles !== undefined) {
+            newRoles = Array.isArray(data.roles) ? data.roles : []
+        } else if (data?.user?.roles !== undefined) {
+            newRoles = Array.isArray(data.user.roles) ? data.user.roles : []
+        }
+        
         // 合并用户信息（保留原有信息）
         // 如果 userInfo.value 是 null，先初始化为空对象
         if (userInfo.value === null) {
             userInfo.value = {}
         }
-        userInfo.value = { ...userInfo.value, ...data }
         
-        // 从用户信息中提取权限和角色
-        // 支持两种数据结构：
-        // 1. { user: {...}, roles: [...], permissions: [...] } - 后端返回的格式
-        // 2. { ..., roles: [...], permissions: [...] } - 合并后的格式
-        if (data?.permissions !== undefined) {
-            permissions.value = Array.isArray(data.permissions) ? data.permissions : []
-        } else if (data?.user?.permissions !== undefined) {
-            permissions.value = Array.isArray(data.user.permissions) ? data.user.permissions : []
+        // 如果 data 中有 user 字段，提取 user 字段的内容进行合并
+        // 避免将 user 对象本身合并到 userInfo 中
+        const userData = data.user ? { ...data.user } : { ...data }
+        // 移除 roles 和 permissions，它们应该单独处理
+        delete userData.roles
+        delete userData.permissions
+        
+        userInfo.value = { ...userInfo.value, ...userData }
+        
+        // 更新权限和角色（只有在明确提供时才更新）
+        if (newPermissions !== undefined) {
+            permissions.value = newPermissions
         }
         
-        // 处理角色数据
-        if (data?.roles !== undefined) {
-            roles.value = Array.isArray(data.roles) ? data.roles : []
-        } else if (data?.user?.roles !== undefined) {
-            roles.value = Array.isArray(data.user.roles) ? data.user.roles : []
+        if (newRoles !== undefined) {
+            roles.value = [...newRoles] // 创建新数组，避免引用问题
         }
         
-        // 如果用户信息中有role字段（单个角色）
+        // 如果用户信息中有role字段（单个角色），添加到角色列表
         if (data?.role && !roles.value.includes(data.role)) {
             roles.value.push(data.role)
         }
@@ -172,7 +191,15 @@ export const useUserStore = defineStore('userInfo', () => {
      * @returns {boolean}
      */
     const isAdmin = computed(() => {
-        return hasRole('ADMIN')
+        const rolesArray = roles.value || []
+        if (!Array.isArray(rolesArray) || rolesArray.length === 0) {
+            // 如果没有角色列表，尝试从userType判断
+            return userInfo.value?.userType === 'admin'
+        }
+        // 支持多种角色格式：ADMIN, ROLE_ADMIN
+        return rolesArray.includes('ADMIN') || 
+               rolesArray.includes('ROLE_ADMIN') ||
+               rolesArray.some(r => r && String(r).replace('ROLE_', '') === 'ADMIN')
     })
     
     return {

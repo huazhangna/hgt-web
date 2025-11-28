@@ -28,12 +28,27 @@ import { useUserStore } from '@/stores/user';
 const userStore = useUserStore()
 const success = () => {
     console.log("userStore", userStore.userInfo);
-    if (userStore.userInfo.user && userStore.userInfo.user.hasResume == 0) {
+    
+    // 安全检查：确保 userInfo 存在
+    if (!userStore.userInfo) {
+        console.warn('MakeResMsgModel: userInfo 为空，无法判断简历状态')
+        return
+    }
+    
+    // 安全访问 hasResume，支持两种数据结构：
+    // 1. 扁平结构：userInfo.hasResume（setInfo 展开 user 字段后）
+    // 2. 嵌套结构：userInfo.user.hasResume（某些场景下保留嵌套结构）
+    const hasResume = userStore.userInfo.hasResume ?? userStore.userInfo.user?.hasResume
+    
+    // 查看是否存在简历，如果不存在 则跳转至简历创建页面
+    if (hasResume == 0) {
         showMakeResume.value = false
         emit('success')
-    }
-    if (userStore.userInfo.user && userStore.userInfo.user.hasResume == 1) {
+    } else if (hasResume == 1) {
         alert("您已有简历，无需创建")
+    } else {
+        // hasResume 为 undefined 或 null 的情况
+        console.warn('MakeResMsgModel: 无法获取简历状态，hasResume 为', hasResume)
     }
 }
 </script>
