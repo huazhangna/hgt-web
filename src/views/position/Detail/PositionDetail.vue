@@ -67,7 +67,7 @@
                     <!-- 公司介绍 -->
                     <JobInfo v-model="compInfo"></JobInfo>
                     <!-- 职位推荐 -->
-                    <JobRecommend></JobRecommend>
+                    <!-- <JobRecommend></JobRecommend> -->
                 </div>
                 <div class="right">
                     <!-- 公司信息 -->

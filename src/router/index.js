@@ -533,7 +533,7 @@ const router = createRouter({
         {
           path: 'expert',
           name: 'enterprise_expert',
-          meta: { theme: 'black', title: '搜索牛人' },
+          meta: { theme: 'black', title: '搜索人才' },
           component: EnterpriseExpert
         },
         {

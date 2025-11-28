@@ -150,7 +150,7 @@
                         <img v-if="status1==true" src="@/assets/images/使用帮助 hover icon.png" />
                         <span>使用帮助</span>
                     </li>
-                    <li @mouseover="over2" @mouseleave="leave2">
+                    <li @mouseover="over2" @mouseleave="leave2" @click="openHelpChat">
                         <img v-if="status2==false" src="@/assets/images/联系客服 icon.png" />
                         <img v-if="status2==true" src="@/assets/images/联系客服hover  icon.png" />
                         <span>联系客服</span>
@@ -164,7 +164,7 @@
 </template>
 
 <script setup>
-import { nextTick, ref, onMounted, onUnmounted } from 'vue'
+import { nextTick, ref, onMounted, onUnmounted, inject } from 'vue'
 import userpic from '@/assets/images/人物1@2x.png'
 import FooterView from '@/components/FooterView.vue'
 import { useRouter } from 'vue-router'
@@ -280,6 +280,13 @@ const scrollToSelected = () => {
             })
         }
     })
+}
+
+const { CustormerCtx, openCustormer } = inject('custormer')
+
+// 打开自助客服面板
+const openHelpChat = () => {
+    openCustormer()
 }
 
 const infoListContainer = ref(null)

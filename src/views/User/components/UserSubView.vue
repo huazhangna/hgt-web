@@ -21,8 +21,8 @@
                 </div> 
             </div> 
             <div class="edit1" @click="startEdit1 = true">
-                <img src="@/assets/images/编辑 icon@2x.png"
-                    style="height: 12px;vertical-align: middle;margin-right: 2px;">
+                <!-- <img src="@/assets/images/编辑 icon@2x.png"
+                    style="height: 12px;vertical-align: middle;margin-right: 2px;"> -->
                 编辑
             </div>                   
         </div>
@@ -33,8 +33,8 @@
             <h3 v-if="form.name != ''">{{ form.name }}</h3>
             <h3 v-else>姓名</h3>
             <div class="edit" @click="startEdit = true">
-                <img src="@/assets/images/编辑 icon@2x.png"
-                    style="height: 12px;vertical-align: middle;margin-right: 2px;">
+                <!-- <img src="@/assets/images/编辑 icon@2x.png"
+                    style="height: 12px;vertical-align: middle;margin-right: 2px;"> -->
                 编辑
             </div>
         </div>
@@ -471,10 +471,13 @@ function getYearsFromNow(dateStr) {
     &:hover {
         .username {
             .edit {
+                
                 opacity: 1;
             }
  
         }
+    
+
     }
     &:hover {
         .avatar{
@@ -484,8 +487,11 @@ function getYearsFromNow(dateStr) {
         }        
     }
     .username {
+        width:100%;
         display: flex;
+        justify-content: space-between;
         align-items: center;
+        padding-right:20px;
         &:hover{
             background-color: #f2f2f2;
         }
@@ -497,10 +503,16 @@ function getYearsFromNow(dateStr) {
         .edit {
             opacity: 0;
             font-size: 14px;
-            padding: 4px 16px;
-            background-image: var(--background-lightGolden2);
+            padding: 4px 16px;           
+            background-image: var(--background-lightGolden2);          
           //  background-color: #e0e0e0;
             border-radius: 28px;
+            span{
+                background-image: var(--background-golden);
+                color: transparent;
+                background-clip: text;
+                -webkit-background-clip: text;
+            }
         }
     }
 
@@ -529,6 +541,12 @@ function getYearsFromNow(dateStr) {
             //background-color: #e0e0e0;
             background-image: var(--background-lightGolden2);
             border-radius: 28px;
+            span{
+                background-image: var(--background-golden);
+                color: transparent;
+                background-clip: text;
+                -webkit-background-clip: text;
+            }
         }
     }
 

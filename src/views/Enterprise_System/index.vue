@@ -16,7 +16,7 @@
                         <span>职位管理</span>
                 </a>
                     <a class="item expert" @click="gotoExpert">
-                        <span>搜索牛人</span>
+                        <span>搜索人才</span>
                     </a>
                     <a class="item dialogue" @click="gotoDialogue">
                         <span>正在沟通</span>

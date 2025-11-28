@@ -28,11 +28,11 @@ import { useUserStore } from '@/stores/user';
 const userStore = useUserStore()
 const success = () => {
     console.log("userStore", userStore.userInfo);
-    if (userStore.userInfo.user && userStore.userInfo.user.hasResume == 0) {
+    if (userStore.userInfo && userStore.userInfo.hasResume == 0) {
         showMakeResume.value = false
         emit('success')
     }
-    if (userStore.userInfo.user && userStore.userInfo.user.hasResume == 1) {
+    if (userStore.userInfo && userStore.userInfo.hasResume == 1) {
         alert("您已有简历，无需创建")
     }
 }

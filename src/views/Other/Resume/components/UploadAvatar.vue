@@ -22,13 +22,45 @@
                     </template>
                 </el-upload>
                 <span class="tip">点击上传头像，从电脑相册中选择一张求职头像或者从下方选择默认头像</span>
-                <div class="defaultAvatar-box">
-                    <div class="item">
-                        <img style="width:92px; height:92px; border-radius: 50%;" :src="form.avatar" >
+                
+                <!-- 默认头像区域 -->
+                <div class="defaultAvatar-container">
+                    <div class="defaultAvatar-box">
+                        <!-- 左箭头 -->
+                        <el-button 
+                            class="scroll-arrow left-arrow" 
+                            :disabled="isAtStart"
+                            @click="scrollLeft"
+                            circle
+                        >
+                            <el-icon><ArrowLeft /></el-icon>
+                        </el-button>
+                        
+                        <!-- 滚动区域 -->
+                        <div class="scroll-wrapper" ref="scrollContainer">
+                            <div class="scroll-content">
+                                <div 
+                                    class="avatar-item" 
+                                    v-for="(avatar, index) in defaultAvatars" 
+                                    :key="index"
+                                    @click="selectDefaultAvatar(avatar)"
+                                    :class="{ active: form.avatar === avatar }"
+                                >
+                                    <img :src="avatar" alt="默认头像">
+                                </div>
+                            </div>
+                        </div>
+            
+                        <!-- 右箭头 -->
+                        <el-button 
+                            class="scroll-arrow right-arrow" 
+                            :disabled="isAtEnd"
+                            @click="scrollRight"
+                            circle
+                        >
+                            <el-icon><ArrowRight /></el-icon>
+                        </el-button>
                     </div>
-                    <div class="item"></div>
-                    <div class="item"></div>
-                    <div class="item"></div>
                 </div>
             </div>
             <div class="submit-box">
@@ -40,42 +72,135 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue'
+import { ref, reactive, onMounted, nextTick } from 'vue'
 import { UploadAvater } from '@/apis/user'
+import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
+
+// 使用原生div作为滚动容器
+const scrollContainer = ref(null)
+const isAtStart = ref(true)
+const isAtEnd = ref(false)
+
 const form = defineModel()
 const step = defineModel('step')
 const emit = defineEmits(['sumit'])
-const avatarPath = ref(null)
 const uploadRef = ref(null)
+
+// 默认头像列表
+const defaultAvatars = ref([
+    'https://picsum.photos/92/92?random=1',
+    'https://picsum.photos/92/92?random=2',
+    'https://picsum.photos/92/92?random=3',
+    'https://picsum.photos/92/92?random=4',
+    'https://picsum.photos/92/92?random=5',
+    'https://picsum.photos/92/92?random=6',
+])
+
+// 修复滚动方法
+const scrollLeft = () => {
+    if (scrollContainer.value) {
+        console.log('向左滚动，当前scrollLeft:', scrollContainer.value.scrollLeft)
+        scrollContainer.value.scrollBy({
+            left: -200,
+            behavior: 'smooth'
+        })
+    }
+}
+
+const scrollRight = () => {
+    if (scrollContainer.value) {
+        console.log('向右滚动，当前scrollLeft:', scrollContainer.value.scrollLeft)
+        scrollContainer.value.scrollBy({
+            left: 200,
+            behavior: 'smooth'
+        })
+    }
+}
+
+// 更新滚动状态 - 修复版本
+const updateScrollState = () => {
+    if (!scrollContainer.value) {
+        console.log('scrollContainer 未找到')
+        return
+    }
+    
+    const { scrollLeft, scrollWidth, clientWidth } = scrollContainer.value
+    const maxScrollLeft = scrollWidth - clientWidth
+    
+    console.log('滚动状态:', { 
+        scrollLeft, 
+        scrollWidth, 
+        clientWidth, 
+        maxScrollLeft,
+        isAtStart: scrollLeft <= 10,
+        isAtEnd: scrollLeft >= maxScrollLeft - 10
+    })
+    
+    isAtStart.value = scrollLeft <= 10
+    isAtEnd.value = scrollLeft >= maxScrollLeft - 10
+    
+    console.log('箭头状态:', { isAtStart: isAtStart.value, isAtEnd: isAtEnd.value })
+}
+
+// 选择默认头像
+const selectDefaultAvatar = (avatarUrl) => {
+    form.value.avatar = avatarUrl
+}
+
+onMounted(() => {
+    console.log('组件挂载')
+    
+    // 延迟执行以确保 DOM 完全渲染
+    setTimeout(() => {
+        console.log('初始化滚动状态')
+        updateScrollState()
+    }, 300)
+    
+    // 监听滚动事件
+    if (scrollContainer.value) {
+        scrollContainer.value.addEventListener('scroll', updateScrollState)
+        console.log('已添加滚动监听')
+    } else {
+        console.log('scrollContainer 未找到，无法添加监听')
+    }
+    
+    // 监听窗口大小变化
+    window.addEventListener('resize', updateScrollState)
+})
+
+// 组件卸载时清理
+import { onUnmounted } from 'vue'
+onUnmounted(() => {
+    if (scrollContainer.value) {
+        scrollContainer.value.removeEventListener('scroll', updateScrollState)
+    }
+    window.removeEventListener('resize', updateScrollState)
+})
 
 // 接受的文件类型
 const acceptTypes = ref('image/jpeg,image/png,image/gif,image/webp')
 
 // 处理文件选择变化
 const handleAvatarChange = (file) => {
-    console.log("ffile", file)
-   
     if (file.raw) {
-        // 将文件转换为 Data URL 用于预览
         const reader = new FileReader()
         reader.onload = (e) => {
-        //    form.value.avatar = e.target.result
-            UploadAvater(file.raw).then((res)=>{
-                console.log("头",res)
-                if(res.code==200){
-                    console.log("1111", form)
+            form.value.avatar = e.target.result
+            
+            UploadAvater(file.raw).then((res) => {
+                if(res.code == 200){
                     form.value.avatar = res.data[0].url
                     ElMessage({
                         message: res.message,
                         type: 'success',
                     })
                 }
-                console.log("头像上传", res, form)
-            }).catch((err)=>{
-                
+            }).catch((err) => {
+                console.error("头像上传失败", err)
             })
         }
         reader.readAsDataURL(file.raw)
+        
         setTimeout(() => {
             if (uploadRef.value) {
                 uploadRef.value.clearFiles()
@@ -101,13 +226,6 @@ const beforeAvatarUpload = (file) => {
 }
 
 const submit = async () => {
-    // 创建 FormData 并添加文件
-    const formData = new FormData()
-
-    // 如果你需要上传文件，可以从 el-upload 组件获取文件
-    // 这里假设你已经通过其他方式获取了文件
-
-    // emit('sumit', formData)
     emit('sumit', form)
 }
 </script>
@@ -163,11 +281,12 @@ const submit = async () => {
                 display: flex;
                 justify-content: center;
                 align-items: center;
-
                 border-radius: 50%;
                 width: 200px;
                 height: 180px;
                 transform: scale(1.1);
+                overflow: hidden;
+                background: #f0f0f0;
 
                 .upload-tip {
                     display: flex;
@@ -176,8 +295,9 @@ const submit = async () => {
                     align-items: center;
 
                     span.none-tip {
-                        color: #fff;
+                        color: #666;
                         font-size: 20px;
+                        margin-top: 10px;
                     }
 
                     img.temp {
@@ -199,18 +319,102 @@ const submit = async () => {
                 color: #666666;
             }
 
-            .defaultAvatar-box {
-                display: flex;
+            .defaultAvatar-container {
                 width: 100%;
                 margin-top: 56px;
-                gap: 24px;
-                justify-content: center;
+                
+                .defaultAvatar-box {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 16px;
+                    width: 100%;
+                    
+                    .scroll-wrapper {
+                        flex: 1;
+                        max-width: 600px;
+                        height: 120px;
+                        overflow-x: auto;
+                        overflow-y: hidden;
+                        scroll-behavior: smooth;
+                 
+                        /* 隐藏滚动条 */
+                        scrollbar-width: none; /* Firefox */
+                        -ms-overflow-style: none; /* IE and Edge */
+                    }
 
-                .item {
-                    width: 94px;
-                    height: 94px;
-                    border-radius: 50%;
-                    background-color: #666666;
+                    .scroll-wrapper::-webkit-scrollbar {
+                        display: none; /* Chrome, Safari and Opera */
+                    }
+
+                    .scroll-content {
+                        display: flex;
+                        gap: 16px;
+                        padding: 0 20px;
+                        width: max-content;
+                        height: 100%;
+                        align-items: center;
+                        min-width: 100%; /* 确保内容足够宽 */
+                    }
+
+                    .avatar-item {
+                        width: 80px;
+                        height: 80px;
+                        border-radius: 50%;
+                        background-color: #f8f9fa;
+                        flex-shrink: 0;
+                        overflow: hidden;
+                        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                        transition: all 0.3s ease;
+                        cursor: pointer;
+                      //  border: 2px solid transparent;
+
+                        &:hover {
+                            transform: scale(1.1);
+                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+                        }
+
+                        &.active {
+                            border-color: #409eff;
+                            box-shadow: 0 0 0 3px rgba(64, 158, 255, 0.3);
+                        }
+
+                        img {
+                            width: 100%;
+                            height: 100%;
+                            object-fit: cover;
+                        }
+                    }
+
+                    .scroll-arrow {
+                        width: 40px;
+                        height: 40px;
+                        flex-shrink: 0;
+                        background: white;
+                        border: 1px solid #dcdfe6;
+                        color: #606266;
+
+                        &:deep(.el-icon) {
+                            font-size: 16px;
+                        }
+
+                        &:hover:not(:disabled) {
+                            background: #409eff;
+                            border-color: #409eff;
+                            color: white;
+                        }
+
+                        &:disabled {
+                            opacity: 0.4;
+                            cursor: not-allowed;
+                            
+                            &:hover {
+                                background: white;
+                                border-color: #dcdfe6;
+                                color: #606266;
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -232,6 +436,12 @@ const submit = async () => {
                 font-size: 18px;
                 border-radius: 8px;
                 border: 1px solid #000000;
+                cursor: pointer;
+                transition: all 0.3s;
+
+                &:hover {
+                    opacity: 0.8;
+                }
 
                 &.next {
                     color: #fff;
@@ -241,26 +451,5 @@ const submit = async () => {
             }
         }
     }
-}
-
-// 添加错误样式
-:deep(.el-form-item__error) {
-    color: #ff4d4f;
-    font-size: 12px;
-    margin-top: 4px;
-}
-
-:deep(.el-input.dark .el-input__inner) {
-    &::placeholder {
-        color: #999;
-    }
-
-    &:focus {
-        border-color: #409eff;
-    }
-}
-
-:deep(.el-input.dark.is-error .el-input__inner) {
-    border-color: #ff4d4f;
 }
 </style>
