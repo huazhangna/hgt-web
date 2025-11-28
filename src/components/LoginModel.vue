@@ -181,7 +181,11 @@ const subLogin = () => {
     // 手机验证码登录用户
     LoginByPhoneCodeAPI({ phone: phone.value, code: code.value }).then(async (res) => {
       ElMessage.success({ message: res.message })
-      userStore.setInfo({ token: res.data?.access_token })
+      // 保存 access_token 和 refresh_token
+      userStore.setInfo({ 
+        token: res.data?.access_token,
+        refresh_token: res.data?.refresh_token
+      })
       // 获取用户信息详情
       GetUserDetailAPI().then(async (res) => {
         console.log('LoginModel - 获取用户信息:', res);
@@ -275,7 +279,11 @@ const subLogin = () => {
   } else {
     LoginByPasswordCodeAPI({ phone: phone.value, password: password.value }).then((res) => {
       ElMessage.success({ message: res.message })
-      userStore.setInfo({ token: res.data?.access_token })
+      // 保存 access_token 和 refresh_token
+      userStore.setInfo({ 
+        token: res.data?.access_token,
+        refresh_token: res.data?.refresh_token
+      })
 
       // 获取用户信息详情
       GetUserDetailAPI().then(async (res) => {

@@ -832,6 +832,18 @@ const router = createRouter({
           }
         },
         {
+          path: 'login-logs',
+          name: 'admin_login_logs',
+          component: () => import('../views/Admin_System/LoginLog/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '登录日志',
+            requiresAuth: true,
+            requiresRole: 'ADMIN',
+            permissions: ['ADMIN_LOGIN_LOG_LIST']
+          }
+        },
+        {
           path: 'create-admin',
           name: 'admin_create_admin',
           component: () => import('../views/Admin_System/CreateAdmin/index.vue'),
@@ -895,6 +907,28 @@ const router = createRouter({
           meta: { 
             theme: 'black',
             title: '模板管理'
+          }
+        },
+        // OBS管理
+        {
+          path: 'obs',
+          name: 'admin_obs',
+          component: () => import('../views/Admin_System/OBS/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: 'OBS管理',
+            permissions: ['ADMIN_OBS_CONFIG_VIEW']
+          }
+        },
+        // 文件管理（OBS管理子菜单）
+        {
+          path: 'obs/files',
+          name: 'admin_obs_files',
+          component: () => import('../views/Admin_System/OBS/FileManagement.vue'),
+          meta: { 
+            theme: 'black',
+            title: '文件管理',
+            permissions: ['ADMIN_OBS_FILE_LIST']
           }
         },
         {

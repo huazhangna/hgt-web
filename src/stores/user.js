@@ -5,6 +5,7 @@ export const useUserStore = defineStore('userInfo', () => {
     const userInfo = ref(null)
     const permissions = ref([])  // 用户权限列表
     const roles = ref([])        // 用户角色列表
+    const refreshToken = ref('') // refresh_token 用于刷新 access_token
     
     const setInfo = (data) => {
         if (!data) {
@@ -67,6 +68,13 @@ export const useUserStore = defineStore('userInfo', () => {
             roles.value.push('ADMIN')
         }
         
+        // 保存 refresh_token（如果提供）
+        if (data?.refresh_token) {
+            refreshToken.value = data.refresh_token
+        } else if (data?.refreshToken) {
+            refreshToken.value = data.refreshToken
+        }
+        
         // 只在开发环境且角色列表变化时输出（减少日志）
         if (import.meta.env.DEV && roles.value.length > 0) {
             console.log('setInfo: 角色列表已更新', {
@@ -80,10 +88,34 @@ export const useUserStore = defineStore('userInfo', () => {
         return userInfo.value?.token || ''
     }
     
+    /**
+     * 获取 refresh_token
+     * @returns {string}
+     */
+    const getRefreshToken = () => {
+        return refreshToken.value || ''
+    }
+    
+    /**
+     * 设置 tokens（access_token 和 refresh_token）
+     * @param {string} accessToken - access_token
+     * @param {string} refreshTokenValue - refresh_token
+     */
+    const setTokens = (accessToken, refreshTokenValue) => {
+        if (userInfo.value === null) {
+            userInfo.value = {}
+        }
+        userInfo.value.token = accessToken
+        if (refreshTokenValue) {
+            refreshToken.value = refreshTokenValue
+        }
+    }
+    
     const clearInfo = () => {
         userInfo.value = null
         permissions.value = []
         roles.value = []
+        refreshToken.value = ''
     }
     
     /**
@@ -206,8 +238,11 @@ export const useUserStore = defineStore('userInfo', () => {
         userInfo,
         permissions,
         roles,
+        refreshToken,
         setInfo,
         getToken,
+        getRefreshToken,
+        setTokens,
         clearInfo,
         hasRole,
         hasPermission,

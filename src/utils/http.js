@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
+import { RefreshTokenAPI } from '@/apis/user'
 
 // 创建axios实例
 const httpInstance = axios.create({
@@ -11,6 +12,23 @@ const httpInstance = axios.create({
     }
 })
 
+// 刷新 token 的标志，防止并发刷新
+let isRefreshing = false
+// 存储待重试的请求
+let failedQueue = []
+
+// 处理队列中的请求
+const processQueue = (error, token = null) => {
+    failedQueue.forEach(prom => {
+        if (error) {
+            prom.reject(error)
+        } else {
+            prom.resolve(token)
+        }
+    })
+    failedQueue = []
+}
+
 // 请求拦截器
 httpInstance.interceptors.request.use(
     (config) => {
@@ -19,6 +37,13 @@ httpInstance.interceptors.request.use(
         if (token) {
             config.headers.Authorization = `Bearer ${token}`
         }
+        
+        // 如果数据是 FormData，移除手动设置的 Content-Type
+        // 让浏览器自动设置正确的 Content-Type（包括 boundary）
+        if (config.data instanceof FormData) {
+            delete config.headers['Content-Type']
+        }
+        
         return config
     },
     (error) => {
@@ -81,7 +106,74 @@ httpInstance.interceptors.response.use(
             return Promise.reject(new Error(errorMessage))
         }
     },
-    (error) => {
+    async (error) => {
+        const originalRequest = error.config
+        
+        // 如果是 401 错误，尝试刷新 token
+        if (error.response?.status === 401 && !originalRequest._retry) {
+            const userStore = useUserStore()
+            const refreshToken = userStore.getRefreshToken()
+            
+            // 如果没有 refresh_token，直接清空信息
+            if (!refreshToken) {
+                const errorMessage = error.response?.data?.message || '登录已过期，请重新登录'
+                userStore.clearInfo()
+                ElMessage.error(errorMessage)
+                return Promise.reject(new Error(errorMessage))
+            }
+            
+            // 如果正在刷新，将请求加入队列
+            if (isRefreshing) {
+                return new Promise((resolve, reject) => {
+                    failedQueue.push({ resolve, reject })
+                }).then(token => {
+                    originalRequest.headers.Authorization = `Bearer ${token}`
+                    return httpInstance(originalRequest)
+                }).catch(err => {
+                    return Promise.reject(err)
+                })
+            }
+            
+            // 标记正在刷新
+            originalRequest._retry = true
+            isRefreshing = true
+            
+            try {
+                // 尝试刷新 token
+                const response = await RefreshTokenAPI(refreshToken)
+                
+                if (response.code === 200 && response.data) {
+                    const { access_token, refresh_token } = response.data
+                    
+                    // 更新 tokens
+                    userStore.setTokens(access_token, refresh_token || refreshToken)
+                    
+                    // 更新原请求的 token
+                    originalRequest.headers.Authorization = `Bearer ${access_token}`
+                    
+                    // 处理队列中的请求
+                    processQueue(null, access_token)
+                    isRefreshing = false
+                    
+                    // 重试原请求
+                    return httpInstance(originalRequest)
+                } else {
+                    throw new Error(response.message || 'Token刷新失败')
+                }
+            } catch (refreshError) {
+                // 刷新失败，清空用户信息
+                processQueue(refreshError, null)
+                isRefreshing = false
+                userStore.clearInfo()
+                
+                const errorMessage = refreshError.response?.data?.message || 
+                                    refreshError.message || 
+                                    'Token刷新失败，请重新登录'
+                ElMessage.error(errorMessage)
+                return Promise.reject(refreshError)
+            }
+        }
+        
         let errorMessage = '网络错误，请稍后重试'
         if (error.response) {
             const { status, data } = error.response
@@ -91,8 +183,8 @@ httpInstance.interceptors.response.use(
                     break
                 case 401:
                     errorMessage = data?.message || '登录已过期，请重新登录'
-                     const userStore = useUserStore()
-                     userStore.clearInfo()
+                    const userStore = useUserStore()
+                    userStore.clearInfo()
                     // router.push('/login')
                     break
                 case 403:

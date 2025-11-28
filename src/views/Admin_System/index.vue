@@ -229,6 +229,24 @@
                             <el-icon><Setting /></el-icon>
                             <span>系统配置</span>
                         </el-menu-item>
+                        <el-sub-menu index="obs-management">
+                            <template #title>
+                                <el-icon><FolderOpened /></el-icon>
+                                <span>OBS管理</span>
+                            </template>
+                            <el-menu-item index="/admin/obs">
+                                <el-icon><Setting /></el-icon>
+                                <span>OBS配置</span>
+                            </el-menu-item>
+                            <el-menu-item index="/admin/obs/files">
+                                <el-icon><Files /></el-icon>
+                                <span>文件管理</span>
+                            </el-menu-item>
+                        </el-sub-menu>
+                        <el-menu-item index="/admin/login-logs">
+                            <el-icon><Document /></el-icon>
+                            <span>登录日志</span>
+                        </el-menu-item>
                     </el-sub-menu>
                 </el-menu>
                 
@@ -278,6 +296,7 @@ import {
     Document,
     DocumentCopy,
     Folder,
+    FolderOpened,
     Bell,
     Promotion,
     Setting,
