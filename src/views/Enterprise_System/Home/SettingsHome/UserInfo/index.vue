@@ -47,7 +47,7 @@
                             :on-success="handleAvatarSuccess"
                             :before-upload="beforeAvatarUpload"
                         >
-                            <img v-if="userStore.userInfo.avatar && userStore.userInfo.avatar != ''" :src="userStore.userInfo.avatar" class="avatar" />
+                            <img v-if="userStore.userInfo?.avatar && userStore.userInfo.avatar != ''" :src="userStore.userInfo.avatar" class="avatar" />
                             <img v-else src="@/assets/images/头像2222@2x.png" class="avatar">
                     </el-upload>                         -->
                     </div>
@@ -127,7 +127,7 @@
             </template>
             <template #default>
                 <div class="delbox">
-                    <div class="phone"><span style="display:inline-block; width:60px">姓名：</span><el-input  placeholder="请输入姓名" v-model="userStore.userInfo.nickname"  /></div>
+                    <div class="phone"><span style="display:inline-block; width:60px">姓名：</span><el-input  placeholder="请输入姓名" v-model="userStore.userInfo?.nickname"  /></div>
                     <div class="phone">
                        <div style="width:120px">手机号码：</div> 
                       头像：  <el-upload
@@ -137,7 +137,7 @@
                         :on-success="handleAvatarSuccess"
                         :before-upload="beforeAvatarUpload"
                       >
-                        <img v-if="userStore.userInfo.avatar && userStore.userInfo.avatar != ''" :src="userStore.userInfo.avatar" class="avatar" />
+                        <img v-if="userStore.userInfo?.avatar && userStore.userInfo.avatar != ''" :src="userStore.userInfo.avatar" class="avatar" />
                         <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
                       </el-upload>
                     </div>
@@ -262,7 +262,7 @@ const fileInput = ref(null)
 const currentImage = ref(null)
 const imgModel = ref(null)
 const userInfoModel = ref(false)
-console.log("userStore", userStore.userInfo.user)
+console.log("userStore", userStore.userInfo?.user)
 const codeText = ref('获取验证码')
 const openPhoneUpdate = () =>{
     phoneModel.value = true 

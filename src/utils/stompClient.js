@@ -1,6 +1,7 @@
 import SockJS from 'sockjs-client';
 import { Client } from '@stomp/stompjs';
 import { wsConfig } from '@/config';
+import { logger } from '@/utils/logger';
 
 /**
  * STOMP WebSocket客户端工具类
@@ -83,7 +84,7 @@ class StompWebSocketClient {
     try {
       // 尝试使用原生 WebSocket（绕过 SockJS 的 CORS 问题）
       const wsUrl = this.getWebSocketUrl(token);
-      console.log('🔌 [WebSocket] 尝试连接:', wsUrl);
+      logger.info('WebSocket', '尝试连接', wsUrl);
       
       this.stompClient = new Client({
         brokerURL: wsUrl,
@@ -95,22 +96,22 @@ class StompWebSocketClient {
         heartbeatOutgoing: 30000,
         reconnectDelay: this.reconnectInterval,
         debug: (str) => {
-          console.log('🔧 [STOMP]', str);
+          logger.debug('STOMP', str);
         },
         onConnect: (frame) => {
-          console.log('✅ [WebSocket] 连接成功');
+          logger.info('WebSocket', '连接成功', frame);
           this.handleConnect();
         },
         onStompError: (frame) => {
-          console.error('❌ [STOMP] 错误:', frame);
+          logger.error('STOMP', 'STOMP错误', frame);
           this.handleError(frame);
         },
         onWebSocketClose: (event) => {
-          console.log('🔌 [WebSocket] 连接关闭:', event);
+          logger.info('WebSocket', '连接关闭', event);
           this.handleClose(event);
         },
         onWebSocketError: (error) => {
-          console.error('❌ [WebSocket] 错误:', error);
+          logger.error('WebSocket', 'WebSocket错误', error);
           // 如果原生 WebSocket 失败，回退到 SockJS
           this.connectWithSockJS(userId, token);
         }
@@ -119,7 +120,7 @@ class StompWebSocketClient {
       this.stompClient.activate();
 
     } catch (error) {
-      console.error('❌ [WebSocket] 连接异常:', error);
+      logger.error('WebSocket', '连接异常', error);
       // 回退到 SockJS
       this.connectWithSockJS(userId, token);
     }
@@ -129,7 +130,7 @@ class StompWebSocketClient {
    * 使用 SockJS 连接（备用方案）
    */
   connectWithSockJS(userId, token) {
-    console.log('🔄 [WebSocket] 回退到 SockJS 连接');
+    logger.info('WebSocket', '回退到 SockJS 连接');
     
     try {
       const urlWithToken = `${this.url}?token=${encodeURIComponent(token)}`;
@@ -431,19 +432,19 @@ class StompWebSocketClient {
     }
 
     const subscriptionPath = `/user/queue/chat.private`;
-    console.log('🔔 [WebSocket] 订阅私聊消息路径:', subscriptionPath);
+    logger.info('WebSocket', '订阅私聊消息路径', subscriptionPath);
     
     try {
       const subscription = this.stompClient.subscribe(subscriptionPath, (message) => {
-        console.log('========================================');
-        console.log('📩 [WebSocket] 收到私聊消息原始数据:', message);
-        console.log('📩 [WebSocket] 消息body:', message.body);
+        logger.group('WebSocket消息', true);
+        logger.debug('WebSocket', '收到私聊消息原始数据', message);
+        logger.debug('WebSocket', '消息body', message.body);
         try {
           const messageData = JSON.parse(message.body);
-          console.log('📩 [WebSocket] 解析后的消息数据:', messageData);
-          console.log('📩 [WebSocket] 消息类型:', messageData.contentType || messageData.type);
-          console.log('📩 [WebSocket] 消息内容:', messageData.content);
-          console.log('========================================');
+          logger.debug('WebSocket', '解析后的消息数据', messageData);
+          logger.debug('WebSocket', '消息类型', messageData.contentType || messageData.type);
+          logger.debug('WebSocket', '消息内容', messageData.content);
+          logger.groupEnd();
           
           if (this.onMessageCallback) {
             this.onMessageCallback({
@@ -452,23 +453,23 @@ class StompWebSocketClient {
             });
           }
         } catch (parseError) {
-          console.error('❌ [WebSocket] 消息解析失败:', parseError);
-          console.error('❌ [WebSocket] 原始消息:', message.body);
+          logger.error('WebSocket', '消息解析失败', parseError);
+          logger.error('WebSocket', '原始消息', message.body);
         }
       });
 
       if (subscription) {
         this.subscriptions.set('private_chat', subscription);
-        console.log('✅ [WebSocket] 私聊消息订阅成功');
+        logger.info('WebSocket', '私聊消息订阅成功');
       }
     } catch (subError) {
-      console.error('❌ [WebSocket] 私聊消息订阅失败:', subError);
+      logger.error('WebSocket', '私聊消息订阅失败', subError);
     }
 
     // 订阅已读状态
-    console.log('🔔 [WebSocket] 订阅已读状态路径: /user/queue/chat.read');
+    logger.info('WebSocket', '订阅已读状态路径', '/user/queue/chat.read');
     this.subscribe(`/user/queue/chat.read`, (message) => {
-      console.log('📩 [WebSocket] 收到已读状态:', message);
+      logger.debug('WebSocket', '收到已读状态', message);
       this.onMessageCallback && this.onMessageCallback({
         type: 'read',
         ...message
@@ -476,9 +477,9 @@ class StompWebSocketClient {
     });
 
     // 订阅未读消息数量
-    console.log('🔔 [WebSocket] 订阅未读数量路径: /user/queue/unread.count');
+    logger.info('WebSocket', '订阅未读数量路径', '/user/queue/unread.count');
     this.subscribe(`/user/queue/unread.count`, (message) => {
-      console.log('📩 [WebSocket] 收到未读数量:', message);
+      logger.debug('WebSocket', '收到未读数量', message);
       this.onMessageCallback && this.onMessageCallback({
         type: 'unread',
         count: message
@@ -486,14 +487,14 @@ class StompWebSocketClient {
     });
 
     // 订阅用户在线状态
-    console.log('🔔 [WebSocket] 订阅在线状态路径: /topic/chat.online');
+    logger.info('WebSocket', '订阅在线状态路径', '/topic/chat.online');
     this.subscribe('/topic/chat.online', (message) => {
-      console.log('📩 [WebSocket] 收到在线状态:', message);
+      logger.debug('WebSocket', '收到在线状态', message);
       let parsedMessage;
       try {
         parsedMessage = typeof message.body === 'string' ? JSON.parse(message.body) : message.body;
       } catch (parseError) {
-        console.error('❌ [WebSocket] 在线状态解析失败:', parseError);
+        logger.error('WebSocket', '在线状态解析失败', parseError);
         return;
       }
       
@@ -513,9 +514,9 @@ class StompWebSocketClient {
     });
 
     // 订阅错误消息
-    console.log('🔔 [WebSocket] 订阅错误消息路径: /user/queue/chat.error');
+    logger.info('WebSocket', '订阅错误消息路径', '/user/queue/chat.error');
     this.subscribe('/user/queue/chat.error', (message) => {
-      console.log('📩 [WebSocket] 收到错误消息:', message);
+      logger.warn('WebSocket', '收到错误消息', message);
       this.onMessageCallback && this.onMessageCallback({
         type: 'error',
         errorCode: message.errorCode,
@@ -524,7 +525,7 @@ class StompWebSocketClient {
       });
     });
     
-    console.log('✅ [WebSocket] 所有订阅设置完成');
+    logger.info('WebSocket', '所有订阅设置完成');
   }
 
   /**

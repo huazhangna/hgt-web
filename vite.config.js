@@ -83,51 +83,72 @@ export default defineConfig({
     cors: true,
     proxy: {
       '/api': {
-        // target: 'http://39.104.58.220:8080',
-        target: 'http://127.0.0.1:8080',
+        // 支持环境变量配置，默认使用本地开发服务器
+        // 可通过 VITE_API_TARGET 环境变量切换：http://39.104.58.220:8080
+        target: process.env.VITE_API_TARGET || 'http://127.0.0.1:8080',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, '/api/v1'),
+        // 对于文件上传，需要禁用 body 解析，让原始请求体直接传递
         configure: (proxy, _options) => {
           proxy.on('error', (err, _req, _res) => {
-            console.log('proxy error', err);
+            const isDev = process.env.NODE_ENV === 'development';
+            if (isDev) {
+              console.error('API proxy error:', err);
+            }
           });
           proxy.on('proxyReq', (proxyReq, req, _res) => {
-            console.log('Sending Request to the Target:', req.method, req.url);
-            // 移除可能导致问题的请求头
-            proxyReq.removeHeader('origin');
-            proxyReq.removeHeader('referer');
-            // 确保Content-Type正确
-            if (req.method === 'POST' || req.method === 'PUT') {
+            const isDev = process.env.NODE_ENV === 'development';
+            
+            // 既然后端已允许所有跨域，不需要手动修改 origin/referer
+            // changeOrigin: true 会自动处理跨域相关头部
+            
+            // 对于 multipart/form-data 请求，保留原始 Content-Type（包含 boundary）
+            const contentType = req.headers['content-type'] || req.headers['Content-Type'] || '';
+            if (contentType.includes('multipart/form-data')) {
+              // 保留原始的 Content-Type，不修改
+              if (isDev) {
+                console.log('📤 Multipart:', req.method, req.url);
+              }
+            } else if ((req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH') && !contentType) {
+              // 对于非 multipart 的 POST/PUT/PATCH 请求，如果没有 Content-Type，设置为 JSON
               proxyReq.setHeader('Content-Type', 'application/json');
+            }
+            
+            if (isDev) {
+              console.log('→', req.method, req.url);
             }
           });
           proxy.on('proxyRes', (proxyRes, req, _res) => {
-            console.log('Received Response from the Target:', proxyRes.statusCode, req.url);
+            const isDev = process.env.NODE_ENV === 'development';
+            if (isDev) {
+              console.log('←', proxyRes.statusCode, req.url);
+            }
           });
         }
       },
       '/ws': {
-        // target: 'http://39.104.58.220:8080',
-        target: 'http://127.0.0.1:8080',
+        // WebSocket 代理配置
+        target: process.env.VITE_API_TARGET || 'http://127.0.0.1:8080',
         changeOrigin: true,
         ws: true,
         secure: false,
         rewrite: (path) => path,
         configure: (proxy, _options) => {
+          const isDev = process.env.NODE_ENV === 'development';
+          
           proxy.on('error', (err, _req, _res) => {
-            console.log('WebSocket proxy error:', err);
+            if (isDev) {
+              console.error('WebSocket proxy error:', err);
+            }
           });
-          proxy.on('proxyReq', (proxyReq, req, _res) => {
-            // 移除 origin 头，避免后端 CORS 检查失败
-            proxyReq.removeHeader('origin');
-            proxyReq.setHeader('Origin', 'http://39.104.58.220:8080');
-            console.log('WebSocket HTTP request:', req.url);
-          });
-          proxy.on('proxyReqWs', (proxyReq, req) => {
-            proxyReq.removeHeader('origin');
-            proxyReq.setHeader('Origin', 'http://39.104.58.220:8080');
-            console.log('WebSocket upgrade request:', req.url);
-          });
+          
+          // 既然后端已允许所有跨域，不需要手动修改 origin
+          // changeOrigin: true 会自动处理跨域相关头部
+          if (isDev) {
+            proxy.on('proxyReqWs', (proxyReq, req) => {
+              console.log('🔌 WebSocket upgrade:', req.url);
+            });
+          }
         }
       }
     }

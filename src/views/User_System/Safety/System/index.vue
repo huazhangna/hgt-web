@@ -10,7 +10,7 @@
                 <div class="left">
                     <div class="top">
                         <span class="sub">手机号</span>
-                        <span>{{hidePhoneNumber(userInfo.user.phone)}}</span>
+                        <span>{{hidePhoneNumber(userInfo.user?.phone || '')}}</span>
                     </div>
                     <div class="bottom">
                         <span class="sub">修改手机号后，聊天时“交换电话”的手机号码将变为新号码，同时可以使用新号码登录职畅35+</span>
@@ -60,7 +60,7 @@
             </template>
             <template #default>
                 <div class="delbox">
-                    <div class="phone"><el-input placeholder="旧的手机号码" v-model="userInfo.user.phone" disabled /></div>
+                    <div class="phone"><el-input placeholder="旧的手机号码" :model-value="userInfo.user?.phone || ''" disabled /></div>
                     <div class="phone">
                         <!-- <div style="width:120px">手机号码：</div> -->
                         
@@ -86,7 +86,7 @@
             </template>
             <template #default>
                 <div class="delbox">
-                    <div class="phone"><el-input placeholder="旧的微信号" v-model="userInfo.wx" disabled /></div>
+                    <div class="phone"><el-input placeholder="旧的微信号" :model-value="userInfo.user?.wx || userInfo.wx || ''" disabled /></div>
                     <div class="phone">
                         <!-- <div style="width:120px">手机号码：</div> -->
                         
@@ -153,7 +153,8 @@ const canLogin = computed(() => {
 
 // 获取验证码
 const getCode = async() => {
-    if(userInfo.value.phone==phoneNumber.value){
+    const currentPhone = userInfo.value.user?.phone || userInfo.value.phone
+    if(currentPhone == phoneNumber.value){
         ElMessage.error({ message: '请用新的手机号' })
         return
     }
@@ -183,8 +184,19 @@ const getCode = async() => {
  // })
 }
 
-const userSotre = useUserStore()
-userInfo.value = userSotre.userInfo
+const userStore = useUserStore()
+// 安全地获取用户信息，兼容两种数据结构：扁平结构和嵌套结构
+if (userStore.userInfo) {
+    if (userStore.userInfo.user) {
+        // 嵌套结构
+        userInfo.value = { user: userStore.userInfo.user }
+    } else {
+        // 扁平结构，包装为嵌套结构以兼容模板
+        userInfo.value = { user: userStore.userInfo }
+    }
+} else {
+    userInfo.value = { user: {} }
+}
 console.log("ufo",userInfo);
 
 const router = useRouter()
@@ -195,7 +207,8 @@ const subLogin = () => {
 }
 
 const submit = async() => {
-    if(userInfo.value.phone==phoneNumber.value){
+    const currentPhone = userInfo.value.user?.phone || userInfo.value.phone
+    if(currentPhone == phoneNumber.value){
         ElMessage.error({ message: '请用新的手机号' })
     }else{
         if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phoneNumber.value)) {

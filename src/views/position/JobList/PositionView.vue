@@ -113,7 +113,7 @@
         <ReaumeDrawer v-model="openReaume"></ReaumeDrawer>
         <!-- <RealnameDrawer v-model="openRealname"></RealnameDrawer> -->
         <div v-if="userStore.userInfo">
-            <div v-if="(userStore.userInfo.hasResume == 0) || (userStore.userInfo.user?.hasResume == 0)">
+            <div v-if="((userStore.userInfo.hasResume == 0) || (userStore.userInfo.user?.hasResume == 0))">
             <div class="floatingWindow" v-show="!showMakeReaume" @click="showMakeReaume=true">
                 创 建<br />简 历
             </div>

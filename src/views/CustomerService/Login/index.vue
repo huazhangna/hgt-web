@@ -109,8 +109,11 @@ const handleLogin = async () => {
         return
       }
       
-      // 2. 保存token
-      userStore.setInfo({ token: loginRes.data?.access_token })
+      // 2. 保存token和refresh_token
+      userStore.setInfo({ 
+        token: loginRes.data?.access_token,
+        refresh_token: loginRes.data?.refresh_token
+      })
       
       // 3. 获取用户详细信息（包括角色和权限）
       const userRes = await GetUserDetailAPI()
@@ -121,7 +124,8 @@ const handleLogin = async () => {
         // 确保token也被包含在用户信息中
         userStore.setInfo({
           ...userRes.data,
-          token: loginRes.data?.access_token  // 确保token被保留
+          token: loginRes.data?.access_token,  // 确保token被保留
+          refresh_token: loginRes.data?.refresh_token  // 确保refresh_token被保留
         })
         
         // 等待一下确保数据已保存

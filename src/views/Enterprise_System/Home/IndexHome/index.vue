@@ -8,9 +8,9 @@
                     
                     <div class="user-right-box">
                         <div class="user-info-top">
-                            <h3>{{userInfo.realname || '暂无'}}</h3>
+                            <h3>{{userInfo.nickname || '暂无'}}</h3>
                             <div class="more-info">
-                                <span class="sub">{{userInfo.hrTitle || '暂无'}}</span>
+                                <span class="sub">{{userInfo.recruiterHrTitle || '暂无'}}</span>
                                 <img src="@/assets/images/认证icon@2x.png" class="rz">
                             </div>
                         </div>
@@ -26,7 +26,7 @@
                         <img src="@/assets/images/待处理消息 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
                             <div class="menu-text">待处理消息</div>
-                            <div class="num">{{stats.unreadMessages==undefined?0:stats.unreadMessages}}</div>
+                            <div class="num">{{stats?.unreadMessages ?? 0}}</div>
                         </div>
                         <img src="@/assets/images/更多_icon@2x.png" class="more">
                     </div>
@@ -34,7 +34,7 @@
                         <img src="@/assets/images/收到新简历 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
                             <div class="menu-text">收到新简历</div>
-                            <div class="num">{{stats.totalApplications==undefined?0:stats.totalApplications}}</div>
+                            <div class="num">{{stats?.totalApplications ?? 0}}</div>
                         </div>
                         <img src="@/assets/images/更多_icon@2x.png" class="more">
                     </div>
@@ -42,7 +42,7 @@
                         <img src="@/assets/images/在招职位 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
                             <div class="menu-text">在招职位</div>
-                            <div class="num">{{stats.totalPositions==undefined?0:stats.totalPositions}}</div>
+                            <div class="num">{{stats?.totalPositions ?? 0}}</div>
                         </div>
                         <img src="@/assets/images/更多_icon@2x.png" class="more">
                     </div>
@@ -180,7 +180,7 @@ const highlightedDates = ref([
 ])
 onMounted(()=>{
     getHomeInfo()
-    getCompanyId('jobseeker')
+    getCompanyId('recruiter')  // 企业端应该使用 recruiter
 })
 
 //获取公司id
@@ -193,7 +193,9 @@ const getCompanyId = async(userType) => {
 
 //公司主页
 const gotoHomes = () => {
-    if(companyInfo.value.jobseekerIdentityVerified == 0){
+    // 使用 recruiterCompanyVerified 检查公司认证状态
+    // 0 表示未认证，需要跳转到认证页面
+    if(companyInfo.value.recruiterCompanyVerified == 0 || companyInfo.value.recruiterCompanyVerified == null){
         proofDeawer.value = true
     }else{
         router.push('/compsystem/home/info/1')
@@ -204,12 +206,40 @@ const gotoRen = () => {
     proofDeawer.value = true
 }
 const getHomeInfo = async() => {
-    const res = await getHomeInfoAPI()
-    console.log("wcng", res)
-    userInfo.value = res.data.userInfo
-    
-    stats.value = res.data.stats
-    console.log("企业端首页信息", res, userInfo)
+    try {
+        const res = await getHomeInfoAPI()
+        console.log("wcng", res)
+        userInfo.value = res.data?.userInfo || {}
+        
+        stats.value = res.data?.stats || {
+            unreadMessages: 0,
+            totalApplications: 0,
+            totalPositions: 0,
+            activePositions: 0,
+            todayApplications: 0,
+            totalTalents: 0,
+            newTalents: 0,
+            totalCommunications: 0,
+            companyScore: 0,
+            verificationStatus: 'unverified'
+        }
+        console.log("企业端首页信息", res, userInfo)
+    } catch (error) {
+        console.error("获取首页信息失败", error)
+        // 确保 stats 有默认值
+        stats.value = {
+            unreadMessages: 0,
+            totalApplications: 0,
+            totalPositions: 0,
+            activePositions: 0,
+            todayApplications: 0,
+            totalTalents: 0,
+            newTalents: 0,
+            totalCommunications: 0,
+            companyScore: 0,
+            verificationStatus: 'unverified'
+        }
+    }
 }
 
 </script>

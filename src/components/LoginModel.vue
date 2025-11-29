@@ -177,8 +177,8 @@ const getCode = () => {
   })
 }
 
-const userSotre = useUserStore()
-console.log(userSotre.getToken());
+const userStore = useUserStore()
+console.log(userStore.getToken());
 
 const router = useRouter()
 const route = useRoute()
@@ -200,7 +200,11 @@ const subLogin = () => {
     // 手机验证码登录用户
     LoginByPhoneCodeAPI({ phone: phone.value, code: code.value }).then(async (res) => {
       ElMessage.success({ message: res.message })
-      userSotre.setInfo({ token: res.data?.access_token })
+      // 保存 access_token 和 refresh_token
+      userStore.setInfo({ 
+        token: res.data?.access_token,
+        refresh_token: res.data?.refresh_token
+      })
       // 获取用户信息详情
       GetUserDetailAPI().then(async (res) => {
         console.log('LoginModel - 获取用户信息:', res);
@@ -208,10 +212,10 @@ const subLogin = () => {
         // 需要正确合并数据，保留 roles 和 permissions
         if (res.data) {
           // 确保 userInfo 是一个对象，如果为 null 则初始化为空对象
-          const currentUserInfo = userSotre.userInfo || {}
+          const currentUserInfo = userStore.userInfo || {}
           
           // 合并用户信息，确保 token 被保留
-          userSotre.setInfo({ 
+          userStore.setInfo({ 
             ...currentUserInfo,
             ...res.data.user,
             token: currentUserInfo.token || res.data.token, // 保留 token
@@ -220,15 +224,15 @@ const subLogin = () => {
           })
           
           console.log('LoginModel - 用户信息已更新:', {
-            userInfo: userSotre.userInfo,
-            roles: userSotre.roles,
-            permissions: userSotre.permissions
+            userInfo: userStore.userInfo,
+            roles: userStore.roles,
+            permissions: userStore.permissions
           })
           
           // 确保 userInfo 不为 null（双重保险）
-          if (!userSotre.userInfo || Object.keys(userSotre.userInfo).length === 0) {
+          if (!userStore.userInfo || Object.keys(userStore.userInfo).length === 0) {
             console.warn('LoginModel - 用户信息设置失败，尝试重新设置')
-            userSotre.setInfo({
+            userStore.setInfo({
               ...res.data.user,
               token: currentUserInfo.token,
               roles: res.data.roles || [],
@@ -238,10 +242,10 @@ const subLogin = () => {
           
           // 验证登录状态
           console.log('LoginModel - 登录状态验证:', {
-            userInfo: userSotre.userInfo,
-            hasUserInfo: !!userSotre.userInfo,
-            userInfoKeys: userSotre.userInfo ? Object.keys(userSotre.userInfo) : [],
-            isLoggedIn: !!userSotre.userInfo && Object.keys(userSotre.userInfo).length > 0
+            userInfo: userStore.userInfo,
+            hasUserInfo: !!userStore.userInfo,
+            userInfoKeys: userStore.userInfo ? Object.keys(userStore.userInfo) : [],
+            isLoggedIn: !!userStore.userInfo && Object.keys(userStore.userInfo).length > 0
           })
         }
         phone.value = ''
@@ -267,7 +271,7 @@ const subLogin = () => {
             
             }
           });
-          emit("getInfo", userSotre)
+          emit("getInfo", userStore)
         }
         //跳转企业端
         if(activeTab.value == 'recruiter'){
@@ -285,7 +289,7 @@ const subLogin = () => {
               closeModal()
               router.replace({ ...route, query });
             }
-            emit("getInfo", userSotre)
+            emit("getInfo", userStore)
           });
         }
 
@@ -294,7 +298,11 @@ const subLogin = () => {
   } else {
     LoginByPasswordCodeAPI({ phone: phone.value, password: password.value }).then((res) => {
       ElMessage.success({ message: res.message })
-      userSotre.setInfo({ token: res.data?.access_token })
+      // 保存 access_token 和 refresh_token
+      userStore.setInfo({ 
+        token: res.data?.access_token,
+        refresh_token: res.data?.refresh_token
+      })
 
       // 获取用户信息详情
       GetUserDetailAPI().then(async (res) => {
@@ -303,10 +311,10 @@ const subLogin = () => {
         // 需要正确合并数据，保留 roles 和 permissions
         if (res.data) {
           // 确保 userInfo 是一个对象，如果为 null 则初始化为空对象
-          const currentUserInfo = userSotre.userInfo || {}
+          const currentUserInfo = userStore.userInfo || {}
           
           // 合并用户信息，确保 token 被保留
-          userSotre.setInfo({ 
+          userStore.setInfo({ 
             ...currentUserInfo,
             ...res.data.user,
             token: currentUserInfo.token || res.data.token, // 保留 token
@@ -315,9 +323,9 @@ const subLogin = () => {
           })
           
           // 确保 userInfo 不为 null（双重保险）
-          if (!userSotre.userInfo || Object.keys(userSotre.userInfo).length === 0) {
+          if (!userStore.userInfo || Object.keys(userStore.userInfo).length === 0) {
             console.warn('LoginModel - 用户信息设置失败，尝试重新设置')
-            userSotre.setInfo({
+            userStore.setInfo({
               ...res.data.user,
               token: currentUserInfo.token,
               roles: res.data.roles || [],
@@ -327,10 +335,10 @@ const subLogin = () => {
           
           // 验证登录状态
           console.log('LoginModel - 登录状态验证:', {
-            userInfo: userSotre.userInfo,
-            hasUserInfo: !!userSotre.userInfo,
-            userInfoKeys: userSotre.userInfo ? Object.keys(userSotre.userInfo) : [],
-            isLoggedIn: !!userSotre.userInfo && Object.keys(userSotre.userInfo).length > 0
+            userInfo: userStore.userInfo,
+            hasUserInfo: !!userStore.userInfo,
+            userInfoKeys: userStore.userInfo ? Object.keys(userStore.userInfo) : [],
+            isLoggedIn: !!userStore.userInfo && Object.keys(userStore.userInfo).length > 0
           })
         }
         phone.value = ''
@@ -354,7 +362,7 @@ const subLogin = () => {
             closeModal()
             router.replace({ ...route, query });
           }
-          emit("getInfo", userSotre)
+          emit("getInfo", userStore)
         });
         }
         //跳转企业端
@@ -373,7 +381,7 @@ const subLogin = () => {
               closeModal()
               router.replace({ ...route, query });
             }
-            emit("getInfo", userSotre)
+            emit("getInfo", userStore)
           });
         }
 

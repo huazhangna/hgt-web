@@ -25,8 +25,10 @@ if (userStore.getToken()) {
     // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
     // 需要正确合并数据，保留 roles 和 permissions
     if (res.data) {
+      // 安全地合并用户信息，避免 userInfo 为 null 时的展开错误
+      const currentUserInfo = userStore.userInfo || {}
       userStore.setInfo({ 
-        ...userStore.userInfo, 
+        ...currentUserInfo, 
         ...res.data.user,
         roles: res.data.roles || [],
         permissions: res.data.permissions || []

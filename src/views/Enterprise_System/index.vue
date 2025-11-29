@@ -117,10 +117,10 @@ import { ElMessageBox, ElMessage } from 'element-plus';
 import CompanyProofDrawer from '../Other/CompanyProof/CompanyProofDrawer.vue';
 import CustormerDrawer from '../Other/Feedback/Custormer/CustormerDrawer.vue';
 import { getBasicInfoAPI } from '@/apis/user';
+import { useUserStore } from '@/stores/user';
 const userInfo = ref({})
 const companyInfo = ref({})
 const userStore = useUserStore()
-import { useUserStore } from '@/stores/user';
 
 // 安全地获取用户信息
 if (userStore.userInfo && userStore.userInfo.user) {

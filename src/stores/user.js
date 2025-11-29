@@ -5,6 +5,7 @@ export const useUserStore = defineStore('userInfo', () => {
     const userInfo = ref(null)
     const permissions = ref([])  // 用户权限列表
     const roles = ref([])        // 用户角色列表
+    const refreshToken = ref('') // refresh_token 用于刷新 access_token
     
     const setInfo = (data) => {
         if (!data) {
@@ -14,31 +15,50 @@ export const useUserStore = defineStore('userInfo', () => {
             return
         }
         
+        // 提取权限和角色（在合并之前，避免被覆盖）
+        // 支持两种数据结构：
+        // 1. { user: {...}, roles: [...], permissions: [...] } - 后端返回的格式
+        // 2. { ..., roles: [...], permissions: [...] } - 合并后的格式
+        let newPermissions = undefined
+        let newRoles = undefined
+        
+        if (data?.permissions !== undefined) {
+            newPermissions = Array.isArray(data.permissions) ? data.permissions : []
+        } else if (data?.user?.permissions !== undefined) {
+            newPermissions = Array.isArray(data.user.permissions) ? data.user.permissions : []
+        }
+        
+        if (data?.roles !== undefined) {
+            newRoles = Array.isArray(data.roles) ? data.roles : []
+        } else if (data?.user?.roles !== undefined) {
+            newRoles = Array.isArray(data.user.roles) ? data.user.roles : []
+        }
+        
         // 合并用户信息（保留原有信息）
         // 如果 userInfo.value 是 null，先初始化为空对象
         if (userInfo.value === null) {
             userInfo.value = {}
         }
-        userInfo.value = { ...userInfo.value, ...data }
         
-        // 从用户信息中提取权限和角色
-        // 支持两种数据结构：
-        // 1. { user: {...}, roles: [...], permissions: [...] } - 后端返回的格式
-        // 2. { ..., roles: [...], permissions: [...] } - 合并后的格式
-        if (data?.permissions !== undefined) {
-            permissions.value = Array.isArray(data.permissions) ? data.permissions : []
-        } else if (data?.user?.permissions !== undefined) {
-            permissions.value = Array.isArray(data.user.permissions) ? data.user.permissions : []
+        // 如果 data 中有 user 字段，提取 user 字段的内容进行合并
+        // 避免将 user 对象本身合并到 userInfo 中
+        const userData = data.user ? { ...data.user } : { ...data }
+        // 移除 roles 和 permissions，它们应该单独处理
+        delete userData.roles
+        delete userData.permissions
+        
+        userInfo.value = { ...userInfo.value, ...userData }
+        
+        // 更新权限和角色（只有在明确提供时才更新）
+        if (newPermissions !== undefined) {
+            permissions.value = newPermissions
         }
         
-        // 处理角色数据
-        if (data?.roles !== undefined) {
-            roles.value = Array.isArray(data.roles) ? data.roles : []
-        } else if (data?.user?.roles !== undefined) {
-            roles.value = Array.isArray(data.user.roles) ? data.user.roles : []
+        if (newRoles !== undefined) {
+            roles.value = [...newRoles] // 创建新数组，避免引用问题
         }
         
-        // 如果用户信息中有role字段（单个角色）
+        // 如果用户信息中有role字段（单个角色），添加到角色列表
         if (data?.role && !roles.value.includes(data.role)) {
             roles.value.push(data.role)
         }
@@ -46,6 +66,13 @@ export const useUserStore = defineStore('userInfo', () => {
         // 如果用户信息中有userType，根据userType判断角色（兼容旧逻辑）
         if (data?.userType === 'admin' && !roles.value.includes('ADMIN')) {
             roles.value.push('ADMIN')
+        }
+        
+        // 保存 refresh_token（如果提供）
+        if (data?.refresh_token) {
+            refreshToken.value = data.refresh_token
+        } else if (data?.refreshToken) {
+            refreshToken.value = data.refreshToken
         }
         
         // 只在开发环境且角色列表变化时输出（减少日志）
@@ -61,10 +88,34 @@ export const useUserStore = defineStore('userInfo', () => {
         return userInfo.value?.token || ''
     }
     
+    /**
+     * 获取 refresh_token
+     * @returns {string}
+     */
+    const getRefreshToken = () => {
+        return refreshToken.value || ''
+    }
+    
+    /**
+     * 设置 tokens（access_token 和 refresh_token）
+     * @param {string} accessToken - access_token
+     * @param {string} refreshTokenValue - refresh_token
+     */
+    const setTokens = (accessToken, refreshTokenValue) => {
+        if (userInfo.value === null) {
+            userInfo.value = {}
+        }
+        userInfo.value.token = accessToken
+        if (refreshTokenValue) {
+            refreshToken.value = refreshTokenValue
+        }
+    }
+    
     const clearInfo = () => {
         userInfo.value = null
         permissions.value = []
         roles.value = []
+        refreshToken.value = ''
     }
     
     /**
@@ -172,15 +223,26 @@ export const useUserStore = defineStore('userInfo', () => {
      * @returns {boolean}
      */
     const isAdmin = computed(() => {
-        return hasRole('ADMIN')
+        const rolesArray = roles.value || []
+        if (!Array.isArray(rolesArray) || rolesArray.length === 0) {
+            // 如果没有角色列表，尝试从userType判断
+            return userInfo.value?.userType === 'admin'
+        }
+        // 支持多种角色格式：ADMIN, ROLE_ADMIN
+        return rolesArray.includes('ADMIN') || 
+               rolesArray.includes('ROLE_ADMIN') ||
+               rolesArray.some(r => r && String(r).replace('ROLE_', '') === 'ADMIN')
     })
     
     return {
         userInfo,
         permissions,
         roles,
+        refreshToken,
         setInfo,
         getToken,
+        getRefreshToken,
+        setTokens,
         clearInfo,
         hasRole,
         hasPermission,

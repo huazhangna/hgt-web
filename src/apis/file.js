@@ -22,11 +22,8 @@ export const UploadType = {
 export const uploadLogo = (file) => {
     const formData = new FormData();
     formData.append('file', file); 
-    return http.post('/file/upload/logo', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      })
+    // 注意：使用 FormData 时不要手动设置 Content-Type，浏览器会自动设置
+    return http.post('/file/upload/logo', formData)
 }
 
 /**
@@ -52,11 +49,8 @@ export const uploadFile = (files, uploadType = 'default') => {
     // 添加上传类型参数
     formData.append('uploadType', uploadType);
     
-    return http.post('/file/upload', formData, {
-        headers: {
-            'Content-Type': 'multipart/form-data',
-        },
-    })
+    // 注意：使用 FormData 时不要手动设置 Content-Type，浏览器会自动设置
+    return http.post('/file/upload', formData)
 }
 
 /**
@@ -83,4 +77,50 @@ export const uploadVideos = (videos, uploadType = 'public') => {
  */
 export const uploadAvatar = (avatar) => {
     return uploadFile(avatar, UploadType.AVATAR)
+}
+
+/**
+ * 删除文件（根据文件ID）
+ * @param {number} fileId - 文件ID
+ */
+export const deleteFile = (fileId) => {
+    return http.delete(`/file/${fileId}`)
+}
+
+/**
+ * 获取文件预览URL
+ * @param {string} filePath - 文件路径
+ */
+export const getPreviewUrl = (filePath) => {
+    return http.get('/file/preview-url', { params: { filePath } })
+}
+
+/**
+ * 获取文件下载URL
+ * @param {string} filePath - 文件路径
+ * @param {string} fileName - 文件名（可选）
+ */
+export const getDownloadUrl = (filePath, fileName) => {
+    return http.get('/file/download-url', { params: { filePath, fileName } })
+}
+
+/**
+ * 预览文件（重定向）
+ * @param {string} filePath - 文件路径
+ */
+export const previewFile = (filePath) => {
+    return `/api/v1/file/preview?filePath=${encodeURIComponent(filePath)}`
+}
+
+/**
+ * 下载文件（重定向）
+ * @param {string} filePath - 文件路径
+ * @param {string} fileName - 文件名（可选）
+ */
+export const downloadFile = (filePath, fileName) => {
+    let url = `/api/v1/file/download?filePath=${encodeURIComponent(filePath)}`
+    if (fileName) {
+        url += `&fileName=${encodeURIComponent(fileName)}`
+    }
+    return url
 }

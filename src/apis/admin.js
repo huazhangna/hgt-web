@@ -1018,11 +1018,19 @@ export const adminAPI = {
   },
   
   /**
-   * 获取文件列表
-   * @param {Object} params - 查询参数
+   * 获取OBS文件列表（从OBS存储桶查询）
+   * @param {Object} params - 查询参数 {prefix, keyword, page, size}
    */
   getObsFileList: (params) => {
     return http.get('/admin/obs/files', params)
+  },
+  
+  /**
+   * 获取数据库文件列表（从数据库查询）
+   * @param {Object} params - 查询参数 {prefix, keyword, page, size}
+   */
+  getDatabaseFileList: (params) => {
+    return http.get('/admin/obs/files/database', params)
   },
   
   /**
@@ -1239,6 +1247,40 @@ export const adminAPI = {
     return http.get('/recruitment/position-categories/check-code', { 
       params: { code, excludeId } 
     })
+  },
+  
+  // ========== 登录日志管理 ==========
+  
+  /**
+   * 分页查询登录日志列表
+   * @param {Object} params - 查询参数
+   */
+  getLoginLogList: (params) => {
+    return http.get('/admin/login-logs', params)
+  },
+  
+  /**
+   * 获取登录日志详情
+   * @param {number} logId - 日志ID
+   */
+  getLoginLogDetail: (logId) => {
+    return http.get(`/admin/login-logs/${logId}`)
+  },
+  
+  /**
+   * 获取登录统计信息
+   * @param {Object} params - 查询参数（startTime, endTime）
+   */
+  getLoginStatistics: (params) => {
+    return http.get('/admin/login-logs/statistics', params)
+  },
+  
+  /**
+   * 清理旧日志
+   * @param {string} beforeTime - 指定时间之前的日志将被清理
+   */
+  cleanOldLogs: (beforeTime) => {
+    return http.delete('/admin/login-logs/clean', { beforeTime })
   }
 }
 

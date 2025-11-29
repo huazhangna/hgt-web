@@ -23,6 +23,15 @@ export const GetUserDetailAPI = () => {
     return http.get('/system/auth/profile')
 }
 
+/** 刷新 Token */
+export const RefreshTokenAPI = (refreshToken) => {
+    return http.post('/system/auth/refresh', {}, {
+        headers: {
+            'Authorization': `Bearer ${refreshToken}`
+        }
+    })
+}
+
 /** 获取期望城市列表 */
 export const GetExpectedWorkCity = () => {
     return http.get('/system/dict-admin/items/list?typeCode=CITY_MAJOR')

@@ -7,12 +7,16 @@
 # - CLEAN_DIST: 是否清理本地 dist 目录 (true/false)
 # - CLEAN_BACKUP: 是否清理服务器旧备份 (true/false)  
 # - KEEP_BACKUP_COUNT: 保留备份数量 (默认3个)
+# - VITE_API_TARGET: 后端API地址 (默认: http://39.104.58.220:8080)
+#                    用于开发环境代理配置（vite.config.js）
+#                    注意: 生产环境通过Nginx代理，构建时不需要此配置
 #
 # 示例:
-#   ./deploy-simple.sh                      # 标准部署（构建+上传+部署）
-#   CLEAN_DIST="true" ./deploy-simple.sh    # 清理本地 dist 目录
-#   CLEAN_BACKUP="true" ./deploy-simple.sh  # 清理服务器旧备份
-#   QUICK_DEPLOY="true" ./deploy-simple.sh  # 快速部署（仅上传，不停机）
+#   ./deploy-simple.sh                                                    # 标准部署（构建+上传+部署）
+#   CLEAN_DIST="true" ./deploy-simple.sh                                  # 清理本地 dist 目录
+#   CLEAN_BACKUP="true" ./deploy-simple.sh                                # 清理服务器旧备份
+#   QUICK_DEPLOY="true" ./deploy-simple.sh                                # 快速部署（仅上传，不停机）
+#   VITE_API_TARGET="http://127.0.0.1:8080" ./deploy-simple.sh           # 开发环境使用本地后端
 
 set -e  # 遇到错误立即退出
 
@@ -31,6 +35,11 @@ KEEP_BACKUP_COUNT="3"     # 保留备份数量
 # 部署选项
 QUICK_DEPLOY="false"       # 快速部署模式 (true/false) - 直接上传，不停机部署
 FIX_GIT_CACHE="false"      # 修复Git缓存问题 (true/false)
+
+# 环境变量配置
+# VITE_API_TARGET: 后端API地址，用于开发环境代理配置
+# 默认使用测试服务器，可通过环境变量覆盖
+VITE_API_TARGET="${VITE_API_TARGET:-http://39.104.58.220:8080}"
 
 # 颜色输出
 RED='\033[0;31m'
@@ -83,6 +92,14 @@ fix_git_cache() {
 # 主部署流程
 main() {
     log_info "开始部署 hgt-web 项目..."
+    log_info "=========================================="
+    log_info "部署配置信息:"
+    log_info "  项目名称: $PROJECT_NAME"
+    log_info "  远程服务器: $REMOTE_USER@$REMOTE_HOST"
+    log_info "  部署目录: $REMOTE_DIR"
+    log_info "  后端API地址: $VITE_API_TARGET"
+    log_info "  清理选项: CLEAN_DIST=$CLEAN_DIST, CLEAN_BACKUP=$CLEAN_BACKUP"
+    log_info "=========================================="
     
     # 修复Git缓存（如果需要）
     fix_git_cache
@@ -95,9 +112,11 @@ main() {
     
     # 1. 构建项目
     log_info "构建项目..."
+    log_info "VITE_API_TARGET: $VITE_API_TARGET (仅用于开发环境，生产环境通过Nginx代理)"
     if [ -d "$LOCAL_DIST_DIR" ]; then
         rm -rf "$LOCAL_DIST_DIR"
     fi
+    # 构建项目（生产环境通过Nginx代理到后端，构建时不需要指定API地址）
     npm run build
     log_success "项目构建完成"
     
