@@ -41,7 +41,8 @@
         </div>
     </div>
     <div v-show="startEdit" class="editBox">
-        <h3>添加项目经历</h3>
+        <h3 v-if="currentForm.id>0">修改项目经历</h3>
+        <h3 v-else>添加项目经历</h3>
         <div class="column-box">
             <div class="column-item">
                 <div class="title">项目名称</div>

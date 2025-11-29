@@ -163,8 +163,8 @@ const setRefTo = [
     '_jobExperience',
     '_projectExperience',
     '_education',
-    '_certificate',
-    '_custom'
+    // '_certificate',
+    // '_custom'
 ]
 
 const createRsume = () =>{
@@ -210,6 +210,7 @@ const getDomScrollLocal = (val) => {
           
         
     })
+    console.log("offsetInfo", offsetInfo)
     const data = offsetInfo.reverse().find((item) => val + 10 > item.offset)
     if(data != null){
         if (selectItem.value == data.name) return

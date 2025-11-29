@@ -22,7 +22,9 @@
             </div>
         </div>
     </div>
+    {{  currentForm }}
     <div v-show="startEdit" class="editBox">
+       
         <h3>添加求职期望</h3>
        
         <div class="column-box">

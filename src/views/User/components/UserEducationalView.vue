@@ -42,7 +42,8 @@
         <div class="item" v-else>尚未填写</div>
     </div>
     <div v-show="startEdit" class="editBox">
-        <h3>添加教育经历</h3>
+        <h3  v-if="currentForm.id>0">修改教育经历</h3>
+        <h3 v-else>添加教育经历</h3>
         <div class="column-box">
             <div class="column-item">
                 <div class="title">学校名称</div>

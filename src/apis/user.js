@@ -108,6 +108,10 @@ export const SaveResume = (form) => {
     console.log("formm", toRaw(form))
     const rawData = toRaw(form);
     console.log("rawData", rawData, rawData.workExperience)
+    let expectedPositionStr =''
+    if(rawData.expectedPosition){
+        expectedPositionStr = (rawData.expectedPosition).toString()
+    }
     const formData = {
         name:rawData.name,
         sex:rawData.sex,
@@ -119,7 +123,7 @@ export const SaveResume = (form) => {
         expectedSalary:rawData.expectedSalary,
         educationInfo:rawData.educationInfoDTOs,
         expectedWorkCity:rawData.expectedWorkCity,
-        expectedPosition:(rawData.expectedPosition).toString(),
+        expectedPosition:expectedPositionStr,
         expectedSalaryMin:rawData.expectedSalaryMin,
         expectedSalaryMax:rawData.expectedSalaryMax,
         personalAdvantage:rawData.personalAdvantage,

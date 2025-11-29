@@ -110,7 +110,10 @@ const sumit = async(e)=>{
                 message: res.message,
                 type: 'success',
             }) 
-            openDrawer.value = false 
+            if(res.code == 200){
+              openDrawer.value = false   
+            }
+            
     //  alert(res.message)
 
 }

@@ -34,7 +34,7 @@
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">你的期望月薪是（选填）</div>
+                    <div class="title">你的期望月薪是</div>
                     <div class="option-item" style="gap: 8px;">
                         <el-form-item class="item" prop="expectedSalaryMin">
                             <el-select popper-class="select-item" placeholder="请选择最低工资" v-model="form.expectedSalaryMin" @change="changeMin">
@@ -73,8 +73,8 @@ const expectedWorkPositonList = ref([])
 const status = ref('')
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
-watch(() => form.value.introduction, (newVal) => {
-    if (newVal.length > maxLen.value) {
+watch(() => form.value?.introduction, (newVal) => {
+    if (newVal && newVal.length > maxLen.value) {
         form.value.introduction = newVal.slice(0, maxLen.value)
     }
 })
@@ -87,6 +87,9 @@ onMounted(()=>{
 
 // 表单校验
 const rules = reactive({
+    expectedPosition: [
+        { required: true, message: '请选择期望职位', trigger: 'change' },
+    ],
     expectedSalaryMin: [
         { required: true, message: '请选择最低薪资', trigger: 'change' },
         // {
@@ -95,14 +98,14 @@ const rules = reactive({
         //     trigger: 'blur'
         // }
     ],
-    expectedSalaryMax: [
-        { required: true, message: '请选择最高薪资', trigger: 'change' },
+   // expectedSalaryMax: [
+  //      { required: true, message: '请选择最高薪资', trigger: 'change' },
         // {
         //     // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
         //     // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
         //     trigger: 'blur'
         // }
-    ],
+  //  ],
 })
 
 const validateForm = () => {
@@ -223,7 +226,7 @@ const handleChange = (e) => {
 }
 
 const next = async () => {
-    // await validateForm()
+    await validateForm()
     step.value = 6
 }
 const getExpectedWorkCity = ()=>{

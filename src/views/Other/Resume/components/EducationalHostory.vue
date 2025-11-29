@@ -56,7 +56,7 @@
                     <div class="title">在校经历（选填）</div>
                     <div class="option-item">
                         <div class="item">
-                            <div class="textBox">
+                            <div class="textBox" v-if="form">
                                 <div class="tip">
                                     <div class="len">
                                         <span>{{ form.educationInfoDTOs.campusExperience.length }}</span><span class="max">{{ maxLen }}</span>
@@ -88,9 +88,16 @@ const formRef = ref()
 
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
-watch(() => form.value.educationInfoDTOs.campusExperience, (newVal) => {
-    if (newVal.length > maxLen.value) {
-        form.value.educationInfoDTOs.campusExperience = newVal.slice(0, maxLen.value)
+watch(() => {
+    // 完全安全的链式访问
+    return form.value?.educationInfoDTOs?.campusExperience || ''
+}, (newVal) => {
+    // 确保 newVal 是字符串
+    if (newVal && newVal.length > maxLen.value) {
+        // 安全地设置值
+        if (form.value?.educationInfoDTOs) {
+            form.value.educationInfoDTOs.campusExperience = newVal.slice(0, maxLen.value)
+        }
     }
 })
 onMounted(() => {

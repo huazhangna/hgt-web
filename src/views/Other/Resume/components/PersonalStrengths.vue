@@ -12,9 +12,9 @@
                     <div class="title">在校经历（选填）</div>
                     <div class="option-item">
                         <div class="item">
-                            <div class="textBox">
+                            <div class="textBox" v-if="form">
                                 <div class="tip">
-                                    <div class="len">
+                                    <div class="len" >
                                         <span>{{ form.personalAdvantage.length }}</span><span class="max">{{ maxLen }}</span>
                                     </div>
                                     <!-- <div class="useAi uselink">Ai帮填</div> -->
@@ -43,8 +43,8 @@ const formRef = ref()
 
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
-watch(() => form.value.personalAdvantage, (newVal) => {
-    if (newVal.length > maxLen.value) {
+watch(() => form.value?.personalAdvantage, (newVal) => {
+    if (newVal && newVal.length > maxLen.value) {
         form.value.personalAdvantage = newVal.slice(0, maxLen.value)
     }
 })

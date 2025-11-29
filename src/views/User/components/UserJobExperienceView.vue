@@ -9,7 +9,7 @@
                 <span>添加</span>
             </div>
         </div>
-        <div class="item" v-if="jobExperienceList.length>0">
+        <div class="item" v-if="jobExperienceList">
                
             <div class="experience-item" v-for="(item, index) in jobExperienceList.workExperienceVOs" :key="index">
                 <div class="title">
@@ -40,7 +40,8 @@
         </div>
     </div>
     <div v-show="startEdit" class="editBox">
-        <h3>添加工作经历</h3>
+        <h3 v-if="currentForm.id>0">修改工作经历</h3>
+        <h3 v-else>添加工作经历</h3>
         <div class="column-box">
             <div class="column-item">
                 <div class="title">公司名称</div>

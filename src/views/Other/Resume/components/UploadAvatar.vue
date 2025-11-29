@@ -38,9 +38,10 @@
                         
                         <!-- 滚动区域 -->
                         <div class="scroll-wrapper" ref="scrollContainer">
-                            <div class="scroll-content">
+                            <div class="scroll-content" v-if="form">
                                 <div 
                                     class="avatar-item" 
+                                    
                                     v-for="(avatar, index) in defaultAvatars" 
                                     :key="index"
                                     @click="selectDefaultAvatar(avatar)"
@@ -88,12 +89,13 @@ const uploadRef = ref(null)
 
 // 默认头像列表
 const defaultAvatars = ref([
-    'https://picsum.photos/92/92?random=1',
-    'https://picsum.photos/92/92?random=2',
-    'https://picsum.photos/92/92?random=3',
-    'https://picsum.photos/92/92?random=4',
-    'https://picsum.photos/92/92?random=5',
-    'https://picsum.photos/92/92?random=6',
+    'https://hgt.obs.cn-north-4.myhuaweicloud.com/public/products/2025/11/28/男1.png',
+    'https://hgt.obs.cn-north-4.myhuaweicloud.com/public/products/2025/11/28/男2.png',
+    'https://hgt.obs.cn-north-4.myhuaweicloud.com/public/products/2025/11/28/男8.png',
+    'https://hgt.obs.cn-north-4.myhuaweicloud.com/public/products/2025/11/28/女1.png',
+    'https://hgt.obs.cn-north-4.myhuaweicloud.com/public/products/2025/11/28/女3.png',
+    'https://hgt.obs.cn-north-4.myhuaweicloud.com/public/products/2025/11/28/女5.png',
+
 ])
 
 // 修复滚动方法
@@ -226,6 +228,9 @@ const beforeAvatarUpload = (file) => {
 }
 
 const submit = async () => {
+    if(form.value.avatar == ''){
+        ElMessage.error('头像不能为空')
+    }
     emit('sumit', form)
 }
 </script>

@@ -10,7 +10,7 @@
             <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
                 <div class="column-item">
                     <div class="title">姓名</div>
-                    <div class="option-item">
+                    <div class="option-item" v-if="form">
                         <el-form-item class="item" prop="name">
                             <el-input class="dark" v-model="form.name" placeholder="请输入姓名"></el-input>
                         </el-form-item>
@@ -18,7 +18,7 @@
                 </div>
                 <div class="column-item">
                     <div class="title">性别</div>
-                    <div class="option-item">
+                    <div class="option-item" v-if="form">
                         <div class="item">
                             <div class="btn" :class="{ select: form.sex === 'MALE' }" @click="form.sex = 'MALE'">男
                             </div>
@@ -37,7 +37,7 @@
                         </el-form-item>
                     </div>
                 </div>
-                <div class="column-item">
+                <div class="column-item" v-if="form">
                     <div class="title">求职状态</div>
                     <div class="option-item">
                         <div class="item">
@@ -158,7 +158,7 @@ const birth = (e)=>{
     console.log("生日", form)
 }
 const next = async () => {
-    // await validateForm()
+     await validateForm()
     step.value = 3
 }
 </script>

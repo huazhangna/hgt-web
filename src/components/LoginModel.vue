@@ -11,8 +11,8 @@
           <div class="top">
             <div class="left">
              
-              <h3>微信扫码&nbsp;快捷登录</h3>
-              <img src="../assets/images/二维码@2x.png" alt="微信二维码">
+              <h3>关注服务号 获取更多职位</h3>
+              <img src="../assets/images/二维码@2x.jpg" alt="微信二维码">
               <span>首次验证通过即注册职畅35+账号</span>
             </div>
             <div class="right">

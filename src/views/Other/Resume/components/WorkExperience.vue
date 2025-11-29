@@ -47,7 +47,7 @@
                                     <div class="len">
                                         <!-- 富文本编辑器 -->
                                         <!-- <MdEditor v-model="form.workExperiences.description" />                                         -->
-                                        <span>{{ form.workExperiences.description.length }}</span><span class="max">{{ maxLen }}</span>
+                                        <span>{{form ? form.workExperiences.description.length : 0}}</span><span class="max">{{ maxLen }}</span>
                                     </div>
                                     <!-- <div class="useAi uselink">Ai帮填</div> -->
                                 </div>
@@ -60,9 +60,9 @@
                                 /> -->
 
                                 <!-- 提交按钮 -->
-                                <!-- <button @click="submitArticle" class="submit-btn">提交文章</button>
-                                <textarea placeholder="请描述你最近参加工作的工作内容..." v-model="form.workExperiences.description"
-                                    class="textCtx"></textarea> -->
+                               <!-- <button @click="submitArticle" class="submit-btn">提交文章</button> -->
+                                <textarea v-if="form" placeholder="请描述你最近参加工作的工作内容..." v-model="form.workExperiences.description"
+                                    class="textCtx"></textarea> 
                             </div>
                         </div>
                     </div>
@@ -118,7 +118,7 @@ const submitArticle = async () => {
 }
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
-watch(() => form.value.workExperiences.description, (newVal) => {
+watch(() => form.value?.workExperiences?.description || '', (newVal) => {
     if (newVal.length > maxLen.value) {
         form.value.workExperiences.description = newVal.slice(0, maxLen.value)
     }
