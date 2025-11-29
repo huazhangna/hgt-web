@@ -293,6 +293,7 @@
   import { ElMessage, ElMessageBox } from 'element-plus'
   import { adminAPI } from '@/apis/admin'
   import { Delete } from '@element-plus/icons-vue'
+  import { logger } from '@/utils/logger'
   
   // 数据
   const loading = ref(false)
@@ -357,7 +358,7 @@
         ElMessage.error(response.message || '获取登录日志列表失败')
       }
     } catch (error) {
-      console.error('获取登录日志列表失败:', error)
+      logger.error('登录日志', '获取登录日志列表失败', error)
       ElMessage.error('获取登录日志列表失败')
     } finally {
       loading.value = false
@@ -380,7 +381,7 @@
         statistics.value = response.data
       }
     } catch (error) {
-      console.error('获取统计信息失败:', error)
+      logger.error('登录日志', '获取统计信息失败', error)
     }
   }
   
@@ -446,7 +447,7 @@
         ElMessage.error(response.message || '获取日志详情失败')
       }
     } catch (error) {
-      console.error('获取日志详情失败:', error)
+      logger.error('登录日志', '获取日志详情失败', error)
       ElMessage.error('获取日志详情失败')
     }
   }
@@ -491,7 +492,7 @@
       }
     } catch (error) {
       if (error !== 'cancel') {
-        console.error('清理旧日志失败:', error)
+        logger.error('登录日志', '清理旧日志失败', error)
         ElMessage.error('清理旧日志失败')
       }
     } finally {

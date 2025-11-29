@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { hasRole, hasAnyPermission } from '@/utils/permission'
 import { ElMessage } from 'element-plus'
+import { logger } from '@/utils/logger'
 
 import UniversalView from '@/views/Universal/index.vue'
 import HomeIndex from '@/views/layout/index.vue'
@@ -992,7 +993,7 @@ router.beforeEach((to, from, next) => {
   
   // 开发环境：输出调试信息（减少重复日志，只在路径变化时输出）
   if (import.meta.env.DEV && (to.path.startsWith('/admin') || to.path.startsWith('/support')) && from.path !== to.path) {
-    console.log('🔒 路由守卫检查:', {
+    logger.debug('路由守卫', '路由守卫检查', {
       path: to.path,
       from: from.path,
       requiresAuth: to.meta.requiresAuth,
@@ -1005,7 +1006,7 @@ router.beforeEach((to, from, next) => {
   // 已登录的管理员访问登录页，跳转到管理后台
   if (to.path === '/admin/login' && userStore.userInfo && hasRole('ADMIN')) {
     if (import.meta.env.DEV) {
-      console.log('✅ 已登录管理员访问登录页，跳转到管理后台')
+      logger.info('路由守卫', '已登录管理员访问登录页，跳转到管理后台')
     }
     next('/admin/dashboard')
     return
@@ -1014,7 +1015,7 @@ router.beforeEach((to, from, next) => {
   // 已登录的客服或管理员访问登录页，跳转到客服工作台
   if (to.path === '/support/login' && userStore.userInfo && (hasRole('SUPPORT') || hasRole('ADMIN'))) {
     if (import.meta.env.DEV) {
-      console.log('✅ 已登录客服/管理员访问登录页，跳转到客服工作台')
+      logger.info('路由守卫', '已登录客服/管理员访问登录页，跳转到客服工作台')
     }
     next('/support/workbench')
     return
@@ -1023,7 +1024,7 @@ router.beforeEach((to, from, next) => {
   // 访问客服工作台但未登录，跳转到登录页
   if (to.path === '/support/workbench' && !userStore.userInfo) {
     if (import.meta.env.DEV) {
-      console.warn('❌ 路由守卫：用户未登录，跳转到客服登录页')
+      logger.warn('路由守卫', '用户未登录，跳转到客服登录页')
     }
     ElMessage.warning('请先登录')
     next('/support/login')
@@ -1042,7 +1043,7 @@ router.beforeEach((to, from, next) => {
         // 防止死循环：如果从登录页跳转过来，阻止导航
         if (from.path === '/support/login') {
           if (import.meta.env.DEV) {
-            console.warn('⚠️ 路由守卫：检测到死循环，阻止导航', {
+            logger.warn('路由守卫', '检测到死循环，阻止导航', {
               from: from.path,
               to: to.path,
               roles: userStore.roles
@@ -1053,14 +1054,14 @@ router.beforeEach((to, from, next) => {
         }
         
         if (import.meta.env.DEV) {
-          console.error('❌ 路由守卫：角色权限不足', {
+          logger.error('路由守卫', '角色权限不足', {
             required: to.meta.requiresRole,
             current: userStore.roles,
             rolesArray: Array.isArray(userStore.roles) ? [...userStore.roles] : [],
             hasSupport: hasSupportRole,
             hasAdmin: hasAdminRole
-    })
-  }
+          })
+        }
         ElMessage.error('您没有客服权限，请确保账号已分配SUPPORT或ADMIN角色')
         next('/support/login')
         return
@@ -1072,7 +1073,7 @@ router.beforeEach((to, from, next) => {
   if (to.path.startsWith('/admin') && to.path !== '/admin/login') {
     if (!userStore.userInfo) {
       if (import.meta.env.DEV) {
-        console.warn('❌ 路由守卫：用户未登录，跳转到登录页')
+        logger.warn('路由守卫', '用户未登录，跳转到登录页')
       }
       ElMessage.warning('请先登录')
       next('/admin/login')
@@ -1082,7 +1083,7 @@ router.beforeEach((to, from, next) => {
     // 检查管理员角色
     if (to.meta.requiresRole && !hasRole(to.meta.requiresRole)) {
       if (import.meta.env.DEV) {
-        console.error('❌ 路由守卫：角色权限不足', {
+        logger.error('路由守卫', '角色权限不足', {
           required: to.meta.requiresRole,
           current: userStore.roles
         })
@@ -1096,7 +1097,7 @@ router.beforeEach((to, from, next) => {
   // 检查是否需要登录（其他路由）
   if (to.meta.requiresAuth && !to.path.startsWith('/admin') && !userStore.userInfo) {
     if (import.meta.env.DEV) {
-      console.warn('❌ 路由守卫：用户未登录')
+      logger.warn('路由守卫', '用户未登录')
     }
     ElMessage.warning('请先登录')
     next('/home')
@@ -1107,7 +1108,7 @@ router.beforeEach((to, from, next) => {
   if (to.meta.requiresRole && !to.path.startsWith('/admin')) {
     const hasRequiredRole = hasRole(to.meta.requiresRole)
     if (import.meta.env.DEV) {
-      console.log('🔍 角色检查:', {
+      logger.debug('路由守卫', '角色检查', {
         requiredRole: to.meta.requiresRole,
         userRoles: userStore.roles,
         hasRole: hasRequiredRole
@@ -1115,7 +1116,7 @@ router.beforeEach((to, from, next) => {
     }
     if (!hasRequiredRole) {
       if (import.meta.env.DEV) {
-        console.error('❌ 路由守卫：角色权限不足', {
+        logger.error('路由守卫', '角色权限不足', {
           required: to.meta.requiresRole,
           current: userStore.roles
         })
@@ -1130,7 +1131,7 @@ router.beforeEach((to, from, next) => {
   if (to.meta.permissions && to.meta.permissions.length > 0) {
     const hasRequiredPermission = hasAnyPermission(to.meta.permissions)
     if (import.meta.env.DEV) {
-      console.log('🔍 权限检查:', {
+      logger.debug('路由守卫', '权限检查', {
         requiredPermissions: to.meta.permissions,
         userPermissions: userStore.permissions,
         hasPermission: hasRequiredPermission
@@ -1140,13 +1141,13 @@ router.beforeEach((to, from, next) => {
       // 如果是管理员角色，允许访问（即使没有具体权限）
       if (userStore.hasRole && userStore.hasRole('ADMIN')) {
         if (import.meta.env.DEV) {
-          console.warn('⚠️ 权限不足，但用户是管理员，允许访问')
+          logger.warn('路由守卫', '权限不足，但用户是管理员，允许访问')
         }
         next()
         return
       }
       if (import.meta.env.DEV) {
-        console.error('❌ 路由守卫：权限不足', {
+        logger.error('路由守卫', '权限不足', {
           required: to.meta.permissions,
           current: userStore.permissions
         })
@@ -1165,7 +1166,7 @@ router.beforeEach((to, from, next) => {
   }
   
   if (import.meta.env.DEV && to.path.startsWith('/admin')) {
-    console.log('✅ 路由守卫：通过检查，允许访问')
+    logger.debug('路由守卫', '通过检查，允许访问')
   }
   
   next()

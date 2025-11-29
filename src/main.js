@@ -10,6 +10,7 @@ import router from './router'
 import { dragScroll } from './directives/dragScroll'
 import draggable from './directives/draggable'
 import { clickOutside } from './directives/useClickOutside'
+import { logger } from './utils/logger'
 
 const app = createApp(App)
 // 溢出部分支持鼠标按住拖出
@@ -28,15 +29,15 @@ if (import.meta.env.DEV) {
     // 获取 store 实例并暴露到全局
     const userStore = useUserStore()
     window.__USER_STORE__ = userStore
+    window.__LOGGER__ = logger // 暴露日志工具到全局
     
-    console.log('💡 调试提示：在控制台可以使用 window.__USER_STORE__ 访问用户Store')
-    console.log('   例如：window.__USER_STORE__.userInfo')
-    console.log('   例如：window.__USER_STORE__.roles')
-    console.log('   例如：window.__USER_STORE__.permissions')
-    console.log('   例如：window.__USER_STORE__.isAdmin')
-    console.log('   例如：window.__USER_STORE__.hasRole("ADMIN")')
-    console.log('')
-    console.log('📊 当前用户信息：', {
+    logger.info('调试', '💡 调试提示：在控制台可以使用 window.__USER_STORE__ 访问用户Store')
+    logger.info('调试', '   例如：window.__USER_STORE__.userInfo')
+    logger.info('调试', '   例如：window.__USER_STORE__.roles')
+    logger.info('调试', '   例如：window.__USER_STORE__.permissions')
+    logger.info('调试', '   例如：window.__USER_STORE__.isAdmin')
+    logger.info('调试', '   例如：window.__USER_STORE__.hasRole("ADMIN")')
+    logger.info('调试', '📊 当前用户信息：', {
       userInfo: userStore.userInfo,
       roles: userStore.roles,
       permissions: userStore.permissions,

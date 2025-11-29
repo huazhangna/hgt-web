@@ -245,6 +245,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import stompClient from '@/utils/stompClient';
 import { wsConfig } from '@/config';
 import { customerServiceAPI } from '@/apis/customerService';
+import { logger } from '@/utils/logger';
 
 const userStore = useUserStore();
 
@@ -329,8 +330,8 @@ try {
   const response = await chatAPI.getCurrentUser();
   currentUser.value = response.data;
 } catch (error) {
-  console.error('获取用户信息失败:', error);
-  console.error('错误详情:', error.response?.data);
+  logger.error('聊天', '获取用户信息失败', error);
+  logger.error('聊天', '错误详情', error.response?.data);
   ElMessage.error('获取用户信息失败: ' + (error.message || '未知错误'));
 } finally {
   loading.value = false;
@@ -356,18 +357,16 @@ try {
   const response = await chatAPI.getConversations(userId, status);
   conversations.value = response.data || [];
   
-  console.log('========================================');
-  console.log('📋 [获取会话列表]');
-  console.log('会话总数:', conversations.value.length);
-  console.log('会话未读数量:', conversations.value.map(c => ({
+  logger.group('获取会话列表');
+  logger.info('聊天', '会话总数', conversations.value.length);
+  logger.info('聊天', '会话未读数量', conversations.value.map(c => ({
     conversationId: c.conversationId,
     未读数: c.currentUserUnreadCount
   })));
   
   // 在线用户状态将在 WebSocket 连接成功后获取
-  console.log('📋 [在线状态] 会话列表加载完成，在线状态将通过 WebSocket 更新');
-  
-  console.log('========================================');
+  logger.info('聊天', '会话列表加载完成，在线状态将通过 WebSocket 更新');
+  logger.groupEnd();
   
   // 过滤掉客服对话（只在客服工作台显示）
   conversations.value = conversations.value.filter(conv => {
@@ -406,7 +405,7 @@ try {
   });
   
 } catch (error) {
-  console.error('获取会话列表失败:', error);
+  logger.error('聊天', '获取会话列表失败', error);
   ElMessage.error('获取会话列表失败: ' + (error.message || '未知错误'));
 } finally {
   loading.value = false;
@@ -424,9 +423,9 @@ try {
     detail: { count: unreadCount.value }
   });
   window.dispatchEvent(event);
-  console.log('UserChat - getUnreadCount发送全局事件:', unreadCount.value);
+  logger.debug('聊天', '发送全局未读数量事件', unreadCount.value);
 } catch (error) {
-  console.error('获取未读消息数量失败:', error);
+  logger.error('聊天', '获取未读消息数量失败', error);
 }
 };
 
@@ -505,7 +504,7 @@ try {
     conversation.lastMessageTime = new Date().toISOString();
     // 不需要重新获取会话列表，直接更新本地数据即可
   } else {
-    console.log('WebSocket发送失败，使用备用方式');
+    logger.warn('聊天', 'WebSocket发送失败，使用备用方式');
     ElMessage.warning('WebSocket连接异常，消息已保存到本地');
     // 即使WebSocket发送失败，也将消息添加到本地列表
     const currentUserId = currentUser.value?.user?.id || userStore.userInfo?.id;
@@ -518,7 +517,7 @@ try {
     };
     
     messages.value.push(newMessage);
-    console.log('消息已添加到本地列表（备用方式）:', newMessage);
+    logger.debug('聊天', '消息已添加到本地列表（备用方式）', newMessage);
     
     // 滚动到底部显示最新消息
     scrollToBottom();
@@ -532,7 +531,7 @@ try {
   }
   
 } catch (error) {
-  console.error('发送消息失败:', error);
+  logger.error('聊天', '发送消息失败', error);
   ElMessage.error('发送消息失败: ' + (error.message || '未知错误'));
 } finally {
   loading.value = false;
@@ -542,7 +541,7 @@ try {
 // 获取聊天历史记录
 const getChatHistory = async (conversationId, page = 1, size = 30, isLoadMore = false) => {
 if (!conversationId) {
-  console.warn('会话ID为空，跳过获取历史记录');
+  logger.warn('聊天', '会话ID为空，跳过获取历史记录');
   messages.value = [];
   return;
 }
@@ -587,11 +586,11 @@ try {
       totalPages = 1;
       hasMore = false;
     } else {
-      console.warn('未知的响应数据格式:', response.data);
-      console.log('完整响应结构:', JSON.stringify(response.data, null, 2));
+      logger.warn('聊天', '未知的响应数据格式', response.data);
+      logger.debug('聊天', '完整响应结构', JSON.stringify(response.data, null, 2));
     }
   } else {
-    console.warn('响应数据为空:', response);
+    logger.warn('聊天', '响应数据为空', response);
   }
   
   // 更新分页状态
@@ -603,7 +602,7 @@ try {
   // 处理消息列表
   if (messageList.length > 0) {
     const currentUserId = currentUser.value?.user?.id || userStore.userInfo?.id;
-    console.log('当前用户ID:', currentUserId);
+    logger.debug('聊天', '当前用户ID', currentUserId);
     
     // 按时间戳排序（确保消息按时间顺序显示）
     messageList.sort((a, b) => {
@@ -645,12 +644,12 @@ try {
       let displayContent = msg.content;
       if (isResumeMessage) {
         const data = parsedContent || msg;
-        console.log('========================================');
-        console.log('📄 [简历消息] 原始消息:', msg);
-        console.log('📄 [简历消息] 解析后的内容:', parsedContent);
-        console.log('📄 [简历消息] 合并后的数据:', data);
-        console.log('📄 [简历消息] 所有字段:', Object.keys(data));
-        console.log('========================================');
+        logger.group('简历消息', true);
+        logger.debug('聊天', '原始消息', msg);
+        logger.debug('聊天', '解析后的内容', parsedContent);
+        logger.debug('聊天', '合并后的数据', data);
+        logger.debug('聊天', '所有字段', Object.keys(data));
+        logger.groupEnd();
 
         resumeData = msg.resumeData || {
           resumeUrl: data.resumeUrl || data.url || data.link,
@@ -684,7 +683,7 @@ try {
     
     // 调试：统计消息的 sendId 分布
     console.log('📝 [消息统计]');
-    console.log('当前用户ID:', currentUserId);
+    logger.debug('聊天', '当前用户ID', currentUserId);
     console.log('消息总数:', processedMessages.length);
     console.log('消息sendId分布:', processedMessages.map(m => ({
       id: m.id,
@@ -697,7 +696,7 @@ try {
     if (isLoadMore) {
       // 加载更多时，将新消息添加到现有消息列表的开头
       messages.value = [...processedMessages, ...messages.value];
-      console.log(`加载了 ${messageList.length} 条历史消息，当前总消息数: ${messages.value.length}`);
+      logger.info('聊天', `加载了 ${messageList.length} 条历史消息，当前总消息数: ${messages.value.length}`);
     } else {
       // 首次加载时，直接设置消息列表
       messages.value = processedMessages;
@@ -709,21 +708,21 @@ try {
     if (isLoadMore) {
       ElMessage.success(`加载了 ${messageList.length} 条历史消息`);
     } else if (hasMore) {
-      console.log(`还有更多消息 (${totalCount - messageList.length} 条未加载)`);
+      logger.info('聊天', `还有更多消息 (${totalCount - messageList.length} 条未加载)`);
       ElMessage.info(`已加载 ${messageList.length}/${totalCount} 条消息，滚动到顶部可加载更多`);
     }
   } else {
     if (!isLoadMore) {
-      console.log('没有找到消息记录');
+      logger.info('聊天', '没有找到消息记录');
       messages.value = [];
     } else {
-      console.log('没有更多历史消息');
+      logger.info('聊天', '没有更多历史消息');
       ElMessage.info('没有更多历史消息了');
     }
   }
   
 } catch (error) {
-  console.error('获取聊天历史记录失败:', error);
+  logger.error('聊天', '获取聊天历史记录失败', error);
   ElMessage.error('获取聊天历史记录失败: ' + (error.message || '未知错误'));
   if (!isLoadMore) {
     messages.value = [];
@@ -743,7 +742,7 @@ const event = new CustomEvent('unreadCountUpdate', {
   detail: { count: unreadCount.value }
 });
 window.dispatchEvent(event);
-console.log('UserChat - 发送未读消息数量更新事件:', unreadCount.value);
+logger.debug('聊天', '发送未读消息数量更新事件', unreadCount.value);
 };
 
 // 标记消息为已读（使用WebSocket）
@@ -751,7 +750,7 @@ const markMessagesAsRead = async (conversationId, messageIds = []) => {
 try {
   // 检查 WebSocket 连接状态
   if (!isWebSocketConnected.value || !stompClient.isConnected) {
-    console.warn('⚠️ WebSocket未连接，无法发送已读标记');
+    logger.warn('聊天', 'WebSocket未连接，无法发送已读标记');
     return;
   }
   
@@ -762,7 +761,7 @@ try {
   const conversation = conversations.value.find(conv => conv.conversationId === conversationId);
   
   if (!conversation) {
-    console.warn('⚠️ 找不到会话信息');
+    logger.warn('聊天', '找不到会话信息');
     return;
   }
   
@@ -776,7 +775,7 @@ try {
   
   // 检查是否是自己和自己的会话
   if (String(conversation.user1Id) === String(conversation.user2Id)) {
-    console.warn('⚠️ 自己和自己的会话，跳过标记已读');
+    logger.warn('聊天', '自己和自己的会话，跳过标记已读');
     return;
   }
   
@@ -793,7 +792,7 @@ try {
   
   // 如果有消息需要标记
   if (idsToMark && idsToMark.length > 0) {
-    console.log('========================================');
+    logger.groupEnd();
     console.log('📤 [发送已读标记]');
     console.log('会话ID:', conversationId);
     console.log('发送者ID:', senderId);
@@ -802,7 +801,7 @@ try {
     // 使用 WebSocket 发送已读状态
     const result = stompClient.markAsRead(conversationId, senderId, idsToMark);
     console.log('发送结果:', result ? '成功' : '失败');
-    console.log('========================================');
+    logger.groupEnd();
     
     // 本地更新消息已读状态
     if (Array.isArray(idsToMark)) {
@@ -814,7 +813,7 @@ try {
     }
   }
 } catch (error) {
-  console.error('❌ 标记消息已读失败:', error);
+  logger.error('聊天', '标记消息已读失败', error);
 }
 };
 
@@ -831,9 +830,9 @@ currentConversation.value = conversations.value[index];
 
 // 清空当前会话的未读数量
 if (currentConversation.value) {
-  console.log('========================================');
-  console.log('📌 [选择会话] 会话ID:', currentConversation.value.conversationId);
-  console.log('📌 [选择会话] 选择前未读数:', currentConversation.value.unreadCount);
+  logger.group('选择会话');
+  logger.debug('聊天', '会话ID', currentConversation.value.conversationId);
+  logger.debug('聊天', '选择前未读数', currentConversation.value.unreadCount);
   
   // 重置输入状态
   isTyping.value = false;
@@ -851,7 +850,7 @@ if (currentConversation.value) {
   // 订阅当前会话的输入状态
   stompClient.subscribeTypingStatus(currentConversation.value.conversationId);
   
-  console.log('========================================');
+  logger.groupEnd();
 }
 };
 
@@ -890,7 +889,7 @@ const handleSearch = () => {
 
 // 标签切换
 const switchTag = async (tag) => {
-console.log('切换到标签:', tag);
+logger.debug('聊天', '切换到标签', tag);
 activeTag.value = tag;
 
 // 根据标签重新获取会话列表
@@ -899,7 +898,7 @@ await getConversations(tag);
 
 const closeFn = () => {
   // 关闭聊天抽屉的逻辑
-  console.log('关闭聊天抽屉');
+  logger.debug('聊天', '关闭聊天抽屉');
 }
 
 // 检查WebSocket服务是否可用
@@ -909,10 +908,10 @@ try {
     method: 'GET',
     mode: 'no-cors'
   });
-  console.log('WebSocket服务检查完成');
+  logger.debug('聊天', 'WebSocket服务检查完成');
   return true;
 } catch (error) {
-  console.error('WebSocket服务不可用:', error);
+  logger.error('聊天', 'WebSocket服务不可用', error);
   ElMessage.error('WebSocket服务不可用，请确保后端服务正在运行');
   return false;
 }
@@ -924,11 +923,11 @@ const userId = currentUser.value?.user?.id || userStore.userInfo?.id;
 const token = userStore.getToken();
 
 if (!userId || !token) {
-  console.log('用户ID或Token不存在，跳过WebSocket连接');
+  logger.warn('聊天', '用户ID或Token不存在，跳过WebSocket连接');
   return;
 }
 
-console.log('初始化WebSocket连接，用户ID:', userId);
+logger.info('聊天', '初始化WebSocket连接，用户ID', userId);
 
 // 先检查WebSocket服务是否可用
 const serviceAvailable = await checkWebSocketService();
@@ -950,40 +949,40 @@ stompClient.setOnConnectCallback(async () => {
     const onlineRes = await chatAPI.getOnlineUsers();
     const onlineUserIds = onlineRes.data || [];
     
-    console.log('📋 [在线状态] API返回的在线用户ID列表:', onlineUserIds);
+    logger.debug('聊天', 'API返回的在线用户ID列表', onlineUserIds);
     
     // 将在线用户ID添加到Set中
     if (onlineUserIds.length > 0) {
       onlineUserIds.forEach(id => {
         onlineUsers.value.add(String(id));
       });
-      console.log('✅ [在线状态] 当前在线用户数量:', onlineUsers.value.size);
-      console.log('✅ [在线状态] 在线用户ID列表:', Array.from(onlineUsers.value));
+      logger.debug('聊天', '当前在线用户数量', onlineUsers.value.size);
+      logger.debug('聊天', '在线用户ID列表', Array.from(onlineUsers.value));
       
       // 更新会话列表的在线状态
       conversations.value = conversations.value.map(conv => {
         const isOnline = onlineUsers.value.has(String(conv.otherUserId));
         if (isOnline) {
-          console.log(`✅ [在线状态] 用户 ${conv.otherUserId} (${conv.userName}) 在线`);
+          logger.debug('聊天', `用户 ${conv.otherUserId} (${conv.userName}) 在线`);
         }
         return { ...conv, isOnline };
       });
     } else {
-      console.log('⚠️ [在线状态] 当前没有在线用户');
+      logger.debug('聊天', '当前没有在线用户');
     }
   } catch (error) {
-    console.warn('⚠️ [在线状态] 获取在线用户列表失败:', error);
+    logger.warn('聊天', '获取在线用户列表失败', error);
   }
 });
 
 stompClient.setOnDisconnectCallback(() => {
-  console.log('WebSocket连接断开');
+  logger.warn('聊天', 'WebSocket连接断开');
   isWebSocketConnected.value = false;
   ElMessage.warning('聊天连接已断开');
 });
 
 stompClient.setOnErrorCallback((error) => {
-  console.error('WebSocket连接错误:', error);
+  logger.error('聊天', 'WebSocket连接错误', error);
   isWebSocketConnected.value = false;
   ElMessage.error('聊天连接出现错误，请检查后端服务是否运行');
 });
@@ -1014,7 +1013,7 @@ setTimeout(() => {
 // 处理新消息
 const handleNewMessage = (message) => {
 try {
-  console.log('handleNewMessage - 收到消息:', message);
+  logger.debug('聊天', '收到消息', message);
   
   // 检查消息类型
   if (message.type === 'alone') {
@@ -1101,7 +1100,8 @@ try {
       timestamp: messageData.timestamp || new Date().toISOString()
     };
     
-    console.log('📨 [处理消息]', {
+    logger.group('处理消息', true);
+    logger.debug('聊天', '消息信息', {
       isRequestMessage,
       contentType: messageData.contentType,
       messageType: messageData.messageType,
@@ -1140,16 +1140,16 @@ try {
     
   } else if (message.type === 'online') {
     // 这是用户上线通知
-    console.log('✅ [在线状态] 用户上线:', message.userId);
+    logger.info('聊天', '用户上线', message.userId);
     
     // 添加到在线用户集合
     onlineUsers.value.add(String(message.userId));
-    console.log('✅ [在线状态] 当前在线用户列表:', Array.from(onlineUsers.value));
+    logger.debug('聊天', '当前在线用户列表', Array.from(onlineUsers.value));
     
     // 更新所有会话的在线状态
     conversations.value = conversations.value.map(conv => {
       if (String(conv.otherUserId) === String(message.userId  )) {
-        console.log('✅ [在线状态] 更新会话在线状态:', conv.conversationId, '-> 在线');
+        logger.debug('聊天', '更新会话在线状态', conv.conversationId, '-> 在线');
         return { ...conv, isOnline: true };
       }
       return conv;
@@ -1160,16 +1160,16 @@ try {
     
   } else if (message.type === 'offline') {
     // 这是用户下线通知
-    console.log('⚪ [在线状态] 用户下线:', message.userId);
+    logger.info('聊天', '用户下线', message.userId);
     
     // 从在线用户集合中移除
     onlineUsers.value.delete(String(message.userId));
-    console.log('⚪ [在线状态] 当前在线用户列表:', Array.from(onlineUsers.value));
+    logger.debug('聊天', '当前在线用户列表', Array.from(onlineUsers.value));
     
     // 更新所有会话的离线状态
     conversations.value = conversations.value.map(conv => {
       if (String(conv.otherUserId) === String(message.userId)) {
-        console.log('⚪ [在线状态] 更新会话离线状态:', conv.conversationId, '-> 离线');
+        logger.debug('聊天', '更新会话离线状态', conv.conversationId, '-> 离线');
         return { ...conv, isOnline: false };
       }
       return conv;
@@ -1179,7 +1179,7 @@ try {
     updateTotalUnreadCount();
   } else if (message.type === 'typing') {
     // 这是输入状态通知
-    console.log('输入状态通知:', message);
+    logger.debug('聊天', '输入状态通知', message);
     
     // 只处理当前会话的输入状态
     if (currentConversation.value && message.conversationId === currentConversation.value.conversationId) {
@@ -1187,7 +1187,7 @@ try {
       const currentUserId = currentUser.value?.user?.id || userStore.userInfo?.id;
       if (String(message.userId) !== String(currentUserId)) {
         isTyping.value = message.isTyping;
-        console.log('对方正在输入状态:', message.isTyping);
+        logger.debug('聊天', '对方正在输入状态', message.isTyping);
         
         // 如果对方正在输入，3秒后自动隐藏提示
         if (message.isTyping) {
@@ -1202,7 +1202,7 @@ try {
     }
   } else if (message.type === 'read') {
     // 这是消息已读通知
-    console.log('========================================');
+    logger.groupEnd();
     console.log('📥 [收到已读通知]');
     console.log('完整消息:', message);
     console.log('会话ID:', message.conversationId);
@@ -1225,12 +1225,12 @@ try {
       if (conv) {
         const oldUnreadCount = conv.unreadCount;
         conv.unreadCount = Math.max(0, (conv.unreadCount || 0) - (message.messageIds?.split(',').length || 0));
-        console.log('未读数量: ', oldUnreadCount, '→', conv.unreadCount);
+        logger.debug('聊天', '未读数量变化', `${oldUnreadCount} → ${conv.unreadCount}`);
         updateUnreadCount();
       }
     }
     
-    console.log('========================================');
+    logger.groupEnd();
   } else if (message.type === 'unread') {
     // 这是未读数量通知
     console.log('未读数量通知:', message);
@@ -1248,7 +1248,7 @@ try {
     console.log('UserChat - 未读消息数量变化，发送全局事件:', unreadCount.value);
   } else if (message.type === 'request') {
     // 这是请求消息（简历、手机号、微信、面试）
-    console.log('📨 [收到请求消息]', message);
+    logger.info('聊天', '收到请求消息', message);
 
     const currentUserId = currentUser.value?.user?.id || userStore.userInfo?.id;
     const isOwn = String(message.sendId) === String(currentUserId);
@@ -1290,7 +1290,7 @@ try {
 
   } else if (message.type === 'request_confirmed' || message.type === 'request_rejected') {
     // 请求被确认或拒绝
-    console.log('📬 [请求响应]', message);
+    logger.info('聊天', '请求响应', message);
 
     const statusText = message.type === 'request_confirmed' ? '✅ 已确认' : '❌ 已拒绝';
     let responseContent = statusText;
@@ -1322,15 +1322,15 @@ try {
 
   } else if (message.type === 'error') {
     // 这是错误消息
-    console.error('聊天错误通知:', message);
+    logger.error('聊天', '聊天错误通知', message);
     ElMessage.error(`聊天错误: ${message.message || '未知错误'}`);
   } else {
-    console.log('其他类型消息:', message.type, message);
-    console.log('未知消息类型，跳过处理');
+    logger.warn('聊天', '其他类型消息', message.type, message);
+    logger.warn('聊天', '未知消息类型，跳过处理');
   }
   
 } catch (error) {
-  console.error('处理消息失败:', error);
+  logger.error('聊天', '处理消息失败', error);
 }
 };
 
@@ -1363,7 +1363,7 @@ if (e.ctrlKey && e.key === 'Enter') {
     content.value.substring(0, start) + 
     '\n' + 
     content.value.substring(end);
-    console.log("contt", content)
+    logger.debug('聊天', '内容', content)
   // 重新设置光标位置到换行符后面
   setTimeout(() => {
     e.target.selectionStart = e.target.selectionEnd = start + 1;
