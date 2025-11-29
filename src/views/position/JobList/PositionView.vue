@@ -172,7 +172,7 @@ const handleOpen = async() =>{
    
     positionLists.value = res.data
     positionModel.value = 2 
-    console.log("打开职位弹窗", positionModel)
+
     openModel.value = true
     emit('positionModel', 1)
     
@@ -180,7 +180,7 @@ const handleOpen = async() =>{
 
 
 const getPositionTags = async(newVal)=>{
-    console.log("newVal", newVal)
+   
     positionName.value= newVal.name
     code.value= newVal.code
 
@@ -189,12 +189,12 @@ provide("getPositionTags", getPositionTags)
 const getNewPositionList = async() => {
     const res = await choosePosition(code.value)
     positionList.value = res.data.items
-    console.log("职列", res)  
+
 }
 watch(
   () => positionName.value, // 监听的目标：positionName 的值
   (newVal, oldVal) => { // 回调函数：newVal 新值，oldVal 旧值
-    console.log('positionName 变化了', '旧值：', oldVal, '新值：', newVal);
+ 
     
     // 这里可以写值变化后的逻辑，比如重新请求职位列表、更新UI等
     if (newVal) {
@@ -218,7 +218,7 @@ const chat = async (e) => {
     try {
         await chatWithHr(e.userId);
     } catch (error) {
-        console.error('发起聊天失败：', error);
+      
         alert('聊天会话创建失败，请稍后重试');
     }
 };
@@ -236,7 +236,7 @@ const showMakeReaume = ref(false)
 
 // 是否需要弹出简历撰写提示
 const checkOpenResumePromptFn = () => {
-    console.log("uuuuuusssss", userStore, userStore.userInfo)
+    
     if(userStore.userInfo){
         // 安全访问 hasResume，支持两种数据结构：扁平结构和嵌套结构
         const hasResume = userStore.userInfo.hasResume ?? userStore.userInfo.user?.hasResume
@@ -302,14 +302,14 @@ const changeCity = async(e) => {
     const res = await getPositionListAPI(query.value)
     
     positionList.value = res.data.items
-    console.log("切换城市", positionList.value.length)
+
         for(let i = 0; i < positionList.value.length; i++){
             if(positionList.value[i].city){
                positionList.value[i]['cityArr'] = positionList.value[i].city.split(',') 
             }
             
         }
-        console.log("列", positionList)
+       
         select_index.value = positionList.value[0]?.id || -1
     
 }
@@ -319,8 +319,7 @@ const select_index = ref(-1)
 
 // 选中职位信息
 const select_positonItem = computed(() => {
-   // checkOpenResumePromptFn()
-    console.log("选中职位", select_positonItem)
+
     if (select_index.value == -1) return {}
     return positionList.value.find((item) => item.id == select_index.value) || {}
 })
@@ -334,7 +333,6 @@ const getPositionListData = () => {
             }
             
         }
-        console.log("列", positionList)
         select_index.value = positionList.value[0]?.id || -1
     })
 }

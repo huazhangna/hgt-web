@@ -35,12 +35,12 @@
 
 <script setup>
  const form = defineModel()
- console.log('公信', form)
+
  const detail = defineModel('positionDetail')
  import { useRouter } from 'vue-router';
  const router = useRouter()
 const gotoComp = () => {
-    console.log("fm",form)
+ 
     const route = router.resolve({ path: `/comany/${form.value.id}/recruitment` });
     window.open(route.href, '_blank')
 }

@@ -213,18 +213,7 @@ const changeLastTime = (e) =>{
 }
 const submit = () => {
     emit("currentForm", currentForm)
-    // if (currentForm.value.id) {
-    //     const index = form.value.findIndex(item => item.id == currentForm.value.id)
-    //     console.log(index);
 
-    //     if (index == -1) return startEdit.value = false
-    //     form.value[index] = currentForm.value
-    // } else {
-    //     const ids = form.value.map((item) => item.id)
-    //     const maxid = Math.max(...ids)
-    //     currentForm.value.id = maxid + 1
-    //     form.value.push(currentForm.value)
-    // }
     clear()
     startEdit.value = false
 }

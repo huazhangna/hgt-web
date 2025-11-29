@@ -178,14 +178,13 @@ const validateForm = () => {
 }
 const changeStartDate = (e)=>{
     const formattedDate = e.replace(/=/g, '-');
-    console.log("frmm", form)
+
     form.value.workExperiences.startDate = formattedDate
-    console.log("入职日期", form)
+   
 }
 const changeEndDate = (e)=>{
     const formattedDate1 = e.replace(/=/g, '-');
     form.value.workExperiences.endDate = formattedDate1
-    console.log("离职日期", form)
 }
 const next = async () => {
     // await validateForm()

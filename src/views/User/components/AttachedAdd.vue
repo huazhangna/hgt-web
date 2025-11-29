@@ -54,7 +54,6 @@ const openNewModal1 = async() => {
     await openNewModal()
 };
 const form = defineModel()
-console.log("列", form)
 </script>
 
 <style lang="scss" scoped>

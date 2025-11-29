@@ -50,7 +50,6 @@ const handleFileChange = (event) => {
     if (!files || files.length === 0) return
 
     const file = files[0] // 只取第一个文件
-    console.log("file", file)
     // 检查文件类型
     if (!file.type.startsWith('image/')) {
         alert('请选择图片文件')

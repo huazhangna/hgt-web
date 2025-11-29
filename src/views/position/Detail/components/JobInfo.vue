@@ -184,7 +184,7 @@ const showComInfoMore = ref(false)
 
 const router = useRouter()
 const gotoComp = () => {
-    console.log("fm",form)
+   
     const route = router.resolve({ path: `/comany/${form.value.id}` });
     window.open(route.href, '_blank')
 }
@@ -210,9 +210,9 @@ watch(
 
 //获取工商信息
 const getCompanyBusinessInfos = async() => {
-    console.log("idd", form.value.id, form.value)
+   
     business.value = await getCompanyBusinessInfo(form.value.id)
-    console.log("工", business)
+   
 }
 </script>
 

@@ -63,7 +63,6 @@ import PPTPic from '@/assets/images/ppt  icon@2x.png'
 });
 
 const getFilePicType = (fileType) => {
-  console.log("fileType",fileType)
     let match = fileType.match(/\.[^.]+$/);
     const typeMap = {
         '.doc': WordPic,
@@ -85,14 +84,6 @@ const getFilePicType = (fileType) => {
   };
   
 
-  // const handleFileChange = (e) => {
-  //   const file = e.target.files[0];
-  //   if (file) {
-  //     // 这里可添加“文件上传到服务器”的逻辑
-  //     console.log('选择的文件：', file);
-  //     e.target.value = ''; // 清空输入框，支持重复选同一文件
-  //   }
-  // };
   // 处理文件选择后的变化
   const handleFileChange = (e) => {
     emit("fileChange", e)

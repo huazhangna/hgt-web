@@ -24,7 +24,6 @@
 
 <script setup>
 const form = defineModel()
-console.log("隐私设置", form)
 </script>
 
 <style lang="scss" scoped>

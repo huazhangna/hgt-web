@@ -213,7 +213,7 @@ const handleFileChange = (event) => {
     if (!files || files.length === 0) return
 
     const file = files[0] // 只取第一个文件
-    console.log("file", file)
+   
     // 检查文件类型
     if (!file.type.startsWith('image/')) {
         alert('请选择图片文件')
@@ -246,12 +246,12 @@ const handleFileChange = (event) => {
         imgModel.value = newImage
      
         // 触发变化事件
-        console.log('newImage', newImage)
+      
      const res = await UpdateAvatar(newImage.file)
-        console.log('头像上传', res)  
+        
         if(res.code == 200){
             const rss = await getMySelfInfo()
-            console.log('rss', rss)
+        
             const formm = reactive({
                 avatar:res.data.url,
                 email:rss.email,
@@ -267,7 +267,7 @@ const handleFileChange = (event) => {
                 message: ress.message,
                 type: 'success',
             })
-          console.log("更更", ress)
+
         } 
 
     }
@@ -284,37 +284,8 @@ const clearImage = () => {
    // emit('clear')
 }
 
-// // 2. 核心判断：是否从初始空对象变为有属性的对象
-// const hasReceivedResponse = () => {
-//   const formObj = unref(form);
-//   // 排除非对象/空对象，判断是否有自身可枚举属性
-//   return (
-//     Object.prototype.toString.call(formObj) === "[object Object]" &&
-//     Object.keys(formObj).length > 0
-//   );
-// };
 
-// // 3. 实时监听响应值变化（可选，比如拿到响应后做后续操作）
-// watch(
-//   () => unref(form),
-//   (newForm) => {
-//     console.log('无')
-//     if (hasReceivedResponse()) {
-//         if(newForm){
-//             console.log("已接收到响应值：", newForm);
-//         }
-      
-//       // 后续操作：表单赋值、校验等
-//     }else{
-//             console.log('无响应值')
-//         const form = 
-//         {
-//             name : ''
-//            }
-//         }
-//   },
-//   { deep: true } // 深度监听对象内部字段变化
-// );
+
 const form_temp = ref(JSON.parse(JSON.stringify(form.value)))
 const confirmModel = ref(false)
 const options = reactive({
@@ -375,12 +346,11 @@ const cancel = () => {
 }
 // 二次确认的确定按钮
 const confirm = () => {
-        console.log("确认", startEdit)
+    
         startEdit.value = false
 }
 // 提交
 const save = () => {
-   // form.value = JSON.parse(JSON.stringify(form_temp.value))
   
     emit('update', form.value)
     startEdit.value = false
@@ -388,12 +358,12 @@ const save = () => {
 
 //当前求职状态
 const chageOption = (e) => {
-    console.log("状态", e)
+
 }
 
 // 修改参加工作时间
 const changeWorkTime = (e) =>{
-    console.log("参加工作", e) 
+  
     const formattedDate = e.replace(/=/g, '-');
     form.value.workStartTime = formattedDate
    
@@ -449,7 +419,7 @@ function getYearsFromNow(dateStr) {
         }
         return year > 0 ? `${year}年以上经验` : '不足一年';
     } catch (error) {
-        console.error('日期计算错误:', error);
+    
         return '未知';
     }
 }

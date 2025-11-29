@@ -105,7 +105,7 @@ const sumit = async(e)=>{
     Object.assign(form, e);
     //form.expectedPosition="程序员"
     const res = SaveResume(form)
-    console.log("保存",res)
+
         ElMessage({
                 message: res.message,
                 type: 'success',

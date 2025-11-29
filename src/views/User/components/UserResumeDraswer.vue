@@ -47,7 +47,6 @@ const educationalList  = ref([])
 const GetProjectExperience = async(resumeId) => {
     const res = await getProjectDetail(resumeId)
     projectExperience.value = res.data
-    console.log("项目经历", res)
 }
 const getResume = async() =>{
   const res = await GetResumeAPI(userStore.userInfo.id)
@@ -70,21 +69,19 @@ const getResume = async() =>{
         GetProjectExperience(projectExperience.resumeId)
         GetAllEducationsList(educationalList.resumeId)    
   }
-  console.log("简历详情", res)
+
 }
 //工作经历
 const GetJobExperience = async(resumeId) => {
     const res = await getResumeDetail(resumeId)
     jobExperience.value = res.data
-  //  emit('jobExperienceList', jobExperienceList);
-    console.log("工作经历", res)
+
 }
 
 //获取教育经历信息
 const GetAllEducationsList = async(resumeId) => {
     const res = await getAllEducations(resumeId)
     educationalList.value = res.data
-    console.log("查看教育详情", educationalList)
     for(let i = 0; i < educationalList.value.length; i++){
         educationalList.value[i].enrollmentDate = (educationalList.value[i].enrollmentDate).substring(0,10)
         educationalList.value[i].graduationDate = (educationalList.value[i].graduationDate).substring(0,10)

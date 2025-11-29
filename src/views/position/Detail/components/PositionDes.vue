@@ -51,7 +51,6 @@ import { getHrInfo } from '@/apis/hr'
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
  const form = defineModel()
-console.log("formm", form)
 // const tagsList = (form.positionTags).split(',')
 //const tagsList = ref(['8-10年工作经验', '本科', '全职', '英语口语较好', '正常工作制', '五险一金', '周末双休'])
 

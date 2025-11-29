@@ -130,7 +130,6 @@ const beforForm = ref({})
 const isHidden = ref(false)
 const idd = ref(0)
 
-console.log("formm", form.value, props.jobExperienceList)
 if(props.jobExperienceList.length<=0 ){
     emit("status", 1)
 }
@@ -193,7 +192,6 @@ const changeBox = (e) => {
     }else{
         currentForm.value.isHideCurrentCompany = 0
     }
-    console.log("隐藏", isHidden, e)
 }
 const cancel = () => {
     // 是否有未提交的数据

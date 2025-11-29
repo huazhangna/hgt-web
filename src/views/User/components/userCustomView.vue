@@ -142,7 +142,6 @@ const submit = () => {
     } else {
         currentForm.value.id = +new Date()
         forms.value.push(currentForm.value)
-        console.log(currentForm.value);
     }
     clear()
     startEdit.value = false
