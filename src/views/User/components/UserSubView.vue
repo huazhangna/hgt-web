@@ -255,10 +255,12 @@ const handleFileChange = (event) => {
             const formm = reactive({
                 avatar:res.data.url,
                 email:rss.email,
+                newEmail:rss.email,
                 nickname:rss.nickname,
                 phone :rss.phone,
                 username:rss.username,
                 wechat:rss.wechat,
+                newWechat:rss.wechat
             })
           const ress = await updateUserInfo(formm)
           ElMessage({
@@ -571,7 +573,7 @@ function getYearsFromNow(dateStr) {
 }
 .updd{
     position: absolute;
-    top:195px;
+    top:95px;
     display:flex;
     align-items: center;
     justify-content: center;
