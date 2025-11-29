@@ -31,6 +31,7 @@
                 </div>
             </div>
             <div class="buttom">
+                <div>
                 <div class="left">
                     <span>Copyright © 2025 职场35+</span>
                     <span><a href="https://beian.miit.gov.cn/#/Integrated/index">陕ICP备2025074585号</a></span>
@@ -42,7 +43,10 @@
                     <!-- <span>©2025 西安和光通信息科技有限公司</span>
                     <span>陕A2-20044015号</span>
                     <span>陕公网安备44030702002688号</span> -->
+                </div>   
+                <span>客服电话：</span>                 
                 </div>
+
                 <div class="right">
 
                 </div>
