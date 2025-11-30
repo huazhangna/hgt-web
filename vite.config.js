@@ -83,10 +83,10 @@ export default defineConfig({
     cors: true,
     proxy: {
       '/api': {
-        // 支持环境变量配置，优先使用 .env.development 或 .env.local 中的 VITE_API_TARGET
-        // 默认使用本地开发服务器，可通过环境变量切换到远程服务器
-        // 示例: VITE_API_TARGET=http://39.104.58.220:8080 npm run dev
-        target: process.env.VITE_API_TARGET || 'http://127.0.0.1:8080',
+        // 支持环境变量配置，默认使用本地开发服务器
+        // 可通过 VITE_API_TARGET 环境变量切换：http://39.104.58.220:8080
+     //   target: process.env.VITE_API_TARGET || 'http://127.0.0.1:8080',
+        target: process.env.VITE_API_TARGET || 'http://39.104.58.220:8080',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, '/api/v1'),
         // 对于文件上传，需要禁用 body 解析，让原始请求体直接传递
@@ -128,9 +128,10 @@ export default defineConfig({
         }
       },
       '/ws': {
-        // WebSocket 代理配置，与 API 代理使用相同的目标地址
-        // 支持环境变量配置，优先使用 .env.development 或 .env.local 中的 VITE_API_TARGET
-        target: process.env.VITE_API_TARGET || 'http://127.0.0.1:8080',
+        // WebSocket 代理配置
+      //  target: process.env.VITE_API_TARGET || 'http://127.0.0.1:8080',
+        target: process.env.VITE_API_TARGET || 'http://39.104.58.220:8080',
+
         changeOrigin: true,
         ws: true,
         secure: false,
