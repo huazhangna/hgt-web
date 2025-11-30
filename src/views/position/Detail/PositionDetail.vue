@@ -5,7 +5,7 @@
                 <div class="top">
                     <div class="jobName">
                         <h3>{{detail.name}}</h3>
-                        <h3 class="salary">{{detail.salaryDown}}-{{detail.salaryUp}}K</h3>
+                        <h3 class="salary">{{detail.salaryDown}}-{{detail.salaryUp}}</h3>
                     </div>
                     <div class="tags">
                         <span class="tag" v-for="(item, index) in detail.benefitsArr" :key="index">{{item}}</span>
