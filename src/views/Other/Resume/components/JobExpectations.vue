@@ -88,6 +88,9 @@ onMounted(()=>{
 // 表单校验
 const rules = reactive({
     expectedPosition: [
+        { required: true, message: '理想工作城市不能为空', trigger: 'blur' },
+    ],
+    expectedPosition: [
         { required: true, message: '请选择期望职位', trigger: 'change' },
     ],
     expectedSalaryMin: [

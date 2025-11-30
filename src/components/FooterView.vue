@@ -4,6 +4,14 @@
             <div class="top">
                 <div class="left">
                     <ul>
+                    
+                        <li @click="handleUs">关于我们</li>
+                        <li @click="handleHelp">使用帮助</li>
+                        <li>客服电话：400-835-5782</li>
+                        <li>服务时间：工作日9：00-17：00  </li>
+                    </ul>
+
+                    <!-- <ul>
                         <h3>快捷入口</h3>
                         <li>找工作</li>
                         <li>找人才</li>
@@ -23,7 +31,7 @@
                         <li>找人才</li>
                         <li>企业服务</li>
                         <li>关于我们</li>
-                    </ul>
+                    </ul> -->
                 </div>
                  <div class="right">
                     <p>关注服务号 获取更多职位</p>
@@ -44,7 +52,7 @@
                     <span>陕A2-20044015号</span>
                     <span>陕公网安备44030702002688号</span> -->
                 </div>   
-                <span>客服电话：</span>                 
+                             
                 </div>
 
                 <div class="right">
