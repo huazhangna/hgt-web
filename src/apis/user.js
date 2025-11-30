@@ -403,3 +403,13 @@ export const changeUserRole = (newUserType) => {
         params: { newUserType }
     })
 }
+
+/**
+ * 根据用户ID和简历ID获取简历详情
+ * @param {number} userId - 用户ID
+ * @param {number} resumeId - 简历ID
+ * @returns {Promise} 返回简历详情（包含 attachments）
+ */
+export const getResumeByUserIdAndResumeId = (userId, resumeId) => {
+    return http.get(`/user/resume/${userId}/${resumeId}`)
+}
