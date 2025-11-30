@@ -45,27 +45,6 @@
           </div>
       </div>
       <div class="right">
-          <div class="toolbar">
-              <div style="display:flex">
-                  <div  style="display:flex">
-                      <img class="mr" src="@/assets/images/icon1.png" />
-                      <!-- <img class="mr" src="@/assets/images/icon2.png" /> -->
-                      <img class="mr" src="@/assets/images/icon3.png" />
-                      <!-- <img class="mr" src="@/assets/images/icon4.png" /> -->
-                  </div>
-                  <div style="display:flex">
-                      <div class="btn mr">求简历</div>
-                      <div class="btn mr">换电话</div>
-                      <div class="btn mr">接微信</div>
-                      <div class="btn" @click="handleInterviewInvitation">约面试</div>
-                  </div>
-
-              </div>
-              <!-- <div>
-                  <div class="btn">不合适</div>
-              </div> -->
-          </div>
-
           <!-- 消息显示区域 -->
           <div class="messages-container" ref="messagesContainer">
               <!-- 加载更多历史消息的指示器 -->
@@ -104,7 +83,8 @@
                           </div>
                           <!-- 简历消息特殊显示 -->
                           <div v-if="message.isResumeMessage && message.resumeData" class="resume-message">
-                              <div class="resume-card">
+                              <!-- 情况1: 对方请求我的简历（待处理）- 仅当是 REQUEST 类型消息时显示 -->
+                              <div v-if="!message.isOwn && message.isRequestMessage && message.requestStatus === 'PENDING'" class="resume-card">
                                   <div class="resume-card-header">
                                       <div class="resume-icon-box">
                                           <svg viewBox="0 0 24 24" fill="currentColor" class="resume-svg-icon">
@@ -112,7 +92,7 @@
                                           </svg>
                                       </div>
                                       <div class="resume-text">
-                                          我想要一份您的附件简历，您是否愿意
+                                          对方想要获取您的简历，是否同意？
                                       </div>
                                   </div>
                                   <div class="resume-actions">
@@ -120,14 +100,42 @@
                                       <button class="resume-btn accept" @click="handleAcceptResumeRequest(message)">同意</button>
                                   </div>
                               </div>
-                              <a
-                                  v-if="message.resumeData.resumeUrl"
-                                  :href="message.resumeData.resumeUrl"
-                                  target="_blank"
-                                  class="resume-download-btn"
-                                  @click.stop>
-                                  <span>📥 下载简历</span>
-                              </a>
+                              <!-- 情况2: 已有简历数据（对方已提供简历，contentType 为 resume/RESUME） -->
+                              <div v-else-if="!message.isRequestMessage && (message.resumeData.resumeUrl || message.resumeData.resumeId)" class="resume-provided-card">
+                                  <div class="resume-provided-header">
+                                      <div class="resume-icon-wrapper">
+                                          <svg viewBox="0 0 24 24" fill="currentColor" class="resume-icon-svg">
+                                              <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M12,12A2,2 0 0,0 10,14A2,2 0 0,0 12,16A2,2 0 0,0 14,14A2,2 0 0,0 12,12M16,19H8V18C8,16.67 10.67,16 12,16C13.33,16 16,16.67 16,18V19Z"/>
+                                          </svg>
+                                      </div>
+                                      <div class="resume-info">
+                                          <div class="resume-title">附件简历</div>
+                                          <div class="resume-name">{{ message.resumeData.resumeName || '简历文件' }}</div>
+                                      </div>
+                                  </div>
+                                  <button 
+                                      v-if="message.resumeData.resumeId && message.resumeData.userId"
+                                      class="resume-view-button"
+                                      @click.stop="viewResume(message.resumeData.userId, message.resumeData.resumeId)">
+                                      查看
+                                  </button>
+                                  <a
+                                      v-else-if="message.resumeData.resumeUrl"
+                                      :href="message.resumeData.resumeUrl"
+                                      target="_blank"
+                                      class="resume-view-button"
+                                      @click.stop>
+                                      查看
+                                  </a>
+                              </div>
+                              <!-- 情况3: 自己发送的简历请求 -->
+                              <div v-else-if="message.isOwn" class="resume-sent-text">
+                                  📄 已向对方发送简历请求
+                              </div>
+                              <!-- 情况4: 请求已被处理 -->
+                              <div v-else class="resume-status-text">
+                                  📄 {{ message.requestStatus === 'ACCEPTED' ? '简历请求已同意' : (message.requestStatus === 'REJECTED' ? '简历请求已拒绝' : '简历请求') }}
+                              </div>
                           </div>
 
                           <!-- 普通文本消息 -->
@@ -196,20 +204,20 @@
           <!-- 工具栏 -->
           <div class="toolbar">
               <div style="display:flex; align-items: center;">
-                  <div style="display:flex; align-items: center;">
+                  <div style="display:flex; align-items: center; position: relative;">
                       <img class="mr" src="@/assets/images/icon1.png" style="width: 24px; height: 24px; cursor: pointer;" title="图片" />
                       <img class="mr" src="@/assets/images/icon2.png" style="width: 24px; height: 24px; cursor: pointer;" title="文件" />
-                      <img class="mr" src="@/assets/images/icon3.png" style="width: 24px; height: 24px; cursor: pointer;" title="表情" />
-                      <img class="mr" src="@/assets/images/icon4.png" style="width: 24px; height: 24px; cursor: pointer;" title="更多" />
+                      <img class="mr" src="@/assets/images/icon3.png" style="width: 24px; height: 24px; cursor: pointer;" title="表情"/>
+
                   </div>
-                  <div style="display:flex; align-items: center; margin-left: 15px;">
+                  <div v-if="isHR" style="display:flex; align-items: center; margin-left: 15px;">
                       <div class="btn mr" @click="handleRequestResume" title="向对方请求简历">求简历</div>
                       <div class="btn mr" @click="handleRequestPhone" title="向对方请求手机号">换电话</div>
                       <div class="btn mr" @click="handleRequestWechat" title="向对方请求微信号">接微信</div>
                       <div class="btn mr" @click="handleInterviewInvitation" title="发送面试邀请">约面试</div>
                   </div>
               </div>
-              <div>
+              <div v-if="isHR">
                   <div class="btn" @click="handleMarkUnsuitable" title="标记该候选人不合适">不合适</div>
               </div>
           </div>
@@ -240,6 +248,7 @@
 import UserItem from './components/UserItem.vue';
 import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
 import { chatAPI } from '@/apis/chat';
+import { getResumeByUserIdAndResumeId } from '@/apis/user';
 import { useUserStore } from '@/stores/user';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import stompClient from '@/utils/stompClient';
@@ -285,6 +294,9 @@ const onlineUsers = ref(new Set()); // 在线用户ID集合
 // 消息容器引用
 const messagesContainer = ref(null);
 
+// 表情选择器
+const showEmojiPicker = ref(false);
+
 // 分页相关数据
 const pagination = ref({
 currentPage: 1,
@@ -298,6 +310,33 @@ isLoadingMore: false
 // 性能优化：限制显示的消息数量
 const MAX_DISPLAY_MESSAGES = 100; // 最多显示100条消息
 const DISPLAY_BUFFER = 20; // 缓冲区，当超过120条时开始清理
+
+// 判断当前用户是否是 HR（招聘者）
+// 只根据角色列表判断，不根据 userType 判断
+// 包含 JOBSEEKER 角色也认为是 HR
+const isHR = computed(() => {
+  // 检查角色列表中是否包含 HR 相关角色
+  const hasHRRole = userStore.hasRole('HR');
+  const hasRecruiterRole = userStore.hasRole('RECRUITER');
+  const hasEnterpriseRole = userStore.hasRole('ENTERPRISE');
+  const hasJobseekerRole = userStore.hasRole('JOBSEEKER');
+  
+  const result = hasHRRole || hasRecruiterRole || hasEnterpriseRole || hasJobseekerRole;
+  
+  // 只在开发环境输出调试日志
+  if (import.meta.env.DEV) {
+    console.log('🔍 [isHR 判断]', {
+      hasHRRole,
+      hasRecruiterRole,
+      hasEnterpriseRole,
+      hasJobseekerRole,
+      roles: userStore.roles,
+      result
+    });
+  }
+  
+  return result;
+});
 
 // 计算属性
 const filteredConversations = computed(() => {
@@ -681,11 +720,34 @@ try {
       };
     });
     
+    // 过滤掉与简历消息重复的 CONFIRM 消息（如 "已提供简历：xxx"）
+    // 因为简历卡片已经显示了相同的信息
+    const resumeMessageIds = new Set(
+      processedMessages
+        .filter(m => m.isResumeMessage && m.resumeData?.resumeId)
+        .map(m => m.replyToId)
+        .filter(Boolean)
+    );
+    
+    const filteredMessages = processedMessages.filter(msg => {
+      // 如果是 CONFIRM 类型且内容包含"已提供简历"，检查是否有对应的简历消息
+      if (msg.contentType === 'CONFIRM' && msg.content?.includes('已提供简历')) {
+        // 检查是否存在同一个 replyToId 的简历消息
+        const hasResumeMessage = processedMessages.some(
+          m => m.isResumeMessage && m.replyToId === msg.replyToId && m.id !== msg.id
+        );
+        if (hasResumeMessage) {
+          return false; // 过滤掉重复的确认消息
+        }
+      }
+      return true;
+    });
+    
     // 调试：统计消息的 sendId 分布
     console.log('📝 [消息统计]');
     logger.debug('聊天', '当前用户ID', currentUserId);
-    console.log('消息总数:', processedMessages.length);
-    console.log('消息sendId分布:', processedMessages.map(m => ({
+    console.log('消息总数:', filteredMessages.length);
+    console.log('消息sendId分布:', filteredMessages.map(m => ({
       id: m.id,
       sendId: m.sendId,
       recvId: m.recvId,
@@ -695,11 +757,11 @@ try {
     
     if (isLoadMore) {
       // 加载更多时，将新消息添加到现有消息列表的开头
-      messages.value = [...processedMessages, ...messages.value];
-      logger.info('聊天', `加载了 ${messageList.length} 条历史消息，当前总消息数: ${messages.value.length}`);
+      messages.value = [...filteredMessages, ...messages.value];
+      logger.info('聊天', `加载了 ${filteredMessages.length} 条历史消息，当前总消息数: ${messages.value.length}`);
     } else {
       // 首次加载时，直接设置消息列表
-      messages.value = processedMessages;
+      messages.value = filteredMessages;
       // 滚动到底部显示最新消息
       scrollToBottom();
     }
@@ -1334,6 +1396,16 @@ try {
 }
 };
 
+// 表情选择器方法
+const toggleEmojiPicker = () => {
+  showEmojiPicker.value = !showEmojiPicker.value;
+};
+
+const onSelectEmoji = (emoji) => {
+  content.value += emoji.code;
+  showEmojiPicker.value = false;
+};
+
 // 输入状态发送定时器
 let inputTimer = null;
 let isInputting = false;
@@ -1759,25 +1831,39 @@ const getCurrentUserName = () => {
 return currentUser.value?.user?.nickname || currentUser.value?.user?.username || userStore.userInfo?.nickname || userStore.userInfo?.username || '我';
 };
 
-// 查看简历（通过 resumeId 获取简历链接）
-const viewResume = async (resumeId) => {
-  if (!resumeId) {
-    ElMessage.warning('简历ID不存在');
+// 查看简历（通过 userId 和 resumeId 获取简历详情，然后打开附件）
+const viewResume = async (userId, resumeId) => {
+  if (!userId || !resumeId) {
+    ElMessage.warning('简历信息不完整');
     return;
   }
 
   try {
-    // 调用 API 获取简历详情或链接
-    const response = await chatAPI.getResumeUrl(resumeId);
-    if (response.code === 200 && response.data) {
-      // 在新窗口打开简历链接
-      window.open(response.data, '_blank');
+    loading.value = true;
+    // 调用 API 获取简历详情
+    const response = await getResumeByUserIdAndResumeId(userId, resumeId);
+    if (response.code === 0 && response.data) {
+      const resumeData = response.data;
+      // 从 attachments 中获取第一个附件的 fileUrl
+      if (resumeData.attachments && resumeData.attachments.length > 0) {
+        const fileUrl = resumeData.attachments[0].fileUrl;
+        if (fileUrl) {
+          // 在新窗口打开简历文件
+          window.open(fileUrl, '_blank');
+        } else {
+          ElMessage.warning('简历附件链接不存在');
+        }
+      } else {
+        ElMessage.warning('该简历暂无附件');
+      }
     } else {
-      ElMessage.error('获取简历链接失败');
+      ElMessage.error(response.message || '获取简历详情失败');
     }
   } catch (error) {
-    console.error('获取简历链接失败:', error);
-    ElMessage.error('获取简历链接失败');
+    console.error('获取简历详情失败:', error);
+    ElMessage.error('获取简历详情失败');
+  } finally {
+    loading.value = false;
   }
 };
 
@@ -2768,6 +2854,77 @@ removeScrollListener();
                               gap: 4px;
                           }
                       }
+
+                      /* 已提供简历卡片样式 - 按设计图 */
+                      .resume-provided-card {
+                          display: flex;
+                          flex-direction: column;
+                          background: #fff;
+                          border-radius: 8px;
+                          overflow: hidden;
+                          min-width: 240px;
+                          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+                          .resume-provided-header {
+                              display: flex;
+                              align-items: center;
+                              padding: 12px;
+                              gap: 10px;
+
+                              .resume-icon-wrapper {
+                                  width: 46px;
+                                  height: 46px;
+                                  background: linear-gradient(135deg, #c9a86c, #b58542);
+                                  border-radius: 6px;
+                                  display: flex;
+                                  align-items: center;
+                                  justify-content: center;
+                                  flex-shrink: 0;
+
+                                  .resume-icon-svg {
+                                      width: 26px;
+                                      height: 26px;
+                                      color: white;
+                                  }
+                              }
+
+                              .resume-info {
+                                  display: flex;
+                                  flex-direction: column;
+                                  gap: 2px;
+
+                                  .resume-title {
+                                      font-size: 14px;
+                                      color: #333;
+                                      font-weight: 400;
+                                  }
+
+                                  .resume-name {
+                                      font-size: 14px;
+                                      color: #333;
+                                      font-weight: 400;
+                                  }
+                              }
+                          }
+
+                          .resume-view-button {
+                              display: flex;
+                              align-items: center;
+                              justify-content: center;
+                              height: 40px;
+                              background: rgba(200, 180, 150, 0.3);
+                              color: #666;
+                              font-size: 14px;
+                              border: none;
+                              cursor: pointer;
+                              text-decoration: none;
+                              transition: all 0.2s;
+
+                              &:hover {
+                                  background: rgba(200, 180, 150, 0.5);
+                              }
+                          }
+                      }
                   }
 
                   .request-actions {
@@ -2838,6 +2995,11 @@ removeScrollListener();
           flex-shrink: 0;
           z-index: 10;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+          .emoji-wrapper {
+              position: relative;
+              display: inline-block;
+          }
 
           .btn{
               min-width: 70px;

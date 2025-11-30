@@ -29,20 +29,25 @@ class StompWebSocketClient {
   }
 
   /**
-   * 获取 WebSocket URL（将 http 转换为 ws）
+   * 获取 WebSocket URL
+   * 
+   * 开发环境：通过 Vite 代理，使用当前页面的 host
+   * 生产/测试环境：前后端同机部署，使用相对路径
    */
   getWebSocketUrl(token) {
-    // 开发环境使用相对路径，需要构建完整的 ws URL
     const isDev = import.meta.env.DEV;
+    
     if (isDev) {
-      // 通过 Vite 代理，使用当前页面的 host
+      // 开发环境：通过 Vite 代理，使用当前页面的 host
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const host = window.location.host;
       return `${protocol}//${host}/ws/chat/websocket?token=${encodeURIComponent(token)}`;
     } else {
-      // 生产环境直接连接后端
-      const wsUrl = this.url.replace(/^http/, 'ws');
-      return `${wsUrl}/websocket?token=${encodeURIComponent(token)}`;
+      // 生产/测试环境：前后端同机部署，使用相对路径
+      // 使用当前页面的协议和host，确保与前端在同一域名下
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const host = window.location.host;
+      return `${protocol}//${host}/ws/chat/websocket?token=${encodeURIComponent(token)}`;
     }
   }
 
