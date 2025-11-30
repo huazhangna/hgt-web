@@ -39,8 +39,8 @@
               <div class="readme">
                 <input type="checkbox" v-model="agreed" id="agreeCheck">
                 <label for="agreeCheck">已阅读并同意《隐私政策》《服务协议》</label>
-                <span class="uselink" v-show="!usePassword" @click="usePassword = true"
-                  style="font-size: 10px;margin-left: 12px;">切换为密码登录</span>
+                <!-- <span class="uselink" v-show="!usePassword" @click="usePassword = true"
+                  style="font-size: 10px;margin-left: 12px;">切换为密码登录</span> -->
                 <span class="uselink" v-show="usePassword" @click="usePassword = false"
                   style="font-size: 10px;margin-left: 2px;">切换为手机号登录</span>
               </div>
