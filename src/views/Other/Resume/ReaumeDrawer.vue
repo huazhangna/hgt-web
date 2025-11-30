@@ -104,15 +104,18 @@ const form = reactive({
 const sumit = async(e)=>{
     Object.assign(form, e);
     //form.expectedPosition="程序员"
-    const res = SaveResume(form)
-        console.log("创建简历", res, res.code, res.message)
+    const res = await SaveResume(form)
+        
         ElMessage({
                 message: res.message,
                 type: 'success',
             }) 
-            if(res.code == 200){
-              openDrawer.value = false   
-            }
+            setTimeout(()=>{
+                    if(res.code == 200){
+                    openDrawer.value = false   
+                    }                
+            }, 1000)
+
             
     //  alert(res.message)
 
