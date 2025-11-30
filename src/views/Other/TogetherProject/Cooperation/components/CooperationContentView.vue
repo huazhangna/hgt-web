@@ -83,7 +83,7 @@ const rules = reactive({
         { required: true, message: '详细地址不能为空', trigger: 'blur' }
     ],
     detail: [
-        { required: true, message: '项目名称不能为空', trigger: 'blur' },
+        { required: true, message: '项目要求不能为空', trigger: 'blur' },
         { min: 3, message: '项目名称至少需要3个字符', trigger: 'blur' },
         { max: 300, message: '项目名称不能超过300个字符', trigger: 'blur' }
     ]

@@ -319,14 +319,14 @@ const fileChange = async(e) => {
         attachmentType:"RESUME"
     })
     const res = await UploadResume(form)
-    console.log(res)
+    console.log('图传',res)
     ElMessage({
                 message: res.message,
                 type: 'success',
             })
     
   }
-  getAttachList()
+  GetResumeInfo()
 }
 
 // 辅助函数：格式化文件大小

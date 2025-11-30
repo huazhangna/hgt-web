@@ -50,6 +50,7 @@
   import { ref, defineEmits } from 'vue';
   import WordPic from '@/assets/images/word  icon@2x.png'
 import PPTPic from '@/assets/images/ppt  icon@2x.png'
+import IMGPic from '@/assets/images/jpg  icon@2x.png'
 
   
   const fileInput = ref(null);
@@ -68,7 +69,9 @@ const getFilePicType = (fileType) => {
         '.doc': WordPic,
         '.docx': WordPic,
         '.ppt': PPTPic,
-        '.pptx': PPTPic
+        '.pptx': PPTPic,
+        '.png': IMGPic,
+        '.jpg': IMGPic
     }
     return typeMap[match] || '#'
 }

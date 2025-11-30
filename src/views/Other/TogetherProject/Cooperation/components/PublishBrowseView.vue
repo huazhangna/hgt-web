@@ -176,7 +176,7 @@
         </div> -->
         <div class="subBtn">
 
-            <span>发布信息即表示遵守《和光通35职位信息发布规则》，<br />如果违反规则则可能导致您的账号异常</span>
+            <span>发布信息即表示遵守《职畅35+职位信息发布规则》，<br />如果违反规则则可能导致您的账号异常</span>
             <div class="btn del" @click="step = 3">上一步</div>
             <div class="btn submit useBtn" @click="subb">确认</div>
         </div>

@@ -326,6 +326,7 @@ const select_positonItem = computed(() => {
 // 获取职位信息列表
 const getPositionListData = () => {
     getPositionListAPI(query.value).then((res) => {
+        
         positionList.value = res.data.items
         for(let i = 0; i < positionList.value.length; i++){
             if(positionList.value[i].city){

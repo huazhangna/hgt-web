@@ -102,12 +102,12 @@ const isDetailError = computed(() => {
 
 // 表单校验
 const rules = reactive({
-    name: [
+    project_name: [
         { required: true, message: '项目名称不能为空', trigger: 'blur' },
         { min: 3, message: '项目名称至少需要3个字符', trigger: 'blur' },
         { max: 40, message: '项目名称不能超过40个字符', trigger: 'blur' }
     ],
-    type: [
+    project_type: [
         { required: true, message: '请选择项目类型', trigger: 'change' }
     ],
     address: [

@@ -2,6 +2,7 @@
     <div class="job-item" :class="{ select: select }">
         <div class="job-item-top">
             <div class="title">
+               
                 <h3 :class="{ select: select }">{{ positionItem.title }} </h3>
                 <h3 class="salary">{{ salaryFormat(positionItem.salaryUp) }}-{{ salaryFormat(positionItem.salaryDown) }}
                 </h3>
@@ -23,7 +24,8 @@
         </div>
         <div class="job-item-buttom">
             <div class="for">
-                <img src="@/assets/images/小红书 icon.png" alt="">
+                <img v-if="positionItem.avatar" :src="positionItem.avatar" alt="">
+                <img v-else src="" alt="">
                 <span>{{positionItem.companyName}}</span>
             </div>
             <div class="address" v-if="positionItem.cityArr && positionItem.cityArr.length>3">

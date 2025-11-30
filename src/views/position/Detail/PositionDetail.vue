@@ -75,7 +75,7 @@
                     <!-- 相似职位 -->
                     <SimilarPositions></SimilarPositions>
                     <!-- 广告栏 -->
-                    <AdverView></AdverView>
+                    <!-- <AdverView></AdverView> -->
                 </div>
             </div>
         </div>

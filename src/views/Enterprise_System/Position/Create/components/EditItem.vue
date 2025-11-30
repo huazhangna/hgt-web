@@ -420,10 +420,81 @@ const salaryMinList = ref([
     { label: "6k", value: 6 },
     { label: "7k", value: 7 },
     { label: "8k", value: 8 },
+    { label: "9k", value: 9 },
+    { label: "10k", value: 10 },
+    { label: "11k", value: 11 },
+    { label: "12k", value: 12 },
+    { label: "13k", value: 13 },
+    { label: "14k", value: 14 },
+    { label: "15k", value: 15 },
+    { label: "16k", value: 16 },
+    { label: "17k", value: 17 },
+    { label: "18k", value: 18 },
+    { label: "19k", value: 19 },
+    { label: "20k", value: 20 },
+    { label: "21k", value: 21 },
+    { label: "22k", value: 22 },
+    { label: "23k", value: 23 },
+    { label: "24k", value: 24 },
+    { label: "25k", value: 25 },
+    { label: "26k", value: 26 },
+    { label: "27k", value: 27 },
+    { label: "28k", value: 28 },
+    { label: "29k", value: 29 },
+    { label: "30k", value: 30 },
+    { label: "35k", value: 35 },
+    { label: "40k", value: 40 },
+    { label: "45k", value: 45 },
+    { label: "50k", value: 50 },
+    { label: "55k", value: 55 },
+    { label: "60k", value: 60 },
+    { label: "65k", value: 65 },
+    { label: "70k", value: 70 },
+    { label: "75k", value: 75 },
+    { label: "80k", value: 80 },
+    { label: "85k", value: 85 },
+    { label: "90k", value: 90 },
+    { label: "95k", value: 95 },
+    { label: "100k", value: 100 },
+    { label: "110k", value: 110 },
+    { label: "120k", value: 120 },
+    { label: "130k", value: 130 },
+    { label: "140k", value: 140 },
+    { label: "150k", value: 150 },
+    { label: "160k", value: 160 },
+    { label: "170k", value: 170 },
+    { label: "180k", value: 180 },
+    { label: "190k", value: 190 },
+    { label: "200k", value: 200 },
+    { label: "210k", value: 210 },
+    { label: "220k", value: 220 },
+    { label: "230k", value: 230 },
+    { label: "240k", value: 240 },
+    { label: "250k", value: 250 },
+    { label: "300k", value: 300 },
+    { label: "350k", value: 350 },
+    { label: "400k", value: 400 },
+    { label: "450k", value: 450 },
+//    { label: "500k", value: 500 },
 ])
+// 右侧薪资列表：只显示比左侧选中值大的选项，且包含260k
 const salaryMaxList = computed(() => {
-    return salaryMinList.value.filter((item) => item.value >= form.value.salaryDown)
-})
+    const minValue = form.value.expectedSalaryMin;
+    // 基础列表：从左侧列表中过滤出大于左侧选中值的选项
+    let maxList = salaryMinList.value.filter(item => item.value > minValue);
+    
+    // 确保260k被包含（即使左侧列表中没有，也手动添加）
+    const has500 = maxList.some(item => item.value === 500);
+    if (!has260) {
+        maxList.push({ label: "500k", value: 500 });
+    }
+    
+    // 按数值从小到大排序（可选，保证选项顺序）
+    return maxList.sort((a, b) => a.value - b.value);
+});
+// const salaryMaxList = computed(() => {
+//     return salaryMinList.value.filter((item) => item.value >= form.value.salaryDown)
+// })
 
 const settlementList = ref([
     { label: "元/月", value: '元/月' },
