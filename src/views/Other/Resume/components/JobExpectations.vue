@@ -87,7 +87,7 @@ onMounted(()=>{
 
 // 表单校验
 const rules = reactive({
-    expectedPosition: [
+    expectedWorkCity: [
         { required: true, message: '理想工作城市不能为空', trigger: 'blur' },
     ],
     expectedPosition: [
@@ -235,7 +235,7 @@ const next = async () => {
 const getExpectedWorkCity = ()=>{
     GetExpectedWorkCity().then((res)=>{
         expectedWorkCityList.value = res
-        console.log("理想城市", res)
+        
     }).catch((err)=>{
         
     }) 

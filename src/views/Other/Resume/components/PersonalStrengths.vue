@@ -9,7 +9,7 @@
             </div>
             <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
                 <div class="column-item">
-                    <div class="title">在校经历（选填）</div>
+                    <!-- <div class="title">在校经历（选填）</div> -->
                     <div class="option-item">
                         <div class="item">
                             <div class="textBox" v-if="form">

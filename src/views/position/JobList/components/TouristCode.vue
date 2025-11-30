@@ -9,8 +9,8 @@
                 </div>
             </div>
             <div class="right">
-                <img src="@/assets/images/二维码_1@2x.png" alt="">
-                <p>微信扫码 快捷登录</p>
+                <img src="@/assets/images/二维码@2x.jpg" alt="">
+                <p>关注服务号 获取更多职位</p>
             </div>
         </div>
     </div>

@@ -28,7 +28,7 @@
                             <div class="phone-icon"></div>
                             <div class="phone-info">
                                 <h3>客服电话</h3>
-                                <h3>400-8888-888</h3>
+                                <h3>4400-835-5782</h3>
                             </div>
                         </div>
                         <div class="phone-tip">
@@ -1143,7 +1143,7 @@ const showPhoneCard = () => {
 
 // 复制客服电话
 const copyPhone = () => {
-    const phone = '400-8888-888'
+    const phone = '4400-835-5782'
     navigator.clipboard.writeText(phone).then(() => {
         ElMessage.success('客服电话已复制到剪贴板')
     }).catch(() => {
