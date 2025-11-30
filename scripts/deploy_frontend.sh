@@ -149,9 +149,39 @@ check_local_env() {
     fi
 }
 
-# 2. 安装依赖
+# 2. 安装依赖（智能检测，避免重复安装）
 install_dependencies() {
-    log_step "2. 安装项目依赖..."
+    log_step "2. 检查并安装项目依赖..."
+    
+    # 检查 node_modules 是否存在且不为空
+    if [[ -d "node_modules" ]] && [[ -n "$(ls -A node_modules 2>/dev/null)" ]]; then
+        # 检查锁文件是否存在
+        LOCK_FILE=""
+        if [[ "$PKG_MGR" == "yarn" ]] && [[ -f "yarn.lock" ]]; then
+            LOCK_FILE="yarn.lock"
+        elif [[ "$PKG_MGR" == "npm" ]] && [[ -f "package-lock.json" ]]; then
+            LOCK_FILE="package-lock.json"
+        fi
+        
+        # 如果锁文件存在，检查是否需要更新
+        if [[ -n "$LOCK_FILE" ]]; then
+            # 比较 package.json 和锁文件的修改时间
+            if [[ "package.json" -nt "$LOCK_FILE" ]]; then
+                log_info "检测到 package.json 已更新，需要重新安装依赖"
+            else
+                log_info "✅ 依赖已安装且未变化，跳过安装步骤"
+                log_info "   如需强制重新安装，请删除 node_modules 目录"
+                return 0
+            fi
+        else
+            log_info "✅ node_modules 已存在，跳过安装步骤"
+            log_info "   如需强制重新安装，请删除 node_modules 目录"
+            return 0
+        fi
+    fi
+    
+    # 执行依赖安装
+    log_info "开始安装依赖..."
     
     if [[ "$PKG_MGR" == "yarn" ]]; then
         if [[ ! -f "yarn.lock" ]]; then
@@ -162,6 +192,8 @@ install_dependencies() {
             if ! yarn install --frozen-lockfile 2>/dev/null; then
                 log_warn "yarn.lock 可能已过期，使用 yarn install 更新"
                 yarn install
+            else
+                log_info "✅ 使用 yarn install --frozen-lockfile 安装完成"
             fi
         fi
     else
