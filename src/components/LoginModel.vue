@@ -81,7 +81,8 @@ import { GetUserDetailAPI, LoginByPasswordCodeAPI, LoginByPhoneCodeAPI, SetPhone
 import { useUserStore } from '@/stores/user'
 import { ref, computed, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-
+let isGettingCode = false 
+const flag = ref(false)
 const props = defineProps({
   modelValue: {
     type: Boolean,
@@ -154,11 +155,17 @@ const canLogin = computed(() => {
 
 // 获取验证码
 const getCode = () => {
+
   if (!phone.value || !canGetCode.value) return
   if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phone.value)) {
     ElMessage.error({ message: '手机号格式有误' })
     return
   }
+    // 立即上锁
+    isGettingCode = true
+  canGetCode.value = false
+  codeText.value = '发送中...'
+ 
   SetPhoneCodeAPI({ phone: phone.value }).then(res => {
     ElMessage.success({ message: res.message })
     canGetCode.value = false
@@ -172,9 +179,21 @@ const getCode = () => {
         clearInterval(timer)
         codeText.value = '获取验证码'
         canGetCode.value = true
+        isGettingCode = false
+        
       }
     }, 1000)
-  })
+    
+  }).catch(error => {
+    // 请求失败时重置状态
+    canGetCode.value = true
+    codeText.value = '获取验证码'
+    isGettingCode = false  // 解锁
+    
+    ElMessage.error({ message: '验证码发送失败，请重试' })
+  }) 
+
+
 }
 
 const userStore = useUserStore()

@@ -25,7 +25,7 @@
         <div class="job-item-buttom">
             <div class="for">
                 <img v-if="positionItem.avatar" :src="positionItem.avatar" alt="">
-                <img v-else src="" alt="">
+                <img v-else src="@/assets/images/企业1.png" alt="企业1.png">
                 <span>{{positionItem.companyName.length>10 ? positionItem.companyName.substring(0,8):positionItem.companyName}}</span>
                 <span>{{positionItem.companyName.length>10 ? '…':''}}</span>
             </div>
