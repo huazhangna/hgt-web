@@ -96,6 +96,7 @@ const props = defineProps({
 // 切换标签选中状态
 const toggleTag = (itm) => {
     selectedTags.value = itm
+    showPositionModel.value = false
   // 查找当前标签是否已选中（用 id 判断更可靠，若无 id 可用 name）
 //   const index = selectedTags.value.findIndex(tag => tag.code === itm.code); 
 //   // 若已选中则移除，未选中则添加
