@@ -129,7 +129,7 @@ onUnmounted(() => {
     gap: 8px;
 
     .item {
-        height: 52px;
+        height: 80px;
         background-color: #e0e0e0;
         border-radius: 8px;
         background-position: center center;
