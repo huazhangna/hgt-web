@@ -9,12 +9,25 @@
             </div>
             <el-form-item class="column-box">
                 <el-upload class="upload-box businessCard-update" :limit="1" drag action="#"
-                    @change="handleAvatarChange($event)" :show-file-list="false" :auto-upload="false">
+                    @change="handleAvatarChange($event)" :show-file-list="false" :auto-upload="false"
+                    ref="uploadRef">
                     <template #default>
                         <div v-show="!isActive" class="upBtn"><img src="@/assets/images/上传icon@2x.png">上传照片</div>
+                        <div v-show="isActive" class="image-preview">
                         <img class="temp" :src="businessCardTemp">
+                            <div class="delete-btn" @click.stop="handleDelete">
+                                <el-icon><Delete /></el-icon>
+                            </div>
+                        </div>
                     </template>
                 </el-upload>
+                <!-- 识别状态提示 -->
+                <div v-if="ocrStatus" class="ocr-status" :class="ocrStatus.type">
+                    <el-icon v-if="ocrStatus.type === 'success'"><SuccessFilled /></el-icon>
+                    <el-icon v-else-if="ocrStatus.type === 'warning'"><Warning /></el-icon>
+                    <el-icon v-else><InfoFilled /></el-icon>
+                    <span>{{ ocrStatus.message }}</span>
+                </div>
             </el-form-item>
         </div>
         <div class="btn-box">
@@ -32,6 +45,7 @@
 import { ref, reactive, computed, watch } from 'vue'
 import businessTemp from '@/assets/images/营业执照 icon@2x.png'
 import { ElMessage } from 'element-plus'
+import { Delete, SuccessFilled, Warning, InfoFilled } from '@element-plus/icons-vue'
 import { uploadFile } from '@/apis/file'
 import { ocrBusinessLicense } from '@/apis/company'
 
@@ -40,10 +54,27 @@ const step = defineModel('step')
 const businessCardTemp = ref(businessTemp)
 const uploadFileRef = ref(null) // 保存上传的文件对象
 const uploading = ref(false) // 上传状态
+const uploadRef = ref(null) // el-upload 组件引用
+const ocrStatus = ref(null) // OCR识别状态
 
 const isActive = computed(() => {
     return businessCardTemp.value !== businessTemp
 })
+
+// 删除上传的图片
+const handleDelete = () => {
+    // 清除文件引用
+    uploadFileRef.value = null
+    // 重置图片预览
+    businessCardTemp.value = businessTemp
+    // 清除上传组件中的文件
+    if (uploadRef.value) {
+        uploadRef.value.clearFiles()
+    }
+    // 清除OCR状态
+    ocrStatus.value = null
+    ElMessage.success('已删除上传的图片')
+}
 
 const handleAvatarChange = (file, index) => {
     if (file.raw) {
@@ -76,6 +107,8 @@ const next = async () => {
     
     try {
         uploading.value = true
+        ocrStatus.value = null // 清除之前的状态
+        
         ElMessage.info('正在上传图片...')
         
         // 1. 先上传文件到服务器，获取OBS地址
@@ -96,52 +129,77 @@ const next = async () => {
         ElMessage.info('图片上传成功，正在识别...')
         
         // 2. 调用OCR识别接口
-        const ocrResponse = await ocrBusinessLicense(imageUrl)
-        
-        if (!ocrResponse || ocrResponse.code !== 200) {
-            throw new Error(ocrResponse?.message || 'OCR识别失败')
+        let ocrData = null
+        try {
+            const ocrResponse = await ocrBusinessLicense(imageUrl)
+            
+            if (ocrResponse && ocrResponse.code === 200) {
+                ocrData = ocrResponse.data
+            }
+        } catch (ocrError) {
+            console.warn('OCR识别失败，将允许用户手动输入:', ocrError)
+            // OCR识别失败不影响进入下一步，用户可以手动输入
         }
         
-        const ocrData = ocrResponse.data
-        
-        // 3. 将识别结果填充到表单中
+        // 3. 处理识别结果
         if (ocrData && ocrData.verifySuccess) {
             let hasFilled = false
+            let filledFields = []
             
             // 根据识别结果填充表单字段
             // 统一社会信用代码
             if (ocrData.creditcode) {
                 form.value.company_id = ocrData.creditcode
                 hasFilled = true
+                filledFields.push('统一社会信用代码')
             }
             // 公司名称
             if (ocrData.name) {
                 form.value.company_name = ocrData.name
                 hasFilled = true
+                filledFields.push('公司名称')
             }
             // 法人姓名
             if (ocrData.frname) {
                 form.value.representative = ocrData.frname
                 hasFilled = true
+                filledFields.push('法人姓名')
             }
             
-            // 如果有识别到的信息，显示提示
+            // 显示识别状态
             if (hasFilled) {
+                ocrStatus.value = {
+                    type: 'success',
+                    message: `识别成功，已自动填充：${filledFields.join('、')}`
+                }
                 ElMessage.success('营业执照识别成功，已自动填充信息')
             } else {
+                ocrStatus.value = {
+                    type: 'warning',
+                    message: '识别完成，但未识别到关键信息，请手动填写'
+                }
                 ElMessage.warning('识别完成，但未识别到关键信息，请手动填写')
             }
         } else {
-            // OCR识别失败
+            // OCR识别失败或未识别到信息
+            ocrStatus.value = {
+                type: 'info',
+                message: ocrData?.message || 'OCR识别失败，请手动填写信息'
+            }
             ElMessage.warning(ocrData?.message || 'OCR识别失败，请手动填写信息')
         }
         
-        // 4. 进入下一步
-        step.value = 2
+        // 4. 无论识别成功与否，都允许进入下一步手动输入
+    step.value = 2
         
     } catch (error) {
-        console.error('上传或识别失败:', error)
-        ElMessage.error(error.message || '上传或识别失败，请重试')
+        console.error('上传失败:', error)
+        ocrStatus.value = {
+            type: 'info',
+            message: '图片上传失败，请重新上传或手动填写信息'
+        }
+        ElMessage.error(error.message || '上传失败，请重试')
+        // 上传失败时不允许进入下一步
     } finally {
         uploading.value = false
     }
@@ -169,6 +227,7 @@ const next = async () => {
         border-radius: 28px;
         background-image: var(--background-golden);
         opacity: .9;
+        z-index: 1;
 
         img {
             width: 18px;
@@ -179,6 +238,75 @@ const next = async () => {
         .upBtn {
             opacity: 1;
         }
+    }
+
+    .image-preview {
+        position: relative;
+        width: 100%;
+        height: 100%;
+
+        .temp {
+            width: 110%;
+            display: block;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            background-color: rgba(0, 0, 0, 0.6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+
+            &:hover {
+                background-color: rgba(255, 0, 0, 0.8);
+                transform: scale(1.1);
+            }
+
+            .el-icon {
+                color: #fff;
+                font-size: 18px;
+            }
+        }
+    }
+}
+
+.ocr-status {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+
+    &.success {
+        background-color: #f0f9ff;
+        color: #67c23a;
+        border: 1px solid #b3e19d;
+    }
+
+    &.warning {
+        background-color: #fdf6ec;
+        color: #e6a23c;
+        border: 1px solid #f5dab1;
+    }
+
+    &.info {
+        background-color: #f4f4f5;
+        color: #909399;
+        border: 1px solid #d3d4d6;
+    }
+
+    .el-icon {
+        font-size: 16px;
     }
 }
 
