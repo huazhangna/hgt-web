@@ -7,7 +7,7 @@
         <div class="right">
             <TimeOrAdv v-model="info"></TimeOrAdv>
             <HotJob></HotJob>
-            <AdverView></AdverView>
+            <!-- <AdverView></AdverView> -->
         </div>
     </div>
 </template>

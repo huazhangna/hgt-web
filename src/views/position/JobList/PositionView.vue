@@ -319,7 +319,7 @@ const select_index = ref(-1)
 
 // 选中职位信息
 const select_positonItem = computed(() => {
-
+ 
     if (select_index.value == -1) return {}
     return positionList.value.find((item) => item.id == select_index.value) || {}
 })
@@ -335,6 +335,7 @@ const getPositionListData = () => {
             
         }
         select_index.value = positionList.value[0]?.id || -1
+    
     })
 }
 

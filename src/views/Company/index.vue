@@ -6,8 +6,10 @@
             </div>
             <div class="companyInfo-box">
                 <div class="left">
+                    
                     <div class="company-pic">
-                        <img :src="info.companyLogo">
+                        <img v-if="info.companyLogo" :src="info.companyLogo" />
+                        <img v-else src="@/assets/images/企业1.png" />
                     </div>
                     <div class="company-info">
                         <div class="title">
@@ -27,7 +29,7 @@
                     <span class="rotuter-text">公司主页</span>
                 </RouterLink>
                 <RouterLink class="router-item" :to="`/comany/${$route.params.id}/recruitment`">
-                    <span class="rotuter-text">招聘职位（32）</span>
+                    <span class="rotuter-text">在招职位（32）</span>
                 </RouterLink>
                 <!-- <RouterLink class="router-item" :to="`/comany/${$route.params.id}/dynamic`">
                     <span class="rotuter-text">最新动态</span>

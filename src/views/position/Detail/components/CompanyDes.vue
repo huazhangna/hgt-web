@@ -6,7 +6,8 @@
         <div class="companyInfo-box">
             <div class="info">
                 <img class="comIcon" :src="form.companyLogo">
-                <h3>{{form.companyName}}</h3>
+                <h3 v-if="form.companyName != null">{{form.companyName.length>8 ? form.companyName.substring(0, 8) : form.companyName}}</h3>
+                <h3 v-if="form.companyName != null">{{form.companyName.length>8 ? '…' : '' }}</h3>
             </div>
              <span class="tag rz">
                 <img class="rzIcon" src="@/assets/images/企业认证 icon@2x.png">

@@ -4,7 +4,7 @@
             <div class="title">
                
                 <h3 :class="{ select: select }">{{ positionItem.title }} </h3>
-                <h3 class="salary">{{ salaryFormat(positionItem.salaryUp) }}-{{ salaryFormat(positionItem.salaryDown) }}
+                <h3 class="salary">{{ salaryFormat(positionItem.salaryDown) }}-{{ salaryFormat(positionItem.salaryUp) }}
                 </h3>
             </div>
             <div class="tagbox" v-if="positionItem.workExperience">

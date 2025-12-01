@@ -13,7 +13,7 @@
           {{ form.description }}<br />
             任职要求：{{ form.requirement }}<br /><br />
             薪资详情<br />
-            薪资范围：{{ form.salaryDown }}-{{ form.salaryUp }}k元/月<br />
+            薪资范围：{{ form.salaryDown }}-{{ form.salaryUp }}元/月<br />
             学历要求：
             <span v-if="form.education=='HIGH_SCHOOL'">高中以下</span>  
             <span v-if="form.education=='JUNIOR_COLLEGE'">大专</span>  

@@ -3,9 +3,10 @@
         <div class="title">
             <div class="top">
                 <div class="left">
+                    
                     <h3>{{ positionItem.title || '暂无' }}</h3>
-                    <h3 class="salary">{{ salaryFormat(positionItem.salaryUp) || '暂无'  }}-{{
-                        salaryFormat(positionItem.salaryDown) || '暂无' }}</h3>
+                    <h3 class="salary">{{ salaryFormat(positionItem.salaryDown) || '暂无'  }}-{{
+                        salaryFormat(positionItem.salaryUp) || '暂无' }}</h3>
                 </div>
                 <div class="right">
                     <!-- <div class="more goldenBorder">
@@ -105,7 +106,8 @@
             </div>
             <div class="address" style="margin-top: 16px;">
                 <img class="icon" src="@/assets/images/定位icon@2x.png">
-                <p>{{positionItem.cityArr[1]}}·{{positionItem.cityArr[2]}}·{{positionItem.cityArr[3]}}</p>
+             
+                <p v-if="positionItem.cityArr">{{positionItem.cityArr[1]}}·{{positionItem.cityArr[2]}}·{{positionItem.cityArr[3]}}</p>
             </div>
             <!-- <div class="mapCtx">
                 <div class="ctx"></div>
