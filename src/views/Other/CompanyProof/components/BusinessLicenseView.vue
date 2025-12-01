@@ -130,15 +130,38 @@ const next = async () => {
         
         // 2. 调用OCR识别接口
         let ocrData = null
+        let ocrError = null
         try {
             const ocrResponse = await ocrBusinessLicense(imageUrl)
             
             if (ocrResponse && ocrResponse.code === 200) {
                 ocrData = ocrResponse.data
+            } else {
+                // API返回了错误响应
+                ocrError = {
+                    type: 'api_error',
+                    message: ocrResponse?.message || '识别服务返回错误'
+                }
             }
-        } catch (ocrError) {
-            console.warn('OCR识别失败，将允许用户手动输入:', ocrError)
-            // OCR识别失败不影响进入下一步，用户可以手动输入
+        } catch (ocrErr) {
+            console.warn('OCR识别失败，将允许用户手动输入:', ocrErr)
+            // 区分不同类型的错误
+            if (ocrErr.message?.includes('网络') || ocrErr.message?.includes('timeout') || ocrErr.message?.includes('连接')) {
+                ocrError = {
+                    type: 'network_error',
+                    message: '网络连接失败，请检查网络后重试或手动填写'
+                }
+            } else if (ocrErr.message?.includes('服务') || ocrErr.message?.includes('服务不可用')) {
+                ocrError = {
+                    type: 'service_error',
+                    message: '识别服务暂时不可用，请稍后重试或手动填写'
+                }
+            } else {
+                ocrError = {
+                    type: 'unknown_error',
+                    message: '识别失败，请手动填写信息'
+                }
+            }
         }
         
         // 3. 处理识别结果
@@ -174,19 +197,27 @@ const next = async () => {
                 }
                 ElMessage.success('营业执照识别成功，已自动填充信息')
             } else {
+                // 识别成功但未识别到关键信息（可能是图片质量问题）
                 ocrStatus.value = {
                     type: 'warning',
-                    message: '识别完成，但未识别到关键信息，请手动填写'
+                    message: '识别完成，但未识别到关键信息。可能是图片不清晰，建议重新上传或手动填写'
                 }
                 ElMessage.warning('识别完成，但未识别到关键信息，请手动填写')
             }
-        } else {
-            // OCR识别失败或未识别到信息
+        } else if (ocrError) {
+            // OCR识别失败 - 显示具体错误信息
             ocrStatus.value = {
                 type: 'info',
-                message: ocrData?.message || 'OCR识别失败，请手动填写信息'
+                message: ocrError.message + '（可继续手动填写）'
             }
-            ElMessage.warning(ocrData?.message || 'OCR识别失败，请手动填写信息')
+            ElMessage.warning(ocrError.message + '，您可以继续手动填写信息')
+        } else {
+            // 未知情况
+            ocrStatus.value = {
+                type: 'info',
+                message: '未获取到识别结果，请手动填写信息'
+            }
+            ElMessage.info('未获取到识别结果，请手动填写信息')
         }
         
         // 4. 无论识别成功与否，都允许进入下一步手动输入
