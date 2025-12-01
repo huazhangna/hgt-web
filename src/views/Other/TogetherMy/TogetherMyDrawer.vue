@@ -45,15 +45,17 @@ const refreshProjectList = inject('refreshProjectList', () => {});
 const getProjectsList = inject('getProjectsList', () => {});
 const page = ref(1)
 const pageSize = 10
-const userId = userStore.userInfo.id
+const userId = 0
+if(userStore.userInfo){
+    userId = userStore.userInfo.id
+}
 const props = defineProps({
     flag:{
         type:Number,
         default:-1       
     }
 })
-console.log("flagg", props.flag)
-console.log("userStore", userStore.userInfo.id, userId)
+
 
 const selectType = ref('')
 const projectList = ref([])
@@ -65,7 +67,10 @@ const typeList = ref([
 ])
 
 onMounted(()=>{
-    getAllProjects(userId)
+    if(userId){
+      getAllProjects(userId)  
+    }
+    
 })
 
 const getAllProjects = (userId) =>{

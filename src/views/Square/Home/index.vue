@@ -348,30 +348,33 @@ const getArticles = async (page = 1, size = 10) => {
         // 兼容两种返回格式
         // 格式1: { code: 200, data: { items, total, page, count } }
         // 格式2: { items, total, page, count } 直接返回
-        let data = response
-        if (response.code === 200 && response.data) {
-            data = response.data
-        }
-        
-        if (data && (data.items || Array.isArray(data))) {
-            articleList.value = data.items || data || []
-            pagination.value = {
-                page: data.page || page,
-                size: size,
-                total: data.total || 0,
-                count: data.count || 0
+        if(response){
+            let data = response
+            if (response.code === 200 && response.data) {
+                data = response.data
             }
             
-            console.log('✅ 作品列表加载成功:', {
-                总数: pagination.value.total,
-                当前页: pagination.value.page,
-                本页数量: articleList.value.length,
-                文章列表: articleList.value
-            })
-        } else {
-            console.warn('⚠️ 数据格式异常:', response)
-            ElMessage.warning('数据格式异常')
+            if (data && (data.items || Array.isArray(data))) {
+                articleList.value = data.items || data || []
+                pagination.value = {
+                    page: data.page || page,
+                    size: size,
+                    total: data.total || 0,
+                    count: data.count || 0
+                }
+                
+                console.log('✅ 作品列表加载成功:', {
+                    总数: pagination.value.total,
+                    当前页: pagination.value.page,
+                    本页数量: articleList.value.length,
+                    文章列表: articleList.value
+                })
+            } else {
+                console.warn('⚠️ 数据格式异常:', response)
+                ElMessage.warning('数据格式异常')
+            }            
         }
+
     } catch (error) {
         console.error('❌ 获取作品列表失败:', error)
         ElMessage.error('获取作品列表失败: ' + (error.message || '未知错误'))

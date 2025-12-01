@@ -186,13 +186,15 @@ const getUserInfo = async () => {
         const response = await getSquareUserInfo()
         
         console.log('📋 [广场用户信息]', response)
-        
-        if (response.code === 200 && response.data) {
-            userInfo.value = response.data
-            console.log('✅ 用户信息加载成功:', userInfo.value)
-        } else {
-            ElMessage.error(response.message || '获取用户信息失败')
+        if(response){
+            if (response.code === 200 && response.data) {
+                userInfo.value = response.data
+                console.log('✅ 用户信息加载成功:', userInfo.value)
+            } else {
+                ElMessage.error(response.message || '获取用户信息失败')
+            }            
         }
+
     } catch (error) {
         console.error('❌ 获取用户信息失败:', error)
         ElMessage.error('获取用户信息失败')

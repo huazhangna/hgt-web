@@ -118,8 +118,9 @@ httpInstance.interceptors.response.use(
             if (!refreshToken) {
                 const errorMessage = error.response?.data?.message || '登录已过期，请重新登录'
                 userStore.clearInfo()
-                ElMessage.error(errorMessage)
-                return Promise.reject(new Error(errorMessage))
+                return
+              //  ElMessage.error(errorMessage)
+              //  return Promise.reject(new Error(errorMessage))
             }
             
             // 如果正在刷新，将请求加入队列
@@ -182,7 +183,7 @@ httpInstance.interceptors.response.use(
                     errorMessage = data?.message || '请求参数错误'
                     break
                 case 401:
-                    errorMessage = data?.message || '登录已过期，请重新登录'
+                   errorMessage = data?.message || '登录已过期，请重新登录'
                     const userStore = useUserStore()
                     userStore.clearInfo()
                     // router.push('/login')
