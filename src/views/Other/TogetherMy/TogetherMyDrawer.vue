@@ -45,7 +45,7 @@ const refreshProjectList = inject('refreshProjectList', () => {});
 const getProjectsList = inject('getProjectsList', () => {});
 const page = ref(1)
 const pageSize = 10
-const userId = 0
+let userId = 0
 if(userStore.userInfo){
     userId = userStore.userInfo.id
 }
