@@ -237,10 +237,10 @@ const reportFn = (id) => {
     console.log('🚨 [企业端-举报]', id)
 }
 
-// 发送消息
+// 发送消息（此函数已由 FollowItem 组件内部处理）
 const sendChatFn = (id) => {
-    ElMessage.info('发送消息功能开发中...')
     console.log('💬 [企业端-发送消息]', id)
+    // 发消息功能已在 FollowItem 组件中实现
 }
 
 // 选中状态改变 {id,value}

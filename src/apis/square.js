@@ -144,3 +144,8 @@ export const getMyDynamicList = (page = 1, size = 10) => {
         size
     })
 }
+
+// 删除作品
+export const deleteArticle = (id) => {
+    return http.delete(`/square/article/${id}`)
+}

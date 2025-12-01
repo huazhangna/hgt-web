@@ -20,7 +20,7 @@
                     </a>
                     <a class="item dialogue" @click="gotoDialogue">
                         <span>正在沟通</span>
-                        <b class="num">1</b>
+<!--                        <b class="num">1</b>-->
                     </a>
                     <a class="item together" @click="gotoTogether">
                         <span>共创合作</span>

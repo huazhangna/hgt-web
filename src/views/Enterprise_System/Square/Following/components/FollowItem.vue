@@ -1,10 +1,10 @@
 <template>
     <div class="follow-item-box">
         <div class="user-info">
-            <img src="@/assets/images/头像2222@2x.png" class="avatar" />
+            <img :src="followItem.avatar || '@/assets/images/头像2222@2x.png'" class="avatar" />
             <div class="user-info-sub">
-                <h3>李小龙</h3>
-                <span>丑团工程师·10年+</span>
+                <h3>{{ followItem.nickName || '用户' }}</h3>
+                <span>{{ positionText }}</span>
             </div>
         </div>
         <div class="submit-btn" @click="sendChat">
@@ -39,6 +39,22 @@ const userStore = useUserStore()
 
 // 注入chatCtx来打开聊天抽屉
 const chatCtx = inject('chatCtx', null)
+
+// 如果没有注入chatCtx，尝试从window获取或使用路由导航
+const openChatWindow = () => {
+    if (chatCtx && chatCtx.openChat) {
+        chatCtx.openChat()
+        return true
+    }
+    
+    // 备用方案：尝试从window获取
+    if (window.__chatCtx && window.__chatCtx.openChat) {
+        window.__chatCtx.openChat()
+        return true
+    }
+    
+    return false
+}
 
 const props = defineProps({
     followItem: {
@@ -99,28 +115,43 @@ const sendMessage = async () => {
             return
         }
 
+        // 获取目标用户ID（优先使用 userId，其次使用 id）
+        const targetUserId = props.followItem.userId || props.followItem.id
+
+        if (!targetUserId) {
+            ElMessage.error('用户信息不完整')
+            return
+        }
+
+        console.log('📧 [创建会话]', { currentUserId, targetUserId })
+
         // 创建或获取会话
-        const response = await chatAPI.getOrCreateConversation(currentUserId, props.followItem.userId)
+        const response = await chatAPI.getOrCreateConversation(currentUserId, targetUserId)
 
         console.log('📧 [创建会话响应]', response)
 
-        // 获取会话ID
-        const conversationId = response.data?.conversationId || response.conversationId || response.data?.id
+        // 兼容多种返回格式
+        const conversationId = response.data?.conversationId || 
+                              response.data?.id || 
+                              response.conversationId || 
+                              response.id
 
         if (conversationId) {
             // 打开聊天抽屉
-            if (chatCtx && chatCtx.openChat) {
-                chatCtx.openChat()
+            if (openChatWindow()) {
                 ElMessage.success('会话已创建')
+                console.log('✅ 会话创建成功，ID:', conversationId)
             } else {
-                ElMessage.warning('无法打开聊天窗口')
+                ElMessage.warning('无法打开聊天窗口，请稍后重试')
+                console.warn('⚠️ 无法打开聊天窗口，chatCtx 未注入')
             }
         } else {
             ElMessage.warning('无法创建会话')
+            console.warn('⚠️ 无法获取会话ID:', response)
         }
     } catch (error) {
         console.error('❌ 创建会话失败:', error)
-        ElMessage.error('发送消息失败')
+        ElMessage.error('发送消息失败: ' + (error.message || '未知错误'))
     }
 }
 
@@ -138,7 +169,7 @@ const reportFn = () => {
 }
 // 发起对话
 const sendChat = () => {
-    emit('send-chat', props.followItem?.id)
+    sendMessage()
 }
 // 选择框状态改变
 const selectChangeFn = (e) => {
