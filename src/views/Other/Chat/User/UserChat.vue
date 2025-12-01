@@ -204,12 +204,12 @@
           <!-- 工具栏 -->
           <div class="toolbar">
               <div style="display:flex; align-items: center;">
-                  <div style="display:flex; align-items: center; position: relative;">
-                      <img class="mr" src="@/assets/images/icon1.png" style="width: 24px; height: 24px; cursor: pointer;" title="图片" />
-                      <img class="mr" src="@/assets/images/icon2.png" style="width: 24px; height: 24px; cursor: pointer;" title="文件" />
-                      <img class="mr" src="@/assets/images/icon3.png" style="width: 24px; height: 24px; cursor: pointer;" title="表情"/>
+<!--                  <div style="display:flex; align-items: center; position: relative;">-->
+<!--                      <img class="mr" src="@/assets/images/icon1.png" style="width: 24px; height: 24px; cursor: pointer;" title="图片" />-->
+<!--                      <img class="mr" src="@/assets/images/icon2.png" style="width: 24px; height: 24px; cursor: pointer;" title="文件" />-->
+<!--                      <img class="mr" src="@/assets/images/icon3.png" style="width: 24px; height: 24px; cursor: pointer;" title="表情"/>-->
 
-                  </div>
+<!--                  </div>-->
                   <div v-if="isHR" style="display:flex; align-items: center; margin-left: 15px;">
                       <div class="btn mr" @click="handleRequestResume" title="向对方请求简历">求简历</div>
                       <div class="btn mr" @click="handleRequestPhone" title="向对方请求手机号">换电话</div>

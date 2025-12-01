@@ -11,8 +11,8 @@
                         <span>发布管理</span>
                     </template>
                     <el-menu-item index="/compsystem/square/sub"><span>作品管理</span></el-menu-item>
-                    <el-menu-item index="/compsystem/square/sub/comment"><span>评论管理</span></el-menu-item>
-                    <el-menu-item index="/compsystem/square/sub/like"><span>点赞管理</span></el-menu-item>
+<!--                    <el-menu-item index="/compsystem/square/sub/comment"><span>评论管理</span></el-menu-item>-->
+<!--                    <el-menu-item index="/compsystem/square/sub/like"><span>点赞管理</span></el-menu-item>-->
                 </el-sub-menu>
 
                 <!-- <el-menu-item index="/compsystem/square/data">
@@ -39,15 +39,32 @@
         <div class="router-exp-box">
             <router-view></router-view>
         </div>
+        
+        <!-- 聊天窗口 -->
+        <ChatDrawer v-model="chatRef"></ChatDrawer>
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, provide, inject } from 'vue'
 import { useRoute } from 'vue-router'
+import ChatDrawer from '@/views/Other/Chat/ChatDrawer.vue'
 
 const route = useRoute()
 const activeIndex = ref('/square')
+
+// 尝试从父级获取 chatCtx，如果没有则创建一个
+const parentChatCtx = inject('chatCtx', null)
+const chatRef = ref(false)
+
+// 提供 chatCtx 给子组件
+provide('chatCtx', parentChatCtx || {
+    chatRef,
+    openChat: () => {
+        chatRef.value = true
+        console.log('📞 [企业端-打开聊天窗口]')
+    }
+})
 
 // 根据当前路由设置激活状态
 onMounted(() => {

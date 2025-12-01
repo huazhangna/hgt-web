@@ -69,19 +69,19 @@
                             <el-menu-item index="1-1" @click="$router.push('/square/sub/works')">
                                 <div class="submenu-item">作品管理</div>
                             </el-menu-item>
-                            <el-menu-item index="1-2" @click="$router.push('/square/sub/comments')">
-                                <div class="submenu-item">评论管理</div>
-                            </el-menu-item>
-                            <el-menu-item index="1-3" @click="$router.push('/square/sub/likes')">
-                                <div class="submenu-item">点赞管理</div>
-                            </el-menu-item>
+<!--                            <el-menu-item index="1-2" @click="$router.push('/square/sub/comments')">-->
+<!--                                <div class="submenu-item">评论管理</div>-->
+<!--                            </el-menu-item>-->
+<!--                            <el-menu-item index="1-3" @click="$router.push('/square/sub/likes')">-->
+<!--                                <div class="submenu-item">点赞管理</div>-->
+<!--                            </el-menu-item>-->
                         </el-sub-menu>
 
                         <el-menu-item index="2" @click="$router.push('/square/follow')">
                             <div class="menu-item-content">
                                 <img src="@/assets/images/我的关注 icon@2x.png" />
                                 <span>我的关注</span>
-                                <div class="num">22</div>
+<!--                                <div class="num">22</div>-->
                             </div>
                         </el-menu-item>
 
@@ -96,7 +96,7 @@
                             <div class="menu-item-content">
                                 <img src="@/assets/images/设 置 icon@2x.png" />
                                 <span>我的设置</span>
-                                <div class="num">1</div>
+<!--                                <div class="num">1</div>-->
                             </div>
                         </el-menu-item>
                     </el-menu>
