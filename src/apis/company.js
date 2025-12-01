@@ -80,6 +80,11 @@ export const searchCompany = (name, page, count) => {
     return http.get('/public/companies/search?keyword='+name+'&page='+page+'&count'+count)
 }
 
+// OCR识别营业执照
+export const ocrBusinessLicense = (imageUrl) => {
+    return http.post('/enterprise/companies/ocr/type', { imageUrl })
+}
+
 //公司行业
 export const getCompanyIndustryAPI = () => {
     return http.get('/public/system/dicts/types/company_industry/items')
