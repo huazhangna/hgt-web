@@ -76,7 +76,7 @@ const form = reactive({
     logoFile:[],
     logp:"",
     logoName:"",
-    privacy: '',
+    privacy: 'public',
     attachment: []
 })
 

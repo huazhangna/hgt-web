@@ -63,7 +63,7 @@
             </div>
         </div>
         <!-- 隐私设置 -->
-        <div class="column-item">
+        <!-- <div class="column-item">
             <div class="title">隐私设置</div>
             <div class="column-item">
                 <div class="item">
@@ -74,7 +74,7 @@
                     </el-select>
                 </div>
             </div>
-        </div>
+        </div> -->
     </div>
 </template>
 
