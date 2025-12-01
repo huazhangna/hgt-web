@@ -8,10 +8,10 @@
                     <span>立即登录</span>
                 </div>
             </div>
-            <div class="right">
+            <!-- <div class="right">
                 <img src="@/assets/images/二维码@2x.jpg" alt="">
                 <p>关注服务号 获取更多职位</p>
-            </div>
+            </div> -->
         </div>
     </div>
 </template>
