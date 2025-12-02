@@ -414,11 +414,17 @@ if ! command -v nginx >/dev/null 2>&1; then
         exit 1
     fi
     
-    # 启用并启动Nginx
+    # 启用Nginx（如果未启用）
     systemctl enable nginx || true
-    systemctl start nginx || {
-        echo "⚠️  Nginx启动失败，但可能已安装"
-    }
+    
+    # 只有在Nginx未运行时才启动
+    if ! systemctl is-active --quiet nginx; then
+        systemctl start nginx || {
+            echo "⚠️  Nginx启动失败，但可能已安装"
+            echo "检查端口占用情况..."
+            netstat -tlnp | grep :80 || ss -tlnp | grep :80 || true
+        }
+    fi
     echo "✅ Nginx安装完成"
 else
     echo "✅ Nginx已安装"
@@ -428,12 +434,18 @@ fi
 if systemctl is-active --quiet nginx; then
     echo "✅ Nginx运行中"
 else
-    echo "启动Nginx..."
-    systemctl start nginx || {
-        echo "⚠️  Nginx启动失败，请检查配置"
-        systemctl status nginx --no-pager | head -10 || true
-    }
-    echo "✅ Nginx已启动"
+    echo "⚠️  Nginx未运行，尝试启动..."
+    # 检查端口是否被占用
+    if netstat -tlnp | grep :80 >/dev/null 2>&1 || ss -tlnp | grep :80 >/dev/null 2>&1; then
+        echo "⚠️  端口80已被占用，Nginx可能已在运行或端口被其他服务占用"
+        echo "端口占用情况:"
+        netstat -tlnp | grep :80 || ss -tlnp | grep :80 || true
+    else
+        systemctl start nginx || {
+            echo "⚠️  Nginx启动失败，请检查配置"
+            systemctl status nginx --no-pager | head -10 || true
+        }
+    fi
 fi
 EOS
     log_info "✅ 远程环境检查完成"
@@ -464,10 +476,13 @@ deploy_to_server() {
     
     # 在服务器上部署
     log_info "在服务器上部署..."
-    ssh -o StrictHostKeyChecking=no "$USER@$HOST" bash <<EOS
+    ssh -o StrictHostKeyChecking=no "$USER@$HOST" bash -se <<EOS $KEEP_BACKUP_COUNT "$REMOTE_DIR" "$PACKAGE_NAME"
 set -euo pipefail
+KEEP_BACKUP_COUNT="\$1"; shift
+REMOTE_DIR="\$1"; shift
+PACKAGE_NAME="\$1"; shift
 
-cd "$REMOTE_DIR"
+cd "\$REMOTE_DIR"
 
 # 备份当前版本
 if [[ -d "current" ]]; then
@@ -477,16 +492,16 @@ if [[ -d "current" ]]; then
     
     # 清理旧备份
     BACKUP_COUNT=\$(ls -dt backup-* 2>/dev/null | wc -l)
-    if [[ \$BACKUP_COUNT -gt $KEEP_BACKUP_COUNT ]]; then
+    if [[ \$BACKUP_COUNT -gt \$KEEP_BACKUP_COUNT ]]; then
         ls -dt backup-* | tail -n +\$((KEEP_BACKUP_COUNT + 1)) | xargs -r rm -rf
-        echo "✅ 已清理旧备份，保留最新的 $KEEP_BACKUP_COUNT 个"
+        echo "✅ 已清理旧备份，保留最新的 \$KEEP_BACKUP_COUNT 个"
     fi
 fi
 
 # 解压新版本
 mkdir -p current
-tar -xzf "$PACKAGE_NAME" -C current/
-rm -f "$PACKAGE_NAME"
+tar -xzf "\$PACKAGE_NAME" -C current/
+rm -f "\$PACKAGE_NAME"
 
 # 设置权限（确保 Nginx 可以读取）
 chown -R root:root current
@@ -550,7 +565,7 @@ mkdir -p "\$(dirname "\$NGINX_CONFIG")"
 cat > "\$NGINX_CONFIG" << 'NGINX_EOF'
 server {
     listen 80;
-    server_name SERVER_NAME_PLACEHOLDER;
+    server_name SERVER_NAME_PLACEHOLDER www.zhichang35plus.com zhichang35plus.com;
     
     root REMOTE_DIR_PLACEHOLDER/current;
     index index.html;
@@ -559,9 +574,18 @@ server {
     access_log /var/log/nginx/hgt-web-access.log;
     error_log /var/log/nginx/hgt-web-error.log;
     
+    # 静态资源缓存（必须在根location之前，避免重定向循环）
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+        expires 1y;
+        add_header Cache-Control 'public, immutable';
+        access_log off;
+    }
+    
     # API代理到后端服务
     location /api/ {
-        proxy_pass BACKEND_URL_PLACEHOLDER/api/v1/;
+        # 使用rewrite去除/api前缀，然后代理到后端
+        rewrite ^/api/(.*)$ /api/v1/\$1 break;
+        proxy_pass BACKEND_URL_PLACEHOLDER;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
@@ -610,15 +634,9 @@ server {
         add_header Access-Control-Allow-Headers 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization' always;
     }
     
-    # 处理 Vue Router 的 history 模式
+    # 处理 Vue Router 的 history 模式（必须在最后）
     location / {
         try_files \$uri \$uri/ /index.html;
-    }
-    
-    # 静态资源缓存
-    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
-        expires 1y;
-        add_header Cache-Control 'public, immutable';
     }
     
     # 安全头
