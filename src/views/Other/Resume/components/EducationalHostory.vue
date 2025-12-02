@@ -53,7 +53,7 @@
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">在校经历（选填）</div>
+                    <div class="title">培训与核心经验（选填）</div>
                     <div class="option-item">
                         <div class="item">
                             <div class="textBox" v-if="form">
@@ -62,7 +62,7 @@
                                         <span>{{ form.educationInfoDTOs.campusExperience.length }}</span><span class="max">{{ maxLen }}</span>
                                     </div>
                                 </div>
-                                <textarea placeholder="可填写在校区间学习到的主要技能或荣誉" v-model="form.educationInfoDTOs.campusExperience"
+                                <textarea placeholder="填写重要培训经历与您的核心职位经验更好展示自己" v-model="form.educationInfoDTOs.campusExperience"
                                     class="textCtx"></textarea>
                             </div>
                         </div>

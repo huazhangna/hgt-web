@@ -5,7 +5,7 @@
                 <div class="top">
                     <div class="jobName">
                         <h3>{{detail.name}}</h3>
-                        <h3 class="salary">{{detail.salaryDown}}-{{detail.salaryUp}}</h3>
+                        <h3 class="salary">{{detail.salaryDown}}k-{{detail.salaryUp}}k</h3>
                     </div>
                     <div class="tags">
                         <span class="tag" v-for="(item, index) in detail.benefitsArr" :key="index">{{item}}</span>
@@ -141,6 +141,7 @@ const idd = ref(0)
  })
  const getPositionInfo = async(id) => {
     const res = await getPositionItemAPI(id)
+    console.log('详', res)
     detail.value = res.data
     detail.value.releaseDate = (detail.value.releaseDate).substring(0,10)
     detail.value['benefitsArr'] = detail.value.benefits.split(',')

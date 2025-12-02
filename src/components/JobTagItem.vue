@@ -3,8 +3,11 @@
         <div class="job-item-top">
             <div class="title">
                
-                <h3 :class="{ select: select }">{{ positionItem.title }} </h3>
-                <h3 class="salary">{{ salaryFormat(positionItem.salaryDown) }}-{{ salaryFormat(positionItem.salaryUp) }}
+                <h3 :class="{ select: select }">
+                    <span>{{ positionItem.title.length > 8 ? positionItem.title.substring(0, 8) : positionItem.title}}</span> 
+                    <span>{{ positionItem.title.length > 8 ? '…' : ''}}</span>
+                </h3>
+                <h3 class="salary">{{ salaryFormat(positionItem.salaryDown) }}k-{{ salaryFormat(positionItem.salaryUp) }}k
                 </h3>
             </div>
             <div class="tagbox" v-if="positionItem.workExperience">
