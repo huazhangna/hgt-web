@@ -38,7 +38,9 @@
               </div>
               <div class="readme">
                 <input type="checkbox" v-model="agreed" id="agreeCheck">
-                <label for="agreeCheck">已阅读并同意《隐私政策》《服务协议》</label>
+                <label for="agreeCheck">已阅读并同意《隐私政策》
+                 <router-link to="/home/service" target="_blank">《服务协议》</router-link> 
+                </label>
                 <!-- <span class="uselink" v-show="!usePassword" @click="usePassword = true"
                   style="font-size: 10px;margin-left: 12px;">切换为密码登录</span> -->
                 <span class="uselink" v-show="usePassword" @click="usePassword = false"
@@ -424,7 +426,15 @@ const subLogin = () => {
   align-items: center;
   z-index: 1000;
 }
-
+a{
+  color:#333;
+}
+a:hover{
+  display: inline-block;
+  border-bottom: 2px solid #333;
+  padding-bottom: 1px;    
+  line-height: 1;       
+}
 /* 模态框容器 */
 .modal-container {
   position: relative;
