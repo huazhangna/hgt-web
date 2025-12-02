@@ -479,13 +479,13 @@ const salaryMinList = ref([
 ])
 // 右侧薪资列表：只显示比左侧选中值大的选项，且包含260k
 const salaryMaxList = computed(() => {
-    const minValue = form.value.expectedSalaryMin;
+    const minValue = form.value.salaryDown;
     // 基础列表：从左侧列表中过滤出大于左侧选中值的选项
     let maxList = salaryMinList.value.filter(item => item.value > minValue);
     
     // 确保260k被包含（即使左侧列表中没有，也手动添加）
     const has500 = maxList.some(item => item.value === 500);
-    if (!has260) {
+    if (!has500) {
         maxList.push({ label: "500k", value: 500 });
     }
     
