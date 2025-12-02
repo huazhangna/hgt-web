@@ -561,8 +561,133 @@ BACKEND_URL="$BACKEND_URL"
 # 创建Nginx配置目录（如果不存在）
 mkdir -p "\$(dirname "\$NGINX_CONFIG")"
 
+# 检查SSL证书是否存在
+SSL_CERT="/etc/nginx/ssl/pem.pem"
+SSL_KEY="/etc/nginx/ssl/key.key"
+ENABLE_SSL=false
+
+if [[ -f "\$SSL_CERT" ]] && [[ -f "\$SSL_KEY" ]]; then
+    ENABLE_SSL=true
+    echo "✅ 检测到SSL证书，将启用HTTPS"
+else
+    echo "⚠️  未检测到SSL证书，将仅使用HTTP"
+    echo "   证书路径: \$SSL_CERT, \$SSL_KEY"
+fi
+
 # 创建Nginx配置
-cat > "\$NGINX_CONFIG" << 'NGINX_EOF'
+if [[ "\$ENABLE_SSL" == "true" ]]; then
+    # 启用HTTPS配置
+    cat > "\$NGINX_CONFIG" << 'NGINX_EOF'
+# HTTP 服务器 - 重定向到 HTTPS
+server {
+    listen 80;
+    server_name SERVER_NAME_PLACEHOLDER www.zhichang35plus.com zhichang35plus.com;
+    
+    # HTTP 重定向到 HTTPS
+    return 301 https://\$server_name\$request_uri;
+}
+
+# HTTPS 服务器
+server {
+    listen 443 ssl http2;
+    server_name SERVER_NAME_PLACEHOLDER www.zhichang35plus.com zhichang35plus.com;
+    
+    # SSL 证书配置
+    ssl_certificate /etc/nginx/ssl/pem.pem;
+    ssl_certificate_key /etc/nginx/ssl/key.key;
+    
+    # SSL 安全配置
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384';
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 10m;
+    ssl_session_tickets off;
+    ssl_stapling on;
+    ssl_stapling_verify on;
+    
+    root REMOTE_DIR_PLACEHOLDER/current;
+    index index.html;
+    
+    # 日志配置
+    access_log /var/log/nginx/hgt-web-access.log;
+    error_log /var/log/nginx/hgt-web-error.log;
+    
+    # 静态资源缓存（必须在根location之前，避免重定向循环）
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+        expires 1y;
+        add_header Cache-Control 'public, immutable';
+        access_log off;
+    }
+    
+    # API代理到后端服务
+    location /api/ {
+        # 使用rewrite去除/api前缀，然后代理到后端
+        rewrite ^/api/(.*)$ /api/v1/\$1 break;
+        proxy_pass BACKEND_URL_PLACEHOLDER;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        
+        # 超时设置
+        proxy_connect_timeout 60s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+        
+        # 支持CORS
+        add_header Access-Control-Allow-Origin * always;
+        add_header Access-Control-Allow-Methods 'GET, POST, PUT, DELETE, OPTIONS' always;
+        add_header Access-Control-Allow-Headers 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization' always;
+        
+        # 处理OPTIONS预检请求
+        if (\$request_method = 'OPTIONS') {
+            add_header Access-Control-Allow-Origin * always;
+            add_header Access-Control-Allow-Methods 'GET, POST, PUT, DELETE, OPTIONS' always;
+            add_header Access-Control-Allow-Headers 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization' always;
+            add_header Access-Control-Max-Age 1728000;
+            add_header Content-Type 'text/plain; charset=utf-8';
+            add_header Content-Length 0;
+            return 204;
+        }
+    }
+    
+    # WebSocket代理到后端服务
+    location /ws/ {
+        proxy_pass BACKEND_URL_PLACEHOLDER/ws/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        
+        # WebSocket超时设置
+        proxy_read_timeout 86400;
+        proxy_send_timeout 86400;
+        
+        # 支持CORS
+        add_header Access-Control-Allow-Origin * always;
+        add_header Access-Control-Allow-Methods 'GET, POST, PUT, DELETE, OPTIONS' always;
+        add_header Access-Control-Allow-Headers 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization' always;
+    }
+    
+    # 处理 Vue Router 的 history 模式（必须在最后）
+    location / {
+        try_files \$uri \$uri/ /index.html;
+    }
+    
+    # 安全头
+    add_header X-Frame-Options 'SAMEORIGIN' always;
+    add_header X-Content-Type-Options 'nosniff' always;
+    add_header X-XSS-Protection '1; mode=block' always;
+    add_header Strict-Transport-Security 'max-age=31536000; includeSubDomains' always;
+}
+NGINX_EOF
+else
+    # 仅HTTP配置
+    cat > "\$NGINX_CONFIG" << 'NGINX_EOF'
 server {
     listen 80;
     server_name SERVER_NAME_PLACEHOLDER www.zhichang35plus.com zhichang35plus.com;
@@ -645,6 +770,7 @@ server {
     add_header X-XSS-Protection '1; mode=block' always;
 }
 NGINX_EOF
+fi
 
 # 替换占位符（使用不同的分隔符避免路径中的/冲突）
 sed -i "s|SERVER_NAME_PLACEHOLDER|\$SERVER_NAME|g" "\$NGINX_CONFIG"
