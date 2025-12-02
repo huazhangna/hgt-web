@@ -1,11 +1,12 @@
 <template>
     <div class="job-item" :class="{ select: select }">
+        
         <div class="job-item-top">
             <div class="title">
                
                 <h3 :class="{ select: select }">
-                    <span>{{ positionItem.title.length > 8 ? positionItem.title.substring(0, 8) : positionItem.title}}</span> 
-                    <span>{{ positionItem.title.length > 8 ? '…' : ''}}</span>
+                    <span>{{ positionItem.name.length > 8 ? positionItem.name.substring(0, 8) : positionItem.name}}</span> 
+                    <span>{{ positionItem.name.length > 8 ? '…' : ''}}</span>
                 </h3>
                 <h3 class="salary">{{ salaryFormat(positionItem.salaryDown) }}k-{{ salaryFormat(positionItem.salaryUp) }}k
                 </h3>
@@ -27,7 +28,7 @@
         </div>
         <div class="job-item-buttom">
             <div class="for">
-                <img v-if="positionItem.avatar" :src="positionItem.avatar" alt="">
+                <img v-if="positionItem.companyLogo" :src="positionItem.companyLogo" alt="">
                 <img v-else src="@/assets/images/企业1.png" alt="企业1.png">
                 <span>{{positionItem.companyName.length>10 ? positionItem.companyName.substring(0,8):positionItem.companyName}}</span>
                 <span>{{positionItem.companyName.length>10 ? '…':''}}</span>

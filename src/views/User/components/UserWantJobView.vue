@@ -94,6 +94,7 @@ const startEdit = ref(false)
 const confirmModel = ref(false)
 const cityList = ref([])
 const beforForm = ref({})
+console.log("期望职位", form)
 const currentForm = ref({
     id: undefined,
     workType: '',

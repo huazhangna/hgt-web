@@ -10,7 +10,7 @@
             <div :class="{ item: true, select: false }"><span>其他合作</span></div> -->
         </div>
         
-        <div class="content">
+        <div class="content" v-if="isLoggedIn">
             <div class="left">
                 <ProjectItem @projects="projects"  v-if="projectsList.length > 0" :projectsList="projectsList"></ProjectItem>
                   <!-- 数据未加载时显示占位内容 -->
@@ -28,10 +28,11 @@
                                 <!-- 数据未加载时显示占位内容 -->
                                 <div v-else>
                                     <div v-if="isLoading1">加载中...</div>
-                                    <div v-else>暂无数据</div>
+                                    <div v-else>暂无数据1111</div>
                                 </div>
             </div>
         </div>
+        <div v-else>未登录</div>
     </div>
 </template>
 
@@ -39,7 +40,8 @@
 import ProjectDetail from './components/ProjectDetail.vue';
 import BusinessDetail from './components/BusinessDetail.vue';
 import ProjectItem from './components/ProjectItem.vue';
-import { ref, onMounted, watch, provide, inject } from 'vue';
+import { ref, onMounted, watch, provide, inject, computed } from 'vue';
+import { useUserStore } from '@/stores/user';
 import { useRoute } from 'vue-router'; 
 import { getTypies, getProjectsLists, getProjectsListsByTitle } from '@/apis/together';
 const typeList = ref([])
@@ -47,6 +49,7 @@ const combinedList = ref([]);
 const currentIndex = ref()
 currentIndex.value=-1
 const { keyword: searchKeyword } = inject('global-search');
+const userStore = useUserStore()
 
 const projectsList = ref([])
 const projects1 = ref({})
@@ -54,6 +57,12 @@ const isLoading = ref(false)
 const isLoading1 = ref(false)
 const emit = defineEmits(['sumit','projects'])
 const route = useRoute();
+// 使用计算属性确保响应式更新
+const isLoggedIn = computed(() => {
+  const userInfo = userStore.userInfo
+  // 检查 userInfo 是否存在且有实际内容（至少有一个属性）
+  return userInfo !== null && userInfo !== undefined && typeof userInfo === 'object' && Object.keys(userInfo).length > 0
+})
 onMounted(()=>{
     // projects()
     getTypiess()
