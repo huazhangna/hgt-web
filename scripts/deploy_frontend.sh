@@ -636,8 +636,42 @@ sed -i "s|BACKEND_URL_PLACEHOLDER|\$BACKEND_URL|g" "\$NGINX_CONFIG"
 # 测试配置
 if nginx -t; then
     echo "✅ Nginx配置验证通过"
-    systemctl reload nginx || systemctl restart nginx
-    echo "✅ Nginx已重新加载"
+    
+    # 检查Nginx是否在运行
+    if systemctl is-active --quiet nginx; then
+        # 如果正在运行，尝试重新加载配置
+        if systemctl reload nginx; then
+            echo "✅ Nginx配置已重新加载"
+        else
+            echo "⚠️  Nginx重新加载失败，尝试重启..."
+            systemctl restart nginx || {
+                echo "❌ Nginx重启失败"
+                echo "=== Nginx状态 ==="
+                systemctl status nginx --no-pager || true
+                echo "=== Nginx错误日志 ==="
+                tail -20 /var/log/nginx/error.log 2>/dev/null || true
+                exit 1
+            }
+            echo "✅ Nginx已重启"
+        fi
+    else
+        # 如果未运行，启动Nginx
+        echo "启动Nginx服务..."
+        if systemctl start nginx; then
+            echo "✅ Nginx已启动"
+            # 确保开机自启
+            systemctl enable nginx || true
+        else
+            echo "❌ Nginx启动失败"
+            echo "=== Nginx状态 ==="
+            systemctl status nginx --no-pager || true
+            echo "=== Nginx错误日志 ==="
+            tail -20 /var/log/nginx/error.log 2>/dev/null || true
+            echo "=== 检查端口占用 ==="
+            netstat -tlnp | grep :80 || ss -tlnp | grep :80 || true
+            exit 1
+        fi
+    fi
 else
     echo "❌ Nginx配置错误，请检查配置"
     nginx -t

@@ -1001,7 +1001,7 @@ if (!serviceAvailable) {
 stompClient.setOnConnectCallback(async () => {
   console.log('WebSocket连接成功');
   isWebSocketConnected.value = true;
-  ElMessage.success('聊天连接已建立');
+ // ElMessage.success('聊天连接已建立');
   
   // WebSocket 连接成功后，获取当前在线用户列表
   console.log('✅ [在线状态] WebSocket 已连接，获取在线用户列表...');
@@ -1040,13 +1040,13 @@ stompClient.setOnConnectCallback(async () => {
 stompClient.setOnDisconnectCallback(() => {
   logger.warn('聊天', 'WebSocket连接断开');
   isWebSocketConnected.value = false;
-  ElMessage.warning('聊天连接已断开');
+  // ElMessage.warning('聊天连接已断开');
 });
 
 stompClient.setOnErrorCallback((error) => {
   logger.error('聊天', 'WebSocket连接错误', error);
   isWebSocketConnected.value = false;
-  ElMessage.error('聊天连接出现错误，请检查后端服务是否运行');
+ // ElMessage.error('聊天连接出现错误，请检查后端服务是否运行');
 });
 
 stompClient.setOnMessageCallback((message) => {
@@ -1385,7 +1385,7 @@ try {
   } else if (message.type === 'error') {
     // 这是错误消息
     logger.error('聊天', '聊天错误通知', message);
-    ElMessage.error(`聊天错误: ${message.message || '未知错误'}`);
+  //  ElMessage.error(`聊天错误: ${message.message || '未知错误'}`);
   } else {
     logger.warn('聊天', '其他类型消息', message.type, message);
     logger.warn('聊天', '未知消息类型，跳过处理');
