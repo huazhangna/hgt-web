@@ -41,7 +41,7 @@
         </div>
         
         <!-- 聊天窗口 -->
-        <ChatDrawer v-model="chatRef"></ChatDrawer>
+        <ChatDrawer v-model="chatRef" :isHRMode="true"></ChatDrawer>
     </div>
 </template>
 
