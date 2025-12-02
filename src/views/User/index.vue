@@ -247,6 +247,7 @@ const GetResumeInfo = async() => {
     }
     const res = await GetResumeAPI(userId)
     userInfo.value = res.data.records[0]
+    console.log("简历api", res)
     if(userInfo.value != null || userInfo.value != undefined){
         userAdv.content = userInfo.value.personalAdvantage
         userAdv.resumeId = userInfo.value.resumeId

@@ -110,7 +110,7 @@
             </template>
         </el-drawer>
         <MakeResMsgModel v-model="showMakeReaume" @success="() => openReaume = true"></MakeResMsgModel>
-        <ReaumeDrawer v-model="openReaume"></ReaumeDrawer>
+        <ReaumeDrawer @success="success" v-model="openReaume"></ReaumeDrawer>
         <!-- <RealnameDrawer v-model="openRealname"></RealnameDrawer> -->
         <div v-if="userStore.userInfo">
             <div v-if="((userStore.userInfo.hasResume == 0) || (userStore.userInfo.user?.hasResume == 0))">
@@ -178,6 +178,9 @@ const handleOpen = async() =>{
     
 }
 
+const success = (e) => {
+    userStore.userInfo.hasResume = 1;
+}
 
 const getPositionTags = async(newVal)=>{
    

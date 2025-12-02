@@ -38,6 +38,7 @@ import { SaveResume } from '@/apis/user'
 const userInfo=ref({})
 const openDrawer = defineModel()
 const step = ref(2)
+const emit = defineEmits(['success'])
 const form = reactive({
     name: '',
     sex: 'MALE',
@@ -112,7 +113,8 @@ const sumit = async(e)=>{
             }) 
             setTimeout(()=>{
                     if(res.code == 200){
-                    openDrawer.value = false   
+                    openDrawer.value = false  
+                    emit('success', 1)
                     }                
             }, 1000)
 

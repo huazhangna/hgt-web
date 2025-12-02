@@ -225,7 +225,7 @@ const changeMin = (e) => {
 const handleChange = (e) => {
  //   form.value.expectedPosition = e
  form.value.expectedPositionCode = e[2]
-    console.log("ee", e[2])
+    console.log("ee", e, e[2])
 }
 
 const next = async () => {

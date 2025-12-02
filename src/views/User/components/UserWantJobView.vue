@@ -94,6 +94,7 @@ const startEdit = ref(false)
 const confirmModel = ref(false)
 const cityList = ref([])
 const beforForm = ref({})
+console.log("期望职位", form)
 const currentForm = ref({
     id: undefined,
     workType: '',
@@ -123,7 +124,7 @@ const clear = () => {
 }
 
 const getPositionTags = (newVal)=>{
-   
+   console.log('newVal', newVal)
     currentForm.value.positionTags = newVal.name
   // 提取 newVal 中的所有 name，并用 Set 去重
 //   const uniqueNames = [...new Set(newVal.map(item => item.name))];
