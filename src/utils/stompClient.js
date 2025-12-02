@@ -2,6 +2,10 @@ import SockJS from 'sockjs-client';
 import { Client } from '@stomp/stompjs';
 import { wsConfig } from '@/config';
 import { logger } from '@/utils/logger';
+import { isTokenExpired, isTokenExpiringSoon, getTokenRemainingSeconds } from '@/utils/token';
+import { useUserStore } from '@/stores/user';
+import { RefreshTokenAPI } from '@/apis/user';
+import { ElMessage } from 'element-plus';
 
 /**
  * STOMP WebSocket客户端工具类
@@ -26,6 +30,12 @@ class StompWebSocketClient {
     this.onErrorCallback = null;
     this.onMessageCallback = null;
     this.onReconnectFailedCallback = null;
+    
+    // Token刷新相关
+    this.isRefreshingToken = false;
+    this.tokenRefreshTimer = null;
+    this.tokenRefreshInterval = null;
+    this.tokenExpirationBuffer = 300; // 5分钟缓冲时间
   }
 
   /**
@@ -52,9 +62,137 @@ class StompWebSocketClient {
   }
 
   /**
+   * 刷新token并重连
+   */
+  async refreshTokenAndReconnect() {
+    if (this.isRefreshingToken) {
+      logger.info('WebSocket', 'Token正在刷新中，等待完成...');
+      return;
+    }
+
+    this.isRefreshingToken = true;
+    const userStore = useUserStore();
+    const refreshToken = userStore.getRefreshToken();
+
+    if (!refreshToken) {
+      logger.error('WebSocket', '缺少refresh_token，无法刷新');
+      this.isRefreshingToken = false;
+      ElMessage.error('登录已过期，请重新登录');
+      this.onReconnectFailedCallback && this.onReconnectFailedCallback();
+      return;
+    }
+
+    try {
+      logger.info('WebSocket', '开始刷新token...');
+      const response = await RefreshTokenAPI(refreshToken);
+
+      if (response.code === 200 && response.data) {
+        const { access_token, refresh_token } = response.data;
+        
+        // 更新tokens
+        userStore.setTokens(access_token, refresh_token || refreshToken);
+        
+        // 更新当前token
+        this.token = access_token;
+        
+        logger.info('WebSocket', 'Token刷新成功，重新连接WebSocket...');
+        
+        // 断开旧连接
+        this.disconnect();
+        
+        // 重新连接
+        setTimeout(() => {
+          this.connect(this.userId, access_token);
+        }, 500);
+        
+        this.isRefreshingToken = false;
+      } else {
+        throw new Error(response.message || 'Token刷新失败');
+      }
+    } catch (error) {
+      logger.error('WebSocket', 'Token刷新失败', error);
+      this.isRefreshingToken = false;
+      userStore.clearInfo();
+      ElMessage.error('Token刷新失败，请重新登录');
+      this.onReconnectFailedCallback && this.onReconnectFailedCallback();
+    }
+  }
+
+  /**
+   * 检查token并在需要时刷新
+   */
+  async checkAndRefreshTokenIfNeeded() {
+    if (!this.token) {
+      logger.warn('WebSocket', 'Token不存在');
+      return false;
+    }
+
+    // 如果token已过期或即将过期，刷新token
+    if (isTokenExpired(this.token, this.tokenExpirationBuffer)) {
+      logger.warn('WebSocket', 'Token已过期或即将过期，需要刷新');
+      await this.refreshTokenAndReconnect();
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * 启动token过期监控
+   */
+  startTokenExpirationMonitor() {
+    // 清除旧的定时器
+    this.stopTokenExpirationMonitor();
+
+    if (!this.token) return;
+
+    // 检查token剩余时间
+    const remainingSeconds = getTokenRemainingSeconds(this.token);
+    
+    if (remainingSeconds <= 0) {
+      // Token已过期，立即刷新
+      this.refreshTokenAndReconnect();
+      return;
+    }
+
+    // 计算刷新时间（在过期前5分钟刷新）
+    const refreshInSeconds = Math.max(remainingSeconds - this.tokenExpirationBuffer, 60);
+    
+    logger.info('WebSocket', `Token将在${Math.floor(refreshInSeconds / 60)}分钟后自动刷新`);
+
+    // 设置定时器在token过期前刷新
+    this.tokenRefreshTimer = setTimeout(() => {
+      logger.info('WebSocket', 'Token即将过期，自动刷新...');
+      this.refreshTokenAndReconnect();
+    }, refreshInSeconds * 1000);
+
+    // 设置定期检查（每5分钟检查一次）
+    this.tokenRefreshInterval = setInterval(() => {
+      if (isTokenExpiringSoon(this.token, this.tokenExpirationBuffer)) {
+        logger.info('WebSocket', '检测到Token即将过期，自动刷新...');
+        this.refreshTokenAndReconnect();
+      }
+    }, 5 * 60 * 1000); // 每5分钟检查一次
+  }
+
+  /**
+   * 停止token过期监控
+   */
+  stopTokenExpirationMonitor() {
+    if (this.tokenRefreshTimer) {
+      clearTimeout(this.tokenRefreshTimer);
+      this.tokenRefreshTimer = null;
+    }
+    if (this.tokenRefreshInterval) {
+      clearInterval(this.tokenRefreshInterval);
+      this.tokenRefreshInterval = null;
+    }
+  }
+
+  /**
    * 连接STOMP WebSocket
    */
-  connect(userId, token) {
+  async connect(userId, token) {
     if (this.isConnected) {
       return;
     }
@@ -80,6 +218,14 @@ class StompWebSocketClient {
         };
         checkConnection();
       });
+    }
+
+    // 检查token是否过期
+    if (isTokenExpired(token, this.tokenExpirationBuffer)) {
+      logger.warn('WebSocket', 'Token已过期，先刷新token再连接');
+      this.userId = userId;
+      await this.refreshTokenAndReconnect();
+      return;
     }
 
     this.isConnecting = true;
@@ -109,7 +255,14 @@ class StompWebSocketClient {
         },
         onStompError: (frame) => {
           logger.error('STOMP', 'STOMP错误', frame);
-          this.handleError(frame);
+          // 检查是否是token过期错误
+          const errorMessage = frame?.headers?.['message'] || frame?.body || '';
+          if (errorMessage.includes('expired') || errorMessage.includes('JWT') || errorMessage.includes('token')) {
+            logger.warn('WebSocket', '检测到token相关错误，尝试刷新token');
+            this.refreshTokenAndReconnect();
+          } else {
+            this.handleError(frame);
+          }
         },
         onWebSocketClose: (event) => {
           logger.info('WebSocket', '连接关闭', event);
@@ -117,8 +270,14 @@ class StompWebSocketClient {
         },
         onWebSocketError: (error) => {
           logger.error('WebSocket', 'WebSocket错误', error);
-          // 如果原生 WebSocket 失败，回退到 SockJS
-          this.connectWithSockJS(userId, token);
+          // 检查是否是认证错误
+          if (error?.message?.includes('401') || error?.message?.includes('Unauthorized')) {
+            logger.warn('WebSocket', '检测到认证错误，尝试刷新token');
+            this.refreshTokenAndReconnect();
+          } else {
+            // 如果原生 WebSocket 失败，回退到 SockJS
+            this.connectWithSockJS(userId, token);
+          }
         }
       });
 
@@ -162,13 +321,26 @@ class StompWebSocketClient {
           this.handleConnect();
         },
         onStompError: (frame) => {
-          this.handleError(frame);
+          // 检查是否是token过期错误
+          const errorMessage = frame?.headers?.['message'] || frame?.body || '';
+          if (errorMessage.includes('expired') || errorMessage.includes('JWT') || errorMessage.includes('token')) {
+            logger.warn('WebSocket', '检测到token相关错误，尝试刷新token');
+            this.refreshTokenAndReconnect();
+          } else {
+            this.handleError(frame);
+          }
         },
         onWebSocketClose: (event) => {
           this.handleClose(event);
         },
         onWebSocketError: (error) => {
-          this.handleError(error);
+          // 检查是否是认证错误
+          if (error?.message?.includes('401') || error?.message?.includes('Unauthorized')) {
+            logger.warn('WebSocket', '检测到认证错误，尝试刷新token');
+            this.refreshTokenAndReconnect();
+          } else {
+            this.handleError(error);
+          }
         }
       });
 
@@ -186,6 +358,9 @@ class StompWebSocketClient {
   disconnect() {
     this.isConnecting = false;
     this.isConnected = false;
+    
+    // 停止token过期监控
+    this.stopTokenExpirationMonitor();
     
     if (this.stompClient && this.stompClient.connected) {
       this.stompClient.deactivate();
@@ -361,6 +536,9 @@ class StompWebSocketClient {
     this.isConnected = true;
     this.reconnectAttempts = 0;
     
+    // 启动token过期监控
+    this.startTokenExpirationMonitor();
+    
     this.flushMessageQueue();
     this.setupDefaultSubscriptions();
     
@@ -399,13 +577,20 @@ class StompWebSocketClient {
   /**
    * 尝试重连
    */
-  attemptReconnect() {
+  async attemptReconnect() {
     if (this.reconnectAttempts >= this.maxReconnectAttempts) {
       this.onReconnectFailedCallback && this.onReconnectFailedCallback();
       return;
     }
 
     this.reconnectAttempts++;
+    
+    // 重连前检查token是否过期
+    if (this.token && isTokenExpired(this.token, this.tokenExpirationBuffer)) {
+      logger.warn('WebSocket', '重连时发现token过期，先刷新token');
+      await this.refreshTokenAndReconnect();
+      return;
+    }
     
     setTimeout(() => {
       if (this.userId && this.token) {
@@ -588,8 +773,15 @@ class StompWebSocketClient {
   /**
    * 强制重新连接
    */
-  forceReconnect() {
+  async forceReconnect() {
     this.disconnect();
+    
+    // 检查并刷新token
+    if (this.token && isTokenExpired(this.token, this.tokenExpirationBuffer)) {
+      await this.refreshTokenAndReconnect();
+      return;
+    }
+    
     setTimeout(() => {
       if (this.userId && this.token) {
         this.connect(this.userId, this.token);
