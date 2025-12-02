@@ -22,6 +22,8 @@ export default defineConfig({
   define: {
     global: 'globalThis',
   },
+  // 强制使用相对路径，避免资源加载失败
+  // 无论环境变量如何设置，都使用相对路径 '/'
   base: '/',
   build: {
     // 大幅降低内联阈值 (从 4MB 降到 4KB)
