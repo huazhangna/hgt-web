@@ -128,22 +128,97 @@
     </el-dialog>
 
     <!-- 用户列表对话框 -->
-    <el-dialog v-model="userDialogVisible" title="角色用户" width="800px">
+    <el-dialog v-model="userDialogVisible" title="角色用户管理" width="900px">
       <div v-if="currentRole">
-        <p><strong>角色：</strong>{{ currentRole.roleName }} ({{ currentRole.roleCode }})</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div>
+            <p style="margin: 0;"><strong>角色：</strong>{{ currentRole.roleName }} ({{ currentRole.roleCode }})</p>
+            <p style="margin: 4px 0 0 0; color: #909399; font-size: 12px;">共 {{ roleUsers.length }} 个用户</p>
+          </div>
+          <el-button type="primary" @click="handleAddUser">添加用户</el-button>
+        </div>
         <el-divider />
-        <el-table :data="roleUsers" border style="width: 100%">
+        <el-table :data="roleUsers" border style="width: 100%" v-loading="userListLoading">
           <el-table-column prop="id" label="ID" width="80" />
+          <el-table-column label="头像" width="80">
+            <template #default="{ row }">
+              <el-avatar :size="40" :src="row.avatar">
+                {{ (row.nickname || row.username || 'U')?.charAt(0) }}
+              </el-avatar>
+            </template>
+          </el-table-column>
           <el-table-column prop="username" label="用户名" width="150" />
           <el-table-column prop="nickname" label="昵称" width="150" />
+          <el-table-column prop="email" label="邮箱" min-width="180" show-overflow-tooltip />
           <el-table-column prop="phone" label="手机号" width="130" />
-          <el-table-column label="操作" width="150">
+          <el-table-column prop="userType" label="用户类型" width="100">
+            <template #default="{ row }">
+              <el-tag size="small" :type="row.userType === 'recruiter' ? 'success' : 'info'">
+                {{ row.userType === 'recruiter' ? '招聘者' : row.userType === 'jobseeker' ? '求职者' : '普通用户' }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="150" fixed="right">
             <template #default="{ row }">
               <el-button type="danger" link @click="handleRemoveUser(row)">移除</el-button>
             </template>
           </el-table-column>
         </el-table>
+        <div v-if="roleUsers.length === 0" style="text-align: center; padding: 40px; color: #909399;">
+          暂无用户，请点击"添加用户"按钮添加
+        </div>
       </div>
+      <template #footer>
+        <el-button @click="userDialogVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 添加用户对话框 -->
+    <el-dialog v-model="addUserDialogVisible" title="添加用户到角色" width="700px">
+      <div v-if="currentRole">
+        <p style="margin-bottom: 16px;"><strong>角色：</strong>{{ currentRole.roleName }} ({{ currentRole.roleCode }})</p>
+        <el-form :inline="true" :model="userSearchForm" class="search-form">
+          <el-form-item label="用户名">
+            <el-input v-model="userSearchForm.keyword" placeholder="请输入用户名或手机号" clearable style="width: 200px" @keyup.enter="handleSearchUsers" />
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="handleSearchUsers" :loading="searchUserLoading">搜索</el-button>
+            <el-button @click="handleResetUserSearch">重置</el-button>
+          </el-form-item>
+        </el-form>
+        <el-divider />
+        <el-table 
+          :data="availableUsers" 
+          border 
+          style="width: 100%" 
+          v-loading="searchUserLoading"
+          max-height="400"
+          @selection-change="handleUserSelectionChange"
+        >
+          <el-table-column type="selection" width="55" />
+          <el-table-column label="头像" width="80">
+            <template #default="{ row }">
+              <el-avatar :size="40" :src="row.avatar">
+                {{ (row.nickname || row.username || 'U')?.charAt(0) }}
+              </el-avatar>
+            </template>
+          </el-table-column>
+          <el-table-column prop="id" label="ID" width="80" />
+          <el-table-column prop="username" label="用户名" width="150" />
+          <el-table-column prop="nickname" label="昵称" width="150" />
+          <el-table-column prop="phone" label="手机号" width="130" />
+          <el-table-column prop="email" label="邮箱" min-width="150" show-overflow-tooltip />
+        </el-table>
+        <div v-if="availableUsers.length === 0 && !searchUserLoading" style="text-align: center; padding: 40px; color: #909399;">
+          暂无用户，请搜索用户
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="addUserDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleSubmitAddUsers" :loading="addUserLoading" :disabled="selectedUsers.length === 0">
+          确定添加 ({{ selectedUsers.length }})
+        </el-button>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -197,7 +272,18 @@ const checkedPermissions = ref([])
 
 // 用户列表对话框
 const userDialogVisible = ref(false)
+const userListLoading = ref(false)
 const roleUsers = ref([])
+
+// 添加用户对话框
+const addUserDialogVisible = ref(false)
+const addUserLoading = ref(false)
+const searchUserLoading = ref(false)
+const userSearchForm = ref({
+  keyword: ''
+})
+const availableUsers = ref([])
+const selectedUsers = ref([])
 
 // 获取列表数据
 const fetchList = async () => {
@@ -349,14 +435,117 @@ const submitPermissions = async () => {
 // 查看用户
 const handleViewUsers = async (row) => {
   currentRole.value = row
+  userListLoading.value = true
   try {
     const res = await adminAPI.getRoleUsers(row.id)
     if (res.code === 200) {
       roleUsers.value = res.data || []
       userDialogVisible.value = true
+    } else {
+      ElMessage.error(res.message || '获取用户列表失败')
     }
   } catch (error) {
+    console.error('获取用户列表失败:', error)
     ElMessage.error('获取用户列表失败')
+  } finally {
+    userListLoading.value = false
+  }
+}
+
+// 添加用户
+const handleAddUser = () => {
+  addUserDialogVisible.value = true
+  availableUsers.value = []
+  selectedUsers.value = []
+  userSearchForm.value.keyword = ''
+}
+
+// 搜索用户
+const handleSearchUsers = async () => {
+  if (!userSearchForm.value.keyword || !userSearchForm.value.keyword.trim()) {
+    ElMessage.warning('请输入搜索关键词')
+    return
+  }
+  
+  searchUserLoading.value = true
+  try {
+    // 使用用户管理API搜索用户
+    const res = await adminAPI.getUserList({
+      keyword: userSearchForm.value.keyword,
+      page: 1,
+      size: 50
+    })
+    
+    if (res.code === 200) {
+      const users = res.data?.items || res.data?.list || []
+      // 过滤掉已经拥有该角色的用户
+      const existingUserIds = roleUsers.value.map(u => u.id)
+      availableUsers.value = users.filter(u => !existingUserIds.includes(u.id || u.userId))
+      
+      if (availableUsers.value.length === 0) {
+        ElMessage.info('未找到可添加的用户，或用户已拥有该角色')
+      }
+    } else {
+      ElMessage.error(res.message || '搜索用户失败')
+    }
+  } catch (error) {
+    console.error('搜索用户失败:', error)
+    ElMessage.error('搜索用户失败')
+  } finally {
+    searchUserLoading.value = false
+  }
+}
+
+// 重置用户搜索
+const handleResetUserSearch = () => {
+  userSearchForm.value.keyword = ''
+  availableUsers.value = []
+  selectedUsers.value = []
+}
+
+// 用户选择变化
+const handleUserSelectionChange = (selection) => {
+  selectedUsers.value = selection
+}
+
+// 提交添加用户
+const handleSubmitAddUsers = async () => {
+  if (selectedUsers.value.length === 0) {
+    ElMessage.warning('请至少选择一个用户')
+    return
+  }
+  
+  addUserLoading.value = true
+  try {
+    let successCount = 0
+    let failCount = 0
+    
+    for (const user of selectedUsers.value) {
+      try {
+        await adminAPI.assignUserRole({
+          userId: user.id || user.userId,
+          roleId: currentRole.value.id
+        })
+        successCount++
+      } catch (error) {
+        console.error(`添加用户 ${user.username} 失败:`, error)
+        failCount++
+      }
+    }
+    
+    if (successCount > 0) {
+      ElMessage.success(`成功添加 ${successCount} 个用户${failCount > 0 ? `，${failCount} 个失败` : ''}`)
+      addUserDialogVisible.value = false
+      // 刷新用户列表
+      await handleViewUsers(currentRole.value)
+    } else {
+      ElMessage.error('添加用户失败')
+    }
+  } catch (error) {
+    console.error('添加用户失败:', error)
+    ElMessage.error('添加用户失败')
+  } finally {
+    addUserLoading.value = false
   }
 }
 

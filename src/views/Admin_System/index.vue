@@ -52,6 +52,27 @@
                                     <img src="@/assets/images/后@2x.png" class="goto">
                                 </div>
                                 <div class="item">
+                                    <div class="menu-text" @click="handleEditProfile">
+                                        <el-icon class="menu-icon"><Edit /></el-icon>
+                                        修改个人信息
+                                    </div>
+                                    <img src="@/assets/images/后@2x.png" class="goto">
+                                </div>
+                                <div class="item">
+                                    <div class="menu-text" @click="handleChangePassword">
+                                        <el-icon class="menu-icon"><Lock /></el-icon>
+                                        重置密码
+                                    </div>
+                                    <img src="@/assets/images/后@2x.png" class="goto">
+                                </div>
+                                <div class="item">
+                                    <div class="menu-text" @click="handleChangePhone">
+                                        <el-icon class="menu-icon"><Iphone /></el-icon>
+                                        修改手机号
+                                    </div>
+                                    <img src="@/assets/images/后@2x.png" class="goto">
+                                </div>
+                                <div class="item">
                                     <div class="menu-text logout" @click="logoutFn">
                                         <img src="@/assets/images/退出登录 icon@2x.png" class="menu-icon">
                                         退出登录
@@ -271,14 +292,133 @@
                 </div>
             </div>
         </div>
+
+        <!-- 修改个人信息对话框 -->
+        <el-dialog 
+            v-model="editProfileDialogVisible" 
+            title="修改个人信息" 
+            width="600px"
+        >
+            <el-form 
+                :model="editProfileForm" 
+                :rules="editProfileRules" 
+                ref="editProfileFormRef" 
+                label-width="100px"
+            >
+                <el-form-item label="昵称" prop="nickname">
+                    <el-input v-model="editProfileForm.nickname" placeholder="请输入昵称" />
+                </el-form-item>
+                <el-form-item label="邮箱" prop="email">
+                    <el-input v-model="editProfileForm.email" placeholder="请输入邮箱" />
+                </el-form-item>
+                <el-form-item label="用户名" prop="username">
+                    <el-input v-model="editProfileForm.username" placeholder="请输入用户名" />
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="editProfileDialogVisible = false">取消</el-button>
+                <el-button type="primary" @click="handleSubmitEditProfile" :loading="editProfileLoading">确定</el-button>
+            </template>
+        </el-dialog>
+
+        <!-- 重置密码对话框 -->
+        <el-dialog 
+            v-model="changePasswordDialogVisible" 
+            title="重置密码" 
+            width="500px"
+        >
+            <el-form 
+                :model="changePasswordForm" 
+                :rules="changePasswordRules" 
+                ref="changePasswordFormRef" 
+                label-width="100px"
+            >
+                <el-form-item label="旧密码" prop="oldPassword">
+                    <el-input 
+                        v-model="changePasswordForm.oldPassword" 
+                        type="password"
+                        placeholder="请输入旧密码"
+                        show-password
+                        clearable
+                    />
+                </el-form-item>
+                <el-form-item label="新密码" prop="newPassword">
+                    <el-input 
+                        v-model="changePasswordForm.newPassword" 
+                        type="password"
+                        placeholder="请输入新密码（6-22位，支持字母、数字和特殊字符）"
+                        show-password
+                        clearable
+                    />
+                </el-form-item>
+                <el-form-item label="确认密码" prop="confirmPassword">
+                    <el-input 
+                        v-model="changePasswordForm.confirmPassword" 
+                        type="password"
+                        placeholder="请再次输入新密码"
+                        show-password
+                        clearable
+                    />
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="changePasswordDialogVisible = false">取消</el-button>
+                <el-button type="primary" @click="handleSubmitChangePassword" :loading="changePasswordLoading">确定</el-button>
+            </template>
+        </el-dialog>
+
+        <!-- 修改手机号对话框 -->
+        <el-dialog 
+            v-model="changePhoneDialogVisible" 
+            title="修改手机号" 
+            width="500px"
+        >
+            <el-form 
+                :model="changePhoneForm" 
+                :rules="changePhoneRules" 
+                ref="changePhoneFormRef" 
+                label-width="100px"
+            >
+                <el-form-item label="新手机号" prop="newPhone">
+                    <el-input 
+                        v-model="changePhoneForm.newPhone" 
+                        placeholder="请输入新手机号"
+                        maxlength="11"
+                    />
+                </el-form-item>
+                <el-form-item label="验证码" prop="code">
+                    <div style="display: flex; gap: 10px;">
+                        <el-input 
+                            v-model="changePhoneForm.code" 
+                            placeholder="请输入验证码"
+                            maxlength="6"
+                        />
+                        <el-button 
+                            @click="handleSendPhoneCode" 
+                            :disabled="codeCountdown > 0"
+                            :loading="sendingCode"
+                        >
+                            {{ codeCountdown > 0 ? `${codeCountdown}秒后重试` : '发送验证码' }}
+                        </el-button>
+                    </div>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="changePhoneDialogVisible = false">取消</el-button>
+                <el-button type="primary" @click="handleSubmitChangePhone" :loading="changePhoneLoading">确定</el-button>
+            </template>
+        </el-dialog>
     </div>
 </template>
 
 <script setup>
-import { onMounted, ref, computed, watch } from 'vue';
+import { onMounted, ref, computed, watch, nextTick } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useUserStore } from '@/stores/user';
 import { ElMessageBox, ElMessage } from 'element-plus';
+import { updateUserInfo, updatePhoneCode, updatePhone } from '@/apis/user';
+import http from '@/utils/http';
+import { handleApiError } from '@/utils/errorHandler';
 import {
     UserFilled,
     Message,
@@ -309,7 +449,9 @@ import {
     Tools,
     Collection,
     Expand,
-    Fold
+    Fold,
+    Edit,
+    Iphone
 } from '@element-plus/icons-vue';
 
 const route = useRoute()
@@ -319,6 +461,88 @@ const openUserFn = ref(false)
 const isCollapsed = ref(false)
 
 const userStore = useUserStore()
+
+// 修改个人信息相关
+const editProfileDialogVisible = ref(false)
+const editProfileLoading = ref(false)
+const editProfileFormRef = ref(null)
+const editProfileForm = ref({
+    nickname: '',
+    email: '',
+    username: ''
+})
+
+const editProfileRules = {
+    nickname: [
+        { required: true, message: '请输入昵称', trigger: 'blur' },
+        { min: 2, max: 10, message: '昵称长度在2到10个字符', trigger: 'blur' }
+    ],
+    email: [
+        { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' }
+    ],
+    username: [
+        { required: true, message: '请输入用户名', trigger: 'blur' },
+        { min: 2, max: 20, message: '用户名长度在2到20个字符', trigger: 'blur' },
+        { pattern: /^[\u4e00-\u9fa5A-Za-z0-9_*&$#@]{2,20}$/, message: '用户名只能包含英文字母、数字和特殊字符(_*&$#@)', trigger: 'blur' }
+    ]
+}
+
+// 重置密码相关
+const changePasswordDialogVisible = ref(false)
+const changePasswordLoading = ref(false)
+const changePasswordFormRef = ref(null)
+const changePasswordForm = ref({
+    oldPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+})
+
+const validateConfirmPassword = (rule, value, callback) => {
+    if (!value) {
+        callback(new Error('请再次输入密码'))
+    } else if (value !== changePasswordForm.value.newPassword) {
+        callback(new Error('两次输入的密码不一致'))
+    } else {
+        callback()
+    }
+}
+
+const changePasswordRules = {
+    oldPassword: [
+        { required: true, message: '请输入旧密码', trigger: 'blur' }
+    ],
+    newPassword: [
+        { required: true, message: '请输入新密码', trigger: 'blur' },
+        { min: 6, max: 22, message: '密码长度在 6 到 22 个字符', trigger: 'blur' },
+        { pattern: /^[A-Za-z0-9_*&$#@]{6,22}$/, message: '密码只能包含字母、数字和特殊字符(_*&$#@)', trigger: 'blur' }
+    ],
+    confirmPassword: [
+        { required: true, message: '请再次输入密码', trigger: 'blur' },
+        { validator: validateConfirmPassword, trigger: 'blur' }
+    ]
+}
+
+// 修改手机号相关
+const changePhoneDialogVisible = ref(false)
+const changePhoneLoading = ref(false)
+const changePhoneFormRef = ref(null)
+const sendingCode = ref(false)
+const codeCountdown = ref(0)
+const changePhoneForm = ref({
+    newPhone: '',
+    code: ''
+})
+
+const changePhoneRules = {
+    newPhone: [
+        { required: true, message: '请输入新手机号', trigger: 'blur' },
+        { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
+    ],
+    code: [
+        { required: true, message: '请输入验证码', trigger: 'blur' },
+        { pattern: /^\d{6}$/, message: '验证码为6位数字', trigger: 'blur' }
+    ]
+}
 
 // 计算当前激活的菜单
 const activeMenu = computed(() => {
@@ -357,6 +581,165 @@ const logoutFn = () => {
     }).catch(() => {
         // 取消操作
     })
+}
+
+// 修改个人信息
+const handleEditProfile = () => {
+    openUserFn.value = false
+    editProfileForm.value = {
+        nickname: userInfo.value?.nickname || '',
+        email: userInfo.value?.email || '',
+        username: userInfo.value?.username || ''
+    }
+    editProfileDialogVisible.value = true
+    nextTick(() => {
+        if (editProfileFormRef.value) {
+            editProfileFormRef.value.clearValidate()
+        }
+    })
+}
+
+const handleSubmitEditProfile = async () => {
+    if (!editProfileFormRef.value) return
+    
+    try {
+        await editProfileFormRef.value.validate()
+        editProfileLoading.value = true
+        
+        await updateUserInfo(editProfileForm.value)
+        
+        ElMessage.success('个人信息修改成功')
+        editProfileDialogVisible.value = false
+        // 刷新用户信息
+        await userStore.fetchUserInfo()
+    } catch (error) {
+        if (error !== false) {
+            handleApiError(error, { defaultMessage: '个人信息修改失败' })
+        }
+    } finally {
+        editProfileLoading.value = false
+    }
+}
+
+// 重置密码
+const handleChangePassword = () => {
+    openUserFn.value = false
+    changePasswordForm.value = {
+        oldPassword: '',
+        newPassword: '',
+        confirmPassword: ''
+    }
+    changePasswordDialogVisible.value = true
+    nextTick(() => {
+        if (changePasswordFormRef.value) {
+            changePasswordFormRef.value.clearValidate()
+        }
+    })
+}
+
+const handleSubmitChangePassword = async () => {
+    if (!changePasswordFormRef.value) return
+    
+    try {
+        await changePasswordFormRef.value.validate()
+        changePasswordLoading.value = true
+        
+        await http.put('/user/change_password', {
+            oldPassword: changePasswordForm.value.oldPassword,
+            newPassword: changePasswordForm.value.newPassword,
+            confirmPassword: changePasswordForm.value.confirmPassword
+        })
+        
+        ElMessage.success('密码修改成功')
+        changePasswordDialogVisible.value = false
+        changePasswordForm.value = {
+            oldPassword: '',
+            newPassword: '',
+            confirmPassword: ''
+        }
+    } catch (error) {
+        if (error !== false) {
+            handleApiError(error, { defaultMessage: '密码修改失败' })
+        }
+    } finally {
+        changePasswordLoading.value = false
+    }
+}
+
+// 修改手机号
+const handleChangePhone = () => {
+    openUserFn.value = false
+    changePhoneForm.value = {
+        newPhone: '',
+        code: ''
+    }
+    codeCountdown.value = 0
+    changePhoneDialogVisible.value = true
+    nextTick(() => {
+        if (changePhoneFormRef.value) {
+            changePhoneFormRef.value.clearValidate()
+        }
+    })
+}
+
+const handleSendPhoneCode = async () => {
+    if (!changePhoneForm.value.newPhone) {
+        ElMessage.warning('请先输入新手机号')
+        return
+    }
+    
+    if (!/^1[3-9]\d{9}$/.test(changePhoneForm.value.newPhone)) {
+        ElMessage.warning('请输入正确的手机号')
+        return
+    }
+    
+    try {
+        sendingCode.value = true
+        await updatePhoneCode({ newPhone: changePhoneForm.value.newPhone })
+        ElMessage.success('验证码已发送')
+        
+        // 开始倒计时
+        codeCountdown.value = 60
+        const timer = setInterval(() => {
+            codeCountdown.value--
+            if (codeCountdown.value <= 0) {
+                clearInterval(timer)
+            }
+        }, 1000)
+    } catch (error) {
+        handleApiError(error, { defaultMessage: '验证码发送失败' })
+    } finally {
+        sendingCode.value = false
+    }
+}
+
+const handleSubmitChangePhone = async () => {
+    if (!changePhoneFormRef.value) return
+    
+    try {
+        await changePhoneFormRef.value.validate()
+        changePhoneLoading.value = true
+        
+        await updatePhone({
+            newPhone: changePhoneForm.value.newPhone,
+            code: changePhoneForm.value.code
+        })
+        
+        ElMessage.success('手机号修改成功')
+        changePhoneDialogVisible.value = false
+        changePhoneForm.value = {
+            newPhone: '',
+            code: ''
+        }
+        // 刷新用户信息
+        await userStore.fetchUserInfo()
+    } catch (error) {
+        if (error !== false) {
+            handleApiError(error, { defaultMessage: '手机号修改失败' })
+        }
+    } finally {
+        changePhoneLoading.value = false
+    }
 }
 </script>
 
@@ -399,6 +782,247 @@ const logoutFn = () => {
             .nav-control {
                 display: flex;
                 align-items: center;
+                position: relative;
+            }
+
+            .userBox {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 6px 12px 6px 16px;
+                border-radius: 24px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                position: relative;
+                background: rgba(255, 255, 255, 0.08);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+
+                &:hover {
+                    background: rgba(255, 255, 255, 0.15);
+                    border-color: rgba(255, 255, 255, 0.2);
+                    transform: translateY(-1px);
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                }
+
+                .user-name {
+                    font-size: 14px;
+                    font-weight: 500;
+                    color: #fff;
+                    max-width: 120px;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+
+                .user-avatar {
+                    border: 2px solid rgba(255, 255, 255, 0.3);
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+                    transition: all 0.3s ease;
+                    flex-shrink: 0;
+                    
+                    &:hover {
+                        border-color: rgba(255, 255, 255, 0.5);
+                        transform: scale(1.05);
+                    }
+                }
+
+                .dropdown-icon {
+                    font-size: 12px;
+                    color: rgba(255, 255, 255, 0.7);
+                    transition: transform 0.3s ease;
+                    flex-shrink: 0;
+                }
+
+                &.active .dropdown-icon {
+                    transform: rotate(180deg);
+                }
+
+                .show-user-detail {
+                    position: absolute;
+                    top: calc(100% + 12px);
+                    right: 0;
+                    width: 280px;
+                    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+                    border-radius: 12px;
+                    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+                    z-index: 1001;
+                    overflow: hidden;
+                    animation: slideDown 0.3s ease-out;
+                    border: 1px solid rgba(0, 0, 0, 0.06);
+
+                    @keyframes slideDown {
+                        from {
+                            opacity: 0;
+                            transform: translateY(-10px);
+                        }
+                        to {
+                            opacity: 1;
+                            transform: translateY(0);
+                        }
+                    }
+
+                    .show-top {
+                        display: flex;
+                        align-items: flex-start;
+                        padding: 20px;
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        border-bottom: none;
+                        position: relative;
+                        overflow: hidden;
+
+                        &::before {
+                            content: '';
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            right: 0;
+                            bottom: 0;
+                            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+                            opacity: 0.3;
+                        }
+
+                        .show-pic {
+                            width: 56px;
+                            height: 56px;
+                            border-radius: 50%;
+                            margin-right: 14px;
+                            border: 3px solid rgba(255, 255, 255, 0.3);
+                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+                            position: relative;
+                            z-index: 1;
+                            flex-shrink: 0;
+                        }
+
+                        .show-user {
+                            flex: 1;
+                            position: relative;
+                            z-index: 1;
+                            min-width: 0;
+
+                            h3 {
+                                margin: 0 0 8px 0;
+                                font-size: 18px;
+                                font-weight: 600;
+                                color: #fff;
+                                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+                                line-height: 1.4;
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                                white-space: nowrap;
+                            }
+
+                            .user-role {
+                                margin-bottom: 8px;
+
+                                :deep(.el-tag) {
+                                    background: rgba(255, 255, 255, 0.2);
+                                    border-color: rgba(255, 255, 255, 0.3);
+                                    color: #fff;
+                                    backdrop-filter: blur(10px);
+                                    
+                                    .el-icon {
+                                        margin-right: 4px;
+                                    }
+                                }
+                            }
+
+                            .user-email {
+                                display: flex;
+                                align-items: center;
+                                gap: 6px;
+                                font-size: 13px;
+                                color: rgba(255, 255, 255, 0.9);
+                                margin-top: 4px;
+
+                                .el-icon {
+                                    font-size: 14px;
+                                    flex-shrink: 0;
+                                }
+
+                                span {
+                                    overflow: hidden;
+                                    text-overflow: ellipsis;
+                                    white-space: nowrap;
+                                }
+                            }
+                        }
+                    }
+
+                    .show-content {
+                        padding: 8px 0;
+                        background: #fff;
+
+                        .item {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            padding: 14px 20px;
+                            cursor: pointer;
+                            transition: all 0.3s ease;
+                            position: relative;
+                            margin: 0 8px;
+                            border-radius: 8px;
+
+                            &:hover {
+                                background: linear-gradient(90deg, #f0f4ff 0%, #e8f0fe 100%);
+                                transform: translateX(4px);
+                                
+                                .menu-text {
+                                    color: #1890ff;
+                                }
+                            }
+
+                            .menu-text {
+                                display: flex;
+                                align-items: center;
+                                font-size: 14px;
+                                font-weight: 500;
+                                color: #333;
+                                transition: color 0.3s ease;
+                                flex: 1;
+                                min-width: 0;
+
+                                &.logout {
+                                    color: #ff4d4f;
+                                    
+                                    &:hover {
+                                        color: #ff7875;
+                                    }
+                                }
+
+                                .menu-icon {
+                                    width: 20px;
+                                    height: 20px;
+                                    margin-right: 10px;
+                                    transition: transform 0.3s ease;
+                                    flex-shrink: 0;
+                                    
+                                    &.el-icon {
+                                        font-size: 18px;
+                                        color: inherit;
+                                    }
+                                }
+                            }
+
+                            &:hover .menu-text .menu-icon {
+                                transform: scale(1.1);
+                            }
+
+                            .goto {
+                                width: 16px;
+                                height: 16px;
+                                opacity: 0.5;
+                                transition: opacity 0.3s ease;
+                                flex-shrink: 0;
+                            }
+
+                            &:hover .goto {
+                                opacity: 1;
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -509,229 +1133,6 @@ const logoutFn = () => {
                 }
             }
 
-            .userBox {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                padding: 6px 12px 6px 16px;
-                border-radius: 24px;
-                cursor: pointer;
-                transition: all 0.3s ease;
-                position: relative;
-                background: rgba(255, 255, 255, 0.08);
-                backdrop-filter: blur(10px);
-                border: 1px solid rgba(255, 255, 255, 0.1);
-
-                &:hover {
-                    background: rgba(255, 255, 255, 0.15);
-                    border-color: rgba(255, 255, 255, 0.2);
-                    transform: translateY(-1px);
-                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-                }
-
-                .user-name {
-                    font-size: 14px;
-                    font-weight: 500;
-                    color: #fff;
-                    max-width: 120px;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
-                }
-
-                .user-avatar {
-                    border: 2px solid rgba(255, 255, 255, 0.3);
-                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-                    transition: all 0.3s ease;
-                    
-                    &:hover {
-                        border-color: rgba(255, 255, 255, 0.5);
-                        transform: scale(1.05);
-                    }
-                }
-
-                .dropdown-icon {
-                    font-size: 12px;
-                    color: rgba(255, 255, 255, 0.7);
-                    transition: transform 0.3s ease;
-                }
-
-                &.active .dropdown-icon {
-                    transform: rotate(180deg);
-                }
-
-                .show-user-detail {
-                    position: absolute;
-                    top: calc(100% + 12px);
-                    right: 0;
-                    width: 280px;
-                    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-                    border-radius: 12px;
-                    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
-                    z-index: 1000;
-                    overflow: hidden;
-                    animation: slideDown 0.3s ease-out;
-                    border: 1px solid rgba(0, 0, 0, 0.06);
-
-                    @keyframes slideDown {
-                        from {
-                            opacity: 0;
-                            transform: translateY(-10px);
-                        }
-                        to {
-                            opacity: 1;
-                            transform: translateY(0);
-                        }
-                    }
-
-                    .show-top {
-                        display: flex;
-                        align-items: flex-start;
-                        padding: 20px;
-                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                        border-bottom: none;
-                        position: relative;
-                        overflow: hidden;
-
-                        &::before {
-                            content: '';
-                            position: absolute;
-                            top: 0;
-                            left: 0;
-                            right: 0;
-                            bottom: 0;
-                            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
-                            opacity: 0.3;
-                        }
-
-                        .show-pic {
-                            width: 56px;
-                            height: 56px;
-                            border-radius: 50%;
-                            margin-right: 14px;
-                            border: 3px solid rgba(255, 255, 255, 0.3);
-                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-                            position: relative;
-                            z-index: 1;
-                            flex-shrink: 0;
-                        }
-
-                        .show-user {
-                            flex: 1;
-                            position: relative;
-                            z-index: 1;
-
-                            h3 {
-                                margin: 0 0 8px 0;
-                                font-size: 18px;
-                                font-weight: 600;
-                                color: #fff;
-                                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-                                line-height: 1.4;
-                            }
-
-                            .user-role {
-                                margin-bottom: 8px;
-
-                                :deep(.el-tag) {
-                                    background: rgba(255, 255, 255, 0.2);
-                                    border-color: rgba(255, 255, 255, 0.3);
-                                    color: #fff;
-                                    backdrop-filter: blur(10px);
-                                    
-                                    .el-icon {
-                                        margin-right: 4px;
-                                    }
-                                }
-                            }
-
-                            .user-email {
-                                display: flex;
-                                align-items: center;
-                                gap: 6px;
-                                font-size: 13px;
-                                color: rgba(255, 255, 255, 0.9);
-                                margin-top: 4px;
-
-                                .el-icon {
-                                    font-size: 14px;
-                                }
-
-                                span {
-                                    overflow: hidden;
-                                    text-overflow: ellipsis;
-                                    white-space: nowrap;
-                                }
-                            }
-                        }
-                    }
-
-                    .show-content {
-                        padding: 8px 0;
-                        background: #fff;
-
-                        .item {
-                            display: flex;
-                            align-items: center;
-                            justify-content: space-between;
-                            padding: 14px 20px;
-                            cursor: pointer;
-                            transition: all 0.3s ease;
-                            position: relative;
-                            margin: 0 8px;
-                            border-radius: 8px;
-
-                            &:hover {
-                                background: linear-gradient(90deg, #f0f4ff 0%, #e8f0fe 100%);
-                                transform: translateX(4px);
-                                
-                                .menu-text {
-                                    color: #1890ff;
-                                }
-                            }
-
-                            .menu-text {
-                                display: flex;
-                                align-items: center;
-                                font-size: 14px;
-                                font-weight: 500;
-                                color: #333;
-                                transition: color 0.3s ease;
-
-                                &.logout {
-                                    color: #ff4d4f;
-                                    
-                                    &:hover {
-                                        color: #ff7875;
-                                    }
-                                }
-
-                                .menu-icon {
-                                    width: 20px;
-                                    height: 20px;
-                                    margin-right: 10px;
-                                    transition: transform 0.3s ease;
-                                }
-                            }
-
-                            &:hover .menu-text .menu-icon {
-                                transform: scale(1.1);
-                            }
-
-                            .goto {
-                                width: 16px;
-                                height: 16px;
-                                opacity: 0.5;
-                                transition: opacity 0.3s ease;
-                            }
-
-                            &:hover .goto {
-                                opacity: 1;
-                            }
-                        }
-                    }
-                }
-            }
 
             .router-content {
                 flex: 1;

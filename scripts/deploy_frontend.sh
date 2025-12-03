@@ -583,8 +583,8 @@ server {
     listen 80;
     server_name SERVER_NAME_PLACEHOLDER www.zhichang35plus.com zhichang35plus.com;
     
-    # HTTP 重定向到 HTTPS
-    return 301 https://\$server_name\$request_uri;
+    # HTTP 重定向到 HTTPS（使用\$host保持原始请求域名）
+    return 301 https://\$host\$request_uri;
 }
 
 # HTTPS 服务器
