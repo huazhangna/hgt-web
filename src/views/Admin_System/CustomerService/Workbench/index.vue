@@ -1389,6 +1389,16 @@ onMounted(async () => {
       })
     }
     
+    // 设置WebSocket断开回调：自动下线客服
+    stompClient.setOnDisconnectCallback(async () => {
+      console.log('🔍 [客服工作台] WebSocket断开，自动下线客服')
+      try {
+        await goOffline(true) // 静默下线，不显示消息
+      } catch (error) {
+        console.error('🔍 [客服工作台] WebSocket断开时自动下线失败:', error)
+      }
+    })
+    
     // 设置消息回调（统一处理所有消息）
     // 这个回调会同时处理工作台的消息（更新未读数量）和聊天组件的消息（通过 ref 调用）
     console.log('🔍 [客服工作台] 设置WebSocket消息回调')
@@ -1419,7 +1429,35 @@ onMounted(async () => {
     fetchSessions()
   }, 30000) // 每30秒刷新一次
 
+  // 页面可见性检测：页面隐藏时自动下线
+  const handleVisibilityChange = async () => {
+    if (document.hidden && currentStaffInfo.value.isOnline) {
+      console.log('🔍 [客服工作台] 页面隐藏，自动下线客服')
+      try {
+        await goOffline(true) // 静默下线
+      } catch (error) {
+        console.error('🔍 [客服工作台] 页面隐藏时自动下线失败:', error)
+      }
+    } else if (!document.hidden && !currentStaffInfo.value.isOnline && currentStaffInfo.value.id) {
+      // 页面重新可见时，如果之前是在线状态，则重新上线
+      console.log('🔍 [客服工作台] 页面重新可见，检查是否需要重新上线')
+      try {
+        const staffRes = await customerServiceAPI.getStaffByUserId(userStore.userInfo?.id)
+        if (staffRes.code === 200 && staffRes.data && !staffRes.data.isOnline) {
+          await goOnline()
+        }
+      } catch (error) {
+        console.error('🔍 [客服工作台] 页面重新可见时检查上线状态失败:', error)
+      }
+    }
+  }
+  
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+
   onBeforeUnmount(async () => {
+    // 移除页面可见性监听
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
+    
     // 清理定时器
     if (refreshTimer.value) {
       clearInterval(refreshTimer.value)
