@@ -613,6 +613,13 @@ server {
     access_log /var/log/nginx/hgt-web-access.log;
     error_log /var/log/nginx/hgt-web-error.log;
     
+    # index.html 不缓存，确保总是获取最新版本
+    location = /index.html {
+        add_header Cache-Control 'no-cache, no-store, must-revalidate';
+        add_header Pragma 'no-cache';
+        add_header Expires '0';
+    }
+    
     # 静态资源缓存（必须在根location之前，避免重定向循环）
     location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
         expires 1y;
@@ -698,6 +705,13 @@ server {
     # 日志配置
     access_log /var/log/nginx/hgt-web-access.log;
     error_log /var/log/nginx/hgt-web-error.log;
+    
+    # index.html 不缓存，确保总是获取最新版本
+    location = /index.html {
+        add_header Cache-Control 'no-cache, no-store, must-revalidate';
+        add_header Pragma 'no-cache';
+        add_header Expires '0';
+    }
     
     # 静态资源缓存（必须在根location之前，避免重定向循环）
     location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
