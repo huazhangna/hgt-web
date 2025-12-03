@@ -93,9 +93,9 @@ const currentId1 = ref(null);
 const allJobList = ref([
     { label: '全部职位', value: -1 },
     { label: '开放中', value: 1 },
-    { label: '待开放', value: 0 },
-    { label: '审核失败', value: 2 },
-    { label: '已关闭', value: 3 }
+    // { label: '待开放', value: 0 },
+    // { label: '审核失败', value: 2 },
+    { label: '已关闭', value: 4 }
 ])
 const select_allJobList = computed(() => {
     return [{ label: '全部职位类型', value: '', disabled: true }, ...allJobList.value]
@@ -259,7 +259,7 @@ const filterStatisList = computed(() => {
 
 //打开关闭
 const open = async(e) =>{
-    e.status == 1 ? e.status = 0 : e.status = 1
+    e.status == 1 ? e.status = 4 : e.status = 1
     const res = await openPositionItemAPI(e)
     console.log("打开关闭", res, e)
 }
