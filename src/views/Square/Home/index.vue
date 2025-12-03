@@ -279,6 +279,8 @@ import { getArticleList, publishArticle, forwardArticle, likeArticle, favoriteAr
 import { ElMessage, ElMessageBox } from 'element-plus';
 import UploadPicView from './components/UploadPicView.vue';
 import DynamicItem from './components/DynamicItem.vue';
+import { useUserStore } from '@/stores/user';
+const userStore = useUserStore()
 
 const openUploadPic = ref(false)
 const imgList = ref([])
@@ -376,8 +378,8 @@ const getArticles = async (page = 1, size = 10) => {
         }
 
     } catch (error) {
-        console.error('❌ 获取作品列表失败:', error)
-        ElMessage.error('获取作品列表失败: ' + (error.message || '未知错误'))
+        // console.error('❌ 获取作品列表失败:', error)
+        // ElMessage.error('获取作品列表失败: ' + (error.message || '未知错误'))
     } finally {
         loading.value = false
     }
@@ -884,7 +886,9 @@ const handleAddTopic = async () => {
 
 // 组件挂载时获取数据
 onMounted(() => {
-    getArticles()
+    if(userStore.userInfo){
+        getArticles()
+    }
 })
 </script>
 

@@ -205,6 +205,7 @@ console.log(userStore.getToken());
 const router = useRouter()
 const route = useRoute()
 const subLogin = () => {
+  console.log("st", props.status)
   if (usePassword.value) {
     if (!phone.value || !password.value) return
   } else {
@@ -277,23 +278,61 @@ const subLogin = () => {
         if(activeTab.value == 'jobseeker'){
           // 刷新路由 - 使用 nextTick 确保数据已更新
           await nextTick()
-          // 刷新路由
-          router.push({
-            path: '/position',
-            query: {
-              ...route.query,
-              refresh: Math.random().toString(36).substring(7)
-            }
-          }).then(() => {
-            if (route.query.refresh) {
-              const query = { ...route.query };
-              delete query.refresh;
-              closeModal()
-              router.replace({ ...route, query });
-            
-            }
-          });
-          emit("getInfo", userStore)
+          if(props.status == 0){
+            // 刷新路由
+            router.push({
+              path: '/position',
+              query: {
+                ...route.query,
+                refresh: Math.random().toString(36).substring(7)
+              }
+            }).then(() => {
+              if (route.query.refresh) {
+                const query = { ...route.query };
+                delete query.refresh;
+                closeModal()
+                router.replace({ ...route, query });
+              
+              }
+            });
+            emit("getInfo", userStore)
+          } else if(props.status == 2){
+            // 刷新路由
+            router.push({
+              path: '/together',
+              query: {
+                ...route.query,
+                refresh: Math.random().toString(36).substring(7)
+              }
+            }).then(() => {
+              if (route.query.refresh) {
+                const query = { ...route.query };
+                delete query.refresh;
+                closeModal()
+                router.replace({ ...route, query });
+              
+              }
+            });
+            emit("getInfo", userStore)
+          }else if(props.status == 3){
+            // 刷新路由
+            router.push({
+              path: '/square',
+              query: {
+                ...route.query,
+                refresh: Math.random().toString(36).substring(7)
+              }
+            }).then(() => {
+              if (route.query.refresh) {
+                const query = { ...route.query };
+                delete query.refresh;
+                closeModal()
+                router.replace({ ...route, query });
+              
+              }
+            });
+            emit("getInfo", userStore)
+          }
         }
         //跳转企业端
         if(activeTab.value == 'recruiter'){
@@ -371,21 +410,56 @@ const subLogin = () => {
         await nextTick()
         // 刷新路由
         if(activeTab.value == 'jobseeker'){
-        router.push({
-          path: '/position',
-          query: {
-            ...route.query,
-            refresh: Math.random().toString(36).substring(7)
+          if(props.status == 0){
+            router.push({
+              path: '/position',
+              query: {
+                ...route.query,
+                refresh: Math.random().toString(36).substring(7)
+              }
+            }).then(() => {
+              if (route.query.refresh) {
+                const query = { ...route.query };
+                delete query.refresh;
+                closeModal()
+                router.replace({ ...route, query });
+              }
+              emit("getInfo", userStore)
+            });            
+          }else if(props.status == 2){
+            router.push({
+              path: '/together',
+              query: {
+                ...route.query,
+                refresh: Math.random().toString(36).substring(7)
+              }
+            }).then(() => {
+              if (route.query.refresh) {
+                const query = { ...route.query };
+                delete query.refresh;
+                closeModal()
+                router.replace({ ...route, query });
+              }
+              emit("getInfo", userStore)
+            });            
+          }else if(props.status == 3){
+            router.push({
+              path: '/square',
+              query: {
+                ...route.query,
+                refresh: Math.random().toString(36).substring(7)
+              }
+            }).then(() => {
+              if (route.query.refresh) {
+                const query = { ...route.query };
+                delete query.refresh;
+                closeModal()
+                router.replace({ ...route, query });
+              }
+              emit("getInfo", userStore)
+            });            
           }
-        }).then(() => {
-          if (route.query.refresh) {
-            const query = { ...route.query };
-            delete query.refresh;
-            closeModal()
-            router.replace({ ...route, query });
-          }
-          emit("getInfo", userStore)
-        });
+
         }
         //跳转企业端
         if(activeTab.value == 'recruiter'){

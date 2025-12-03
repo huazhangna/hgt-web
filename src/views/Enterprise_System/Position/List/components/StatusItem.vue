@@ -21,28 +21,29 @@
             </div>
         </div> -->
         <template v-if="positionItem.status !== undefined">
-            <div v-if="positionItem.status == 0" class="status wait">
+            <!-- <div v-if="positionItem.status == 0" class="status wait">
                 待开放
-            </div>
+            </div> -->
             <div v-if="positionItem.status == 1" class="status open">
                 开放中
             </div>
-            <div v-if="positionItem.status == 2" class="status failure">
+            <!-- <div v-if="positionItem.status == 2" class="status failure">
                 审核失败
-            </div>
-            <div v-if="positionItem.status == 3" class="status close">
+            </div> -->
+            <div v-if="positionItem.status == 4" class="status close">
                 已关闭
             </div>
-            <div v-if="positionItem.status == 4" class="status lost">
+            <!-- <div v-if="positionItem.status == 4" class="status lost">
                 已失效
-            </div>
+            </div> -->
         </template>
         <div class="operation-box">
-            <span class="uselink" @click="delItem" v-show="[4].includes(positionItem.status)">删除</span>
-            <span class="uselink" @click="openEdit" v-show="[0, 1, 3].includes(positionItem.status)">编辑</span>
-            <span class="uselink" v-show="[2, 4].includes(positionItem.status)">重发</span>
-            <span class="uselink" @click="delItem" v-show="[2].includes(positionItem.status)">删除</span>
-            <span class="uselink" @click="open(positionItem)" v-show="[0, 3].includes(positionItem.status)">打开</span>
+         
+            <!-- <span class="uselink" @click="delItem" v-show="[4].includes(positionItem.status)">删除</span> -->
+            <span class="uselink" @click="openEdit" v-show="[1, 4].includes(positionItem.status)">编辑</span>
+            <!-- <span class="uselink" v-show="[2, 4].includes(positionItem.status)">重发</span> -->
+            <!-- <span class="uselink" @click="delItem" v-show="[2].includes(positionItem.status)">删除</span> -->
+            <span class="uselink" @click="open(positionItem)" v-show="[4].includes(positionItem.status)">打开</span>
             <span class="uselink" @click="open(positionItem)" v-show="[1].includes(positionItem.status)">关闭</span>
             <span class="uselink" @click="openDetail">预览</span>
             <span class="uselink">

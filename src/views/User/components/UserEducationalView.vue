@@ -80,7 +80,7 @@
                 </div>
             </div>
             <div class="column-item" style="grid-column: 3 / 1;">
-                <div class="title">在校经历(选填)</div>
+                <div class="title">培训与核心经验(选填)</div>
                 <div class="item">
                     <TextareaBox v-model="currentForm.campusExperience" :max-len="3000"
                         :placeholder="'1.在校获得的荣誉...\n2.所学的主要课程...\n3.在校担任的职位...'" :show-ai="true">
