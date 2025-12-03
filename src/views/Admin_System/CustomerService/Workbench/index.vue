@@ -373,7 +373,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed, nextTick, watch } from 'vue'
 import { customerServiceAPI } from '@/apis/customerService'
 import { chatAPI } from '@/apis/chat'
 import { adminAPI } from '@/apis/admin'
@@ -1311,7 +1311,7 @@ const goOnline = async () => {
 }
 
 // 客服下线
-const goOffline = async () => {
+const goOffline = async (silent = false) => {
   try {
     const currentUser = userStore.userInfo
     if (!currentUser || !currentUser.id) {
@@ -1321,14 +1321,18 @@ const goOffline = async () => {
     // 管理员模式：不需要下线操作，直接设置为离线状态
     if (userStore.hasRole('ADMIN') && !currentStaffInfo.value.id) {
       currentStaffInfo.value.isOnline = false
-      ElMessage.success('管理员模式已禁用')
+      if (!silent) {
+        ElMessage.success('管理员模式已禁用')
+      }
       return
     }
 
     // 获取客服信息
     const staffRes = await customerServiceAPI.getStaffByUserId(currentUser.id)
     if (staffRes.code !== 200 || !staffRes.data) {
-      ElMessage.warning('您不是客服人员，无法执行下线操作')
+      if (!silent) {
+        ElMessage.warning('您不是客服人员，无法执行下线操作')
+      }
       return
     }
 
@@ -1340,14 +1344,18 @@ const goOffline = async () => {
       if (res.code === 200) {
         console.log('客服已下线')
         currentStaffInfo.value.isOnline = false
-        ElMessage.success('下线成功')
+        if (!silent) {
+          ElMessage.success('下线成功')
+        }
       }
     } else {
       currentStaffInfo.value.isOnline = false
     }
   } catch (error) {
     console.error('客服下线失败:', error)
-    ElMessage.error('下线失败: ' + (error.message || '未知错误'))
+    if (!silent) {
+      ElMessage.error('下线失败: ' + (error.message || '未知错误'))
+    }
   }
 }
 
@@ -1406,14 +1414,25 @@ onMounted(async () => {
   await fetchSessions()
   
   // 定时刷新会话列表和统计
-  const refreshTimer = setInterval(() => {
+  const refreshTimer = ref(null)
+  refreshTimer.value = setInterval(() => {
     fetchSessions()
   }, 30000) // 每30秒刷新一次
 
-  onUnmounted(() => {
-    clearInterval(refreshTimer)
-    // 离开时自动下线
-    goOffline()
+  onBeforeUnmount(async () => {
+    // 清理定时器
+    if (refreshTimer.value) {
+      clearInterval(refreshTimer.value)
+      refreshTimer.value = null
+    }
+    
+    // 离开时自动下线（静默模式，不显示消息）
+    try {
+      await goOffline(true)
+    } catch (error) {
+      console.error('自动下线失败:', error)
+      // 静默失败，不显示错误消息
+    }
   })
 })
 </script>
