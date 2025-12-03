@@ -21,8 +21,8 @@
                 <div class="column-item">
                     <div class="title">你的期望职位是</div>
                     <div class="option-item">
-                        <el-form-item class="item" prop="expectedPosition">
-                            <el-cascader style="width: 100%;" placeholder="选择期望职位"   :show-all-levels="false" v-model="form.expectedPosition" :options="expectedWorkPositonList"
+                        <el-form-item class="item" prop="expectedPositionCode">
+                            <el-cascader style="width: 100%;" placeholder="选择期望职位"   :show-all-levels="false" v-model="form.expectedPositionCode" :options="expectedWorkPositonList"
                             @change="handleChange" :props="{
                                 value: 'code',    // 根据实际字段名调整
                                 label: 'name',  // 根据实际字段名调整
@@ -90,7 +90,7 @@ const rules = reactive({
     expectedWorkCity: [
         { required: true, message: '理想工作城市不能为空', trigger: 'blur' },
     ],
-    expectedPosition: [
+    expectedPositionCode: [
         { required: true, message: '请选择期望职位', trigger: 'change' },
     ],
     expectedSalaryMin: [
@@ -225,8 +225,61 @@ const changeMin = (e) => {
 const handleChange = (e) => {
  //   form.value.expectedPosition = e
  form.value.expectedPositionCode = e[2]
-    console.log("ee", e, e[2])
-}
+     // 获取选中的文字
+    // form.value.expectedPosition = getSelectedLabels(e);
+    if ( form.value.expectedPositionCode ) {
+    
+    // 查找对应的文字
+    const labels = findLabelsByCodes(e, expectedWorkPositonList.value)
+    form.value.expectedPosition = labels[labels.length - 1]
+    
+    console.log('选中的文字:', form.value.expectedPosition)
+    console.log('选中的code:', form.value.expectedPositionCode)
+  } else {
+    form.value.expectedPositionCode = ''
+    form.value.expectedPosition = ''
+  }
+} 
+
+// 修复的查找函数
+const findLabelsByCodes = (codes, options) => {
+  const labels = []
+  let currentOptions = options
+  
+  for (const code of codes) {
+    if (!Array.isArray(currentOptions)) break
+    
+    const found = currentOptions.find(item => item.code === code)
+    if (found) {
+      labels.push(found.name)
+      currentOptions = found.children
+    } else {
+      break
+    }
+  }
+  
+  return labels
+}  
+
+  // 根据选中的 code 值查找对应的文字
+ const getSelectedLabels = (selectedCodes) => {
+    if (!selectedCodes || selectedCodes.length === 0) return '';
+    
+    let labels = [];
+    let currentOptions = expectedWorkPositonList.value;
+    console.log("currentOptions", currentOptions, expectedWorkPositonList)
+    for (const code of selectedCodes) {
+      const found = currentOptions.find(item => item.code === code);
+      if (found) {
+        labels.push(found.name);
+        currentOptions = found.children || [];
+      } else {
+        break;
+      }
+    }
+    
+    return labels.join(' / '); // 或者返回数组 labels
+  }
 
 const next = async () => {
     await validateForm()
@@ -249,6 +302,11 @@ const getExpectedWorkPosition = ()=>{
     }).catch((err)=>{
         
     }) 
+}
+
+//手写工作城市
+const handleInput = () => {
+    
 }
 </script>
 

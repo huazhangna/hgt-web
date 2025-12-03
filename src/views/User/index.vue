@@ -49,7 +49,7 @@
             </div>
             <div class="right-fill"></div>
             <div class="more">
-                <AttachedAdd v-model="attachList"></AttachedAdd>
+                <AttachedAdd @delResume = 'delResume' v-model="attachList"></AttachedAdd>
                 <PrivacySettings v-model="userInfo"></PrivacySettings>
         
                 
@@ -330,6 +330,10 @@ const fileChange = async(e) => {
   GetResumeInfo()
 }
 
+//删除附件简历
+const delResume = () =>  {
+    GetResumeInfo() 
+}
 // 辅助函数：格式化文件大小
 const formatFileSize = (bytes) => {
   if (bytes < 1024) return bytes + 'B';

@@ -24,7 +24,7 @@
                     </div>
                 </div>
                 <div class="experience-box">
-                    <h3>在校经历</h3>
+                    <h3>培训与核心经验</h3>
                     <span>{{ item.campusExperience }}</span>
                 </div>
                 <div class="edit">

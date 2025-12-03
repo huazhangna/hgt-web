@@ -18,7 +18,14 @@
                         <span class="time">更新于{{item.createTime}}</span>
                     </div>
                 </div>
-                <img src="@/assets/images/更多_icon@2x.png" alt="" class="more">
+                <el-dropdown trigger="click" placement="bottom">
+                    <img src="@/assets/images/更多_icon@2x.png" alt="" class="more" />
+                    <template #dropdown>
+                        <el-dropdown-menu>
+                            <el-dropdown-item @click="delItem(item)">删除</el-dropdown-item>
+                        </el-dropdown-menu>
+                    </template>
+                </el-dropdown>
             </div>
             <!-- <div class="item select">
                 <div class="info-box">
@@ -42,21 +49,109 @@
             </div> -->
         </div>
         <div class="content" v-else>附件暂未上传</div>
+        <PromptModel v-model="openPrompt">
+            <template #title>
+                <h3 class="tip">温馨提示</h3>
+            </template>
+            <template #default>
+                <div class="delbox">
+                    <span class="msg">删除简历后不可恢复，确认删除吗？</span>
+                    <div class="btnBox">
+                        <div class="btn goldenBorder close" @click="opePrompt = false">
+                            <span>取消</span>
+                        </div>
+                        <div class="btn suss" @click="confirm">
+                            <span>确认</span>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </PromptModel>  
     </div>
 </template>
 
 <script setup>
-import { inject } from 'vue';
+import { ref, inject } from 'vue';
+import PromptModel from '@/components/PromptModel_white.vue';
+import { DelResumeById } from '@/apis/user'
 
+const form = defineModel()
+const openPrompt = ref(false)
 const openNewModal = inject("openNewModal")
+const attachmentId = ref(0)
+const emit = defineEmits(['delResume'])
 // 点击按钮时，向数组中添加新项，触发弹框渲染
 const openNewModal1 = async() => {
     await openNewModal()
 };
-const form = defineModel()
+
+//删除简历
+const delItem = (item) => {
+    attachmentId.value = item.id
+    console.log('删除历', item)
+    openPrompt.value = true
+}
+const confirm = async() => {
+   const res = await DelResumeById(attachmentId.value)
+   ElMessage({
+                message: res.message,
+                type: 'success',
+            })
+    openPrompt.value = false
+    emit('delResume')
+}
+
 </script>
 
 <style lang="scss" scoped>
+.tip {
+    font-size: 24px;
+}
+
+.delbox {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 24px;
+
+    span.msg {
+        font-size: 18px;
+    }
+
+    .btnBox {
+        margin-top: 32px;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        gap: 16px;
+
+        .btn {
+            font-weight: 800;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            width: 112px;
+            height: 46px;
+
+            &.close {
+                background-color: #fff;
+
+                span {
+                    color: transparent;
+                    background-clip: text;
+                    -webkit-background-clip: text;
+                    background-image: var(--background-golden);
+                }
+            }
+
+            &.suss {
+                background-image: var(--background-golden);
+                color: #fff;
+            }
+        }
+    }
+}
 .card-box {
     min-height: 324px;
     background: #ffffff;

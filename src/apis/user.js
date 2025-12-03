@@ -158,6 +158,11 @@ export const UploadResume = (form) => {
       })
 }
 
+//删除简历
+export const DelResumeById = (attachmentId) => {
+    return http.delete(`/user/resume/attachment/${attachmentId}`)
+}
+
 // 获取简历附件列表
 export const GetAttachListAPI = (resumeId) => {
     return http.get(`/user/resume/attachment/list/${resumeId}`)
