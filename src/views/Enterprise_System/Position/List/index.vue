@@ -86,6 +86,7 @@ import EditItem from './components/EditItem.vue';
 import DetailItem from './components/DetailItem.vue';
 import { getEnterprisePositionListAPI, delEnterprisePositionItemAPI } from '@/apis/enterprisePosition';
 import { getWorkCitiesAPI } from '@/apis/common';
+import { openPositionItemAPI } from '@/apis/position';
 const cityList = ref([])
 const currentId = ref(null);
 const currentId1 = ref(null);
@@ -168,14 +169,19 @@ const startDel = (id) => {
 // 确认删除
 const delItem = () => {
     openPrompt.value = false
-    ElMessage({
-        message: '删除成功',
-        type: 'success',
-        plain: true,
-    })
+    // ElMessage({
+    //     message: '删除成功',
+    //     type: 'success',
+    //     plain: true,
+    // })
     delEnterprisePositionItemAPI(currentDel_id.value).then((res)=>{
         getPositionListData()
         console.log("删除111：", res)
+            ElMessage({
+                message: res.message,
+                type: 'success',
+                plain: true,
+            })
     }).catch((err)=>{
         
     })
