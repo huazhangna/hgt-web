@@ -232,7 +232,7 @@
         </div>
         <div class="subBtn">
             <div class="btn submit useBtn" @click="subb">确认发布</div>
-            <span>发布信息即表示遵守《和光通35职位信息发布规则》，如果违反规则则可能导致您的账号异常</span>
+            <span>发布信息即表示遵守《职畅35+职位信息发布规则》，如果违反规则则可能导致您的账号异常</span>
         </div>
     </div>
 </template>

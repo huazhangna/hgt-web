@@ -10,6 +10,7 @@ import HomeView from '@/views/layout/HomeView.vue'
 import Help from '@/views/layout/help.vue'
 import AboutUs from '@/views/layout/aboutUs.vue'
 import Service from '@/views/layout/service.vue'
+import Privacy from '@/views/layout/privacy.vue'
 import PositionView from '@/views/position/JobList/PositionView.vue'
 import PositionDetail from '@/views/position/Detail/PositionDetail.vue'
 import PositionHome from '@/views/position/index.vue'
@@ -151,6 +152,12 @@ const router = createRouter({
                   name: 'service',
                   meta: { theme: 'white', title: '服务协议' },
                   component: Service
+                },
+                {
+                  path: 'privacy',
+                  name: 'privacy',
+                  meta: { theme: 'white', title: '服务协议' },
+                  component: Privacy
                 },
                 {
                   path: 'my',

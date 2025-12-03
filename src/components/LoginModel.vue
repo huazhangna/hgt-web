@@ -38,7 +38,8 @@
               </div>
               <div class="readme">
                 <input type="checkbox" v-model="agreed" id="agreeCheck">
-                <label for="agreeCheck">已阅读并同意《隐私政策》
+                <label for="agreeCheck">已阅读并同意
+                  <router-link to="/home/privacy" target="_blank"> 《隐私政策》</router-link>
                  <router-link to="/home/service" target="_blank">《服务协议》</router-link> 
                 </label>
                 <!-- <span class="uselink" v-show="!usePassword" @click="usePassword = true"
