@@ -9,8 +9,10 @@
                     <RouterLink to="/home">首页</RouterLink>
                     <RouterLink to="/position">职位</RouterLink>
                     <!-- <RouterLink to="/talent">人才</RouterLink> -->
-                    <RouterLink to="/together">共创</RouterLink>
-                    <RouterLink to="/square">广场</RouterLink>
+                    <a v-if="!userStore.userInfo" @click="together">共创</a>
+                   <RouterLink v-else to="/together">共创</RouterLink> 
+                   <a v-if="!userStore.userInfo" @click="square">广场</a>
+                    <RouterLink v-else to="/square">广场</RouterLink>
                 </div>
             </div>
             <div class="right-actions">
@@ -136,6 +138,7 @@ const userControl = ref(false)
 const emit = defineEmits(['getInfo', 'status'])
 const logoutModel = ref(false)
 const status = ref(0)
+
 const userInfos = ref({})
 const userStore = useUserStore()
 
@@ -145,6 +148,19 @@ const route = useRoute()
 //登录
 const login = () => {
     status.value = 0
+    modelRef.value = true
+    emit("status", status)
+}
+
+//共创登录
+const together = () => {
+    status.value = 2
+    modelRef.value = true
+    emit("status", status)
+}
+//广场登录
+const square = () => {
+    status.value = 3
     modelRef.value = true
     emit("status", status)
 }
