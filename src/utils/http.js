@@ -114,13 +114,12 @@ httpInstance.interceptors.response.use(
             const userStore = useUserStore()
             const refreshToken = userStore.getRefreshToken()
             
-            // 如果没有 refresh_token，直接清空信息
+            // 如果没有 refresh_token，直接清空信息并拒绝请求
             if (!refreshToken) {
                 const errorMessage = error.response?.data?.message || '登录已过期，请重新登录'
                 userStore.clearInfo()
-                return
-              //  ElMessage.error(errorMessage)
-              //  return Promise.reject(new Error(errorMessage))
+                ElMessage.error(errorMessage)
+                return Promise.reject(new Error(errorMessage))
             }
             
             // 如果正在刷新，将请求加入队列
