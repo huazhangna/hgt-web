@@ -132,7 +132,7 @@ const clear = () => {
     }
 }
 const salaryMinList = ref([
-    { label: "面议", value: -1 },
+    // { label: "面议", value: -1 },
     { label: "1k", value: 1 },
     { label: "2k", value: 2 },
     { label: "3k", value: 3 },
