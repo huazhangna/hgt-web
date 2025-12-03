@@ -741,18 +741,27 @@ const handleAssignSession = async (session) => {
       return
     }
     
-    const res = await customerServiceAPI.autoAssignSession(sessionId)
-    if (res.code === 200) {
+    // 获取当前客服ID（如果是客服人员）
+    const currentStaffId = currentStaffInfo.value.id
+    
+    // 如果当前用户是客服人员，则分配给当前客服；否则自动分配
+    const res = await customerServiceAPI.autoAssignSession(sessionId, currentStaffId || undefined)
+    if (res.code === 200 && res.data) {
       ElMessage.success('接单成功')
       await fetchSessions()
       // 等待会话列表更新后，找到更新后的会话并选择
       const conversationId = session.conversationId
+      // 优先通过会话ID查找，然后通过conversationId查找
       const updatedSession = servingSessions.value.find(s => 
         (s.sessionId === sessionId || s.id === sessionId) || 
         (conversationId && (s.conversationId === conversationId))
       )
       if (updatedSession) {
         await selectSession(updatedSession)
+        // 切换到服务中标签页
+        activeTab.value = 'serving'
+      } else {
+        console.warn('接单成功但未找到更新后的会话，可能已被分配给其他客服')
       }
     } else {
       ElMessage.warning(res.message || '接单失败，可能已被其他客服接单')

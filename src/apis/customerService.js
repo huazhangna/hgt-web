@@ -58,9 +58,15 @@ export const customerServiceAPI = {
   
   /**
    * 自动分配会话
+   * @param {number} sessionId 会话ID
+   * @param {number} [staffId] 客服ID（可选，如果提供则分配给指定客服）
    */
-  autoAssignSession: (sessionId) => 
-    http.post(`/customer-service/session/${sessionId}/auto-assign`),
+  autoAssignSession: (sessionId, staffId) => {
+    const url = staffId 
+      ? `/customer-service/session/${sessionId}/auto-assign?staffId=${staffId}`
+      : `/customer-service/session/${sessionId}/auto-assign`
+    return http.post(url)
+  },
   
   /**
    * 手动分配会话
