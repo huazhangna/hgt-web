@@ -32,13 +32,16 @@
                                 </div>
             </div>
         </div>
-        <div v-else>未登录</div>
+        <div v-else>
+          <TouristCode></TouristCode>
+        </div>
     </div>
 </template>
 
 <script setup>
 import ProjectDetail from './components/ProjectDetail.vue';
 import BusinessDetail from './components/BusinessDetail.vue';
+import TouristCode from './components/TouristCode.vue';
 import ProjectItem from './components/ProjectItem.vue';
 import { ref, onMounted, watch, provide, inject, computed } from 'vue';
 import { useUserStore } from '@/stores/user';
@@ -65,8 +68,11 @@ const isLoggedIn = computed(() => {
 })
 onMounted(()=>{
     // projects()
-    getTypiess()
-    getProjectsList()
+    if(userStore.userInfo){
+      getTypiess()
+      getProjectsList()      
+    }
+ 
 })
  const getTypiess = () => {
     
@@ -83,40 +89,43 @@ onMounted(()=>{
   async (newVal) => {
     if (route.path === '/together') { // 仅在项目合作页面执行
       isLoading.value = true;
-      try {
-        const trimKeyword = newVal.trim();
-        if (trimKeyword === '') {
-          // 关键词为空：只加载项目合作数据（默认推荐列表）
-          const res = await getProjectsLists(); // 原默认接口（项目合作）
-          projectsList.value = res.data;
-          // 默认选中第一个项目（保持原有体验）
-          if (res.data.length > 0) {
-            projects(res.data[0]);
-          }
-        } else {
-          // 关键词非空：合并项目合作+创业空间数据
-          const [cooperationRes, businessRes] = await Promise.all([
-            getProjectsListsByTitle(trimKeyword, "cooperation"), // 项目合作搜索
-            getProjectsListsByTitle(trimKeyword, "business")    // 创业空间搜索
-          ]);
-          projectsList.value = [
-            ...(cooperationRes.data || []),
-            ...(businessRes.data || [])
-          ];
-          // 搜索结果默认选中第一个
-          if (projectsList.value.length > 0) {
-            projects(projectsList.value[0]);
+      if(userStore.userInfo){
+        try {
+          const trimKeyword = newVal.trim();
+          if (trimKeyword === '') {
+            // 关键词为空：只加载项目合作数据（默认推荐列表）
+            const res = await getProjectsLists(); // 原默认接口（项目合作）
+            projectsList.value = res.data;
+            // 默认选中第一个项目（保持原有体验）
+            if (res.data.length > 0) {
+              projects(res.data[0]);
+            }
           } else {
-            projects1.value = null; // 无结果时清空详情
+            // 关键词非空：合并项目合作+创业空间数据
+            const [cooperationRes, businessRes] = await Promise.all([
+              getProjectsListsByTitle(trimKeyword, "cooperation"), // 项目合作搜索
+              getProjectsListsByTitle(trimKeyword, "business")    // 创业空间搜索
+            ]);
+            projectsList.value = [
+              ...(cooperationRes.data || []),
+              ...(businessRes.data || [])
+            ];
+            // 搜索结果默认选中第一个
+            if (projectsList.value.length > 0) {
+              projects(projectsList.value[0]);
+            } else {
+              projects1.value = null; // 无结果时清空详情
+            }
           }
-        }
-      } catch (err) {
-        console.error('搜索失败：', err);
-        projectsList.value = [];
-        projects1.value = null;
-      } finally {
-        isLoading.value = false;
+        } catch (err) {
+          console.error('搜索失败：', err);
+          projectsList.value = [];
+          projects1.value = null;
+        } finally {
+          isLoading.value = false;
+        }        
       }
+
     }
   },
   { immediate: true } // 组件加载时立即执行（初始关键词为空，加载项目合作数据）

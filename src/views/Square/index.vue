@@ -148,7 +148,8 @@
                 <div class="tip-box card"></div>
             </div>
             <div class="right">
-                <router-view></router-view>
+                <router-view v-if="isLoggedIn"></router-view>
+                <TouristCode v-else></TouristCode>
             </div>
         </div>
     </div>
@@ -158,7 +159,10 @@
 import { ref, computed, onMounted, inject, provide } from 'vue'
 import { useRoute } from 'vue-router'
 import { getSquareUserInfo, getRecentContacts } from '@/apis/square'
+import TouristCode from './components/TouristCode.vue';
 import { ElMessage } from 'element-plus'
+import { useUserStore } from '@/stores/user';
+const userStore = useUserStore()
 
 const route = useRoute()
 
@@ -175,8 +179,18 @@ const contactType = ref('all') // all, chat, interaction
 provide('squareUserInfo', userInfo)
 
 onMounted(() => {
-    getUserInfo()
-    getRecentContactList()
+    if(userStore.userInfo){
+        getUserInfo()
+        getRecentContactList()
+    }
+
+})
+
+// 使用计算属性确保响应式更新
+const isLoggedIn = computed(() => {
+  const userInfo = userStore.userInfo
+  // 检查 userInfo 是否存在且有实际内容（至少有一个属性）
+  return userInfo !== null && userInfo !== undefined && typeof userInfo === 'object' && Object.keys(userInfo).length > 0
 })
 
 // 获取经验广场用户信息
@@ -196,8 +210,8 @@ const getUserInfo = async () => {
         }
 
     } catch (error) {
-        console.error('❌ 获取用户信息失败:', error)
-        ElMessage.error('获取用户信息失败')
+        // console.error('❌ 获取用户信息失败:', error)
+        // ElMessage.error('获取用户信息失败')
     } finally {
         loading.value = false
     }
@@ -225,7 +239,7 @@ const getRecentContactList = async (type = 'all') => {
             contactList.value = []
         }
     } catch (error) {
-        console.error('❌ 获取最近联系人失败:', error)
+      //  console.error('❌ 获取最近联系人失败:', error)
         contactList.value = []
     } finally {
         contactLoading.value = false
