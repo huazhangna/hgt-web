@@ -394,6 +394,17 @@ try {
     未读数: c.currentUserUnreadCount
   })));
   
+  // 打印每个会话的 currentUserUnreadCount 详情
+  console.log('📊 [未读数量详情]');
+  conversations.value.forEach((conv, index) => {
+    console.log(`会话${index + 1}:`, {
+      conversationId: conv.conversationId,
+      otherNickname: conv.otherNickname,
+      currentUserUnreadCount: conv.currentUserUnreadCount,
+      原始数据: conv
+    });
+  });
+  
   // 在线用户状态将在 WebSocket 连接成功后获取
   logger.info('聊天', '会话列表加载完成，在线状态将通过 WebSocket 更新');
   logger.groupEnd();
@@ -507,7 +518,7 @@ try {
   };
   const success = stompClient.sendPrivateMessage(conversation.conversationId, messageData);
   if (success) {
-    ElMessage.success('消息发送成功');
+   // ElMessage.success('消息发送成功');
     // 立即将消息添加到本地消息列表
     const currentUserId = currentUser.value?.user?.id || userStore.userInfo?.id;
     const newMessage = {
@@ -535,7 +546,7 @@ try {
     // 不需要重新获取会话列表，直接更新本地数据即可
   } else {
     logger.warn('聊天', 'WebSocket发送失败，使用备用方式');
-    ElMessage.warning('WebSocket连接异常，消息已保存到本地');
+   // ElMessage.warning('WebSocket连接异常，消息已保存到本地');
     // 即使WebSocket发送失败，也将消息添加到本地列表
     const currentUserId = currentUser.value?.user?.id || userStore.userInfo?.id;
     const newMessage = {
@@ -562,7 +573,7 @@ try {
   
 } catch (error) {
   logger.error('聊天', '发送消息失败', error);
-  ElMessage.error('发送消息失败: ' + (error.message || '未知错误'));
+  //ElMessage.error('发送消息失败: ' + (error.message || '未知错误'));
 } finally {
   loading.value = false;
 }
@@ -965,7 +976,7 @@ try {
   return true;
 } catch (error) {
   logger.error('聊天', 'WebSocket服务不可用', error);
-  ElMessage.error('WebSocket服务不可用，请确保后端服务正在运行');
+ // ElMessage.error('WebSocket服务不可用，请确保后端服务正在运行');
   return false;
 }
 };
