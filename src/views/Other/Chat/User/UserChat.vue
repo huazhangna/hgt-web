@@ -1260,24 +1260,39 @@ try {
     console.log('完整消息:', message);
     console.log('会话ID:', message.conversationId);
     console.log('消息ID列表:', message.messageIds);
+    console.log('未读数量:', message.unreadCount);
     
     // 更新本地消息的已读状态
     if (message.messageIds) {
-      const readIds = message.messageIds.split(',').map(id => parseInt(id));
+      const readIds = message.messageIds.split(',').map(id => parseInt(id)).filter(id => !isNaN(id));
       
       messages.value.forEach(msg => {
         if (readIds.includes(msg.id)) {
           msg.isRead = true;
         }
       });
+    } else {
+      // 如果没有指定消息ID列表，表示标记整个会话为已读
+      messages.value.forEach(msg => {
+        if (!msg.isOwn && !msg.isRead) {
+          msg.isRead = true;
+        }
+      });
     }
     
-    // 更新会话列表中的未读数量
+    // 更新会话列表中的未读数量（使用后端返回的实际未读数量）
     if (message.conversationId) {
       const conv = conversations.value.find(c => c.conversationId === message.conversationId);
       if (conv) {
         const oldUnreadCount = conv.unreadCount;
-        conv.unreadCount = Math.max(0, (conv.unreadCount || 0) - (message.messageIds?.split(',').length || 0));
+        // 优先使用后端返回的实际未读数量，如果没有则使用计算值
+        if (message.unreadCount !== undefined && message.unreadCount !== null) {
+          conv.unreadCount = message.unreadCount;
+        } else {
+          // 降级方案：如果没有提供未读数量，则根据消息ID数量计算
+          const readCount = message.messageIds ? message.messageIds.split(',').length : 0;
+          conv.unreadCount = Math.max(0, (conv.unreadCount || 0) - readCount);
+        }
         logger.debug('聊天', '未读数量变化', `${oldUnreadCount} → ${conv.unreadCount}`);
         updateUnreadCount();
       }
