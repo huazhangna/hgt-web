@@ -94,7 +94,10 @@
                   <div class="session-info">
                     <div class="session-header">
                       <div class="session-name">{{ getUserName(session.userId) || `用户${session.userId}` }}</div>
-                      <span class="session-time">{{ formatTime(session.startTime) }}</span>
+                      <span class="session-time">{{ formatTime(session.lastMessageTime || session.startTime) }}</span>
+                    </div>
+                    <div class="session-preview" v-if="session.lastMessageContent">
+                      <span class="preview-text">{{ truncateMessage(session.lastMessageContent, 30) }}</span>
                     </div>
                     <div class="session-meta">
                       <el-tag :type="getPriorityType(session.priority)" size="small" effect="plain">
@@ -176,7 +179,10 @@
                   <div class="session-info">
                     <div class="session-header">
                       <div class="session-name">{{ getUserName(session.userId) || `用户${session.userId}` }}</div>
-                      <span class="session-time">{{ formatTime(session.endTime || session.startTime) }}</span>
+                      <span class="session-time">{{ formatTime(session.lastMessageTime || session.endTime || session.startTime) }}</span>
+                    </div>
+                    <div class="session-preview" v-if="session.lastMessageContent">
+                      <span class="preview-text">{{ truncateMessage(session.lastMessageContent, 30) }}</span>
                     </div>
                     <div class="session-meta">
                       <el-tag :type="getPriorityType(session.priority)" size="small" effect="plain">
@@ -638,34 +644,65 @@ const handleSearch = () => {
   // 搜索逻辑在计算属性中处理
 }
 
-// 过滤后的会话列表
+// 过滤后的会话列表（按最后消息时间排序）
 const filteredServingSessions = computed(() => {
-  if (!searchKeyword.value) return servingSessions.value
-  const keyword = searchKeyword.value.toLowerCase()
-  return servingSessions.value.filter(session => {
-    const userName = getUserName(session.userId)?.toLowerCase() || ''
-    const userId = session.userId?.toString() || ''
-    return userName.includes(keyword) || userId.includes(keyword)
+  let sessions = servingSessions.value
+  
+  // 搜索过滤
+  if (searchKeyword.value) {
+    const keyword = searchKeyword.value.toLowerCase()
+    sessions = sessions.filter(session => {
+      const userName = getUserName(session.userId)?.toLowerCase() || ''
+      const userId = session.userId?.toString() || ''
+      const lastMessage = session.lastMessageContent?.toLowerCase() || ''
+      return userName.includes(keyword) || userId.includes(keyword) || lastMessage.includes(keyword)
+    })
+  }
+  
+  // 确保按最后消息时间排序（后端已排序，这里再次确保）
+  return sessions.sort((a, b) => {
+    const timeA = a.lastMessageTime ? new Date(a.lastMessageTime).getTime() : (a.startTime ? new Date(a.startTime).getTime() : 0)
+    const timeB = b.lastMessageTime ? new Date(b.lastMessageTime).getTime() : (b.startTime ? new Date(b.startTime).getTime() : 0)
+    return timeB - timeA // 降序，最新的在前
   })
 })
 
 const filteredWaitingQueue = computed(() => {
-  if (!searchKeyword.value) return waitingQueue.value
-  const keyword = searchKeyword.value.toLowerCase()
-  return waitingQueue.value.filter(session => {
-    const userName = getUserName(session.userId)?.toLowerCase() || ''
-    const userId = session.userId?.toString() || ''
-    return userName.includes(keyword) || userId.includes(keyword)
-  })
+  let sessions = waitingQueue.value
+  
+  // 搜索过滤
+  if (searchKeyword.value) {
+    const keyword = searchKeyword.value.toLowerCase()
+    sessions = sessions.filter(session => {
+      const userName = getUserName(session.userId)?.toLowerCase() || ''
+      const userId = session.userId?.toString() || ''
+      return userName.includes(keyword) || userId.includes(keyword)
+    })
+  }
+  
+  // 等待队列按优先级和队列时间排序（后端已排序，这里保持原样）
+  return sessions
 })
 
 const filteredHistorySessions = computed(() => {
-  if (!searchKeyword.value) return historySessions.value
-  const keyword = searchKeyword.value.toLowerCase()
-  return historySessions.value.filter(session => {
-    const userName = getUserName(session.userId)?.toLowerCase() || ''
-    const userId = session.userId?.toString() || ''
-    return userName.includes(keyword) || userId.includes(keyword)
+  let sessions = historySessions.value
+  
+  // 搜索过滤
+  if (searchKeyword.value) {
+    const keyword = searchKeyword.value.toLowerCase()
+    sessions = sessions.filter(session => {
+      const userName = getUserName(session.userId)?.toLowerCase() || ''
+      const userId = session.userId?.toString() || ''
+      const lastMessage = session.lastMessageContent?.toLowerCase() || ''
+      return userName.includes(keyword) || userId.includes(keyword) || lastMessage.includes(keyword)
+    })
+  }
+  
+  // 确保按最后消息时间排序（后端已排序，这里再次确保）
+  return sessions.sort((a, b) => {
+    const timeA = a.lastMessageTime ? new Date(a.lastMessageTime).getTime() : (a.endTime ? new Date(a.endTime).getTime() : (a.startTime ? new Date(a.startTime).getTime() : 0))
+    const timeB = b.lastMessageTime ? new Date(b.lastMessageTime).getTime() : (b.endTime ? new Date(b.endTime).getTime() : (b.startTime ? new Date(b.startTime).getTime() : 0))
+    return timeB - timeA // 降序，最新的在前
   })
 })
 
@@ -941,6 +978,13 @@ const formatMessageTime = (timestamp) => {
   return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
 }
 
+// 截断消息内容
+const truncateMessage = (message, maxLength = 30) => {
+  if (!message) return ''
+  if (message.length <= maxLength) return message
+  return message.substring(0, maxLength) + '...'
+}
+
 // 消息相关的函数已移至 SupportChat 组件
 
 // WebSocket消息处理 - 统一处理所有消息，然后分发给 SupportChat 组件
@@ -951,6 +995,25 @@ const handleWebSocketMessage = (message) => {
     // 检查消息类型
     if (message.type === 'alone') {
       const messageData = message
+      
+      // 更新会话列表中的最后消息时间和内容
+      const sessionIndex = servingSessions.value.findIndex(s => s.conversationId === messageData.conversationId)
+      if (sessionIndex !== -1) {
+        servingSessions.value[sessionIndex].lastMessageTime = messageData.timestamp || new Date().toISOString()
+        servingSessions.value[sessionIndex].lastMessageContent = messageData.content
+        // 重新排序，将有新消息的会话移到最前面
+        servingSessions.value.sort((a, b) => {
+          const timeA = a.lastMessageTime ? new Date(a.lastMessageTime).getTime() : (a.startTime ? new Date(a.startTime).getTime() : 0)
+          const timeB = b.lastMessageTime ? new Date(b.lastMessageTime).getTime() : (b.startTime ? new Date(b.startTime).getTime() : 0)
+          return timeB - timeA
+        })
+      }
+      
+      // 更新当前会话的最后消息信息
+      if (currentSession.value && messageData.conversationId === currentSession.value.conversationId) {
+        currentSession.value.lastMessageTime = messageData.timestamp || new Date().toISOString()
+        currentSession.value.lastMessageContent = messageData.content
+      }
       
       // 更新会话列表中的未读数量
       updateUnreadCount(messageData.conversationId)
@@ -1794,6 +1857,21 @@ onMounted(async () => {
               color: #909399;
               margin-left: 8px;
               flex-shrink: 0;
+            }
+          }
+
+          .session-preview {
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #909399;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 1.4;
+
+            .preview-text {
+              display: inline-block;
+              max-width: 100%;
             }
           }
 

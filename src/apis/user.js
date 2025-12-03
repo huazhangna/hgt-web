@@ -13,9 +13,8 @@ export const LoginByPasswordCodeAPI = ({ phone = '', password = '' }) => {
 }
 
 /** 登录模块 - 手机验证码登录 */
-export const LoginByPhoneCodeAPI = ({ phone = '', code = '' }) => {
-    return http.post('/system/auth/login-by-sms', { phone, code, userType: "jobseeker" }
-    )
+export const LoginByPhoneCodeAPI = ({ phone = '', code = '', userType = 'jobseeker' }) => {
+    return http.post('/system/auth/login-by-sms', { phone, code, userType })
 }
 
 /** 获取用户信息 */

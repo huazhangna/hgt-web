@@ -1,7 +1,7 @@
 <template>
   <div class="base-content">
     <el-config-provider :locale="zhCn">
-      <ChatDrawer v-model="chatRef"></ChatDrawer>
+      <ChatDrawer v-model="chatRef" :isHRMode="isEnterpriseMode"></ChatDrawer>
       <CustormerDrawer v-model="CustormerCtx"></CustormerDrawer>
       <RouterView></RouterView>
     </el-config-provider>
@@ -9,8 +9,9 @@
 </template>
 
 <script setup>
-import { ref, provide, onMounted } from 'vue';
+import { ref, provide, onMounted, computed } from 'vue';
 import { ElConfigProvider } from 'element-plus';
+import { useRoute } from 'vue-router';
 
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import { useUserStore } from './stores/user';
@@ -19,6 +20,13 @@ import { chatAPI } from './apis/chat';
 import ChatDrawer from '@/views/Other/Chat/ChatDrawer.vue';
 import CustormerDrawer from './views/Other/Feedback/Custormer/CustormerDrawer.vue';
 const userStore = useUserStore()
+const route = useRoute()
+
+// 判断是否是企业端（路由以 /compsystem 开头）
+const isEnterpriseMode = computed(() => {
+  return route.path.startsWith('/compsystem')
+})
+
 if (userStore.getToken()) {
   GetUserDetailAPI().then((res) => {
     console.log('App.vue - 获取用户信息:', res);

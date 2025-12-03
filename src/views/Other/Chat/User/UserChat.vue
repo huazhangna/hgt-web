@@ -268,6 +268,10 @@ const props = defineProps({
     type: String,
     default: null,
   },
+  isHRMode: {
+    type: Boolean,
+    default: false, // 用户端默认 false，企业端传 true
+  },
 });
 
 // Emits定义
@@ -312,30 +316,17 @@ const MAX_DISPLAY_MESSAGES = 100; // 最多显示100条消息
 const DISPLAY_BUFFER = 20; // 缓冲区，当超过120条时开始清理
 
 // 判断当前用户是否是 HR（招聘者）
-// 只根据角色列表判断，不根据 userType 判断
-// 包含 JOBSEEKER 角色也认为是 HR
+// 通过 props.isHRMode 控制，企业端传 true，用户端传 false
 const isHR = computed(() => {
-  // 检查角色列表中是否包含 HR 相关角色
-  const hasHRRole = userStore.hasRole('HR');
-  const hasRecruiterRole = userStore.hasRole('RECRUITER');
-  const hasEnterpriseRole = userStore.hasRole('ENTERPRISE');
-  const hasJobseekerRole = userStore.hasRole('JOBSEEKER');
-  
-  const result = hasHRRole || hasRecruiterRole || hasEnterpriseRole || hasJobseekerRole;
-  
   // 只在开发环境输出调试日志
   if (import.meta.env.DEV) {
     console.log('🔍 [isHR 判断]', {
-      hasHRRole,
-      hasRecruiterRole,
-      hasEnterpriseRole,
-      hasJobseekerRole,
-      roles: userStore.roles,
-      result
+      isHRMode: props.isHRMode,
+      roles: userStore.roles
     });
   }
   
-  return result;
+  return props.isHRMode;
 });
 
 // 计算属性

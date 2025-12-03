@@ -29,7 +29,7 @@ export const batchUnfollowUsers = (userIds) => {
 
 // 更新广场用户信息（昵称、头像、简介）
 export const updateSquareUserInfo = (updateData) => {
-    return http.post('/square/userInfo/update-nick', {
+    return http.put('/square/userInfo/update-nick', {
         nickName: updateData.nickName,
         avatar: updateData.avatar,
         description: updateData.description

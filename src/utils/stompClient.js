@@ -36,6 +36,9 @@ class StompWebSocketClient {
     this.tokenRefreshTimer = null;
     this.tokenRefreshInterval = null;
     this.tokenExpirationBuffer = 300; // 5分钟缓冲时间
+    
+    // 自动重连控制标志
+    this.autoReconnect = true; // 默认启用自动重连
   }
 
   /**
@@ -534,7 +537,10 @@ class StompWebSocketClient {
   handleConnect() {
     this.isConnecting = false;
     this.isConnected = true;
-    this.reconnectAttempts = 0;
+    this.reconnectAttempts = 0; // 重置重连计数
+    this.autoReconnect = true; // 连接成功后重新启用自动重连
+    
+    logger.info('WebSocket', 'WebSocket连接成功，重连计数已重置');
     
     // 启动token过期监控
     this.startTokenExpirationMonitor();
@@ -556,9 +562,10 @@ class StompWebSocketClient {
     
     this.onDisconnectCallback && this.onDisconnectCallback(event);
     
-    if (!event.wasClean && this.reconnectAttempts < this.maxReconnectAttempts) {
+    // 只有启用自动重连时才尝试重连
+    if (this.autoReconnect && !event.wasClean && this.reconnectAttempts < this.maxReconnectAttempts) {
       this.attemptReconnect();
-    } else if (!event.wasClean) {
+    } else if (!event.wasClean && this.reconnectAttempts >= this.maxReconnectAttempts) {
       if (this.onReconnectFailedCallback) {
         this.onReconnectFailedCallback();
       }
@@ -579,11 +586,14 @@ class StompWebSocketClient {
    */
   async attemptReconnect() {
     if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+      logger.error('WebSocket', `重连失败，已达到最大重试次数(${this.maxReconnectAttempts})，停止重连`);
+      this.autoReconnect = false; // 禁用自动重连
       this.onReconnectFailedCallback && this.onReconnectFailedCallback();
       return;
     }
 
     this.reconnectAttempts++;
+    logger.info('WebSocket', `开始第 ${this.reconnectAttempts}/${this.maxReconnectAttempts} 次重连尝试`);
     
     // 重连前检查token是否过期
     if (this.token && isTokenExpired(this.token, this.tokenExpirationBuffer)) {
