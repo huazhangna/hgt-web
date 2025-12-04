@@ -394,6 +394,17 @@ try {
     未读数: c.currentUserUnreadCount
   })));
   
+  // 打印每个会话的 currentUserUnreadCount 详情
+  console.log('📊 [未读数量详情]');
+  conversations.value.forEach((conv, index) => {
+    console.log(`会话${index + 1}:`, {
+      conversationId: conv.conversationId,
+      otherNickname: conv.otherNickname,
+      currentUserUnreadCount: conv.currentUserUnreadCount,
+      原始数据: conv
+    });
+  });
+  
   // 在线用户状态将在 WebSocket 连接成功后获取
   logger.info('聊天', '会话列表加载完成，在线状态将通过 WebSocket 更新');
   logger.groupEnd();
@@ -507,7 +518,7 @@ try {
   };
   const success = stompClient.sendPrivateMessage(conversation.conversationId, messageData);
   if (success) {
-    ElMessage.success('消息发送成功');
+   // ElMessage.success('消息发送成功');
     // 立即将消息添加到本地消息列表
     const currentUserId = currentUser.value?.user?.id || userStore.userInfo?.id;
     const newMessage = {
@@ -535,7 +546,7 @@ try {
     // 不需要重新获取会话列表，直接更新本地数据即可
   } else {
     logger.warn('聊天', 'WebSocket发送失败，使用备用方式');
-    ElMessage.warning('WebSocket连接异常，消息已保存到本地');
+   // ElMessage.warning('WebSocket连接异常，消息已保存到本地');
     // 即使WebSocket发送失败，也将消息添加到本地列表
     const currentUserId = currentUser.value?.user?.id || userStore.userInfo?.id;
     const newMessage = {
@@ -562,7 +573,7 @@ try {
   
 } catch (error) {
   logger.error('聊天', '发送消息失败', error);
-  ElMessage.error('发送消息失败: ' + (error.message || '未知错误'));
+  //ElMessage.error('发送消息失败: ' + (error.message || '未知错误'));
 } finally {
   loading.value = false;
 }
@@ -965,7 +976,7 @@ try {
   return true;
 } catch (error) {
   logger.error('聊天', 'WebSocket服务不可用', error);
-  ElMessage.error('WebSocket服务不可用，请确保后端服务正在运行');
+ // ElMessage.error('WebSocket服务不可用，请确保后端服务正在运行');
   return false;
 }
 };
@@ -1260,24 +1271,39 @@ try {
     console.log('完整消息:', message);
     console.log('会话ID:', message.conversationId);
     console.log('消息ID列表:', message.messageIds);
+    console.log('未读数量:', message.unreadCount);
     
     // 更新本地消息的已读状态
     if (message.messageIds) {
-      const readIds = message.messageIds.split(',').map(id => parseInt(id));
+      const readIds = message.messageIds.split(',').map(id => parseInt(id)).filter(id => !isNaN(id));
       
       messages.value.forEach(msg => {
         if (readIds.includes(msg.id)) {
           msg.isRead = true;
         }
       });
+    } else {
+      // 如果没有指定消息ID列表，表示标记整个会话为已读
+      messages.value.forEach(msg => {
+        if (!msg.isOwn && !msg.isRead) {
+          msg.isRead = true;
+        }
+      });
     }
     
-    // 更新会话列表中的未读数量
+    // 更新会话列表中的未读数量（使用后端返回的实际未读数量）
     if (message.conversationId) {
       const conv = conversations.value.find(c => c.conversationId === message.conversationId);
       if (conv) {
         const oldUnreadCount = conv.unreadCount;
-        conv.unreadCount = Math.max(0, (conv.unreadCount || 0) - (message.messageIds?.split(',').length || 0));
+        // 优先使用后端返回的实际未读数量，如果没有则使用计算值
+        if (message.unreadCount !== undefined && message.unreadCount !== null) {
+          conv.unreadCount = message.unreadCount;
+        } else {
+          // 降级方案：如果没有提供未读数量，则根据消息ID数量计算
+          const readCount = message.messageIds ? message.messageIds.split(',').length : 0;
+          conv.unreadCount = Math.max(0, (conv.unreadCount || 0) - readCount);
+        }
         logger.debug('聊天', '未读数量变化', `${oldUnreadCount} → ${conv.unreadCount}`);
         updateUnreadCount();
       }

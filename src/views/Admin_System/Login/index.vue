@@ -247,22 +247,46 @@ const handlePasswordLogin = async () => {
           refresh_token: loginRes.data?.refresh_token  // 确保refresh_token被保留
         })
         
+        // 等待一下确保数据已保存
+        await new Promise(resolve => setTimeout(resolve, 100))
+        
         console.log('管理员登录 - 用户信息已更新:', {
           userInfo: userStore.userInfo,
           roles: userStore.roles,
-          permissions: userStore.permissions
+          rolesArray: Array.isArray(userStore.roles) ? [...userStore.roles] : [],
+          permissions: userStore.permissions,
+          hasRoleADMIN: userStore.hasRole('ADMIN'),
+          hasRoleSUPER_ADMIN: userStore.hasRole('SUPER_ADMIN')
         })
       }
       
-      // 4. 检查是否是管理员
-      if (userStore.hasRole('ADMIN')) {
+      // 4. 检查是否是管理员（支持 ADMIN 和 SUPER_ADMIN）
+      const hasAdmin = userStore.hasRole('ADMIN')
+      const hasSuperAdmin = userStore.hasRole('SUPER_ADMIN')
+      const isAdminUser = hasAdmin || hasSuperAdmin
+      
+      console.log('管理员登录 - 角色检查:', {
+        hasAdmin,
+        hasSuperAdmin,
+        isAdminUser,
+        roles: userStore.roles,
+        rolesArray: Array.isArray(userStore.roles) ? [...userStore.roles] : []
+      })
+      
+      if (isAdminUser) {
         errorMessage.value = '' // 清空错误信息
         ElMessage.success('登录成功')
         // 使用 nextTick 确保状态已更新
         await router.push('/admin/dashboard')
       } else {
-        errorMessage.value = '您没有管理员权限，无法访问管理后台'
-        ElMessage.error('您没有管理员权限，无法访问管理后台')
+        const currentRoles = Array.isArray(userStore.roles) ? userStore.roles.join(', ') : '无'
+        errorMessage.value = `您没有管理员权限，无法访问管理后台。当前角色: ${currentRoles}`
+        ElMessage.error(`您没有管理员权限，无法访问管理后台。当前角色: ${currentRoles}`)
+        console.error('管理员登录失败 - 角色不匹配:', {
+          required: ['ADMIN', 'SUPER_ADMIN'],
+          current: userStore.roles,
+          rolesArray: Array.isArray(userStore.roles) ? [...userStore.roles] : []
+        })
         userStore.clearInfo()
       }
     } catch (error) {

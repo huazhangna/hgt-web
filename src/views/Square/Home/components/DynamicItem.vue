@@ -30,7 +30,7 @@
                                     </div>
                                     <div 
                                         class="btn" 
-                                        :class="{ active: (userDetail || author).isFollow === 'Y' }"
+                                        :class="{ active: (userDetail || author).isFollow === 'N' }"
                                         @click="handleFollow">
                                         {{ (userDetail || author).isFollow === 'Y' ? '已关注' : '关注' }}
                                     </div>
@@ -50,7 +50,7 @@
                                         暂无动态
                                     </div>
                                 </div>
-                                <div class="sub-btn">
+                                <div class="sub-btn" @click="handleSendMessage">
                                     发消息
                                 </div>
                             </template>
@@ -208,10 +208,15 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, inject } from 'vue';
 import { getSquareUserInfoById, followUser, unfollowUser, getArticleComments, postComment, likeComment, deleteComment } from '@/apis/square';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import ImgListBox from './ImgListBox.vue';
+import { useUserStore } from '@/stores/user';
+import { chatAPI } from '@/apis/chat';
+
+const userStore = useUserStore()
+const chatCtx = inject('chat', null)
 
 const props = defineProps({
     article: {
@@ -339,6 +344,48 @@ const handleFollow = async () => {
     } catch (error) {
         console.error('❌ 关注操作失败:', error)
         ElMessage.error('操作失败: ' + (error.message || '未知错误'))
+    }
+}
+
+// 发消息
+const handleSendMessage = async () => {
+    try {
+        const targetUserId = userDetail.value?.id || props.article.author?.id || props.article.squareUserId
+        const currentUserId = userStore.userInfo?.id
+        
+        if (!currentUserId) {
+            ElMessage.warning('请先登录')
+            return
+        }
+        
+        if (!targetUserId) {
+            ElMessage.warning('用户信息不完整')
+            return
+        }
+        
+        console.log('📧 [发消息]', { currentUserId, targetUserId })
+        
+        // 创建或获取会话
+        const response = await chatAPI.getOrCreateConversation(currentUserId.toString(), targetUserId.toString())
+        
+        console.log('📧 [创建会话响应]', response)
+        
+        const conversationId = response.data?.conversationId || response.conversationId || response.data?.id
+        
+        if (conversationId) {
+            // 打开聊天窗口
+            if (chatCtx && chatCtx.openChat) {
+                chatCtx.openChat(conversationId)
+                ElMessage.success('会话已创建')
+            } else {
+                ElMessage.warning('无法打开聊天窗口')
+            }
+        } else {
+            ElMessage.warning('无法创建会话')
+        }
+    } catch (error) {
+        console.error('❌ 发消息失败:', error)
+        ElMessage.error('发消息失败: ' + (error.message || '未知错误'))
     }
 }
 

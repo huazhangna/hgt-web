@@ -10,21 +10,21 @@ export const getSquareUserInfoById = (userId) => {
     return http.get(`/square/userInfo/${userId}`)
 }
 
-// 关注用户
+// 关注用户 (GET 请求)
 export const followUser = (userId) => {
-    return http.post(`/square/userInfo/follow/${userId}`)
+    return http.get(`/square/userInfo/follow/${userId}`)
 }
 
-// 取消关注用户（单个）
+// 取消关注用户（单个）(DELETE 请求)
 export const unfollowUser = (userId) => {
-    return http.post(`/square/userInfo/unfollow/${userId}`)
+    return http.delete(`/square/userInfo/unfollow/${userId}`)
 }
 
 // 批量取消关注用户
 export const batchUnfollowUsers = (userIds) => {
     // user Ids 可以是数组或逗号分隔的字符串
     const ids = Array.isArray(userIds) ? userIds.join(',') : userIds
-    return http.post(`/square/userInfo/unfollows/${ids}`)
+    return http.delete(`/square/userInfo/unfollows/${ids}`)
 }
 
 // 更新广场用户信息（昵称、头像、简介）

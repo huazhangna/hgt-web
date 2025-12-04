@@ -373,7 +373,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed, nextTick, watch } from 'vue'
 import { customerServiceAPI } from '@/apis/customerService'
 import { chatAPI } from '@/apis/chat'
 import { adminAPI } from '@/apis/admin'
@@ -741,18 +741,27 @@ const handleAssignSession = async (session) => {
       return
     }
     
-    const res = await customerServiceAPI.autoAssignSession(sessionId)
-    if (res.code === 200) {
+    // 获取当前客服ID（如果是客服人员）
+    const currentStaffId = currentStaffInfo.value.id
+    
+    // 如果当前用户是客服人员，则分配给当前客服；否则自动分配
+    const res = await customerServiceAPI.autoAssignSession(sessionId, currentStaffId || undefined)
+    if (res.code === 200 && res.data) {
       ElMessage.success('接单成功')
       await fetchSessions()
       // 等待会话列表更新后，找到更新后的会话并选择
       const conversationId = session.conversationId
+      // 优先通过会话ID查找，然后通过conversationId查找
       const updatedSession = servingSessions.value.find(s => 
         (s.sessionId === sessionId || s.id === sessionId) || 
         (conversationId && (s.conversationId === conversationId))
       )
       if (updatedSession) {
         await selectSession(updatedSession)
+        // 切换到服务中标签页
+        activeTab.value = 'serving'
+      } else {
+        console.warn('接单成功但未找到更新后的会话，可能已被分配给其他客服')
       }
     } else {
       ElMessage.warning(res.message || '接单失败，可能已被其他客服接单')
@@ -1302,7 +1311,7 @@ const goOnline = async () => {
 }
 
 // 客服下线
-const goOffline = async () => {
+const goOffline = async (silent = false) => {
   try {
     const currentUser = userStore.userInfo
     if (!currentUser || !currentUser.id) {
@@ -1312,14 +1321,18 @@ const goOffline = async () => {
     // 管理员模式：不需要下线操作，直接设置为离线状态
     if (userStore.hasRole('ADMIN') && !currentStaffInfo.value.id) {
       currentStaffInfo.value.isOnline = false
-      ElMessage.success('管理员模式已禁用')
+      if (!silent) {
+        ElMessage.success('管理员模式已禁用')
+      }
       return
     }
 
     // 获取客服信息
     const staffRes = await customerServiceAPI.getStaffByUserId(currentUser.id)
     if (staffRes.code !== 200 || !staffRes.data) {
-      ElMessage.warning('您不是客服人员，无法执行下线操作')
+      if (!silent) {
+        ElMessage.warning('您不是客服人员，无法执行下线操作')
+      }
       return
     }
 
@@ -1331,14 +1344,18 @@ const goOffline = async () => {
       if (res.code === 200) {
         console.log('客服已下线')
         currentStaffInfo.value.isOnline = false
-        ElMessage.success('下线成功')
+        if (!silent) {
+          ElMessage.success('下线成功')
+        }
       }
     } else {
       currentStaffInfo.value.isOnline = false
     }
   } catch (error) {
     console.error('客服下线失败:', error)
-    ElMessage.error('下线失败: ' + (error.message || '未知错误'))
+    if (!silent) {
+      ElMessage.error('下线失败: ' + (error.message || '未知错误'))
+    }
   }
 }
 
@@ -1372,6 +1389,16 @@ onMounted(async () => {
       })
     }
     
+    // 设置WebSocket断开回调：自动下线客服
+    stompClient.setOnDisconnectCallback(async () => {
+      console.log('🔍 [客服工作台] WebSocket断开，自动下线客服')
+      try {
+        await goOffline(true) // 静默下线，不显示消息
+      } catch (error) {
+        console.error('🔍 [客服工作台] WebSocket断开时自动下线失败:', error)
+      }
+    })
+    
     // 设置消息回调（统一处理所有消息）
     // 这个回调会同时处理工作台的消息（更新未读数量）和聊天组件的消息（通过 ref 调用）
     console.log('🔍 [客服工作台] 设置WebSocket消息回调')
@@ -1397,14 +1424,53 @@ onMounted(async () => {
   await fetchSessions()
   
   // 定时刷新会话列表和统计
-  const refreshTimer = setInterval(() => {
+  const refreshTimer = ref(null)
+  refreshTimer.value = setInterval(() => {
     fetchSessions()
   }, 30000) // 每30秒刷新一次
 
-  onUnmounted(() => {
-    clearInterval(refreshTimer)
-    // 离开时自动下线
-    goOffline()
+  // 页面可见性检测：页面隐藏时自动下线
+  const handleVisibilityChange = async () => {
+    if (document.hidden && currentStaffInfo.value.isOnline) {
+      console.log('🔍 [客服工作台] 页面隐藏，自动下线客服')
+      try {
+        await goOffline(true) // 静默下线
+      } catch (error) {
+        console.error('🔍 [客服工作台] 页面隐藏时自动下线失败:', error)
+      }
+    } else if (!document.hidden && !currentStaffInfo.value.isOnline && currentStaffInfo.value.id) {
+      // 页面重新可见时，如果之前是在线状态，则重新上线
+      console.log('🔍 [客服工作台] 页面重新可见，检查是否需要重新上线')
+      try {
+        const staffRes = await customerServiceAPI.getStaffByUserId(userStore.userInfo?.id)
+        if (staffRes.code === 200 && staffRes.data && !staffRes.data.isOnline) {
+          await goOnline()
+        }
+      } catch (error) {
+        console.error('🔍 [客服工作台] 页面重新可见时检查上线状态失败:', error)
+      }
+    }
+  }
+  
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+
+  onBeforeUnmount(async () => {
+    // 移除页面可见性监听
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
+    
+    // 清理定时器
+    if (refreshTimer.value) {
+      clearInterval(refreshTimer.value)
+      refreshTimer.value = null
+    }
+    
+    // 离开时自动下线（静默模式，不显示消息）
+    try {
+      await goOffline(true)
+    } catch (error) {
+      console.error('自动下线失败:', error)
+      // 静默失败，不显示错误消息
+    }
   })
 })
 </script>

@@ -12,9 +12,9 @@
                 style="width: 150px; margin-right: 8px;"
                 clearable
               >
+                <el-option label="产品文件" value="product" />
                 <el-option label="头像" value="avatar" />
                 <el-option label="Logo" value="logo" />
-                <el-option label="产品图片" value="product" />
                 <el-option label="公共资源" value="public" />
                 <el-option label="私有文件" value="private" />
                 <el-option label="聊天文件" value="chat" />
@@ -58,7 +58,7 @@
 
       <!-- 搜索表单 -->
       <el-form :inline="true" :model="searchForm" class="search-form">
-        <el-form-item v-if="dataSource === 'database'" label="文件分类">
+            <el-form-item v-if="dataSource === 'database'" label="文件分类">
           <el-select v-model="searchForm.category" placeholder="全部分类" clearable style="width: 150px">
             <el-option label="全部" value="" />
             <el-option label="头像" value="avatar" />
@@ -251,7 +251,7 @@ const userStore = useUserStore()
 const tableData = ref([])
 const selectedFiles = ref([])
 const dataSource = ref('database') // 数据源：database 或 obs
-const uploadType = ref('public') // 上传类型，默认为公共资源
+const uploadType = ref('product') // 上传类型，默认为产品图片（不限格式）
 const searchForm = reactive({
   category: '',
   prefix: '',
@@ -787,9 +787,15 @@ const handlePageChange = (page) => {
 
 // 上传前验证
 const beforeUpload = (file) => {
-  const maxSize = 100 * 1024 * 1024 // 100MB
+  // 根据上传类型设置不同的文件大小限制
+  let maxSize = 100 * 1024 * 1024 // 默认100MB
+  if (uploadType.value === 'product') {
+    maxSize = 500 * 1024 * 1024 // 产品图片最大500MB（不限格式）
+  }
+  
   if (file.size > maxSize) {
-    ElMessage.error('文件大小不能超过 100MB')
+    const maxSizeMB = maxSize / (1024 * 1024)
+    ElMessage.error(`文件大小不能超过 ${maxSizeMB}MB`)
     return false
   }
   // 注意：uploading 状态在 handleCustomUpload 中管理

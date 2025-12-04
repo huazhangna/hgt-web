@@ -177,42 +177,45 @@ httpInstance.interceptors.response.use(
         let errorMessage = '网络错误，请稍后重试'
         if (error.response) {
             const { status, data } = error.response
+            // 优先使用 data.message，如果没有则使用 data.msg，最后使用默认消息
+            const message = data?.message || data?.msg || null
+            
             switch (status) {
                 case 400:
-                    errorMessage = data?.message || '请求参数错误'
+                    errorMessage = message || '请求参数错误'
                     break
                 case 401:
-                   errorMessage = data?.message || '登录已过期，请重新登录'
+                    errorMessage = message || '登录已过期，请重新登录'
                     const userStore = useUserStore()
                     userStore.clearInfo()
                     // router.push('/login')
                     break
                 case 403:
-                    errorMessage = data?.message || '没有权限访问该资源'
+                    errorMessage = message || '没有权限访问该资源'
                     break
                 case 404:
-                    errorMessage = data?.message || '请求的资源不存在'
+                    errorMessage = message || '请求的资源不存在'
                     break
                 case 405:
-                    errorMessage = data?.message || '请求方法不被允许'
+                    errorMessage = message || '请求方法不被允许'
                     break
                 case 408:
-                    errorMessage = '请求超时，请检查网络连接'
+                    errorMessage = message || '请求超时，请检查网络连接'
                     break
                 case 500:
-                    errorMessage = data?.message || '服务器内部错误'
+                    errorMessage = message || '服务器内部错误'
                     break
                 case 502:
-                    errorMessage = '网关错误'
+                    errorMessage = message || '网关错误'
                     break
                 case 503:
-                    errorMessage = '服务不可用'
+                    errorMessage = message || '服务不可用'
                     break
                 case 504:
-                    errorMessage = '网关超时'
+                    errorMessage = message || '网关超时'
                     break
                 default:
-                    errorMessage = data?.message || `服务器错误 (${status})`
+                    errorMessage = message || `服务器错误 (${status})`
                     break
             }
         } else if (error.request) {
@@ -223,15 +226,20 @@ httpInstance.interceptors.response.use(
                 errorMessage = '网络连接失败，请检查网络设置'
             }
         } else {
-            // 请求配置错误
+            // 请求配置错误，优先使用 error.message
             errorMessage = error.message || '请求配置错误'
         }
 
         // 显示错误提示
         ElMessage.error(errorMessage)
 
+        // 创建一个包含完整错误信息的 Error 对象
+        const errorObj = new Error(errorMessage)
+        errorObj.response = error.response
+        errorObj.config = error.config
+        
         // 抛出错误，可以在具体的请求中捕获处理
-        return Promise.reject(new Error(errorMessage))
+        return Promise.reject(errorObj)
     }
 )
 

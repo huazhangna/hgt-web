@@ -63,10 +63,8 @@ export const useUserStore = defineStore('userInfo', () => {
             roles.value.push(data.role)
         }
         
-        // 如果用户信息中有userType，根据userType判断角色（兼容旧逻辑）
-        if (data?.userType === 'admin' && !roles.value.includes('ADMIN')) {
-            roles.value.push('ADMIN')
-        }
+        // 注意：userType不能判断角色，角色必须基于后端返回的roles列表
+        // 已移除基于userType的角色判断逻辑
         
         // 保存 refresh_token（如果提供）
         if (data?.refresh_token) {
@@ -133,13 +131,8 @@ export const useUserStore = defineStore('userInfo', () => {
         
         const rolesArray = roles.value || []
         if (!Array.isArray(rolesArray) || rolesArray.length === 0) {
-            // 如果没有角色列表，尝试从userType判断
-            if (userInfo.value?.userType === 'admin' && role === 'ADMIN') {
-                if (import.meta.env.DEV) {
-                    console.log('hasRole: 通过userType判断为管理员')
-                }
-                return true
-            }
+            // 注意：userType不能判断角色，角色必须基于后端返回的roles列表
+            // 已移除基于userType的角色判断逻辑
             if (import.meta.env.DEV) {
                 console.warn('hasRole: 角色列表为空', {
                     role,
@@ -150,10 +143,19 @@ export const useUserStore = defineStore('userInfo', () => {
             return false
         }
         
-        // 支持多种角色格式：SUPPORT, ROLE_SUPPORT
-        const hasRole = rolesArray.includes(role) || 
-                        rolesArray.includes(`ROLE_${role}`) ||
-                        rolesArray.some(r => r && String(r).replace('ROLE_', '') === role)
+        // 支持多种角色格式：SUPPORT, ROLE_SUPPORT, ADMIN, ROLE_ADMIN
+        // 同时支持大小写不敏感的比较
+        const normalizedRole = role.toUpperCase()
+        const hasRole = rolesArray.some(r => {
+            if (!r) return false
+            const normalizedR = String(r).toUpperCase()
+            const rWithoutPrefix = normalizedR.replace(/^ROLE_/, '')
+            const roleWithoutPrefix = normalizedRole.replace(/^ROLE_/, '')
+            return normalizedR === normalizedRole || 
+                   normalizedR === `ROLE_${normalizedRole}` ||
+                   rWithoutPrefix === roleWithoutPrefix ||
+                   normalizedR === `ROLE_${roleWithoutPrefix}`
+        })
         
         // 只在需要时输出调试信息（减少日志）
         if (import.meta.env.DEV && !hasRole) {
@@ -225,8 +227,8 @@ export const useUserStore = defineStore('userInfo', () => {
     const isAdmin = computed(() => {
         const rolesArray = roles.value || []
         if (!Array.isArray(rolesArray) || rolesArray.length === 0) {
-            // 如果没有角色列表，尝试从userType判断
-            return userInfo.value?.userType === 'admin'
+            // 注意：userType不能判断角色，角色必须基于后端返回的roles列表
+            return false
         }
         // 支持多种角色格式：ADMIN, ROLE_ADMIN
         return rolesArray.includes('ADMIN') || 

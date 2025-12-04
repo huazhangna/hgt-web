@@ -191,11 +191,48 @@
         <el-button type="primary" @click="handleSubmitEdit" :loading="submitting">确定</el-button>
       </template>
     </el-dialog>
+
+    <!-- 密码重置对话框 -->
+    <el-dialog 
+      v-model="resetPasswordDialogVisible" 
+      title="重置密码" 
+      width="500px"
+    >
+      <el-form 
+        :model="resetPasswordForm" 
+        :rules="resetPasswordRules" 
+        ref="resetPasswordFormRef" 
+        label-width="100px"
+      >
+        <el-form-item label="新密码" prop="newPassword">
+          <el-input 
+            v-model="resetPasswordForm.newPassword" 
+            type="password"
+            placeholder="请输入新密码（6-22位，支持字母、数字和特殊字符）"
+            show-password
+            clearable
+          />
+        </el-form-item>
+        <el-form-item label="确认密码" prop="confirmPassword">
+          <el-input 
+            v-model="resetPasswordForm.confirmPassword" 
+            type="password"
+            placeholder="请再次输入新密码"
+            show-password
+            clearable
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="resetPasswordDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleSubmitResetPassword" :loading="resetPasswordLoading">确定</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, watch, h } from 'vue'
+import { ref, reactive, computed, onMounted, watch, h, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { adminAPI } from '@/apis/admin'
 import { ElMessage, ElMessageBox, ElTag } from 'element-plus'
@@ -224,6 +261,39 @@ const editDialogVisible = ref(false)
 const currentRow = ref(null)
 const editFormRef = ref(null)
 const editForm = ref(null)
+
+// 密码重置相关
+const resetPasswordDialogVisible = ref(false)
+const resetPasswordLoading = ref(false)
+const resetPasswordFormRef = ref(null)
+const resetPasswordForm = reactive({
+  newPassword: '',
+  confirmPassword: ''
+})
+const resetPasswordUserId = ref(null)
+
+// 密码验证规则
+const validateConfirmPassword = (rule, value, callback) => {
+  if (!value) {
+    callback(new Error('请再次输入密码'))
+  } else if (value !== resetPasswordForm.newPassword) {
+    callback(new Error('两次输入的密码不一致'))
+  } else {
+    callback()
+  }
+}
+
+const resetPasswordRules = {
+  newPassword: [
+    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { min: 6, max: 22, message: '密码长度在 6 到 22 个字符', trigger: 'blur' },
+    { pattern: /^[A-Za-z0-9_*&$#@]{6,22}$/, message: '密码只能包含字母、数字和特殊字符(_*&$#@)', trigger: 'blur' }
+  ],
+  confirmPassword: [
+    { required: true, message: '请再次输入密码', trigger: 'blur' },
+    { validator: validateConfirmPassword, trigger: 'blur' }
+  ]
+}
 
 // 初始化搜索表单
 const initSearchForm = () => {
@@ -545,18 +615,16 @@ const handleExtraAction = async (command, row) => {
   } else {
     // 默认处理
     if (command === 'resetPassword') {
-      ElMessageBox.prompt('请输入新密码', '重置密码', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        inputType: 'password'
-      }).then(async ({ value }) => {
-        try {
-          await adminAPI.resetUserPassword(userId, { newPassword: value })
-          ElMessage.success('密码重置成功')
-        } catch (error) {
-          ElMessage.error('密码重置失败')
-        }
-      }).catch(() => {})
+      // 打开密码重置对话框
+      resetPasswordUserId.value = userId
+      resetPasswordForm.newPassword = ''
+      resetPasswordForm.confirmPassword = ''
+      resetPasswordDialogVisible.value = true
+      // 等待DOM更新后清除表单验证状态
+      await nextTick()
+      if (resetPasswordFormRef.value) {
+        resetPasswordFormRef.value.clearValidate()
+      }
     } else if (command === 'deactivate') {
       ElMessageBox.confirm('确定要注销该用户账号吗？此操作不可恢复。', '提示', {
         confirmButtonText: '确定',
@@ -573,6 +641,32 @@ const handleExtraAction = async (command, row) => {
         }
       }).catch(() => {})
     }
+  }
+}
+
+// 提交密码重置
+const handleSubmitResetPassword = async () => {
+  if (!resetPasswordFormRef.value) return
+  
+  try {
+    await resetPasswordFormRef.value.validate()
+    resetPasswordLoading.value = true
+    
+    await adminAPI.resetUserPassword(resetPasswordUserId.value, {
+      newPassword: resetPasswordForm.newPassword,
+      confirmPassword: resetPasswordForm.confirmPassword
+    })
+    
+    ElMessage.success('密码重置成功')
+    resetPasswordDialogVisible.value = false
+    resetPasswordForm.newPassword = ''
+    resetPasswordForm.confirmPassword = ''
+  } catch (error) {
+    if (error !== false) { // 表单验证失败时 error 为 false
+      handleApiError(error, { defaultMessage: '密码重置失败' })
+    }
+  } finally {
+    resetPasswordLoading.value = false
   }
 }
 
