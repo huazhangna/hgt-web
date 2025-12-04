@@ -22,7 +22,7 @@
                     <div class="title">你毕业于</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="educationInfoDTOs.university">
-                            <el-select class="dark" filterable v-model="form.educationInfoDTOs.university" :filter-method="handleFilter" placeholder="输入学校名称，如：北京大学">
+                            <el-select class="dark" filterable remote v-model="form.educationInfoDTOs.university" :filter-method="handleFilter" placeholder="请输入学校名称，">
                                 <el-option v-for="(item, index) in universityList" :key="index" :value="item.universityName">{{item.universityName}}</el-option>
                             </el-select>
                             <!-- <el-input filterable class="dark" v-model="form.educationInfoDTOs.university"
