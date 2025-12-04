@@ -9,7 +9,7 @@
 </template>
 
 <script setup>
-import { ref, provide, onMounted, computed } from 'vue';
+import { ref, provide, onMounted, onUnmounted, computed } from 'vue';
 import { ElConfigProvider } from 'element-plus';
 import { useRoute } from 'vue-router';
 
@@ -55,8 +55,7 @@ if (userStore.getToken()) {
 const totalUnreadCount = ref(0);
 const chatRef = ref(false);
 const currentConversationId = ref('');
-
-
+let unreadCountInterval = null; // 定时器引用，用于清理
 
 // 获取未读消息数量
 const getUnreadCount = async () => {
@@ -73,6 +72,12 @@ const getUnreadCount = async () => {
     console.error('全局 - 获取未读消息数量失败:', error);
     totalUnreadCount.value = 0;
   }
+};
+
+// 处理全局未读消息数量更新事件（来自WebSocket推送）
+const handleUnreadCountUpdate = (event) => {
+  console.log('App.vue - 收到未读消息数量更新事件:', event.detail);
+  totalUnreadCount.value = event.detail.count || 0;
 };
 
 // 打开聊天抽屉
@@ -129,11 +134,30 @@ const getConversationsList = async (userId) => {
   const res = await chatAPI.getConversations(userId)
   console.log("会话列表", res)
 }
+
 // 初始化时获取未读消息
 onMounted(() => {
+  // 初始化时获取一次未读消息数量
   getUnreadCount();
-  // 定时刷新未读消息数量（每30秒）
-  setInterval(getUnreadCount, 30000);
+  
+  // 监听全局未读消息数量更新事件（来自WebSocket推送）
+  window.addEventListener('unreadCountUpdate', handleUnreadCountUpdate);
+  
+  // 设置兜底定时器：每5分钟刷新一次（主要依赖WebSocket推送，这只是兜底机制）
+  // 如果WebSocket连接正常，这个定时器基本不会被触发
+  unreadCountInterval = setInterval(() => {
+    console.log('App.vue - 定时器兜底刷新未读消息数量');
+    getUnreadCount();
+  }, 5 * 60 * 1000); // 5分钟
+});
+
+// 组件卸载时清理定时器和事件监听
+onUnmounted(() => {
+  if (unreadCountInterval) {
+    clearInterval(unreadCountInterval);
+    unreadCountInterval = null;
+  }
+  window.removeEventListener('unreadCountUpdate', handleUnreadCountUpdate);
 });
 // 提供给子组件的方法和状态
 provide('chat', {
