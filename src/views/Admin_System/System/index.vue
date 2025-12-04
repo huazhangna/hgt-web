@@ -17,6 +17,8 @@
                 <el-descriptions-item label="Spring Boot版本">{{ systemInfo.springBootVersion || '--' }}</el-descriptions-item>
                 <el-descriptions-item label="数据库">{{ systemInfo.database || '--' }}</el-descriptions-item>
                 <el-descriptions-item label="缓存">{{ systemInfo.cache || '--' }}</el-descriptions-item>
+                <el-descriptions-item label="操作系统">{{ systemInfo.osName || '--' }} {{ systemInfo.osVersion || '' }}</el-descriptions-item>
+                <el-descriptions-item label="系统架构">{{ systemInfo.osArch || '--' }}</el-descriptions-item>
                 <el-descriptions-item label="运行时间" :span="2">
                   {{ systemInfo.uptime || '--' }}
                 </el-descriptions-item>
@@ -37,10 +39,20 @@
                     </div>
                   </template>
                   <el-descriptions v-loading="cacheStatsLoading" :column="2" border>
+                    <el-descriptions-item label="连接状态">
+                      <el-tag :type="cacheStats.status === 'connected' ? 'success' : 'danger'">
+                        {{ cacheStats.status === 'connected' ? '已连接' : '未连接' }}
+                      </el-tag>
+                    </el-descriptions-item>
                     <el-descriptions-item label="总键数">{{ cacheStats.totalKeys || 0 }}</el-descriptions-item>
                     <el-descriptions-item label="内存使用">{{ cacheStats.memoryUsage || '--' }}</el-descriptions-item>
                     <el-descriptions-item label="命中率">{{ cacheStats.hitRate || '--' }}</el-descriptions-item>
                     <el-descriptions-item label="连接数">{{ cacheStats.connections || '--' }}</el-descriptions-item>
+                    <el-descriptions-item v-if="cacheStats.keyStats" label="缓存分类统计" :span="2">
+                      <el-tag v-for="(count, key) in cacheStats.keyStats" :key="key" style="margin-right: 8px;">
+                        {{ key }}: {{ count }}
+                      </el-tag>
+                    </el-descriptions-item>
                   </el-descriptions>
                 </el-card>
 

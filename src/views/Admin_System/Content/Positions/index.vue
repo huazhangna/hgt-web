@@ -63,7 +63,11 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="发布时间" width="180" />
+        <el-table-column prop="createTime" label="发布时间" width="180">
+          <template #default="{ row }">
+            {{ formatDate(row.createTime, 'YYYY-MM-DD HH:mm') }}
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" link @click="handleView(row)">查看</el-button>
@@ -90,8 +94,8 @@
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.size"
+          :current-page="pagination.page"
+          :page-size="pagination.size"
           :total="pagination.total"
           :page-sizes="[10, 20, 50, 100]"
           layout="total, sizes, prev, pager, next, jumper"
@@ -132,22 +136,33 @@
     <el-dialog v-model="viewDialogVisible" title="职位详情" width="800px">
       <el-descriptions v-if="currentRow" :column="2" border>
         <el-descriptions-item label="职位ID">{{ currentRow.id }}</el-descriptions-item>
+        <el-descriptions-item label="公司ID">{{ currentRow.companyId || '未设置' }}</el-descriptions-item>
         <el-descriptions-item label="职位名称">{{ currentRow.positionName }}</el-descriptions-item>
-        <el-descriptions-item label="公司名称">{{ currentRow.companyName }}</el-descriptions-item>
-        <el-descriptions-item label="薪资">{{ currentRow.salary }}</el-descriptions-item>
-        <el-descriptions-item label="工作地点">{{ currentRow.workLocation }}</el-descriptions-item>
+        <el-descriptions-item label="职位标题">{{ currentRow.title || currentRow.name || '未设置' }}</el-descriptions-item>
+        <el-descriptions-item label="公司名称">{{ currentRow.companyName || '未设置' }}</el-descriptions-item>
+        <el-descriptions-item label="薪资">{{ currentRow.salary || '面议' }}</el-descriptions-item>
+        <el-descriptions-item label="工作地点">{{ currentRow.workLocation || '未设置' }}</el-descriptions-item>
+        <el-descriptions-item label="城市">{{ currentRow.city || '未设置' }}</el-descriptions-item>
+        <el-descriptions-item label="详细地址">{{ currentRow.location || '未设置' }}</el-descriptions-item>
         <el-descriptions-item label="审核状态">
           <el-tag :type="getStatusTag(currentRow.status)">
             {{ getStatusText(currentRow.status) }}
           </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="职位描述" :span="2">
+        <el-descriptions-item label="职位状态">
+          <el-tag :type="currentRow.positionStatus === 1 ? 'success' : currentRow.positionStatus === 3 ? 'danger' : 'info'">
+            {{ currentRow.positionStatus === 1 ? '开放中' : currentRow.positionStatus === 2 ? '编辑中' : currentRow.positionStatus === 3 ? '审核失败' : currentRow.positionStatus === 4 ? '已关闭' : '未知' }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="最低薪资">{{ currentRow.salaryDown ? currentRow.salaryDown + (currentRow.salaryUnit || 'K') : '未设置' }}</el-descriptions-item>
+        <el-descriptions-item label="最高薪资">{{ currentRow.salaryUp ? currentRow.salaryUp + (currentRow.salaryUnit || 'K') : '未设置' }}</el-descriptions-item>
+        <el-descriptions-item label="职位描述" :span="2" v-if="currentRow.description">
           <div class="content-preview">{{ currentRow.description }}</div>
         </el-descriptions-item>
-        <el-descriptions-item label="职位要求" :span="2">
+        <el-descriptions-item label="职位要求" :span="2" v-if="currentRow.requirements">
           <div class="content-preview">{{ currentRow.requirements }}</div>
         </el-descriptions-item>
-        <el-descriptions-item label="发布时间">{{ currentRow.createTime }}</el-descriptions-item>
+        <el-descriptions-item label="发布时间">{{ formatDate(currentRow.createTime) }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
   </div>
@@ -158,6 +173,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { adminAPI } from '@/apis/admin'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { handleApiError, showSuccess } from '@/utils/errorHandler'
+import { formatDate } from '@/utils/export'
 
 const loading = ref(false)
 const batchLoading = ref(false)
@@ -263,7 +279,7 @@ const handleAudit = (row, status) => {
 const handleConfirmAudit = async () => {
   try {
     await adminAPI.auditPosition(auditForm.positionId, {
-      status: auditForm.status,
+      auditResult: auditForm.status,
       remark: auditForm.remark
     })
     showSuccess('审核成功')
@@ -294,7 +310,7 @@ const handleBatchApprove = async () => {
     try {
       batchLoading.value = true
       const promises = pendingItems.map(item => 
-        adminAPI.auditPosition(item.id, { status: 'APPROVED', remark: '批量审核通过' })
+        adminAPI.auditPosition(item.id, { auditResult: 'APPROVED', remark: '批量审核通过' })
       )
       await Promise.all(promises)
       showSuccess(`成功通过 ${pendingItems.length} 个职位`)
@@ -330,7 +346,7 @@ const handleBatchReject = async () => {
     try {
       batchLoading.value = true
       const promises = pendingItems.map(item => 
-        adminAPI.auditPosition(item.id, { status: 'REJECTED', remark: value || '批量审核拒绝' })
+        adminAPI.auditPosition(item.id, { auditResult: 'REJECTED', remark: value || '批量审核拒绝' })
       )
       await Promise.all(promises)
       showSuccess(`成功拒绝 ${pendingItems.length} 个职位`)

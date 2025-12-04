@@ -538,6 +538,14 @@ export const adminAPI = {
   },
   
   /**
+   * 重置用户密码
+   * @param {number} userId - 用户ID
+   */
+  resetUserPassword: (userId) => {
+    return http.put(`/admin/account/users/${userId}/password/reset`)
+  },
+  
+  /**
    * 导出用户列表
    * @param {Object} params - 查询参数
    */
@@ -613,6 +621,68 @@ export const adminAPI = {
    */
   batchVerifyCompany: (data) => {
     return http.put('/admin/account/companies/batch/verify', data)
+  },
+  
+  /**
+   * 同步公司工商信息
+   * @param {number} companyId - 公司ID
+   */
+  syncCompanyBusinessInfo: (companyId) => {
+    return http.post(`/enterprise/company-business-info/sync/${companyId}`)
+  },
+  
+  // ========== 共创管理（项目合作） ==========
+  
+  /**
+   * 分页获取项目合作列表
+   * @param {Object} params - 查询参数 {keyword, type, flag, isOpen, page, size}
+   */
+  getProjectsPage: (params) => {
+    return http.get('/admin/collaboration/projects', params)
+  },
+  
+  /**
+   * 获取项目合作详情
+   * @param {number} projectId - 项目ID
+   */
+  getProjectDetail: (projectId) => {
+    return http.get(`/admin/collaboration/projects/${projectId}`)
+  },
+  
+  /**
+   * 更新项目合作信息
+   * @param {number} projectId - 项目ID
+   * @param {Object} data - 项目数据
+   */
+  updateProject: (projectId, data) => {
+    return http.put(`/admin/collaboration/projects/${projectId}`, data)
+  },
+  
+  /**
+   * 删除项目合作
+   * @param {number} projectId - 项目ID
+   */
+  deleteProject: (projectId) => {
+    return http.delete(`/admin/collaboration/projects/${projectId}`)
+  },
+  
+  /**
+   * 批量删除项目合作
+   * @param {Object} data - 批量操作数据 {ids: []}
+   */
+  batchDeleteProjects: (data) => {
+    return http.delete('/admin/collaboration/projects/batch', { data })
+  },
+  
+  /**
+   * 更新项目状态（开启/关闭）
+   * @param {number} projectId - 项目ID
+   * @param {number} isOpen - 状态（1-开启，0-关闭）
+   */
+  updateProjectStatus: (projectId, isOpen) => {
+    return http.put(`/admin/collaboration/projects/${projectId}/status`, null, {
+      params: { isOpen }
+    })
   },
   
   // ========== 内容管理 ==========
@@ -871,6 +941,138 @@ export const adminAPI = {
    */
   updateHomeContent: (data) => {
     return http.put('/admin/cms/home', data)
+  },
+  
+  // ========== 首页管理 ==========
+  
+  /**
+   * 获取所有功能模块
+   */
+  getAllFunctionModules: () => {
+    return http.get('/admin/home/function-modules/all')
+  },
+  
+  /**
+   * 创建功能模块
+   * @param {Object} data - 功能模块数据
+   */
+  createFunctionModule: (data) => {
+    return http.post('/admin/home/function-modules', data)
+  },
+  
+  /**
+   * 更新功能模块
+   * @param {number} id - 功能模块ID
+   * @param {Object} data - 功能模块数据
+   */
+  updateFunctionModule: (id, data) => {
+    return http.put(`/admin/home/function-modules/${id}`, data)
+  },
+  
+  /**
+   * 删除功能模块
+   * @param {number} id - 功能模块ID
+   */
+  deleteFunctionModule: (id) => {
+    return http.delete(`/admin/home/function-modules/${id}`)
+  },
+  
+  /**
+   * 获取所有产品优势
+   */
+  getAllProductAdvantages: () => {
+    return http.get('/admin/home/product-advantages/all')
+  },
+  
+  /**
+   * 创建产品优势
+   * @param {Object} data - 产品优势数据
+   */
+  createProductAdvantage: (data) => {
+    return http.post('/admin/home/product-advantages', data)
+  },
+  
+  /**
+   * 更新产品优势
+   * @param {number} id - 产品优势ID
+   * @param {Object} data - 产品优势数据
+   */
+  updateProductAdvantage: (id, data) => {
+    return http.put(`/admin/home/product-advantages/${id}`, data)
+  },
+  
+  /**
+   * 删除产品优势
+   * @param {number} id - 产品优势ID
+   */
+  deleteProductAdvantage: (id) => {
+    return http.delete(`/admin/home/product-advantages/${id}`)
+  },
+  
+  /**
+   * 分页查询成功案例
+   * @param {Object} params - 查询参数 {page, count}
+   */
+  getSuccessCasePage: (params) => {
+    return http.get('/admin/home/success-cases/page', params)
+  },
+  
+  /**
+   * 创建成功案例
+   * @param {Object} data - 成功案例数据
+   */
+  createSuccessCase: (data) => {
+    return http.post('/admin/home/success-cases', data)
+  },
+  
+  /**
+   * 更新成功案例
+   * @param {number} id - 成功案例ID
+   * @param {Object} data - 成功案例数据
+   */
+  updateSuccessCase: (id, data) => {
+    return http.put(`/admin/home/success-cases/${id}`, data)
+  },
+  
+  /**
+   * 删除成功案例
+   * @param {number} id - 成功案例ID
+   */
+  deleteSuccessCase: (id) => {
+    return http.delete(`/admin/home/success-cases/${id}`)
+  },
+  
+  /**
+   * 分页查询优秀企业
+   * @param {Object} params - 查询参数 {page, count}
+   */
+  getExcellentCompanyPage: (params) => {
+    return http.get('/admin/home/excellent-companies/page', params)
+  },
+  
+  /**
+   * 创建优秀企业
+   * @param {Object} data - 优秀企业数据
+   */
+  createExcellentCompany: (data) => {
+    return http.post('/admin/home/excellent-companies', data)
+  },
+  
+  /**
+   * 更新优秀企业
+   * @param {number} id - 优秀企业ID
+   * @param {Object} data - 优秀企业数据
+   */
+  updateExcellentCompany: (id, data) => {
+    return http.put(`/admin/home/excellent-companies/${id}`, data)
+  },
+  
+  /**
+   * 删除优秀企业
+   * @param {number} id - 优秀企业ID
+   */
+  deleteExcellentCompany: (id) => {
+    return http.delete(`/admin/home/excellent-companies/${id}`)
   },
   
   /**

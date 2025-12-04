@@ -753,6 +753,26 @@ const router = createRouter({
           ]
         },
         {
+          path: 'users/companies',
+          name: 'admin_users_companies',
+          component: () => import('../views/Admin_System/Users/Companies/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '公司管理',
+            permissions: ['ADMIN_MANAGEMENT_COMPANY_LIST']
+          }
+        },
+        {
+          path: 'users/all',
+          name: 'admin_users_all',
+          component: () => import('../views/Admin_System/Users/AllUsers/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '所有用户管理',
+            permissions: ['ADMIN_ACCOUNT_USER_LIST']
+          }
+        },
+        {
           path: 'roles',
           name: 'admin_roles',
           component: () => import('../views/Admin_System/Roles/index.vue'),
@@ -886,6 +906,33 @@ const router = createRouter({
             title: '分类管理'
           }
         },
+        {
+          path: 'content/positions',
+          name: 'admin_content_positions',
+          component: () => import('../views/Admin_System/Content/Positions/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '职位管理'
+          }
+        },
+        {
+          path: 'content/resumes',
+          name: 'admin_content_resumes',
+          component: () => import('../views/Admin_System/Content/Resumes/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '简历管理'
+          }
+        },
+        {
+          path: 'content/collaboration',
+          name: 'admin_content_collaboration',
+          component: () => import('../views/Admin_System/Content/Collaboration/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '共创管理'
+          }
+        },
         // 系统通知
         {
           path: 'notifications/list',
@@ -906,6 +953,15 @@ const router = createRouter({
           }
         },
         // CMS管理
+        {
+          path: 'cms/homepage',
+          name: 'admin_cms_homepage',
+          component: () => import('../views/Admin_System/CMS/Homepage/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '首页管理'
+          }
+        },
         {
           path: 'cms/pages',
           name: 'admin_cms_pages',
