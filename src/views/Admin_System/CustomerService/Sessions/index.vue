@@ -146,6 +146,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { adminAPI } from '@/apis/admin'
+import { customerServiceAPI } from '@/apis/customerService'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { handleApiError, showSuccess } from '@/utils/errorHandler'
 
@@ -292,9 +293,71 @@ const handleTabChange = (tab) => {
   }
 }
 
-// 自动分配（暂时不支持，需要后端实现）
+// 自动分配等待队列中的所有会话
 const handleAutoAssign = async () => {
-  ElMessage.info('自动分配功能需要后端支持')
+  if (waitingQueue.value.length === 0) {
+    ElMessage.info('等待队列为空，无需分配')
+    return
+  }
+
+  try {
+    assigning.value = true
+    ElMessageBox.confirm(
+      `确定要自动分配 ${waitingQueue.value.length} 个等待中的会话吗？`,
+      '自动分配',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    ).then(async () => {
+      let successCount = 0
+      let failCount = 0
+      const errors = []
+
+      // 遍历等待队列，逐个自动分配
+      for (const session of waitingQueue.value) {
+        try {
+          // 兼容不同的字段名：sessionId 或 id
+          const sessionId = session.sessionId || session.id
+          if (!sessionId) {
+            console.error('无法获取会话ID:', session)
+            failCount++
+            errors.push(`会话ID无效: ${JSON.stringify(session)}`)
+            continue
+          }
+
+          // 调用自动分配API（不指定staffId，让系统自动选择）
+          await customerServiceAPI.autoAssignSession(sessionId)
+          successCount++
+        } catch (error) {
+          failCount++
+          const sessionId = session.sessionId || session.id
+          errors.push(`会话 ${sessionId}: ${error.message || '分配失败'}`)
+          console.error(`自动分配会话失败:`, session, error)
+        }
+      }
+
+      // 显示分配结果
+      if (successCount > 0) {
+        showSuccess(`成功分配 ${successCount} 个会话`)
+      }
+      if (failCount > 0) {
+        ElMessage.warning(`有 ${failCount} 个会话分配失败`)
+        console.error('分配失败的会话:', errors)
+      }
+
+      // 刷新等待队列和服务中会话列表
+      await fetchWaitingQueue()
+      await fetchServingSessions()
+    }).catch(() => {
+      // 用户取消操作
+    })
+  } catch (error) {
+    handleApiError(error, { defaultMessage: '自动分配失败' })
+  } finally {
+    assigning.value = false
+  }
 }
 
 // 手动分配
@@ -312,10 +375,18 @@ const submitAssign = async () => {
     return
   }
 
+  // 兼容不同的字段名：sessionId 或 id
+  const sessionId = currentAssignSession.value?.sessionId || currentAssignSession.value?.id
+  if (!sessionId) {
+    ElMessage.error('无法获取会话ID')
+    console.error('会话对象:', currentAssignSession.value)
+    return
+  }
+
   try {
     assigning.value = true
     await adminAPI.assignCustomerServiceSession(
-      currentAssignSession.value.id,
+      sessionId,
       assignForm.value.staffId
     )
     showSuccess('分配成功')
@@ -330,8 +401,16 @@ const submitAssign = async () => {
 
 // 查看详情
 const handleView = async (row) => {
+  // 兼容不同的字段名：sessionId 或 id
+  const sessionId = row.sessionId || row.id
+  if (!sessionId) {
+    ElMessage.error('无法获取会话ID')
+    console.error('会话对象:', row)
+    return
+  }
+  
   try {
-    const res = await adminAPI.getCustomerServiceSessionDetail(row.id)
+    const res = await adminAPI.getCustomerServiceSessionDetail(sessionId)
     if (res.code === 200) {
       currentDetail.value = res.data
   detailDialogVisible.value = true
@@ -343,6 +422,14 @@ const handleView = async (row) => {
 
 // 关闭会话
 const handleClose = (row) => {
+  // 兼容不同的字段名：sessionId 或 id
+  const sessionId = row.sessionId || row.id
+  if (!sessionId) {
+    ElMessage.error('无法获取会话ID')
+    console.error('会话对象:', row)
+    return
+  }
+  
   ElMessageBox.prompt('请输入关闭备注（可选）', '关闭会话', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -351,7 +438,7 @@ const handleClose = (row) => {
     inputPlaceholder: '请输入关闭原因'
   }).then(async ({ value }) => {
     try {
-      await adminAPI.closeCustomerServiceSession(row.id, value || '')
+      await adminAPI.closeCustomerServiceSession(sessionId, value || '')
       showSuccess('关闭成功')
         fetchServingSessions()
     } catch (error) {

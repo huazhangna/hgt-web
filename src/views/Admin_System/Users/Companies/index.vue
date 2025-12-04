@@ -65,26 +65,56 @@
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column type="index" label="序号" width="60" align="center" :index="indexMethod" />
-        <el-table-column prop="id" label="ID" width="80" sortable="custom" />
-        <el-table-column prop="companyName" label="公司名称" min-width="200" sortable="custom" show-overflow-tooltip />
-        <el-table-column prop="industry" label="行业" width="120" />
-        <el-table-column prop="scale" label="规模" width="100" />
-        <el-table-column prop="verified" label="认证状态" width="120" sortable="custom">
+        <el-table-column prop="companyId" label="ID" width="80" sortable="custom" />
+        <el-table-column prop="companyLogo" label="Logo" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="getVerifiedTag(row.verified)" size="small">
-              {{ getVerifiedText(row.verified) }}
+            <el-image 
+              v-if="row.companyLogo" 
+              :src="row.companyLogo" 
+              style="width: 40px; height: 40px; border-radius: 4px;" 
+              fit="cover"
+              :preview-src-list="[row.companyLogo]"
+            />
+            <span v-else style="color: #909399;">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="companyName" label="公司名称" min-width="200" sortable="custom" show-overflow-tooltip />
+        <el-table-column prop="unifiedSocialCreditCode" label="统一社会信用代码" width="180" show-overflow-tooltip />
+        <el-table-column prop="companyIndustry" label="行业" width="120" show-overflow-tooltip>
+          <template #default="{ row }">
+            {{ row.companyIndustry || row.industry || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="companyScale" label="规模" width="100" show-overflow-tooltip>
+          <template #default="{ row }">
+            {{ row.companyScale || row.scale || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="city" label="城市" width="100" show-overflow-tooltip />
+        <el-table-column prop="isVerified" label="认证状态" width="120" sortable="custom">
+          <template #default="{ row }">
+            <el-tag :type="getVerifiedTag(row.isVerified)" size="small">
+              {{ getVerifiedText(row.isVerified) }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="hrCount" label="HR数量" width="100" />
         <el-table-column prop="positionCount" label="职位数量" width="100" />
         <el-table-column prop="createTime" label="创建时间" width="180" sortable="custom" />
-        <el-table-column label="操作" width="300" fixed="right">
+        <el-table-column label="操作" width="350" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" link @click="handleView(row)">查看</el-button>
             <el-button type="warning" link @click="handleEdit(row)">编辑</el-button>
             <el-button 
-              v-if="!row.verified || row.verified === 'PENDING'"
+              type="info" 
+              link 
+              @click="handleSyncBusinessInfo(row)"
+              :loading="syncingCompanyId === getCompanyId(row)"
+            >
+              同步工商
+            </el-button>
+            <el-button 
+              v-if="row.isVerified !== 1 && row.isVerified !== true"
               type="success" 
               link 
               @click="handleVerify(row, true)"
@@ -92,7 +122,7 @@
               通过认证
             </el-button>
             <el-button 
-              v-if="!row.verified || row.verified === 'PENDING'"
+              v-if="row.isVerified !== 1 && row.isVerified !== true"
               type="danger" 
               link 
               @click="handleVerify(row, false)"
@@ -106,8 +136,8 @@
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.size"
+          :current-page="pagination.page"
+          :page-size="pagination.size"
           :total="pagination.total"
           :page-sizes="[10, 20, 50, 100]"
           layout="total, sizes, prev, pager, next, jumper"
@@ -122,18 +152,36 @@
       <el-tabs v-model="activeTab">
         <el-tab-pane label="基本信息" name="info">
           <el-descriptions v-if="currentRow" :column="2" border>
-            <el-descriptions-item label="公司ID">{{ currentRow.id }}</el-descriptions-item>
-            <el-descriptions-item label="公司名称">{{ currentRow.companyName }}</el-descriptions-item>
-            <el-descriptions-item label="统一社会信用代码">{{ currentRow.creditCode || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="行业">{{ currentRow.industry || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="规模">{{ currentRow.scale || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="地址">{{ currentRow.address || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="公司ID">{{ currentRow.companyId || currentRow.id }}</el-descriptions-item>
+            <el-descriptions-item label="公司名称">{{ currentRow.companyName || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="统一社会信用代码">{{ currentRow.unifiedSocialCreditCode || currentRow.creditCode || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="法人代表">{{ currentRow.legalRepresentative || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="行业">{{ currentRow.companyIndustry || currentRow.industry || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="规模">{{ currentRow.companyScale || currentRow.scale || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="公司类型">{{ currentRow.companyType || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="城市">{{ currentRow.city || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="地址" :span="2">{{ currentRow.address || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="网站">
+              <a v-if="currentRow.website" :href="currentRow.website" target="_blank" style="color: #409eff;">
+                {{ currentRow.website }}
+              </a>
+              <span v-else>-</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="Logo">
+              <el-image 
+                v-if="currentRow.companyLogo" 
+                :src="currentRow.companyLogo" 
+                style="width: 80px; height: 80px; border-radius: 4px;" 
+                fit="cover"
+              />
+              <span v-else>-</span>
+            </el-descriptions-item>
             <el-descriptions-item label="认证状态">
-              <el-tag :type="getVerifiedTag(currentRow.verified)">
-                {{ getVerifiedText(currentRow.verified) }}
+              <el-tag :type="getVerifiedTag(currentRow.isVerified)">
+                {{ getVerifiedText(currentRow.isVerified) }}
               </el-tag>
             </el-descriptions-item>
-            <el-descriptions-item label="HR数量">{{ currentRow.hrCount || 0 }}</el-descriptions-item>
+            <el-descriptions-item label="HR数量">{{ currentRow.hrCount || (currentRow.hrList?.length || 0) }}</el-descriptions-item>
             <el-descriptions-item label="职位数量">{{ currentRow.positionCount || 0 }}</el-descriptions-item>
             <el-descriptions-item label="公司简介" :span="2">
               <div class="content-preview">{{ currentRow.description || '-' }}</div>
@@ -176,14 +224,26 @@
         <el-form-item label="统一社会信用代码" prop="creditCode">
           <el-input v-model="editForm.creditCode" placeholder="请输入统一社会信用代码" />
         </el-form-item>
+        <el-form-item label="法人代表" prop="legalRepresentative">
+          <el-input v-model="editForm.legalRepresentative" placeholder="请输入法人代表" />
+        </el-form-item>
         <el-form-item label="行业" prop="industry">
           <el-input v-model="editForm.industry" placeholder="请输入行业" />
         </el-form-item>
         <el-form-item label="规模" prop="scale">
           <el-input v-model="editForm.scale" placeholder="例如: 100-500人" />
         </el-form-item>
+        <el-form-item label="公司类型" prop="companyType">
+          <el-input v-model="editForm.companyType" placeholder="请输入公司类型" />
+        </el-form-item>
+        <el-form-item label="城市" prop="city">
+          <el-input v-model="editForm.city" placeholder="请输入城市" />
+        </el-form-item>
         <el-form-item label="地址" prop="address">
           <el-input v-model="editForm.address" type="textarea" :rows="2" placeholder="请输入地址" />
+        </el-form-item>
+        <el-form-item label="网站" prop="website">
+          <el-input v-model="editForm.website" placeholder="请输入网站地址，如：https://www.example.com" />
         </el-form-item>
         <el-form-item label="公司简介" prop="description">
           <el-input v-model="editForm.description" type="textarea" :rows="4" placeholder="请输入公司简介" />
@@ -236,6 +296,7 @@ import { handleApiError, showSuccess } from '@/utils/errorHandler'
 const loading = ref(false)
 const batchLoading = ref(false)
 const submitting = ref(false)
+const syncingCompanyId = ref(null)
 const tableData = ref([])
 const selectedRows = ref([])
 const searchForm = reactive({
@@ -284,15 +345,15 @@ const formatDateTime = (dateTime) => {
 
 // 认证状态标签
 const getVerifiedTag = (verified) => {
-  if (verified === true || verified === 'true') return 'success'
-  if (verified === 'PENDING') return 'warning'
+  if (verified === 1 || verified === true || verified === 'true' || verified === '1') return 'success'
+  if (verified === 'PENDING' || verified === 2) return 'warning'
   return 'info'
 }
 
 // 认证状态文本
 const getVerifiedText = (verified) => {
-  if (verified === true || verified === 'true') return '已认证'
-  if (verified === 'PENDING') return '待审核'
+  if (verified === 1 || verified === true || verified === 'true' || verified === '1') return '已认证'
+  if (verified === 'PENDING' || verified === 2) return '待审核'
   return '未认证'
 }
 
@@ -407,10 +468,20 @@ const handleSortChange = ({ prop, order }) => {
   fetchList()
 }
 
+// 获取公司ID（兼容 companyId 和 id）
+const getCompanyId = (row) => {
+  return row.companyId || row.id
+}
+
 // 查看详情
 const handleView = async (row) => {
   try {
-    const res = await adminAPI.getCompanyDetail(row.id)
+    const companyId = getCompanyId(row)
+    if (!companyId) {
+      ElMessage.error('公司ID不存在')
+      return
+    }
+    const res = await adminAPI.getCompanyDetail(companyId)
     if (res.code === 200 && res.data) {
       currentRow.value = res.data
       hrList.value = res.data.hrList || []
@@ -425,17 +496,26 @@ const handleView = async (row) => {
 // 编辑
 const handleEdit = async (row) => {
   try {
-    const res = await adminAPI.getCompanyDetail(row.id)
+    const companyId = getCompanyId(row)
+    if (!companyId) {
+      ElMessage.error('公司ID不存在')
+      return
+    }
+    const res = await adminAPI.getCompanyDetail(companyId)
     if (res.code === 200 && res.data) {
       const data = res.data
       editForm.value = {
-        id: data.id,
+        id: data.companyId || data.id,
         companyName: data.companyName || '',
-        creditCode: data.creditCode || '',
-        industry: data.industry || '',
-        scale: data.scale || '',
+        creditCode: data.unifiedSocialCreditCode || data.creditCode || '',
+        industry: data.companyIndustry || data.industry || '',
+        scale: data.companyScale || data.scale || '',
         address: data.address || '',
-        description: data.description || ''
+        description: data.description || '',
+        city: data.city || '',
+        companyType: data.companyType || '',
+        website: data.website || '',
+        legalRepresentative: data.legalRepresentative || ''
       }
       editDialogVisible.value = true
     }
@@ -453,7 +533,17 @@ const handleSubmitEdit = async () => {
     
     try {
       submitting.value = true
-      await adminAPI.updateCompanyInfo(editForm.value.id, editForm.value)
+      // 转换字段名以匹配后端DTO
+      const updateData = {
+        companyName: editForm.value.companyName,
+        companyIndustry: editForm.value.industry,
+        companyScale: editForm.value.scale,
+        companyType: editForm.value.companyType,
+        companyAddress: editForm.value.address,
+        companyWebsite: editForm.value.website,
+        companyDescription: editForm.value.description
+      }
+      await adminAPI.updateCompanyInfo(editForm.value.id, updateData)
       showSuccess('更新成功')
       editDialogVisible.value = false
       fetchList()
@@ -467,7 +557,12 @@ const handleSubmitEdit = async () => {
 
 // 认证审核
 const handleVerify = (row, verified) => {
-  verifyForm.companyId = row.id
+  const companyId = getCompanyId(row)
+  if (!companyId) {
+    ElMessage.error('公司ID不存在')
+    return
+  }
+  verifyForm.companyId = companyId
   verifyForm.companyName = row.companyName
   verifyForm.verified = verified
   verifyForm.remark = ''
@@ -477,6 +572,7 @@ const handleVerify = (row, verified) => {
 // 确认认证
 const handleConfirmVerify = async () => {
   try {
+    submitting.value = true
     await adminAPI.verifyCompany(
       verifyForm.companyId,
       verifyForm.verified,
@@ -487,7 +583,53 @@ const handleConfirmVerify = async () => {
     fetchList()
   } catch (error) {
     handleApiError(error, { defaultMessage: '审核失败' })
+  } finally {
+    submitting.value = false
   }
+}
+
+// 同步工商信息
+const handleSyncBusinessInfo = async (row) => {
+  const companyId = getCompanyId(row)
+  if (!companyId) {
+    ElMessage.error('公司ID不存在')
+    return
+  }
+  
+  if (!row.unifiedSocialCreditCode && !row.creditCode) {
+    ElMessage.warning('该公司缺少统一社会信用代码，无法同步工商信息')
+    return
+  }
+  
+  ElMessageBox.confirm(
+    `确定要同步公司"${row.companyName}"的工商信息吗？\n将从第三方API获取最新数据。`,
+    '同步工商信息',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'info'
+    }
+  ).then(async () => {
+    try {
+      syncingCompanyId.value = companyId
+      await adminAPI.syncCompanyBusinessInfo(companyId)
+      showSuccess('工商信息同步成功')
+      // 刷新列表和详情
+      fetchList()
+      if (viewDialogVisible.value && currentRow.value && (currentRow.value.companyId === companyId || currentRow.value.id === companyId)) {
+        const res = await adminAPI.getCompanyDetail(companyId)
+        if (res.code === 200 && res.data) {
+          currentRow.value = res.data
+        }
+      }
+    } catch (error) {
+      handleApiError(error, { defaultMessage: '同步工商信息失败' })
+    } finally {
+      syncingCompanyId.value = null
+    }
+  }).catch(() => {
+    syncingCompanyId.value = null
+  })
 }
 
 // 批量认证
@@ -509,8 +651,13 @@ const handleBatchVerify = async (verified) => {
   ).then(async () => {
     try {
       batchLoading.value = true
+      const ids = selectedRows.value.map(row => getCompanyId(row)).filter(id => id != null)
+      if (ids.length === 0) {
+        ElMessage.error('没有有效的公司ID')
+        return
+      }
       await adminAPI.batchVerifyCompany({
-        ids: selectedRows.value.map(row => row.id),
+        ids: ids,
         verified: verified
       })
       showSuccess(`成功${action} ${selectedRows.value.length} 个公司`)

@@ -120,6 +120,14 @@
                             <el-icon><User /></el-icon>
                             <span>用户管理</span>
                         </el-menu-item>
+                        <el-menu-item index="/admin/users/all">
+                            <el-icon><UserFilled /></el-icon>
+                            <span>所有用户管理</span>
+                        </el-menu-item>
+                        <el-menu-item index="/admin/users/companies">
+                            <el-icon><OfficeBuilding /></el-icon>
+                            <span>公司管理</span>
+                        </el-menu-item>
                         <el-menu-item index="/admin/roles">
                             <el-icon><Lock /></el-icon>
                             <span>角色权限</span>
@@ -174,6 +182,18 @@
                             <el-icon><Folder /></el-icon>
                             <span>分类管理</span>
                         </el-menu-item>
+                        <el-menu-item index="/admin/content/positions">
+                            <el-icon><Briefcase /></el-icon>
+                            <span>职位管理</span>
+                        </el-menu-item>
+                        <el-menu-item index="/admin/content/resumes">
+                            <el-icon><Document /></el-icon>
+                            <span>简历管理</span>
+                        </el-menu-item>
+                        <el-menu-item index="/admin/content/collaboration">
+                            <el-icon><Connection /></el-icon>
+                            <span>共创管理</span>
+                        </el-menu-item>
                     </el-sub-menu>
 
                     <!-- 系统通知 -->
@@ -198,6 +218,10 @@
                             <el-icon><Setting /></el-icon>
                             <span>CMS管理</span>
                         </template>
+                        <el-menu-item index="/admin/cms/homepage">
+                            <el-icon><HomeFilled /></el-icon>
+                            <span>首页管理</span>
+                        </el-menu-item>
                         <el-menu-item index="/admin/cms/pages">
                             <el-icon><Files /></el-icon>
                             <span>页面管理</span>
@@ -209,6 +233,10 @@
                         <el-menu-item index="/admin/cms/banners">
                             <el-icon><Picture /></el-icon>
                             <span>轮播图管理</span>
+                        </el-menu-item>
+                        <el-menu-item index="/admin/cms/announcements">
+                            <el-icon><Bell /></el-icon>
+                            <span>公告管理</span>
                         </el-menu-item>
                     </el-sub-menu>
 
@@ -451,7 +479,10 @@ import {
     Expand,
     Fold,
     Edit,
-    Iphone
+    Iphone,
+    OfficeBuilding,
+    Briefcase,
+    HomeFilled
 } from '@element-plus/icons-vue';
 
 const route = useRoute()
@@ -745,8 +776,8 @@ const handleSubmitChangePhone = async () => {
 
 <style lang="scss" scoped>
 .admin-content {
-    display: flex;
-    flex-direction: column;
+            display: flex;
+            flex-direction: column;
     min-height: 100vh;
     background-color: #f5f5f5;
 
@@ -759,14 +790,14 @@ const handleSubmitChangePhone = async () => {
         z-index: 100;
 
         .nav-bar {
-            display: flex;
-            align-items: center;
+                    display: flex;
+                    align-items: center;
             padding: 0 24px;
             height: 64px;
 
             .logo-container {
                 margin-right: 24px;
-                cursor: pointer;
+                        cursor: pointer;
 
                 .logo {
                     height: 40px;
@@ -1021,11 +1052,11 @@ const handleSubmitChangePhone = async () => {
                                 opacity: 1;
                             }
                         }
+                            }
+                        }
                     }
                 }
             }
-        }
-    }
 
     .admin-layout {
         display: flex;
