@@ -3,6 +3,7 @@
         <div class="top">
             <div class="num">1</div>
             <h3>项目概览</h3>
+           
         </div>
         <div class="project-box">
             <div class="ctxBox one">
@@ -18,13 +19,31 @@
                     <div class="menuText">
                         项目类型
                     </div>
-                    <el-select disabled placeholder="请选择职位名称" class="white" v-model="form.project_type"></el-select>
+                    <el-cascader
+                    disabled
+                    style="width: 100%;"
+                     v-model="form.project_type" 
+                     :options="treeDatas" 
+                     @change="handleChange"
+                     :props="{
+                        value: 'name',    // 根据实际字段名调整
+                        label: 'name',  // 根据实际字段名调整
+                        children: 'children'  // 根据实际字段名调整
+                      }" />
+                    <!-- <el-select disabled placeholder="请选择职位名称" class="white" v-model="form.project_type"></el-select> -->
                 </div>
                 <div>
                     <div class="menuText">
                         项目地点
                     </div>
-                    <el-select disabled placeholder="请选择职位名称" class="white" v-model="form.address"></el-select>
+                    <el-cascader
+                    disabled
+                    style="width: 100%;"
+                     v-model="form.address" 
+                     :options="cityList" 
+                     @change="handleChange"
+                     :props="props" />
+                    <!-- <el-select disabled placeholder="请选择职位名称" class="white" v-model="form.address"></el-select> -->
                 </div>
             </div>
             <div class="ctxBox one">
