@@ -113,9 +113,9 @@
                 </div>
             </div>
         </div>
-        <div class="moreDetail">
+        <!-- <div class="moreDetail">
             <a href="JavaScript:;" @click="gotoDetail" class="moreBtn uselink">查看更多</a>
-        </div>
+        </div> -->
     </div>
 </template>
 
