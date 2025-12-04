@@ -51,9 +51,14 @@
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column type="index" label="序号" width="60" align="center" :index="indexMethod" />
-        <el-table-column prop="id" label="ID" width="80" />
+        <el-table-column prop="articleId" label="ID" width="80">
+          <template #default="{ row }">
+            {{ row.articleId || row.id }}
+          </template>
+        </el-table-column>
         <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="authorName" label="作者" width="120" />
+        <el-table-column prop="userId" label="用户ID" width="100" />
+        <el-table-column prop="topic" label="话题" width="120" show-overflow-tooltip />
         <el-table-column prop="content" label="内容" min-width="300" show-overflow-tooltip>
           <template #default="{ row }">
             <span v-html="row.content?.substring(0, 100)"></span>
@@ -66,7 +71,14 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="发布时间" width="180" />
+        <el-table-column prop="likeNum" label="点赞" width="80" align="center" />
+        <el-table-column prop="commentNum" label="评论" width="80" align="center" />
+        <el-table-column prop="forwardNum" label="转发" width="80" align="center" />
+        <el-table-column prop="createTime" label="发布时间" width="180">
+          <template #default="{ row }">
+            {{ formatDate(row.createTime, 'YYYY-MM-DD HH:mm') }}
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" link @click="handleView(row)">查看</el-button>
@@ -93,8 +105,8 @@
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.size"
+          :current-page="pagination.page"
+          :page-size="pagination.size"
           :total="pagination.total"
           :page-sizes="[10, 20, 50, 100]"
           layout="total, sizes, prev, pager, next, jumper"
@@ -137,17 +149,47 @@
       title="内容详情"
       width="800px"
     >
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="标题">{{ currentRow?.title }}</el-descriptions-item>
-        <el-descriptions-item label="作者">{{ currentRow?.authorName }}</el-descriptions-item>
+      <el-descriptions v-if="currentRow" :column="2" border>
+        <el-descriptions-item label="文章ID">{{ currentRow.articleId || currentRow.id }}</el-descriptions-item>
+        <el-descriptions-item label="用户ID">{{ currentRow.userId }}</el-descriptions-item>
+        <el-descriptions-item label="标题">{{ currentRow.title }}</el-descriptions-item>
+        <el-descriptions-item label="话题">{{ currentRow.topic || '无' }}</el-descriptions-item>
         <el-descriptions-item label="审核状态">
-          <el-tag :type="getStatusTag(currentRow?.status)">
-            {{ getStatusText(currentRow?.status) }}
+          <el-tag :type="getStatusTag(currentRow.status)">
+            {{ getStatusText(currentRow.status) }}
           </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="发布时间">{{ currentRow?.createTime }}</el-descriptions-item>
+        <el-descriptions-item label="发布时间">{{ formatDate(currentRow.createTime) }}</el-descriptions-item>
+        <el-descriptions-item label="点赞数">{{ currentRow.likeNum || 0 }}</el-descriptions-item>
+        <el-descriptions-item label="评论数">{{ currentRow.commentNum || 0 }}</el-descriptions-item>
+        <el-descriptions-item label="转发数">{{ currentRow.forwardNum || 0 }}</el-descriptions-item>
+        <el-descriptions-item label="更新时间" v-if="currentRow.updateTime">
+          {{ formatDate(currentRow.updateTime) }}
+        </el-descriptions-item>
         <el-descriptions-item label="内容" :span="2">
-          <div v-html="currentRow?.content" class="content-preview"></div>
+          <div v-html="currentRow.content" class="content-preview"></div>
+        </el-descriptions-item>
+        <el-descriptions-item label="图片" :span="2" v-if="currentRow.images">
+          <div class="images-preview">
+            <img 
+              v-for="(img, index) in (currentRow.images.split(',').filter(i => i.trim()))" 
+              :key="index"
+              :src="img.trim()" 
+              alt="图片"
+              class="preview-image"
+            />
+          </div>
+        </el-descriptions-item>
+        <el-descriptions-item label="视频" :span="2" v-if="currentRow.videos">
+          <div class="videos-preview">
+            <video 
+              v-for="(video, index) in (currentRow.videos.split(',').filter(v => v.trim()))" 
+              :key="index"
+              :src="video.trim()" 
+              controls
+              class="preview-video"
+            />
+          </div>
         </el-descriptions-item>
       </el-descriptions>
     </el-dialog>
@@ -159,6 +201,7 @@ import { ref, onMounted } from 'vue'
 import { adminAPI } from '@/apis/admin'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { handleApiError, showSuccess } from '@/utils/errorHandler'
+import { formatDate } from '@/utils/export'
 
 const loading = ref(false)
 const batchLoading = ref(false)
@@ -257,7 +300,7 @@ const handleView = (row) => {
 // 审核
 const handleAudit = (row, status) => {
   auditForm.value = {
-    articleId: row.id,
+    articleId: row.articleId || row.id,
     status,
     remark: ''
   }
@@ -268,7 +311,7 @@ const handleAudit = (row, status) => {
 const handleConfirmAudit = async () => {
   try {
     await adminAPI.auditSquareArticle(auditForm.value.articleId, {
-      status: auditForm.value.status,
+      auditResult: auditForm.value.status,
       remark: auditForm.value.remark
     })
     showSuccess('审核成功')
@@ -299,7 +342,7 @@ const handleBatchApprove = async () => {
     try {
       batchLoading.value = true
       const promises = pendingItems.map(item => 
-        adminAPI.auditSquareArticle(item.id, { status: 'APPROVED', remark: '批量审核通过' })
+        adminAPI.auditSquareArticle(item.articleId || item.id, { auditResult: 'APPROVED', remark: '批量审核通过' })
       )
       await Promise.all(promises)
       showSuccess(`成功通过 ${pendingItems.length} 条内容`)
@@ -335,7 +378,7 @@ const handleBatchReject = async () => {
     try {
       batchLoading.value = true
       const promises = pendingItems.map(item => 
-        adminAPI.auditSquareArticle(item.id, { status: 'REJECTED', remark: value || '批量审核拒绝' })
+        adminAPI.auditSquareArticle(item.articleId || item.id, { auditResult: 'REJECTED', remark: value || '批量审核拒绝' })
       )
       await Promise.all(promises)
       showSuccess(`成功拒绝 ${pendingItems.length} 条内容`)
@@ -455,6 +498,39 @@ onMounted(() => {
     padding: 10px;
     background-color: #f5f7fa;
     border-radius: 4px;
+  }
+
+  .images-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+
+    .preview-image {
+      max-width: 200px;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: transform 0.2s;
+
+      &:hover {
+        transform: scale(1.05);
+      }
+    }
+  }
+
+  .videos-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+
+    .preview-video {
+      max-width: 300px;
+      max-height: 200px;
+      border-radius: 4px;
+    }
   }
 }
 </style>

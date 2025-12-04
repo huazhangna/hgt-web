@@ -69,7 +69,11 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180" />
+        <el-table-column prop="createTime" label="创建时间" width="180">
+          <template #default="{ row }">
+            {{ formatDate(row.createTime, 'YYYY-MM-DD HH:mm') }}
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="250" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" link @click="handleView(row)">查看</el-button>
@@ -89,8 +93,8 @@
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.size"
+          :current-page="pagination.page"
+          :page-size="pagination.size"
           :total="pagination.total"
           :page-sizes="[10, 20, 50, 100]"
           layout="total, sizes, prev, pager, next, jumper"
@@ -104,22 +108,23 @@
     <el-dialog v-model="viewDialogVisible" title="项目详情" width="900px">
       <el-descriptions v-if="currentRow" :column="2" border>
         <el-descriptions-item label="项目ID">{{ currentRow.id }}</el-descriptions-item>
-        <el-descriptions-item label="项目标题">{{ currentRow.title }}</el-descriptions-item>
-        <el-descriptions-item label="项目类型">{{ currentRow.type || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="工作地点">{{ currentRow.place || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="详细地址">{{ currentRow.detail1 || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="能力标签">{{ currentRow.capacityTags || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="用户ID">{{ currentRow.userId || '未设置' }}</el-descriptions-item>
+        <el-descriptions-item label="项目标题">{{ currentRow.title || '未设置' }}</el-descriptions-item>
+        <el-descriptions-item label="项目类型">{{ currentRow.type || '未设置' }}</el-descriptions-item>
+        <el-descriptions-item label="工作地点">{{ currentRow.place || '未设置' }}</el-descriptions-item>
+        <el-descriptions-item label="详细地址">{{ currentRow.detail1 || '未设置' }}</el-descriptions-item>
+        <el-descriptions-item label="能力标签">{{ currentRow.capacityTags || '未设置' }}</el-descriptions-item>
+        <el-descriptions-item label="标志">{{ currentRow.flag !== null && currentRow.flag !== undefined ? currentRow.flag : '未设置' }}</el-descriptions-item>
         <el-descriptions-item label="状态">
           <el-tag :type="currentRow.isOpen === 1 ? 'success' : 'info'">
-            {{ currentRow.isOpen === 1 ? '开启' : '关闭' }}
+            {{ currentRow.isOpen === 1 ? '开启' : currentRow.isOpen === 0 ? '关闭' : '未设置' }}
           </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="标志">{{ currentRow.flag || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="项目描述" :span="2">
-          <div class="content-preview">{{ currentRow.description || '-' }}</div>
+        <el-descriptions-item label="项目描述" :span="2" v-if="currentRow.description">
+          <div class="content-preview">{{ currentRow.description }}</div>
         </el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ formatDateTime(currentRow.createTime) }}</el-descriptions-item>
-        <el-descriptions-item label="更新时间">{{ formatDateTime(currentRow.updateTime) }}</el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ formatDate(currentRow.createTime) }}</el-descriptions-item>
+        <el-descriptions-item label="更新时间" v-if="currentRow.updateTime">{{ formatDate(currentRow.updateTime) }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
 
@@ -167,6 +172,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { adminAPI } from '@/apis/admin'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { handleApiError, showSuccess } from '@/utils/errorHandler'
+import { formatDate } from '@/utils/export'
 
 const loading = ref(false)
 const batchLoading = ref(false)
@@ -200,11 +206,6 @@ const indexMethod = (index) => {
   return (pagination.value.page - 1) * pagination.value.size + index + 1
 }
 
-// 格式化日期时间
-const formatDateTime = (dateTime) => {
-  if (!dateTime) return '-'
-  return new Date(dateTime).toLocaleString('zh-CN')
-}
 
 // 获取项目列表
 const fetchProjects = async () => {
@@ -223,7 +224,7 @@ const fetchProjects = async () => {
     })
     const res = await adminAPI.getProjectsPage(params)
     if (res.code === 200 && res.data) {
-      tableData.value = res.data.records || []
+      tableData.value = res.data.items || res.data.records || []
       pagination.value.total = res.data.total || 0
     }
   } catch (error) {
