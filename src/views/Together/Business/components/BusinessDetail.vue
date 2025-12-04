@@ -36,8 +36,9 @@
                         <span class="tag" v-if="projects1?.userDO?.identityStatus===1">已实名</span>
                     </div>
                 </div>
-                <div class="address">
-                    {{ projects1.place }}
+                <div class="address" v-if="projects1.place">
+                    {{ projects1.place.length > 10 ? projects1.place.substring(0,15) : projects1.place}}
+                    {{ projects1.place.length > 10 ? '…' : ''}}
                 </div>
                 <div class="reply">
                     <span>{{ projects1.createTime }}</span>

@@ -50,7 +50,7 @@
             <div class="right-fill"></div>
             <div class="more">
                 <AttachedAdd @delResume = 'delResume' v-model="attachList"></AttachedAdd>
-                <PrivacySettings v-model="userInfo"></PrivacySettings>
+                <!-- <PrivacySettings v-model="userInfo"></PrivacySettings> -->
         
                 
             </div>
