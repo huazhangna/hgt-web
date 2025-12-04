@@ -32,6 +32,7 @@ import AdvantageView from './components/AdvantageView.vue';
 import UploadMoreView from './components/UploadMoreView.vue';
 import PublishBrowseView from './components/PublishBrowseView.vue';
 import { UploadFiles, UploadAvater } from '@/apis/user';
+import { uploadLogo } from '@/apis/file'
 import { saveSpace } from '@/apis/space';
 
 
@@ -124,8 +125,8 @@ const formDatas = () => {
     if(form.files.length != 0){
         const promise = UploadFiles(form.files).then((res)=>{
             console.log("提交上传",res, form.files)
-            for(let i=0; i<res.data.length; i++){
-                form.attachment.push({attachment:res.data[i].url,fileName:form.files[i].filename})
+            for(let i=0; i<form.files.data.length; i++){
+                form.attachment.push({attachment:res.data[i].url,fileName:res.data[i].fileName})
             }  
             console.log("formm", form)      
 
@@ -133,7 +134,7 @@ const formDatas = () => {
         uploadPromises.push(promise);
     }
     if(form.logoFile.file != undefined){
-        const promise = UploadAvater(form.logoFile.file).then((ress)=>{
+        const promise = uploadLogo(form.logoFile.file).then((ress)=>{
             form.logo = ress.data.url
             form.logoName = form.logoFile.file.name
             console.log("上传logo", ress)

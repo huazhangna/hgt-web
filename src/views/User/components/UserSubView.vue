@@ -103,7 +103,7 @@
             <div class="column-item">
                 <div class="title">姓名</div>
                 <div class="item">
-                    <el-input class="white" v-model="form.name" disabled></el-input>
+                    <el-input class="white" v-model="form.name"></el-input>
                 </div>
             </div>
             <div class="column-item">

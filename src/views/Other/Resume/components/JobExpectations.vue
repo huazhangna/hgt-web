@@ -12,7 +12,7 @@
                     <div class="title">你理想的工作城市是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="expectedWorkCity">
-                            <el-select class="dark"  @input="handleInput" filterable v-model="form.expectedWorkCity"  placeholder="选择城市">
+                            <el-select class="dark"  @input="handleInput" filterable v-model="form.expectedWorkCity"  placeholder="请输入期望城市名称">
                                 <el-option v-for="(item, index) in expectedWorkCityList" :key="index" :value="item.itemLabel">{{item.itemLabel}}</el-option>
                             </el-select>
                         </el-form-item>
