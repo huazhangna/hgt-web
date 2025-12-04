@@ -27,10 +27,10 @@
                         <div class="pic-item" v-for="(item, index) in imgList" :key="item.id"
                             :style="{ backgroundImage: `url(${item.path})` }">
                             <div class="del-btn" @click="delItem(item)" v-if="!disabled">×</div>
-                            <div class="pic-title">
+                            <!-- <div class="pic-title">
                                 <input type="text" v-model="item.filename" @blur="updateFileName(item)"
                                     placeholder="请输入文件名" :disabled="disabled">
-                            </div>
+                            </div> -->
                         </div>
                     </div>
                 </div>
@@ -440,7 +440,7 @@ const uploadFilesToServer = async () => {
                         position: relative;
                         display: flex;
                         align-items: end;
-                        padding: 8px;
+                        padding-top: 8px;
                         height: 87px;
                         border-radius: 16px;
                         background-color: #f2f2f2;
@@ -465,15 +465,21 @@ const uploadFilesToServer = async () => {
                         }
 
                         .pic-title {
+                            padding-bottom: 3px;
+                            background: linear-gradient(360deg,rgba(0,0,0,0.30) 5%, rgba(102,102,102,0.00) 100%);
+                            
                             input[type="text"] {
                                 width: 70%;
                                 font-size: 16px;
                                 padding: 2px 10px;
                                 border-radius: 2px;
                                 outline: none;
-                                color: #000;
+                                color: #fff;
+                                background-color: rgba(255,255,255,0);
+                                border:none;
+                              /*  color: #000;
                                 background-color: #ecda88b7;
-                                border: 2px dashed #666666;
+                                border: 2px dashed #666666;*/
 
                                 &:disabled {
                                     background: #f5f5f5 !important;
