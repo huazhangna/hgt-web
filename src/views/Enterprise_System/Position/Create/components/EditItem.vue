@@ -14,25 +14,32 @@
                 <div :class="{ btn: true, select: form.type == '兼职' }" @click="form.type = '兼职'">兼职招聘</div>
             </div>
         </div>
+        <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
         <div class="job-box">
             <div class="ctxBox" >
                 <div>
                     <div class="menuText">
                         职位名称
                     </div>
-                    <PositionInput @positionModel="handleOpen"  v-model="form.name"></PositionInput>                      
+                    <el-form-item>
+                        <PositionInput @positionModel="handleOpen"  v-model="form.name"></PositionInput>  
+                    </el-form-item>
+                                        
    
                 </div>
                 <div>
                     <div class="menuText">
                         工作地址
                     </div>
-                    <el-cascader style="width: 100%;" v-model="form.city" :options="cityList" @change="handleChange"
-                    :props="{
-                        value: 'name',    // 根据实际字段名调整
-                        label: 'name',  // 根据实际字段名调整
-                        children: 'children'  // 根据实际字段名调整 
-                    }" />
+                    <el-form-item prop="city">
+                        <el-cascader style="width: 100%;" v-model="form.city" :options="cityList" @change="handleChange"
+                        :props="{
+                            value: 'name',    // 根据实际字段名调整
+                            label: 'name',  // 根据实际字段名调整
+                            children: 'children'  // 根据实际字段名调整 
+                        }" />                        
+                    </el-form-item>
+
                     <!-- <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.city">
                         <el-option v-for="(item, index) in cityList" :key="index" :label="item.itemLabel"
                             :value="item.itemLabel" />
@@ -230,6 +237,7 @@
                 </template>
             </div>
         </div>
+        </el-form>
         <div class="subBtn">
             <div class="btn submit useBtn" @click="subb">确认发布</div>
             <span>发布信息即表示遵守《职畅35+职位信息发布规则》，如果违反规则则可能导致您的账号异常</span>
@@ -239,7 +247,7 @@
 
 <script setup>
 import PositionInput from '@/components/PositionInput.vue';
-import { computed, ref, watch,  onMounted, provide } from 'vue';
+import { computed, ref, reactive, watch,  onMounted, provide } from 'vue';
 import cityList from '@/assets/address.json'
 import { addPositionItemAPI } from '@/apis/position';
 import { getWorkCitiesAPI } from '@/apis/common';
@@ -250,6 +258,7 @@ const workExperience = ref('')
 const positionList = ref([])
 const jobNameList = ref([])
 //const cityList = ref([])
+const formRef = ref()
 const Top = ref(0)
 const Left = ref(0)
 const flag = ref(-1)
@@ -259,15 +268,12 @@ const props = defineProps({
     id: { type: Number, default: null }
 })
 
-onMounted(()=>{
- //   getCityList()
+const rules = reactive({
+    city:[
+        { required: true, message: '请选择工作地址', trigger: 'blur' },
+    ]
 })
 
-// const getCityList = async() => {
-//     const res = await getWorkCitiesAPI()
-//     cityList.value = res
-//     console.log("城市", res)
-// }
 
 const handleChange1 = (e) =>{
     
@@ -561,8 +567,24 @@ watch(() => form.value.description, (newVal) => {
     console.log(form.value.tags);
 
 })
+const validateForm = () => {
+    return new Promise((resolve, reject) => {
+        if (!formRef.value) {
+            reject(new Error('表单引用未找到'))
+            return
+        }
 
+        formRef.value.validate((valid) => {
+            if (valid) {
+                resolve(true)
+            } else {
+                reject(new Error('请完善表单信息'))
+            }
+        })
+    })
+}
 const subb = () => {
+    validateForm()
     addPositionItemAPI(form).then((res) => {
         ElMessage({
             message: res.message,
