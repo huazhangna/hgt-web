@@ -112,6 +112,7 @@ httpInstance.interceptors.response.use(
         // 如果是 401 错误，尝试刷新 token
         if (error.response?.status === 401 && !originalRequest._retry) {
             const userStore = useUserStore()
+            userStore.clearInfo()
             const refreshToken = userStore.getRefreshToken()
             
             // 如果没有 refresh_token，直接清空信息并拒绝请求
@@ -139,9 +140,10 @@ httpInstance.interceptors.response.use(
             isRefreshing = true
             
             try {
+                console.log('刷新')
                 // 尝试刷新 token
                 const response = await RefreshTokenAPI(refreshToken)
-                
+                console.log('刷',response)
                 if (response.code === 200 && response.data) {
                     const { access_token, refresh_token } = response.data
                     
@@ -186,7 +188,7 @@ httpInstance.interceptors.response.use(
                     break
                 case 401:
                     errorMessage = message || '登录已过期，请重新登录'
-                    const userStore = useUserStore()
+                    
                     userStore.clearInfo()
                     // router.push('/login')
                     break
@@ -219,6 +221,10 @@ httpInstance.interceptors.response.use(
                     break
             }
         } else if (error.request) {
+            const userStore = useUserStore()
+            userStore.clearInfo()
+            userStore.getRefreshToken()
+            //userStore.clearInfo()
             // 请求已发出但没有收到响应
             if (error.code === 'ECONNABORTED') {
                 errorMessage = '请求超时，请稍后重试'
@@ -226,20 +232,25 @@ httpInstance.interceptors.response.use(
                 errorMessage = '网络连接失败，请检查网络设置'
             }
         } else {
+            const userStore = useUserStore()
+            userStore.clearInfo()
+            userStore.getRefreshToken()
             // 请求配置错误，优先使用 error.message
             errorMessage = error.message || '请求配置错误'
         }
-
+        const userStore = useUserStore()
+        userStore.clearInfo()
+        userStore.getRefreshToken()
         // 显示错误提示
-        ElMessage.error(errorMessage)
+        ElMessage.error('登录过期请重新登录')
 
         // 创建一个包含完整错误信息的 Error 对象
-        const errorObj = new Error(errorMessage)
-        errorObj.response = error.response
-        errorObj.config = error.config
+        // const errorObj = new Error(errorMessage)
+        // errorObj.response = error.response
+        // errorObj.config = error.config
         
-        // 抛出错误，可以在具体的请求中捕获处理
-        return Promise.reject(errorObj)
+        // // 抛出错误，可以在具体的请求中捕获处理
+        // return Promise.reject(errorObj)
     }
 )
 

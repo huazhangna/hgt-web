@@ -22,7 +22,7 @@
                         </span>
                     </div> 
                     <div class="fast-sub"><span>一键投递</span></div>-->
-                    <div class="communication">立即沟通</div>
+                    <div @click="chat" class="communication">立即沟通</div>
                 </div>
             </div>
             <div class="bottom">
@@ -121,9 +121,11 @@
 </template>
 
 <script setup>
-import { ref, watch, computed } from 'vue';
+import { ref, watch, computed, inject } from 'vue';
 import { useRouter } from 'vue-router';
 import { isCollectionSpace, addCollectionSpace, cancleCollectionSpace } from '@/apis/space';
+import { useUserStore } from '@/stores/user';
+import { chatAPI } from '@/apis/chat';
 import ProjectListView from './ProjectListView.vue';
 import demo1 from '@/assets/images/创业图1@2x.png'
 import demo2 from '@/assets/images/创业图2@2x.png'
@@ -137,6 +139,64 @@ const props = defineProps({
     positionItem: { default: {}, type: Object },
     projects1: { default: () => ({}), type: Object }
 })
+
+// 注入全局聊天对象
+const globalChat = inject('chat')
+// 获取用户信息
+const userStore = useUserStore()
+
+const chat = async () => {
+    console.log('========================================');
+    console.log('💬 [用户端-共创] 点击立即沟通');
+    console.log('💬 [用户端-共创] 项目详情:', props.projects1);
+    console.log('💬 [用户端-共创] 项目发布者ID:', props.projects1?.userDO?.id || props.projects1?.userId);
+    
+    if (!props.projects1) {
+        ElMessage.error('项目信息不存在');
+        return;
+    }
+    
+    // 获取目标用户ID（项目发布者）
+    const targetUserId = props.projects1?.userDO?.id || props.projects1?.userId;
+    if (!targetUserId) {
+        console.error('💬 [用户端-共创] 无法获取项目发布者ID');
+        ElMessage.error('无法获取项目发布者信息');
+        return;
+    }
+    
+    // 获取当前用户ID
+    const currentUserId = userStore.userInfo?.id;
+    if (!currentUserId) {
+        console.error('💬 [用户端-共创] 当前用户未登录');
+        ElMessage.error('请先登录');
+        return;
+    }
+    
+    console.log('💬 [用户端-共创] 当前用户ID:', currentUserId);
+    console.log('💬 [用户端-共创] 目标用户ID:', targetUserId);
+    
+    try {
+        if (globalChat?.chatWithHr) {
+            console.log('💬 [用户端-共创] 调用全局chatWithHr方法');
+            await globalChat.chatWithHr(targetUserId);
+            console.log('💬 [用户端-共创] 聊天窗口已打开');
+        } else {
+            // 如果没有全局方法，直接调用API
+            console.log('💬 [用户端-共创] 全局chat对象不可用，直接调用API');
+            const res = await chatAPI.createConversation(currentUserId, targetUserId);
+            console.log('💬 [用户端-共创] 创建会话成功:', res);
+            ElMessage.success('聊天会话已创建');
+            
+            // 发射事件，让父组件处理
+            emit("chat", props.projects1);
+        }
+        console.log('========================================');
+    } catch (error) {
+        console.error('💬 [用户端-共创] 创建会话失败:', error);
+        ElMessage.error('创建会话失败，请稍后重试');
+        console.log('========================================');
+    }
+}
 
 //加入收藏
 const adds = async(projects1) => {

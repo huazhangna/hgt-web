@@ -42,8 +42,8 @@
                   <router-link to="/home/privacy" target="_blank"> 《隐私政策》</router-link>
                  <router-link to="/home/service" target="_blank">《服务协议》</router-link> 
                 </label>
-                <!-- <span class="uselink" v-show="!usePassword" @click="usePassword = true"
-                  style="font-size: 10px;margin-left: 12px;">切换为密码登录</span> -->
+                <span class="uselink" v-show="!usePassword" @click="usePassword = true"
+                  style="font-size: 10px;margin-left: 12px;">切换为密码登录</span>
                 <span class="uselink" v-show="usePassword" @click="usePassword = false"
                   style="font-size: 10px;margin-left: 2px;">切换为手机号登录</span>
               </div>

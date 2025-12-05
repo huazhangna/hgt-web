@@ -72,7 +72,7 @@
                     </div>
                     <span class="clear" @click="clear">清空</span>
                 </div>
-                <div class="infoList-box" v-if="positionList.length > 0">
+                <div class="infoList-box">
                     <div class="left">
                         
                         <template v-if="isLoggedIn">
@@ -96,7 +96,7 @@
                         </JobDetail>
                     </div>
                 </div>
-                <div class="infoList-box" v-else>暂无职位</div>
+                <!-- <div class="infoList-box" v-else>暂无职位</div> -->
             </div>
         </div>
         <el-drawer size="60%" class="roundedDrawer removeTitle" v-model="huntingModel">

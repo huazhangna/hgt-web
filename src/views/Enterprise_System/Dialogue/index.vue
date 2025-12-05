@@ -37,7 +37,16 @@
                                 </div>
                             </td>
                             <td>
-                                <div class="item">{{ item.info }}</div>
+                                <div class="item">
+                                   <span v-if="item.workYearsDescription"> {{ item.workYearsDescription }}&nbsp;|&nbsp;</span>
+                                   <span v-if="item.educationLevelDescription"> {{ item.educationLevelDescription }}&nbsp;|&nbsp;</span>
+                                   <!-- <span v-if="item.jobStatusDescription"> {{ item.jobStatusDescription }}</span> -->
+                                   <span v-if="item.jobStatusDescription && item.jobStatusDescription === 'immediately'">离职-随时到岗</span>
+                                   <span v-else-if="item.jobStatusDescription && item.jobStatusDescription === 'open_to_opportunities'">在职-考虑机会</span>
+                                   <span v-else-if="item.jobStatusDescription && item.jobStatusDescription === 'one_month'">在职-月内到岗</span>
+                                   <span v-else-if="item.jobStatusDescription && item.jobStatusDescription === 'not_looking'">在职-暂不考虑</span>  
+                                   <span v-else>求职中</span>
+                                </div>
                             </td>
                             <td>
                                 <div class="item">{{ item.exp }}</div>
