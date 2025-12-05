@@ -282,6 +282,10 @@
                             <el-icon><Document /></el-icon>
                             <span>审计日志</span>
                         </el-menu-item>
+                        <el-menu-item index="/admin/bailian">
+                            <el-icon><MagicStick /></el-icon>
+                            <span>百炼模型测试</span>
+                        </el-menu-item>
                     </el-sub-menu>
 
                     <!-- 系统设置 -->
@@ -498,7 +502,8 @@ import {
     Iphone,
     OfficeBuilding,
     Briefcase,
-    HomeFilled
+    HomeFilled,
+    MagicStick
 } from '@element-plus/icons-vue';
 
 const route = useRoute()

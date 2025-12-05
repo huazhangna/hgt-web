@@ -1582,6 +1582,46 @@ export const adminAPI = {
    */
   getMessageStatistics: (params) => {
     return http.get('/admin/communication/messages/statistics', params)
+  },
+
+  // ========== 百炼模型测试 ==========
+  /**
+   * 获取百炼模型配置信息
+   */
+  getBailianConfig: () => {
+    return http.get('/admin/bailian/config')
+  },
+
+  /**
+   * 测试百炼模型聊天
+   * @param {Object} data - 测试数据
+   */
+  testBailianChat: (data) => {
+    return http.post('/admin/bailian/test/chat', data)
+  },
+
+  /**
+   * 测试百炼模型自定义请求
+   * @param {Object} data - 测试数据
+   */
+  testBailianCustom: (data) => {
+    return http.post('/admin/bailian/test/custom', data)
+  },
+
+  /**
+   * 测试职位描述生成
+   * @param {Object} data - 测试数据
+   */
+  testBailianPositionDescription: (data) => {
+    return http.post('/admin/bailian/test/position-description', data)
+  },
+
+  /**
+   * 测试职位要求生成
+   * @param {Object} data - 测试数据
+   */
+  testBailianPositionRequirement: (data) => {
+    return http.post('/admin/bailian/test/position-requirement', data)
   }
 }
 

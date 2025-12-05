@@ -891,6 +891,18 @@ const router = createRouter({
           }
         },
         {
+          path: 'bailian',
+          name: 'admin_bailian',
+          component: () => import('../views/Admin_System/Bailian/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '百炼模型测试',
+            requiresAuth: true,
+            requiresRole: 'ADMIN',
+            permissions: ['ADMIN_SYSTEM_BAILIAN_TEST']
+          }
+        },
+        {
           path: 'conversations',
           name: 'admin_conversations',
           component: () => import('../views/Admin_System/Conversation/index.vue'),
