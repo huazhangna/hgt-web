@@ -28,7 +28,7 @@
                             <div class="phone-icon"></div>
                             <div class="phone-info">
                                 <h3>客服电话</h3>
-                                <h3>4400-835-5782</h3>
+                                <h3>400-835-5782</h3>
                             </div>
                         </div>
                         <div class="phone-tip">
@@ -41,8 +41,8 @@
                         </div>
                     </div>
                     <!-- 普通文本消息 -->
-                    <div v-else class="chat-text">
-                        <span>{{ message.content }}</span>
+                    <div v-else class="chat-text formatted-content">
+                        <div v-html="formatMessageContent(message.content)"></div>
             </div>
                 </div>
                 
@@ -96,6 +96,16 @@ import { customerServiceAPI } from '@/apis/customerService'
 import { chatAPI } from '@/apis/chat'
 import { useUserStore } from '@/stores/user'
 import stompClient from '@/utils/stompClient'
+import MarkdownIt from 'markdown-it'
+import DOMPurify from 'dompurify'
+
+// 初始化 Markdown 解析器
+const md = new MarkdownIt({
+    html: true, // 允许HTML标签
+    linkify: true, // 自动识别链接
+    breaks: true, // 将换行符转换为 <br>
+    typographer: true // 启用一些语言中性的替换 + 引号美化
+})
 
 // 消息列表
 const messages = ref([
@@ -197,7 +207,7 @@ const sendMessage = async () => {
     }
 }
 
-// 发送给AI
+// 发送给AI（优化版本，使用后端整合接口）
 const sendToAI = async (message) => {
     try {
         sending.value = true
@@ -219,46 +229,15 @@ const sendToAI = async (message) => {
             }
         }
 
-        // 保存用户消息到数据库，使用数据库返回的真实消息ID
-        let savedUserMessageId = null
-        try {
-            const userMessageData = {
-                content: message,
-                recvId: AI_USER_ID,
-                contentType: 'text',
-                conversationId: aiConversationId.value,
-                sendId: String(currentUserId)
-            }
-            const saveUserMsgRes = await chatAPI.sendMessage(userMessageData)
-            if (saveUserMsgRes.code === 200 && saveUserMsgRes.data) {
-                savedUserMessageId = saveUserMsgRes.data.id
-                console.log('🔍 [AI对话] 用户消息已保存到数据库，消息ID:', savedUserMessageId)
-                
-                // 更新前端显示的消息，使用数据库返回的真实ID和时间戳
-                // 查找最后一条匹配的用户消息（可能是临时ID）
-                // 从后往前查找，找到最后一条匹配的消息
-                let userMessageIndex = -1
-                for (let i = messages.value.length - 1; i >= 0; i--) {
-                    const m = messages.value[i]
-                    if (m.type === 'user' && m.content === message && 
-                        (String(m.id).startsWith('temp_') || m.id === savedUserMessageId)) {
-                        userMessageIndex = i
-                        break
-                    }
-                }
-                if (userMessageIndex !== -1) {
-                    messages.value[userMessageIndex].id = savedUserMessageId
-                    if (saveUserMsgRes.data.timestamp) {
-                        messages.value[userMessageIndex].timestamp = saveUserMsgRes.data.timestamp
-                    }
-                }
-            } else {
-                console.warn('🔍 [AI对话] 保存用户消息失败:', saveUserMsgRes)
-            }
-        } catch (error) {
-            console.error('🔍 [AI对话] 保存用户消息异常:', error)
-            // 继续执行，不阻塞AI回复
-        }
+        // 先添加用户消息（临时ID，后续会被数据库返回的真实ID替换）
+        const tempUserMessageId = 'temp_' + Date.now()
+        messages.value.push({
+            id: tempUserMessageId,
+            type: 'user',
+            content: message,
+            timestamp: new Date().toISOString()
+        })
+        scrollToBottom()
         
         // 显示AI正在输入
         const typingId = 'typing_' + Date.now()
@@ -271,9 +250,16 @@ const sendToAI = async (message) => {
         })
         scrollToBottom()
 
-        // 调用AI接口
-        const systemPrompt = '你是一个专业的客服助手，名字叫畅畅。请用友好、专业、简洁的方式回答用户的问题。'
-        const res = await aiAPI.simpleChat(message, systemPrompt)
+        // 使用优化接口：发送消息并获取AI回复（后端自动保存用户消息、调用AI、保存AI回复）
+        const userMessageData = {
+            content: message,
+            recvId: AI_USER_ID,
+            contentType: 'text',
+            conversationId: aiConversationId.value,
+            sendId: String(currentUserId)
+        }
+        
+        const res = await chatAPI.sendMessageAndGetAIReply(userMessageData)
         
         // 移除"正在思考"消息
         const typingIndex = messages.value.findIndex(m => m.id === typingId)
@@ -282,48 +268,56 @@ const sendToAI = async (message) => {
         }
 
         if (res.code === 200 && res.data) {
-            const aiResponseContent = res.data.content || res.data
-            
-            // 保存AI回复到数据库，使用数据库返回的真实消息ID
-            let savedAiMessageId = null
-            let savedAiMessageTimestamp = null
-            try {
-                const aiMessageData = {
-                    content: aiResponseContent,
-                    sendId: AI_USER_ID,
-                    recvId: String(currentUserId),
-                    contentType: 'text',
-                    conversationId: aiConversationId.value
+            // 更新用户消息ID和时间戳
+            const userMessage = res.data.userMessage
+            if (userMessage) {
+                const userMessageIndex = messages.value.findIndex(m => m.id === tempUserMessageId)
+                if (userMessageIndex !== -1) {
+                    messages.value[userMessageIndex].id = userMessage.id
+                    if (userMessage.timestamp) {
+                        messages.value[userMessageIndex].timestamp = userMessage.timestamp
+                    } else if (userMessage.createTime) {
+                        messages.value[userMessageIndex].timestamp = userMessage.createTime
+                    }
                 }
-                const saveAiMsgRes = await chatAPI.sendMessage(aiMessageData)
-                if (saveAiMsgRes.code === 200 && saveAiMsgRes.data) {
-                    savedAiMessageId = saveAiMsgRes.data.id
-                    savedAiMessageTimestamp = saveAiMsgRes.data.timestamp || saveAiMsgRes.data.createTime
-                    console.log('🔍 [AI对话] AI回复已保存到数据库，消息ID:', savedAiMessageId)
-                } else {
-                    console.warn('🔍 [AI对话] 保存AI回复失败:', saveAiMsgRes)
-                }
-            } catch (error) {
-                console.error('🔍 [AI对话] 保存AI回复异常:', error)
-                // 继续执行，不影响前端显示
             }
             
-            // 添加AI回复到前端显示，使用数据库返回的真实ID和时间戳
-            const aiMessage = {
-                id: savedAiMessageId || Date.now(),
-                type: 'bot',
-                content: aiResponseContent,
-                timestamp: savedAiMessageTimestamp || new Date().toISOString(),
-                _isAIMessage: true // 标记为AI消息，用于显示正确的头像
+            // 添加AI回复
+            const aiReply = res.data.aiReply
+            if (aiReply && aiReply.content) {
+                const aiMessage = {
+                    id: aiReply.id || Date.now(),
+                    type: 'bot',
+                    content: aiReply.content,
+                    timestamp: aiReply.timestamp || aiReply.createTime || new Date().toISOString(),
+                    _isAIMessage: true // 标记为AI消息，用于显示正确的头像
+                }
+                messages.value.push(aiMessage)
+            } else {
+                // 如果没有AI回复，显示默认消息
+                messages.value.push({
+                    id: Date.now(),
+                    type: 'bot',
+                    content: '抱歉，我暂时无法回答这个问题，请稍后再试或联系人工客服。',
+                    timestamp: new Date().toISOString(),
+                    _isAIMessage: true
+                })
             }
-            messages.value.push(aiMessage)
         } else {
             ElMessage.error(res.message || 'AI回复失败')
+            
+            // 移除临时用户消息（如果保存失败）
+            const userMessageIndex = messages.value.findIndex(m => m.id === tempUserMessageId)
+            if (userMessageIndex !== -1) {
+                messages.value.splice(userMessageIndex, 1)
+            }
+            
             messages.value.push({
                 id: Date.now(),
                 type: 'bot',
                 content: '抱歉，我暂时无法回答这个问题，请稍后再试或联系人工客服。',
-                timestamp: new Date().toISOString()
+                timestamp: new Date().toISOString(),
+                _isAIMessage: true
             })
         }
     } catch (error) {
@@ -336,11 +330,18 @@ const sendToAI = async (message) => {
             messages.value.splice(typingIndex, 1)
         }
         
+        // 移除临时用户消息
+        const userMessageIndex = messages.value.findIndex(m => String(m.id).startsWith('temp_'))
+        if (userMessageIndex !== -1) {
+            messages.value.splice(userMessageIndex, 1)
+        }
+        
         messages.value.push({
             id: Date.now(),
             type: 'bot',
             content: '抱歉，我暂时无法回答这个问题，请稍后再试或联系人工客服。',
-            timestamp: new Date().toISOString()
+            timestamp: new Date().toISOString(),
+            _isAIMessage: true
         })
     } finally {
         sending.value = false
@@ -1143,12 +1144,33 @@ const showPhoneCard = () => {
 
 // 复制客服电话
 const copyPhone = () => {
-    const phone = '4400-835-5782'
+    const phone = '400-835-5782'
     navigator.clipboard.writeText(phone).then(() => {
         ElMessage.success('客服电话已复制到剪贴板')
     }).catch(() => {
         ElMessage.error('复制失败，请手动复制：' + phone)
     })
+}
+
+// 格式化消息内容（支持Markdown）
+const formatMessageContent = (content) => {
+    if (!content) return ''
+    
+    try {
+        // 使用 Markdown 解析器将 Markdown 转换为 HTML
+        const html = md.render(content)
+        // 使用 DOMPurify 清理 HTML，防止 XSS 攻击
+        return DOMPurify.sanitize(html, {
+            ALLOWED_TAGS: ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'code', 'pre', 'a', 'span', 'div'],
+            ALLOWED_ATTR: ['href', 'target', 'rel', 'class']
+        })
+    } catch (error) {
+        console.error('格式化消息内容失败:', error)
+        // 如果解析失败，返回转义后的纯文本
+        const div = document.createElement('div')
+        div.textContent = content
+        return div.innerHTML.replace(/\n/g, '<br>')
+    }
 }
 
 // 组件挂载时，根据模式初始化会话
@@ -1248,6 +1270,98 @@ defineExpose({
                 white-space: pre-line;
                 background: #ffffff;
                 border-radius: 0px 8px 8px 8px;
+                
+                &.formatted-content {
+                    align-items: flex-start;
+                    white-space: normal;
+                    line-height: 1.6;
+                    
+                    :deep(p) {
+                        margin: 0 0 8px 0;
+                        &:last-child {
+                            margin-bottom: 0;
+                        }
+                    }
+                    
+                    :deep(strong), :deep(b) {
+                        font-weight: 600;
+                        color: #333;
+                    }
+                    
+                    :deep(em), :deep(i) {
+                        font-style: italic;
+                    }
+                    
+                    :deep(ul), :deep(ol) {
+                        margin: 8px 0;
+                        padding-left: 24px;
+                        
+                        li {
+                            margin: 4px 0;
+                            line-height: 1.6;
+                        }
+                    }
+                    
+                    :deep(h1), :deep(h2), :deep(h3), :deep(h4), :deep(h5), :deep(h6) {
+                        margin: 12px 0 8px 0;
+                        font-weight: 600;
+                        line-height: 1.4;
+                        
+                        &:first-child {
+                            margin-top: 0;
+                        }
+                    }
+                    
+                    :deep(h1) {
+                        font-size: 20px;
+                    }
+                    
+                    :deep(h2) {
+                        font-size: 18px;
+                    }
+                    
+                    :deep(h3) {
+                        font-size: 16px;
+                    }
+                    
+                    :deep(blockquote) {
+                        margin: 8px 0;
+                        padding: 8px 12px;
+                        border-left: 3px solid #DFBD81;
+                        background: #f9f9f9;
+                        color: #666;
+                    }
+                    
+                    :deep(code) {
+                        padding: 2px 6px;
+                        background: #f5f5f5;
+                        border-radius: 3px;
+                        font-family: 'Courier New', monospace;
+                        font-size: 14px;
+                    }
+                    
+                    :deep(pre) {
+                        margin: 8px 0;
+                        padding: 12px;
+                        background: #f5f5f5;
+                        border-radius: 4px;
+                        overflow-x: auto;
+                        
+                        code {
+                            padding: 0;
+                            background: none;
+                        }
+                    }
+                    
+                    :deep(a) {
+                        color: #DFBD81;
+                        text-decoration: none;
+                        
+                        &:hover {
+                            text-decoration: underline;
+                        }
+                    }
+                }
             }
 
             .chat-card {
