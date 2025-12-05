@@ -191,15 +191,7 @@ const sendMessage = async () => {
 
     // 如果是AI模式，调用AI接口
     if (chatMode.value === 'ai') {
-        // 先添加用户消息（临时ID，后续会被数据库返回的真实ID替换）
-        const tempUserMessageId = 'temp_' + Date.now()
-        messages.value.push({
-            id: tempUserMessageId,
-            type: 'user',
-            content: userMessage,
-            timestamp: new Date().toISOString()
-        })
-        scrollToBottom()
+        // 直接调用sendToAI，由它负责添加用户消息和AI回复
         await sendToAI(userMessage)
     } else {
         // 人工客服模式，发送消息给客服
@@ -279,20 +271,45 @@ const sendToAI = async (message) => {
                     } else if (userMessage.createTime) {
                         messages.value[userMessageIndex].timestamp = userMessage.createTime
                     }
+                } else {
+                    // 如果找不到临时消息，检查是否已存在（可能是WebSocket推送的）
+                    const existingMessage = messages.value.find(m => 
+                        m.id === userMessage.id || 
+                        (m.type === 'user' && m.content === message && 
+                         Math.abs(new Date(m.timestamp).getTime() - new Date(userMessage.timestamp || userMessage.createTime || Date.now()).getTime()) < 5000)
+                    )
+                    if (!existingMessage) {
+                        // 如果不存在，添加用户消息
+                        messages.value.push({
+                            id: userMessage.id,
+                            type: 'user',
+                            content: message,
+                            timestamp: userMessage.timestamp || userMessage.createTime || new Date().toISOString()
+                        })
+                    }
                 }
             }
             
-            // 添加AI回复
+            // 添加AI回复（检查是否已存在，避免重复）
             const aiReply = res.data.aiReply
             if (aiReply && aiReply.content) {
-                const aiMessage = {
-                    id: aiReply.id || Date.now(),
-                    type: 'bot',
-                    content: aiReply.content,
-                    timestamp: aiReply.timestamp || aiReply.createTime || new Date().toISOString(),
-                    _isAIMessage: true // 标记为AI消息，用于显示正确的头像
+                // 检查是否已存在相同的AI回复（可能是WebSocket推送的）
+                const existingAiMessage = messages.value.find(m => 
+                    m.id === aiReply.id || 
+                    (m.type === 'bot' && m.content === aiReply.content && 
+                     m._isAIMessage && 
+                     Math.abs(new Date(m.timestamp).getTime() - new Date(aiReply.timestamp || aiReply.createTime || Date.now()).getTime()) < 5000)
+                )
+                if (!existingAiMessage) {
+                    const aiMessage = {
+                        id: aiReply.id || Date.now(),
+                        type: 'bot',
+                        content: aiReply.content,
+                        timestamp: aiReply.timestamp || aiReply.createTime || new Date().toISOString(),
+                        _isAIMessage: true // 标记为AI消息，用于显示正确的头像
+                    }
+                    messages.value.push(aiMessage)
                 }
-                messages.value.push(aiMessage)
             } else {
                 // 如果没有AI回复，显示默认消息
                 messages.value.push({
