@@ -174,5 +174,9 @@ export const chatAPI = {
   // 通过HTTP发送消息（用于AI对话等场景）
   sendMessage: (messageData) =>
     http.post('/customerservice/chat/send-for-ai', messageData),
+  
+  // 发送消息并获取AI回复（优化接口，整合了消息保存和AI调用）
+  sendMessageAndGetAIReply: (messageData) =>
+    http.post('/customerservice/chat/send-and-get-ai-reply', messageData),
 };
   

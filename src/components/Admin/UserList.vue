@@ -624,7 +624,7 @@ const handleExtraAction = async (command, row) => {
       await nextTick()
       if (resetPasswordFormRef.value) {
         resetPasswordFormRef.value.clearValidate()
-      }
+        }
     } else if (command === 'deactivate') {
       ElMessageBox.confirm('确定要注销该用户账号吗？此操作不可恢复。', '提示', {
         confirmButtonText: '确定',

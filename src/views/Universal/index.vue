@@ -127,7 +127,7 @@ import { useUserStore } from '@/stores/user';
 import GeneralModel from '@/components/GeneralModel.vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import ChatDrawer from '../Other/Chat/ChatDrawer.vue';
-import { chatAPI } from '@/apis/chat';
+// chatAPI 已移除，未读消息数量通过WebSocket推送更新
 import { GetUserDetailAPI } from '@/apis/user';
 import { switchUserTypeAndRedirect } from '@/utils/userTypeSwitch';
 
@@ -170,22 +170,8 @@ const hire = () => {
     modelRef.value = true
     emit("status", status)
 }
-// 获取未读消息数量
-const getUnreadCount = async () => {
-    if (!userStore.userInfo) {
-        totalUnreadCount.value = 0;
-        return;
-    }
-
-    try {
-        const response = await chatAPI.getUnreadCount();
-        totalUnreadCount.value = response.data || 0;
-        console.log('Universal - 获取未读消息数量:', totalUnreadCount.value);
-    } catch (error) {
-        console.error('Universal - 获取未读消息数量失败:', error);
-        totalUnreadCount.value = 0;
-    }
-};
+// 注意：未读消息数量通过WebSocket推送更新，不再主动调用API
+// 避免重复请求，减少服务器压力
 
 const chats = (e) => {
         console.log("获取聊天信息", e)
@@ -264,17 +250,24 @@ provide('chatCtx', {
     }
 })
 
-// 监听全局未读消息数量变化事件
+// 监听全局未读消息数量变化事件（来自WebSocket推送或App.vue）
 const handleUnreadCountUpdate = (event) => {
     console.log('Universal - 收到未读消息数量更新事件:', event.detail);
     totalUnreadCount.value = event.detail.count || 0;
 };
 
-// 组件挂载时获取未读消息数量
+// 组件挂载时监听全局未读消息数量变化事件
+// 不再主动调用API，避免重复请求，依赖WebSocket推送和App.vue的统一管理
 onMounted(() => {
-    getUnreadCount();
     // 监听全局未读消息数量变化事件
     window.addEventListener('unreadCountUpdate', handleUnreadCountUpdate);
+    
+    // 如果用户已登录，尝试从App.vue提供的状态中获取初始值
+    // 如果没有，等待WebSocket推送或App.vue的定时刷新
+    if (userStore.userInfo && totalUnreadCount.value === 0) {
+        // 可以触发一次事件来同步App.vue中的值
+        // 但为了避免循环，这里不主动调用，等待WebSocket推送
+    }
 });
 
 // 组件卸载时清理事件监听

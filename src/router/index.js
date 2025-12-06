@@ -886,6 +886,54 @@ const router = createRouter({
           }
         },
         {
+          path: 'external-api-logs',
+          name: 'admin_external_api_logs',
+          component: () => import('../views/Admin_System/ExternalApiLog/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '外部接口调用记录',
+            requiresAuth: true,
+            requiresRole: 'ADMIN',
+            permissions: ['ADMIN_SYSTEM_EXTERNAL_API_LOG_LIST']
+          }
+        },
+        {
+          path: 'bailian',
+          name: 'admin_bailian',
+          component: () => import('../views/Admin_System/Bailian/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '百炼模型测试',
+            requiresAuth: true,
+            requiresRole: 'ADMIN',
+            permissions: ['ADMIN_SYSTEM_BAILIAN_TEST']
+          }
+        },
+        {
+          path: 'conversations',
+          name: 'admin_conversations',
+          component: () => import('../views/Admin_System/Conversation/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '会话管理',
+            requiresAuth: true,
+            requiresRole: 'ADMIN',
+            permissions: ['ADMIN_COMMUNICATION_CONVERSATION_LIST']
+          }
+        },
+        {
+          path: 'chat-messages',
+          name: 'admin_chat_messages',
+          component: () => import('../views/Admin_System/ChatMessage/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '聊天消息管理',
+            requiresAuth: true,
+            requiresRole: 'ADMIN',
+            permissions: ['ADMIN_COMMUNICATION_MESSAGE_LIST']
+          }
+        },
+        {
           path: 'create-admin',
           name: 'admin_create_admin',
           component: () => import('../views/Admin_System/CreateAdmin/index.vue'),

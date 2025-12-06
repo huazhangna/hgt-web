@@ -26,8 +26,9 @@
                   <span v-else>--</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="link" label="链接" min-width="150" show-overflow-tooltip />
-              <el-table-column prop="sortOrder" label="排序" width="80" />
+              <el-table-column prop="type" label="模块类型" width="120" />
+              <el-table-column prop="targetUrl" label="跳转地址" min-width="150" show-overflow-tooltip />
+              <el-table-column prop="sortWeight" label="排序权重" width="100" />
               <el-table-column prop="enabled" label="状态" width="100">
                 <template #default="{ row }">
                   <el-tag :type="row.enabled ? 'success' : 'info'">
@@ -250,11 +251,14 @@
         <el-form-item label="图标" prop="icon">
           <el-input v-model="functionModuleForm.icon" placeholder="请输入图标名称" />
         </el-form-item>
-        <el-form-item label="链接" prop="link">
-          <el-input v-model="functionModuleForm.link" placeholder="请输入链接" />
+        <el-form-item label="模块类型" prop="type">
+          <el-input v-model="functionModuleForm.type" placeholder="请输入模块类型" />
         </el-form-item>
-        <el-form-item label="排序" prop="sortOrder">
-          <el-input-number v-model="functionModuleForm.sortOrder" :min="0" />
+        <el-form-item label="跳转地址" prop="targetUrl">
+          <el-input v-model="functionModuleForm.targetUrl" placeholder="请输入跳转页面地址" />
+        </el-form-item>
+        <el-form-item label="排序权重" prop="sortWeight">
+          <el-input-number v-model="functionModuleForm.sortWeight" :min="0" />
         </el-form-item>
         <el-form-item label="状态" prop="enabled">
           <el-switch v-model="functionModuleForm.enabled" />
@@ -448,12 +452,16 @@ const functionModuleForm = reactive({
   title: '',
   description: '',
   icon: '',
-  link: '',
-  sortOrder: 0,
+  type: '',
+  targetUrl: '',
+  sortWeight: 0,
   enabled: true
 })
 const functionModuleRules = {
-  title: [{ required: true, message: '请输入标题', trigger: 'blur' }]
+  title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
+  type: [{ required: true, message: '请输入模块类型', trigger: 'blur' }],
+  targetUrl: [{ required: true, message: '请输入跳转页面地址', trigger: 'blur' }],
+  sortWeight: [{ required: true, message: '请输入排序权重', trigger: 'blur' }]
 }
 
 // 产品优势
@@ -572,8 +580,9 @@ const handleAddFunctionModule = () => {
     title: '',
     description: '',
     icon: '',
-    link: '',
-    sortOrder: 0,
+    type: '',
+    targetUrl: '',
+    sortWeight: 0,
     enabled: true
   })
   functionModuleDialogTitle.value = '新增功能模块'
@@ -586,8 +595,9 @@ const handleEditFunctionModule = (row) => {
     title: row.title,
     description: row.description || '',
     icon: row.icon || '',
-    link: row.link || '',
-    sortOrder: row.sortOrder || 0,
+    type: row.type || '',
+    targetUrl: row.targetUrl || '',
+    sortWeight: row.sortWeight !== undefined && row.sortWeight !== null ? row.sortWeight : 0,
     enabled: row.enabled !== false
   })
   functionModuleDialogTitle.value = '编辑功能模块'

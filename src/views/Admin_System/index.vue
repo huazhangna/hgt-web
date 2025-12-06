@@ -132,6 +132,24 @@
                             <el-icon><Lock /></el-icon>
                             <span>角色权限</span>
                         </el-menu-item>
+                        <el-sub-menu index="permission-management">
+                            <template #title>
+                                <el-icon><Key /></el-icon>
+                                <span>权限管理</span>
+                            </template>
+                            <el-menu-item index="/admin/permissions/list">
+                                <el-icon><List /></el-icon>
+                                <span>权限列表</span>
+                            </el-menu-item>
+                            <el-menu-item index="/admin/permissions/assign">
+                                <el-icon><Connection /></el-icon>
+                                <span>权限分配</span>
+                            </el-menu-item>
+                            <el-menu-item index="/admin/permissions/statistics">
+                                <el-icon><DataAnalysis /></el-icon>
+                                <span>权限统计</span>
+                            </el-menu-item>
+                        </el-sub-menu>
                     </el-sub-menu>
 
                     <!-- 客服中心 -->
@@ -194,16 +212,50 @@
                             <el-icon><Connection /></el-icon>
                             <span>共创管理</span>
                         </el-menu-item>
+                        <el-sub-menu index="cms-management">
+                            <template #title>
+                                <el-icon><Setting /></el-icon>
+                                <span>CMS管理</span>
+                            </template>
+                            <el-menu-item index="/admin/cms/homepage">
+                                <el-icon><HomeFilled /></el-icon>
+                                <span>首页管理</span>
+                            </el-menu-item>
+                            <el-menu-item index="/admin/cms/pages">
+                                <el-icon><Files /></el-icon>
+                                <span>页面管理</span>
+                            </el-menu-item>
+                            <el-menu-item index="/admin/cms/templates">
+                                <el-icon><Grid /></el-icon>
+                                <span>模板管理</span>
+                            </el-menu-item>
+                            <el-menu-item index="/admin/cms/banners">
+                                <el-icon><Picture /></el-icon>
+                                <span>轮播图管理</span>
+                            </el-menu-item>
+                            <el-menu-item index="/admin/cms/announcements">
+                                <el-icon><Bell /></el-icon>
+                                <span>公告管理</span>
+                            </el-menu-item>
+                        </el-sub-menu>
                     </el-sub-menu>
 
-                    <!-- 系统通知 -->
-                    <el-sub-menu index="system-notification">
+                    <!-- 沟通管理 -->
+                    <el-sub-menu index="communication-management">
                         <template #title>
-                            <el-icon><Bell /></el-icon>
-                            <span>系统通知</span>
+                            <el-icon><ChatLineRound /></el-icon>
+                            <span>沟通管理</span>
                         </template>
-                        <el-menu-item index="/admin/notifications/list">
+                        <el-menu-item index="/admin/conversations">
+                            <el-icon><ChatLineRound /></el-icon>
+                            <span>会话管理</span>
+                        </el-menu-item>
+                        <el-menu-item index="/admin/chat-messages">
                             <el-icon><Message /></el-icon>
+                            <span>聊天消息管理</span>
+                        </el-menu-item>
+                        <el-menu-item index="/admin/notifications/list">
+                            <el-icon><Bell /></el-icon>
                             <span>通知列表</span>
                         </el-menu-item>
                         <el-menu-item index="/admin/notifications/send">
@@ -212,55 +264,27 @@
                         </el-menu-item>
                     </el-sub-menu>
 
-                    <!-- CMS管理 -->
-                    <el-sub-menu index="cms-management">
+                    <!-- 系统监控 -->
+                    <el-sub-menu index="system-monitoring">
                         <template #title>
-                            <el-icon><Setting /></el-icon>
-                            <span>CMS管理</span>
+                            <el-icon><Monitor /></el-icon>
+                            <span>系统监控</span>
                         </template>
-                        <el-menu-item index="/admin/cms/homepage">
-                            <el-icon><HomeFilled /></el-icon>
-                            <span>首页管理</span>
+                        <el-menu-item index="/admin/login-logs">
+                            <el-icon><Document /></el-icon>
+                            <span>登录日志</span>
                         </el-menu-item>
-                        <el-menu-item index="/admin/cms/pages">
-                            <el-icon><Files /></el-icon>
-                            <span>页面管理</span>
-                        </el-menu-item>
-                        <el-menu-item index="/admin/cms/templates">
-                            <el-icon><Grid /></el-icon>
-                            <span>模板管理</span>
-                        </el-menu-item>
-                        <el-menu-item index="/admin/cms/banners">
-                            <el-icon><Picture /></el-icon>
-                            <span>轮播图管理</span>
-                        </el-menu-item>
-                        <el-menu-item index="/admin/cms/announcements">
-                            <el-icon><Bell /></el-icon>
-                            <span>公告管理</span>
-                        </el-menu-item>
-                    </el-sub-menu>
-
-                    <!-- 权限管理 -->
-                    <el-sub-menu index="permission-management">
-                        <template #title>
-                            <el-icon><Key /></el-icon>
-                            <span>权限管理</span>
-                        </template>
-                        <el-menu-item index="/admin/permissions/list">
-                            <el-icon><List /></el-icon>
-                            <span>权限列表</span>
-                        </el-menu-item>
-                        <el-menu-item index="/admin/permissions/assign">
+                        <el-menu-item index="/admin/external-api-logs">
                             <el-icon><Connection /></el-icon>
-                            <span>权限分配</span>
-                        </el-menu-item>
-                        <el-menu-item index="/admin/permissions/statistics">
-                            <el-icon><DataAnalysis /></el-icon>
-                            <span>权限统计</span>
+                            <span>外部接口调用记录</span>
                         </el-menu-item>
                         <el-menu-item index="/admin/permissions/audit">
                             <el-icon><Document /></el-icon>
                             <span>审计日志</span>
+                        </el-menu-item>
+                        <el-menu-item index="/admin/bailian">
+                            <el-icon><MagicStick /></el-icon>
+                            <span>百炼模型测试</span>
                         </el-menu-item>
                     </el-sub-menu>
 
@@ -292,10 +316,6 @@
                                 <span>文件管理</span>
                             </el-menu-item>
                         </el-sub-menu>
-                        <el-menu-item index="/admin/login-logs">
-                            <el-icon><Document /></el-icon>
-                            <span>登录日志</span>
-                        </el-menu-item>
                     </el-sub-menu>
                 </el-menu>
                 
@@ -482,7 +502,8 @@ import {
     Iphone,
     OfficeBuilding,
     Briefcase,
-    HomeFilled
+    HomeFilled,
+    MagicStick
 } from '@element-plus/icons-vue';
 
 const route = useRoute()

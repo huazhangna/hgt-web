@@ -1150,6 +1150,44 @@ export const adminAPI = {
     return http.get('/admin/system/info')
   },
   
+  // ========== 外部接口调用记录 ==========
+  
+  /**
+   * 分页查询外部接口调用记录
+   * @param {Object} params - 查询参数
+   * @param {string} params.provider - 接口提供商
+   * @param {string} params.apiType - API类型
+   * @param {number} params.userId - 用户ID
+   * @param {boolean} params.success - 是否成功
+   * @param {string} params.startTime - 开始时间
+   * @param {string} params.endTime - 结束时间
+   * @param {number} params.page - 页码
+   * @param {number} params.size - 每页数量
+   */
+  getExternalApiLogs: (params) => {
+    return http.get('/admin/system/external-api-log/page', params)
+  },
+  
+  /**
+   * 获取外部接口调用记录详情
+   * @param {number} id - 记录ID
+   */
+  getExternalApiLogDetail: (id) => {
+    return http.get(`/admin/system/external-api-log/${id}`)
+  },
+  
+  /**
+   * 获取外部接口调用统计信息
+   * @param {Object} params - 查询参数
+   * @param {string} params.provider - 接口提供商
+   * @param {string} params.apiType - API类型
+   * @param {string} params.startTime - 开始时间
+   * @param {string} params.endTime - 结束时间
+   */
+  getExternalApiLogStatistics: (params) => {
+    return http.get('/admin/system/external-api-log/statistics', params)
+  },
+  
   /**
    * 获取缓存统计
    */
@@ -1483,6 +1521,107 @@ export const adminAPI = {
    */
   cleanOldLogs: (beforeTime) => {
     return http.delete('/admin/login-logs/clean', { beforeTime })
+  },
+
+  // ========== 会话管理 ==========
+
+  /**
+   * 获取会话列表
+   * @param {Object} params - 查询参数
+   */
+  getConversations: (params) => {
+    return http.get('/admin/communication/conversations/page', params)
+  },
+
+  /**
+   * 获取会话详情
+   * @param {string} conversationId - 会话ID
+   */
+  getConversationDetail: (conversationId) => {
+    return http.get(`/admin/communication/conversations/${conversationId}`)
+  },
+
+  /**
+   * 获取会话统计信息
+   * @param {Object} params - 查询参数
+   */
+  getConversationStatistics: (params) => {
+    return http.get('/admin/communication/conversations/statistics', params)
+  },
+
+  // ========== 聊天消息管理 ==========
+
+  /**
+   * 获取聊天消息列表
+   * @param {Object} params - 查询参数
+   */
+  getChatMessages: (params) => {
+    return http.get('/admin/communication/messages/page', params)
+  },
+
+  /**
+   * 根据会话ID获取聊天消息列表
+   * @param {string} conversationId - 会话ID
+   * @param {Object} params - 查询参数
+   */
+  getMessagesByConversation: (conversationId, params) => {
+    return http.get(`/admin/communication/messages/conversation/${conversationId}`, params)
+  },
+
+  /**
+   * 获取消息详情
+   * @param {number} messageId - 消息ID
+   */
+  getMessageDetail: (messageId) => {
+    return http.get(`/admin/communication/messages/${messageId}`)
+  },
+
+  /**
+   * 获取消息统计信息
+   * @param {Object} params - 查询参数
+   */
+  getMessageStatistics: (params) => {
+    return http.get('/admin/communication/messages/statistics', params)
+  },
+
+  // ========== 百炼模型测试 ==========
+  /**
+   * 获取百炼模型配置信息
+   */
+  getBailianConfig: () => {
+    return http.get('/admin/bailian/config')
+  },
+
+  /**
+   * 测试百炼模型聊天
+   * @param {Object} data - 测试数据
+   */
+  testBailianChat: (data) => {
+    return http.post('/admin/bailian/test/chat', data)
+  },
+
+  /**
+   * 测试百炼模型自定义请求
+   * @param {Object} data - 测试数据
+   */
+  testBailianCustom: (data) => {
+    return http.post('/admin/bailian/test/custom', data)
+  },
+
+  /**
+   * 测试职位描述生成
+   * @param {Object} data - 测试数据
+   */
+  testBailianPositionDescription: (data) => {
+    return http.post('/admin/bailian/test/position-description', data)
+  },
+
+  /**
+   * 测试职位要求生成
+   * @param {Object} data - 测试数据
+   */
+  testBailianPositionRequirement: (data) => {
+    return http.post('/admin/bailian/test/position-requirement', data)
   }
 }
 
