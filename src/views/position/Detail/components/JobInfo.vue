@@ -154,7 +154,7 @@
                 </el-col>
             </el-row>
         </div>
-        <div class="title">
+        <!-- <div class="title">
             <h3>工作地址</h3>
         </div>
         <div class="mapBox">
@@ -163,7 +163,7 @@
                 <span>{{form.address}}</span>
             </div>
             <div class="mapCtx"></div>
-        </div>
+        </div> -->
     </div>
 </template>
 
@@ -197,6 +197,12 @@ onMounted(() => {
     }
 })
 
+//获取工商信息
+const getCompanyBusinessInfos = async() => {
+   
+    business.value = await getCompanyBusinessInfo(form.value.companyId)
+ }  
+
 // 监听 form.value 的变化（尤其是 id 字段），初始化完成后调用接口
 watch(
   () => form.value?.id, // 监听 id 的变化（核心字段）
@@ -208,12 +214,8 @@ watch(
   { immediate: true } // 立即执行一次（若初始就有值，直接触发）
 )
 
-//获取工商信息
-const getCompanyBusinessInfos = async() => {
-   
-    business.value = await getCompanyBusinessInfo(form.value.id)
-   
-}
+
+
 </script>
 
 <style lang="scss" scoped>

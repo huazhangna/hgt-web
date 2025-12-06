@@ -114,24 +114,39 @@
                 <div class="ctx"></div>
             </div> -->
         </div>
-        <div class="moreDetail">
+        <JobInfo v-model='positions'></JobInfo>
+        <!-- <div class="moreDetail">
             <a href="JavaScript:;" @click="gotoDetail" class="moreBtn uselink">查看岗位详情</a>
-        </div>
+        </div> -->
     </div>
 </template>
 
 <script setup>
 import { useRouter } from 'vue-router';
-import { inject } from 'vue';
+import { ref, onMounted, inject } from 'vue';
+import JobInfo from '@/views/position/Detail/components/JobInfo.vue'
 import { ElMessage } from 'element-plus';
 import { applyPositionAPI } from '@/apis/application';
 import { getDefaultResumeAPI } from '@/apis/user';
+import { getCompanyBusinessInfo } from '@/apis/company'
 import { useUserStore } from '@/stores/user';
-
+const positions = ref([])
+const business = ref({})
 const userStore = useUserStore();
 const props = defineProps({
     positionItem: { default: {}, type: Object }
 })
+positions.value = props.positionItem
+
+// onMounted(()=>{
+//     getCompanyBusinessInfos()
+// })
+//获取工商信息
+// const getCompanyBusinessInfos = async() => {
+//    console.log('props', props)
+//    business.value = await getCompanyBusinessInfo(props.positionItem.companyId)
+//   console.log('工商', business)
+// }
 
 // 注入聊天功能
 const globalChat = inject('chat');
