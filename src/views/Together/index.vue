@@ -6,9 +6,9 @@
                     <h3>共创合作平台</h3>
                     <span>连接个人专家、创业者、投资人、技术专家与服务机构，构建完整的创业生态系统</span>
                 </div>
-                <div class="btn goldenBorder">
+                <router-link class="btn goldenBorder" to="/home/more">
                     <span>了解详情</span>
-                </div>
+                </router-link>
             </div>
         </div>
         <div class="nav-box">

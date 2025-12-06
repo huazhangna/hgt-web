@@ -104,6 +104,7 @@ import UserHome from '@/views/User/index.vue'
 // 共创界面
 import CooperationView from '@/views/Together/Cooperation/index.vue'
 import ExcellentView from '@/views/Together/Excellent/index.vue'
+import LearnMore from '@/views/Together/LearnMore/index.vue'
 import BusinessView from '@/views/Together/Business/index.vue'
 
 // 企业 共创界面
@@ -158,6 +159,12 @@ const router = createRouter({
                   name: 'privacy',
                   meta: { theme: 'white', title: '服务协议' },
                   component: Privacy
+                },
+                {
+                  path: 'more',
+                  name: 'learnMore',
+                  meta: { theme: 'while', title: '了解更多' },
+                  component: LearnMore
                 },
                 {
                   path: 'my',
