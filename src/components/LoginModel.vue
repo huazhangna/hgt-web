@@ -229,6 +229,7 @@ const subLogin = () => {
         refresh_token: res.data?.refresh_token
       })
       // 获取用户信息详情
+      if(userStore.userInfo){
       GetUserDetailAPI().then(async (res) => {
         console.log('LoginModel - 获取用户信息:', res);
         // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
@@ -355,7 +356,9 @@ const subLogin = () => {
         }
 
       })
-    })
+          
+      }
+ }) 
   } else {
     LoginByPasswordCodeAPI({ phone: phone.value, password: password.value }).then((res) => {
       ElMessage.success({ message: res.message })
@@ -366,122 +369,125 @@ const subLogin = () => {
       })
 
       // 获取用户信息详情
-      GetUserDetailAPI().then(async (res) => {
-        console.log('LoginModel - 获取用户信息:', res);
-        // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
-        // 需要正确合并数据，保留 roles 和 permissions
-        if (res.data) {
-          // 确保 userInfo 是一个对象，如果为 null 则初始化为空对象
-          const currentUserInfo = userStore.userInfo || {}
-          
-          // 合并用户信息，确保 token 被保留
-          userStore.setInfo({ 
-            ...currentUserInfo,
-            ...res.data.user,
-            token: currentUserInfo.token || res.data.token, // 保留 token
-            roles: res.data.roles || [],
-            permissions: res.data.permissions || []
-          })
-          
-          // 确保 userInfo 不为 null（双重保险）
-          if (!userStore.userInfo || Object.keys(userStore.userInfo).length === 0) {
-            console.warn('LoginModel - 用户信息设置失败，尝试重新设置')
-            userStore.setInfo({
+      if(userStore.userInfo){
+        GetUserDetailAPI().then(async (res) => {
+          console.log('LoginModel - 获取用户信息:', res);
+          // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
+          // 需要正确合并数据，保留 roles 和 permissions
+          if (res.data) {
+            // 确保 userInfo 是一个对象，如果为 null 则初始化为空对象
+            const currentUserInfo = userStore.userInfo || {}
+            
+            // 合并用户信息，确保 token 被保留
+            userStore.setInfo({ 
+              ...currentUserInfo,
               ...res.data.user,
-              token: currentUserInfo.token,
+              token: currentUserInfo.token || res.data.token, // 保留 token
               roles: res.data.roles || [],
               permissions: res.data.permissions || []
             })
+            
+            // 确保 userInfo 不为 null（双重保险）
+            if (!userStore.userInfo || Object.keys(userStore.userInfo).length === 0) {
+              console.warn('LoginModel - 用户信息设置失败，尝试重新设置')
+              userStore.setInfo({
+                ...res.data.user,
+                token: currentUserInfo.token,
+                roles: res.data.roles || [],
+                permissions: res.data.permissions || []
+              })
+            }
+            
+            // 验证登录状态
+            console.log('LoginModel - 登录状态验证:', {
+              userInfo: userStore.userInfo,
+              hasUserInfo: !!userStore.userInfo,
+              userInfoKeys: userStore.userInfo ? Object.keys(userStore.userInfo) : [],
+              isLoggedIn: !!userStore.userInfo && Object.keys(userStore.userInfo).length > 0
+            })
           }
-          
-          // 验证登录状态
-          console.log('LoginModel - 登录状态验证:', {
-            userInfo: userStore.userInfo,
-            hasUserInfo: !!userStore.userInfo,
-            userInfoKeys: userStore.userInfo ? Object.keys(userStore.userInfo) : [],
-            isLoggedIn: !!userStore.userInfo && Object.keys(userStore.userInfo).length > 0
-          })
-        }
-        phone.value = ''
-        password.value = ''
-        emit('update:modelValue', false)
-        console.log("fullPath", route)
-        // 刷新路由 - 使用 nextTick 确保数据已更新
-        await nextTick()
-        // 刷新路由
-        if(activeTab.value == 'jobseeker'){
-          if(props.status == 0){
-            router.push({
-              path: '/position',
-              query: {
-                ...route.query,
-                refresh: Math.random().toString(36).substring(7)
-              }
-            }).then(() => {
-              if (route.query.refresh) {
-                const query = { ...route.query };
-                delete query.refresh;
-                closeModal()
-                router.replace({ ...route, query });
-              }
-              emit("getInfo", userStore)
-            });            
-          }else if(props.status == 2){
-            router.push({
-              path: '/together',
-              query: {
-                ...route.query,
-                refresh: Math.random().toString(36).substring(7)
-              }
-            }).then(() => {
-              if (route.query.refresh) {
-                const query = { ...route.query };
-                delete query.refresh;
-                closeModal()
-                router.replace({ ...route, query });
-              }
-              emit("getInfo", userStore)
-            });            
-          }else if(props.status == 3){
-            router.push({
-              path: '/square',
-              query: {
-                ...route.query,
-                refresh: Math.random().toString(36).substring(7)
-              }
-            }).then(() => {
-              if (route.query.refresh) {
-                const query = { ...route.query };
-                delete query.refresh;
-                closeModal()
-                router.replace({ ...route, query });
-              }
-              emit("getInfo", userStore)
-            });            
-          }
-
-        }
-        //跳转企业端
-        if(activeTab.value == 'recruiter'){
+          phone.value = ''
+          password.value = ''
+          emit('update:modelValue', false)
+          console.log("fullPath", route)
+          // 刷新路由 - 使用 nextTick 确保数据已更新
+          await nextTick()
           // 刷新路由
-          router.push({
-            path: '/compsystem/home',
-            query: {
-              ...route.query,
-              refresh: Math.random().toString(36).substring(7)
+          if(activeTab.value == 'jobseeker'){
+            if(props.status == 0){
+              router.push({
+                path: '/position',
+                query: {
+                  ...route.query,
+                  refresh: Math.random().toString(36).substring(7)
+                }
+              }).then(() => {
+                if (route.query.refresh) {
+                  const query = { ...route.query };
+                  delete query.refresh;
+                  closeModal()
+                  router.replace({ ...route, query });
+                }
+                emit("getInfo", userStore)
+              });            
+            }else if(props.status == 2){
+              router.push({
+                path: '/together',
+                query: {
+                  ...route.query,
+                  refresh: Math.random().toString(36).substring(7)
+                }
+              }).then(() => {
+                if (route.query.refresh) {
+                  const query = { ...route.query };
+                  delete query.refresh;
+                  closeModal()
+                  router.replace({ ...route, query });
+                }
+                emit("getInfo", userStore)
+              });            
+            }else if(props.status == 3){
+              router.push({
+                path: '/square',
+                query: {
+                  ...route.query,
+                  refresh: Math.random().toString(36).substring(7)
+                }
+              }).then(() => {
+                if (route.query.refresh) {
+                  const query = { ...route.query };
+                  delete query.refresh;
+                  closeModal()
+                  router.replace({ ...route, query });
+                }
+                emit("getInfo", userStore)
+              });            
             }
-          }).then(() => {
-            if (route.query.refresh) {
-              const query = { ...route.query };
-              delete query.refresh;
-              closeModal()
-              router.replace({ ...route, query });
-            }
-            emit("getInfo", userStore)
-          });
-        }
 
-      })
+          }
+          //跳转企业端
+          if(activeTab.value == 'recruiter'){
+            // 刷新路由
+            router.push({
+              path: '/compsystem/home',
+              query: {
+                ...route.query,
+                refresh: Math.random().toString(36).substring(7)
+              }
+            }).then(() => {
+              if (route.query.refresh) {
+                const query = { ...route.query };
+                delete query.refresh;
+                closeModal()
+                router.replace({ ...route, query });
+              }
+              emit("getInfo", userStore)
+            });
+          }
+
+        })        
+      }
+
     })
   }
 }

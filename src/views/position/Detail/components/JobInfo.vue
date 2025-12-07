@@ -175,6 +175,8 @@ import companyPic_3 from '@/assets/images/公司图3@2x.png'
 import { ref, onMounted, watch } from 'vue';
 import { getCompanyBusinessInfo } from '@/apis/company'
 import { useRouter } from 'vue-router';
+import { useUserStore } from '@/stores/user';
+const userStore = useUserStore();
 
 const form = defineModel()
 const business = ref({})
@@ -190,11 +192,13 @@ const gotoComp = () => {
 }
 
 onMounted(() => {
-    
+    if(userStore.userInfo){
     if (form.value?.id) {
         getCompanyBusinessInfos()
      
+    }        
     }
+
 })
 
 //获取工商信息

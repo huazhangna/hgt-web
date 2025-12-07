@@ -44,7 +44,14 @@
     
                         </el-form-item>
                         <span style="margin-top: 10px;" v-if="status>=0">至</span>
-                        <el-form-item class="item"   prop="expectedSalaryMax">
+                        <el-form-item class="item" v-if="status>0"  prop="expectedSalaryMax">
+                            <el-select v-if="status>=0" popper-class="select-item" placeholder="请选择最高工资" v-model="form.expectedSalaryMax">
+                                <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
+                                    :value="item.value" />
+                            </el-select>
+                          
+                        </el-form-item>
+                        <el-form-item class="item" v-else>
                             <el-select v-if="status>=0" popper-class="select-item" placeholder="请选择最高工资" v-model="form.expectedSalaryMax">
                                 <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
                                     :value="item.value" />
@@ -105,14 +112,9 @@ const rules = reactive({
         //     trigger: 'blur'
         // }
     ],
-   // expectedSalaryMax: [
-  //      { required: true, message: '请选择最高薪资', trigger: 'change' },
-        // {
-        //     // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
-        //     // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
-        //     trigger: 'blur'
-        // }
-  //  ],
+   expectedSalaryMax: [
+       { required: true, message: '请选择最高薪资', trigger: 'change' },
+   ],
 })
 
 const validateForm = () => {
@@ -223,6 +225,7 @@ const changeMin = (e) => {
     }
     if(e>0){
         form.value.expectedSalary = "SPECIFY"
+        form.value.expectedSalaryMax = ''
     }
 }
 
