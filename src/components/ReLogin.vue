@@ -27,6 +27,7 @@ import PromptModel from '@/components/PromptModel_white.vue'
 const promptModel = defineModel()
 const modelRef = ref(false) // 登录
 const status = ref(0)
+const emit = defineEmits(['status'])
 const submit = () => {
     status.value = 0
     modelRef.value = true
