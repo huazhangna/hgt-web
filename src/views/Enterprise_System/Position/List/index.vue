@@ -119,8 +119,8 @@ const query = ref({
     type: '',
     industry: '',
     page: 1,
-    count: 10,
-    size: 10
+    count: 0,
+    size: 1
 })
 
 

@@ -4,10 +4,10 @@
             <div class="top">
                 <div class="left">
                     
-                    <h3>{{ positionItem.title || '暂无' }}</h3>
+                    <h3>{{ positionItem.name || '工作名称暂无' }}</h3>
                     <h3 class="salary" v-if="positionItem.salaryDown && positionItem.salaryUp">{{ salaryFormat(positionItem.salaryDown) }}-{{
                         salaryFormat(positionItem.salaryUp)}}k</h3>
-                        <h3 v-else class="salary">暂无</h3>
+                        <h3 v-else class="salary">薪资范围暂无</h3>
                 </div>
                 <div class="right">
                     <!-- <div class="more goldenBorder">
@@ -35,10 +35,10 @@
                     <span v-if="positionItem.workExperience =='GT_TEN'" class="tag">10年以上</span>
                 </div>
                 <div class="academic">
-                    {{ positionItem.eduBack || '暂无' }}
+                    {{ positionItem.eduBack || '学历要求暂无' }}
                 </div>
                 <div class="createTime">
-                    {{ getDateDistanceInfoSimple(positionItem.releaseDate) || '暂无' }}
+                    {{ getDateDistanceInfoSimple(positionItem.releaseDate) || '发布日期暂无' }}
                 </div>
             </div>
         </div>
@@ -59,8 +59,9 @@
                     <span v-if="positionItem.workExperience =='EIGHT_TO_TEN'" class="tag">8~10年</span>
                     <span v-if="positionItem.workExperience =='GT_TEN'" class="tag">10年以上</span>
                 </span>
+                <span v-else class="tag">工作经验暂无</span>
                 <span v-if="positionItem.eduBack" class="tag">
-                    {{ positionItem.eduBack || '暂无' }}
+                    {{ positionItem.eduBack || '学历要求暂无' }}
                 </span>
                 <span v-if="positionItem.type" class="tag">
                     {{ positionItem.type == 'FULL_TIME' ? '全职' : '兼职' }}
@@ -68,7 +69,7 @@
             </div>
             
             <div class="introduction" style="border-bottom: none;">
-                {{ positionItem.description || '无描述' }}
+                {{ positionItem.description || '无职位描述' }}
             </div>
 
             <div class="nav-title">
@@ -77,7 +78,7 @@
 
             
             <div class="introduction">
-                {{ positionItem.requirement || '无要求' }}
+                {{ positionItem.requirement || '无任职要求' }}
             </div>
             
             <div class="sourceBox">
@@ -137,7 +138,7 @@ const props = defineProps({
     positionItem: { default: {}, type: Object }
 })
 positions.value = props.positionItem
-
+console.log('职详', positions)
 // onMounted(()=>{
 //     getCompanyBusinessInfos()
 // })
