@@ -373,6 +373,17 @@ export const updatePhone = (form) => {
      return http.put(`/user/change_phone`, form)
 }
 
+//注销账号，发送验证码
+export const cancelAccountCode = (form) => {
+    console.log("phh",form)
+    return http.post(`/user/send-deactivate-code?phone=`+form.newPhone)
+}
+
+//注销账号
+export const cancelAccount = (form) => {
+    return http.post('/user/deactivate', form)
+}
+
 //获取个人中心的个人信息
 export const getCenterInfo = () => {
     return http.get(`/user/center/my-info`)
