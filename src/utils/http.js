@@ -242,7 +242,7 @@ httpInstance.interceptors.response.use(
         userStore.clearInfo()
         userStore.getRefreshToken()
         // 显示错误提示
-        ElMessage.error('登录过期请重新登录')
+        ElMessage.error(errorMessage || '登录过期请重新登录')
 
         // 创建一个包含完整错误信息的 Error 对象
         // const errorObj = new Error(errorMessage)

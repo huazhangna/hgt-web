@@ -51,16 +51,17 @@
                     <div class="menuText">
                         楼栋/单元/室/门牌号
                     </div>
-                    <div class="textBox">
+                   
                         <div class="tip">
                             <!-- <div class="len">
                                 <span>{{ form.location.length }}</span><span class="max">{{ maxLen }}</span>
                             </div> -->
                             <!-- <div class="useAi uselink">Ai帮填</div> -->
                         </div>
-                        <textarea placeholder="请输入楼栋/单元/室/门牌号"
-                            v-model="form.location" class="textCtx"></textarea>
-                    </div>
+                        <el-input style="outline:none" placeholder="请输入楼栋/单元/室/门牌号" v-model="form.location" />
+                        <!-- <textarea placeholder="请输入楼栋/单元/室/门牌号"
+                            v-model="form.location" class="textCtx"></textarea> -->
+                   
                 </div>
             </div>
            <!-- <div class="ctxBox one">
@@ -80,29 +81,29 @@
                     <div class="menuText">
                         职位详情
                     </div>
-                    <div class="textBox">
+                    <div class="textBox" v-loading='loading'>
                         <div class="tip">
                             <div class="len">
-                                <span>{{ form.description.length }}</span><span class="max">{{ maxLen }}</span>
+                                <span>{{ form.description != null ? form.description.length : 0 }}</span><span class="max">{{ maxLen }}</span>
                             </div>
-                            <!-- <div class="useAi uselink">Ai帮填</div> -->
+                            <div class="useAi uselink" @click="getDescription">Ai帮填</div>
                         </div>
-                        <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
+                        <textarea  placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
                             v-model="form.description" class="textCtx"></textarea>
                     </div>
                 </div>
             </div>
             <div class="ctxBox one">
                 <div>
-                    <div class="menuText">
+                    <div class="menuText" >
                         任职要求
                     </div>
-                    <div class="textBox">
+                    <div class="textBox" v-loading='loading1'>
                         <div class="tip">
                             <div class="len">
-                                <span>{{ form.requirement.length }}</span><span class="max">{{ maxLen }}</span>
+                                <span>{{form.requirement != null ? form.requirement.length : 0}}</span><span class="max">{{ maxLen }}</span>
                             </div>
-                            <!-- <div class="useAi uselink">Ai帮填</div> -->
+                            <div class="useAi uselink" @click="getRequirement">Ai帮填</div>
                         </div>
                         <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
                             v-model="form.requirement" class="textCtx"></textarea>
@@ -246,12 +247,15 @@
 </template>
 
 <script setup>
-import PositionInput from '@/components/PositionInput.vue';
+import PositionInput from '@/components/PositionInput1.vue';
 import { computed, ref, reactive, watch,  onMounted, provide } from 'vue';
 import cityList from '@/assets/address.json'
 import { addPositionItemAPI } from '@/apis/position';
 import { getWorkCitiesAPI } from '@/apis/common';
+import { aiDescriptionAPI, aiRequirementAPI } from '@/apis/ai';
 const isAdding = ref(false)
+const loading = ref(false)
+const loading1 = ref(false)
 const value1 = ref([])
 const optionName = ref('')
 const workExperience = ref('')
@@ -278,6 +282,51 @@ const rules = reactive({
 const handleChange1 = (e) =>{
     
     console.log(e)
+}
+
+//职位详情ai帮填
+const getDescription = async() => {
+        console.log('fm',form)
+    // setInterval(async()=>{
+        if(form.value.name){
+            loading.value = true
+            const res = await aiDescriptionAPI(form.value.name)
+            console.log('rred', res)
+            form.value.description = res.data
+        
+            ElMessage({
+                message: res.message,
+                type: 'success',
+            }) 
+            loading.value = false             
+        }else{
+            ElMessage.error('职位名称不能为空')
+        }
+       
+    // }, 1500)
+
+}
+
+//任职要求ai帮填
+const getRequirement = async() => {
+    
+    // setInterval(async()=>{
+        if(form.value.name && form.value.description){
+            loading1.value = true
+            const res = await aiRequirementAPI(form.value.name,form.value.description)
+            form.value.requirement = res.data
+            console.log('职求', res)
+            ElMessage({
+                message: res.message,
+                type: 'success',
+            }) 
+            loading1.value = false             
+        }else{
+            ElMessage.error('职位名称、任职要求不能为空')
+        }
+       
+    // }, 1500)
+
 }
 
 //打开弹窗
@@ -562,10 +611,13 @@ provide("getPositionTags", getPositionTags)
 provide("getCreatePosition", getCreatePosition)
 const maxLen = ref(5000)
 watch(() => form.value.description, (newVal) => {
-    if (newVal.length > maxLen.value) {
-        form.value.description = newVal.slice(0, maxLen.value)
+    if(newVal){
+        if (newVal.length > maxLen.value) {
+            form.value.description = newVal.slice(0, maxLen.value)
+        }
+        console.log(form.value.tags);
     }
-    console.log(form.value.tags);
+
 
 })
 const validateForm = () => {

@@ -19,7 +19,7 @@
  
 <script setup>
 import { ref, onMounted, inject } from 'vue';
-import PositionListModel from './PositionListModel.vue';
+import PositionListModel from './PositionListModel1.vue';
 
 import { GetExpectedPosition } from '@/apis/user';
 import { searchPosition } from '@/apis/position';

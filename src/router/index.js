@@ -60,6 +60,7 @@ import SafetySystem from '@/views/User_System/Safety/System/index.vue'
 // 企业端路由
 import EnterprisePosition from '@/views/Enterprise_System/Position/index.vue'
 import EnterpriseExpert from '@/views/Enterprise_System/Expert/index.vue'
+import Counselor from '@/views/Enterprise_System/Counselor/index.vue'
 import EnterpriseDialogue from '@/views/Enterprise_System/Dialogue/index.vue'
 import EnterpriseTogether from '@/views/Enterprise_System/Together/index.vue'
 import EnterpriseSquare from '@/views/Enterprise_System/Square/index.vue'
@@ -300,6 +301,7 @@ const router = createRouter({
                 }
               ]
             },
+
             {
               path: 'comany/:id',
               component: ComanyHome,
@@ -551,6 +553,12 @@ const router = createRouter({
               component: EnterprisePosition_record
             }
           ]
+        },
+        {
+          path: 'counselor',
+          name: 'counselor',
+          component: Counselor,
+          meta: { theme: 'black', title: '专属顾问' }
         },
         {
           path: 'expert',

@@ -1,7 +1,7 @@
 <template>
     <div v-if="modelValue" class="modal-overlay"  @click="closeModal">
     
-        <div class="modal-container" :class="{ notPadding: notPadding }" @click.stop>
+        <div class="modal-container" :class="{ notPadding: notPadding }" :style="{top:Top + '%', left: Left+'%'}" @click.stop>
             <div class="title">
                 <slot name="title">
                     <div></div>
@@ -46,8 +46,8 @@ if(props.positionModel==0){
     Left.value=40
 }
 if(props.positionModel==1){
-    Top.value = 30
-    Left.value=6
+    Top.value = 0
+    Left.value=35
 }
 if(props.positionModel==2){
     Top.value = 44
@@ -69,14 +69,14 @@ const closeModal = () => {
 <style scoped>
 /* 遮罩层样式 */
 .modal-overlay {
-    position: absolute;
+   /* position: absolute;*/
     box-sizing: border-box;
     padding: 15%;
     top: 0;
     left: 0;
     right:0;
     bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5);
+  /*  background-color: rgba(0, 0, 0, 0.5);*/
     display: flex;
     justify-content: center;
     align-items: start;

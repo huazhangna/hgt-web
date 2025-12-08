@@ -15,19 +15,26 @@
                         :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('position') }">
                         <span>职位管理</span>
                 </a>
-                    <a class="item expert" @click="gotoExpert">
+                    <a class="item expert" @click="gotoExpert"
+                    :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('expert') }">
                         <span>搜索人才</span>
                     </a>
-                    <a class="item dialogue" @click="gotoDialogue">
+                    <a class="item dialogue" @click="gotoCounselor"
+                    :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('counselor') }">
+                        <span>专属顾问</span>
+                    
+                    </a>                    
+                    <!-- <a class="item dialogue" @click="gotoDialogue">
                         <span>正在沟通</span>
-<!--                        <b class="num">1</b>-->
-                    </a>
-                    <a class="item together" @click="gotoTogether">
+                    
+                    </a> -->
+                    <a class="item together" @click="gotoTogether"
+                    :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('together') }">
                         <span>共创合作</span>
                     </a>
-                    <a class="item square" @click="gotoSquare">
+                    <!-- <a class="item square" @click="gotoSquare">
                         <span>经验广场</span>
-                    </a>
+                    </a> -->
                     <!-- <RouterLink class="item management" to="/compsystem/management">
                         <span>公司管理</span>
                     </RouterLink> -->
@@ -200,6 +207,14 @@ const gotoTogether= () => {
     }
 }
 
+const gotoCounselor = () => {
+    if(companyInfo.value.jobseekerIdentityVerified == 0){
+        proofDeawer.value = true
+    }else{
+        router.push('/compsystem/counselor')
+    }
+}
+
 //经验广场
 const gotoSquare= () => {
     if(companyInfo.value.jobseekerIdentityVerified == 0){
@@ -293,7 +308,9 @@ const logoutFn = () => {
                     height: 66px;
                     gap: 5px;
                     background-color: var(--themeBlack-enterprise-backagecolor);
-
+                    &:hover{
+                        background-image: linear-gradient(to bottom, #1d212b, #29303d);
+                    }
                     b.num {
                         color: #fff;
                         display: flex;
