@@ -36,7 +36,7 @@ import UploadLogoView from './components/UploadLogoView.vue';
 import UploadAlbumView from './components/UploadAlbumView.vue';
 import CompanyReviewView from './components/CompanyReviewView.vue';
 import ProductInfoView from './components/ProductInfoView.vue';
-import { uploadLogo } from '@/apis/file'
+import { uploadLogo, uploadFile } from '@/apis/file'
 import { UploadFiles } from '@/apis/user'
 import { saveCompanyInfo } from '@/apis/company'
 const openDrawer = defineModel()
@@ -80,7 +80,7 @@ const submit = async (e) => {
 
   // 1. 处理 logo 上传（单个文件）
   if (e.value.logo.file !== undefined) {
-    const logoPromise = uploadLogo(e.value.logo.file).then(res => {
+    const logoPromise = uploadFile(e.value.logo.file,'logo').then(res => {
       form.logo = res.data.url; // 保存 logo 地址
     });
     uploadPromises.push(logoPromise);
