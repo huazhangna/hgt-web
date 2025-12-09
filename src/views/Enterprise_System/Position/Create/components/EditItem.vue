@@ -290,7 +290,7 @@ const getDescription = async() => {
     // setInterval(async()=>{
         if(form.value.name){
             loading.value = true
-            const res = await aiDescriptionAPI(form.value.name)
+            const res = await aiDescriptionAPI(form.value.name, form.value.type)
             console.log('rred', res)
             form.value.description = res.data
         
@@ -313,7 +313,7 @@ const getRequirement = async() => {
     // setInterval(async()=>{
         if(form.value.name && form.value.description){
             loading1.value = true
-            const res = await aiRequirementAPI(form.value.name,form.value.description)
+            const res = await aiRequirementAPI(form.value.name,form.value.description, form.value.type)
             form.value.requirement = res.data
             console.log('职求', res)
             ElMessage({
