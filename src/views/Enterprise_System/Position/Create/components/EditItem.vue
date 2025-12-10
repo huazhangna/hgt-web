@@ -123,15 +123,21 @@
                         工资
                     </div>
                     <div class="ctxBox than">
-                        <el-select popper-class="select-item" placeholder="请选择最低工资" v-model="form.salaryDown">
-                            <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
-                                :value="item.value" />
-                        </el-select>
+                        <el-form-item prop="salaryDown">
+                            <el-select popper-class="select-item" placeholder="请选择最低工资" v-model="form.salaryDown">
+                                <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
+                                    :value="item.value" />
+                            </el-select>                           
+                        </el-form-item>
+
                         <span>~</span>
-                        <el-select popper-class="select-item" placeholder="请选择最高工资" v-model="form.salaryUp">
+                        <el-form-item prop="salaryUp">
+                          <el-select popper-class="select-item" placeholder="请选择最高工资" v-model="form.salaryUp">
                             <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
                                 :value="item.value" />
-                        </el-select>
+                            </el-select>           
+                        </el-form-item>
+               
                     </div>
                 </div>
                 <div>
@@ -275,6 +281,12 @@ const props = defineProps({
 const rules = reactive({
     city:[
         { required: true, message: '请选择工作地址', trigger: 'blur' },
+    ],
+    salaryDown:[
+        { required: true, message: '请选择最低工资', trigger: 'change' },
+    ],
+    salaryUp:[
+        { required: true, message: '请选择最高工资', trigger: 'change' },
     ]
 })
 
