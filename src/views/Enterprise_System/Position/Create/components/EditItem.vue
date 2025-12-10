@@ -21,7 +21,7 @@
                     <div class="menuText">
                         职位名称
                     </div>
-                    <el-form-item>
+                    <el-form-item prop="name">
                         <PositionInput @positionModel="handleOpen"  v-model="form.name"></PositionInput>  
                     </el-form-item>
                                         
@@ -105,8 +105,10 @@
                             </div>
                             <div class="useAi uselink" @click="getRequirement">Ai帮填</div>
                         </div>
+                        <el-form-item prop="requirement">
                         <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
                             v-model="form.requirement" class="textCtx"></textarea>
+                            </el-form-item>
                     </div>
                 </div>
             </div>
@@ -279,6 +281,9 @@ const props = defineProps({
 })
 
 const rules = reactive({
+    name:[
+        { required: true, message: '职位名称不能为空', trigger: 'blur' },
+    ],
     city:[
         { required: true, message: '请选择工作地址', trigger: 'blur' },
     ],
@@ -287,6 +292,9 @@ const rules = reactive({
     ],
     salaryUp:[
         { required: true, message: '请选择最高工资', trigger: 'change' },
+    ],
+    requirement:[
+        { required: true, message: '任职要求不能为空', trigger: 'blur' },
     ]
 })
 
