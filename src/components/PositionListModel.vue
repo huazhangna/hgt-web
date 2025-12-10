@@ -7,7 +7,7 @@
             
                 <h3  class="tip">选择职位名称</h3>
                 <div class="search-ctx">
-                    <input type="text"  @keydown.enter="handleEnter" v-model="keyword" placeholder="搜索岗位名称">
+                    <input type="text"  @keydown.enter="handleEnter" v-model="keyword" placeholder="请输入职位名称，如销售">
                     <img src="@/assets/images/搜索 icon@2x.png" alt="" class="search-icon">
                 </div>
             </div>
