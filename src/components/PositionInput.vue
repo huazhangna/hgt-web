@@ -56,8 +56,9 @@ const confirm =()=>{
 
 //搜索
 const keyword = async(e) =>{
+   // console.log('执行')
     const rees = await searchPosition(e);
-    console.log("搜索", rees, e)
+   // console.log("搜索", rees, e)
     searchPositionList.value = rees.data
     emit("searchPositionList", searchPositionList)
 }

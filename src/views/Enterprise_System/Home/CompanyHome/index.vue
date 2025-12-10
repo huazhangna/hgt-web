@@ -60,20 +60,36 @@
                 <div class="companyInfo-box">
                     <div class="left">
                         <div class="company-pic">
-                            <img v-if="companyInfo.companyLogo" :src="companyInfo.companyLogo">
-                            <img v-else src="@/assets/images/企业1@2x.png">
+                            <div class="image" :style="{backgroundImage:`url(${companyInfo.companyLogo != null ? companyInfo.companyLogo : '@/assets/images/企业1@2x.png'})`}">
+                                <div class="updd" v-show="startEdit1">
+                                    <input type="file" ref="fileInput" style="display: none;" accept="image/*" @change="handleFileChange">
+                                <img style="width:40px; height:40px; margin:0 auto" @click="triggerFileInput"  v-if="!currentImage" src="@/assets/images/upload.png" />  
+                                <div class="preview-box" v-else @click="triggerFileInput">
+                                    <div class="preview-item" :style="{ backgroundImage: `url(${currentImage.path})` }">
+                                        <div class="preview-content">
+                                            <span class="replace-text">点击更换图片</span>
+                                        </div>
+                                        <div class="del" @click.stop="clearImage">
+                                            <span>×</span>
+                                        </div>
+                                    </div>
+                                </div> 
+                                </div> 
+                            </div>
+                            <!-- <img v-if="companyInfo.companyLogo" :src="companyInfo.companyLogo">
+                            <img v-else src="@/assets/images/企业1@2x.png"> -->
                         </div>
-                        <div class="company-info">
+                        <div class="company-info" @click="startEdit1">
                             <div class="title">
                                 <h3>{{companyInfo.companyName}}</h3>
-                                <!-- <span class="tag">
-                                    更换公司
-                                </span> -->
+                                <span class="tag">
+                                    更换公司logo
+                                </span>
                             </div>
                             <span class="address">{{companyInfo.address}}</span>
                         </div>
                     </div>
-                    <div class="right"></div>
+                  
                 </div>
                 <div class="routeLinkBox">
                     <RouterLink class="router-item" :to="`/compsystem/home/info/${$route.params.id}`">
@@ -103,7 +119,9 @@ import { useRoute } from 'vue-router';
 import { useScroll } from '@vueuse/core';
 import EditDrawer from './Edit/EditDrawer.vue';
 import { getCompanyInfoAPI } from '@/apis/company'
+const startEdit1 = ref(false)
 const companyInfo = ref({})
+const currentImage = ref(null)
 const route = useRoute()
 const editDrawer = ref(true) // 编辑抽屉状态
 const currentComponentRef = ref(null) // 当前路由组件
@@ -113,8 +131,91 @@ onMounted(() => {
     getCompanyInfos()
 })
 
+// 触发文件选择
+const triggerFileInput = () => {
+    fileInput.value?.click()
+}
+
+// 处理文件选择
+const handleFileChange = (event) => {
+    const files = event.target.files
+    if (!files || files.length === 0) return
+
+    const file = files[0] // 只取第一个文件
+   
+    // 检查文件类型
+    if (!file.type.startsWith('image/')) {
+        alert('请选择图片文件')
+        return
+    }
+
+    // 检查文件大小（限制为5MB）
+    if (file.size > 5 * 1024 * 1024) {
+        alert('图片大小不能超过5MB')
+        return
+    }
+
+    // 创建本地URL预览
+    const reader = new FileReader()
+    reader.onload = async(e) => {
+        const imgLocalUrl = e.target.result
+
+        // 创建新的图片对象
+        const newImage = {
+            id: Date.now() + Math.random(), // 生成唯一ID
+            path: imgLocalUrl,
+            file: file, // 保留文件对象用于后续上传
+            name: file.name,
+            size: file.size,
+            type: file.type
+        }
+
+        // 更新当前图片
+        currentImage.value = newImage
+        imgModel.value = newImage
+     
+        // 触发变化事件
+      
+     const res = await UpdateAvatar(newImage.file)
+        
+        if(res.code == 200){
+            const rss = await getMySelfInfo()
+        
+            const formm = reactive({
+                avatar:res.data.url,
+                email:rss.email,
+                newEmail:rss.email,
+                nickname:rss.nickname,
+                phone :rss.phone,
+                username:rss.username,
+                wechat:rss.wechat,
+                newWechat:rss.wechat
+            })
+          const ress = await updateUserInfo(formm)
+          ElMessage({
+                message: ress.message,
+                type: 'success',
+            })
+
+        } 
+
+    }
+    reader.readAsDataURL(file)
+
+    // 清空input，允许重复选择相同文件
+    event.target.value = ''
+}
+
+// 清除图片
+const clearImage = () => {
+    currentImage.value = null
+    imgModel.value = null
+   // emit('clear')
+}
+
 const getCompanyInfos = async() => {
     const res = await getCompanyInfoAPI()
+    console.log('公', res)
     companyInfo.value = res.data
     console.log("公司", companyInfo)
     companyInfo.value['talentDevelopmentArr'] = JSON.parse(companyInfo.value.talentDevelopment)
@@ -187,6 +288,94 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+    .updd{
+        position: absolute;
+        top:95px;
+        display:flex;
+        align-items: center;
+        justify-content: center;
+        width:97px;
+        height: 97px;
+        border-radius: 50%;
+        background-color: #000000;
+        opacity:0.5
+    }
+    .preview-box {
+        width: 100%;
+    
+        .preview-item {
+            position: relative;
+            width: 100%;
+            height: 113px;
+            border-radius: 50%;
+            background-position: center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-color: #f5f5f5;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s ease;
+    
+            &:hover {
+                .preview-content {
+                    opacity: 1;
+                }
+    
+                .del {
+                    opacity: 1;
+                    transform: translate(0, 0);
+                }
+            }
+    
+            .preview-content {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+    
+                .replace-text {
+                    color: white;
+                    font-size: 14px;
+                    text-align: center;
+                    padding: 8px;
+                }
+            }
+    
+            .del {
+                position: absolute;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-size: 26px;
+                top: 0;
+                right: 0;
+                width: 38px;
+                height: 38px;
+                border-radius: 0px 0px 0px 12px;
+                background-color: #fff;
+                color: #000;
+                cursor: pointer;
+                opacity: 0;
+                transform: translate(10px, -10px);
+                transition: all 0.3s ease;
+    
+                &:hover {
+                    background-color: #ff4d4f;
+    
+                    span {
+                        color: white;
+                    }
+                }
+            }
+        }
+    }
 .base-box {
     width: 100%;
     padding: 0px 40px;
@@ -269,11 +458,11 @@ onMounted(() => {
 
 
                 .left {
-                    flex: 1;
+                 /*   flex: 1;
                     display: flex;
                     align-items: center;
                     gap: 8px;
-                    height: 100%;
+                    height: 100%;*/
 
                     .company-pic {
                         width: 97px;
@@ -286,21 +475,32 @@ onMounted(() => {
                     }
 
                     .company-info {
+                        width: 100%;
                         .title {
                             display: flex;
                             align-items: center;
                             margin-bottom: 12px;
+                            justify-content: space-between;
 
                             h3 {
                                 font-size: 28px;
                             }
+                            .tag{
+                                opacity: 0;
+                            }
+    
                         }
-
+                        &:hover{
+                            .tag{
+                                opacity: 1;
+                            }  
+                        }
                         .address {
 
                             font-size: 16px;
                             color: #666666;
                         }
+
                     }
 
                     span.tag {
