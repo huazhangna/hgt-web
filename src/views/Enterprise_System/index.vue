@@ -173,12 +173,13 @@ const gotoPosition = () => {
 
 //公司主页
 const gotoHomes = () => {
-    router.push('/compsystem/home/info/1')
-    // if(companyInfo.value.jobseekerIdentityVerified == 0){
-    //     proofDeawer.value = true
-    // }else{
-    //     router.push('/compsystem/home/info/1')
-    // }
+    openUserFn.value = false
+   // router.push('/compsystem/home/info/1')
+    if(companyInfo.value.jobseekerIdentityVerified == 0){
+        proofDeawer.value = true
+    }else{
+        router.push('/compsystem/home/info/1')
+    }
 }
 
 //搜索年人
