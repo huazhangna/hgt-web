@@ -17,6 +17,16 @@ export const LoginByPhoneCodeAPI = ({ phone = '', code = '', userType = 'jobseek
     return http.post('/system/auth/login-by-sms', { phone, code, userType })
 }
 
+//获取登录二维码
+export const getQrcodeAPI = () => {
+    return http.get('/auth/get-qrcode')
+}
+
+//轮询检查扫码状态
+export const getCheckScanAPI = (sceneId) => {
+    return http.get('/auth/check-scan?sceneId='+sceneId)
+}
+
 /** 获取用户信息 */
 export const GetUserDetailAPI = () => {
     return http.get('/system/auth/profile')
