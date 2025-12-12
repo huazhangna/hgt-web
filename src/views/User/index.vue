@@ -380,22 +380,46 @@ const loadResumeRelatedData = async (resumeId) => {
             GetAttachListAPI(resumeId)
         ])
         
-        jobExperienceList.value = workExp.data || []
-        projectExperienceList.value = projectExp.data || []
-        educationalLists.value = education.data || []
-        attachList.value = attachments.data || []
-        
-        // 格式化教育经历日期
-        if (educationalLists.value && educationalLists.value.length > 0) {
-            educationalLists.value.forEach(item => {
-                if (item.enrollmentDate) {
-                    item.enrollmentDate = String(item.enrollmentDate).substring(0, 10)
-                }
-                if (item.graduationDate) {
-                    item.graduationDate = String(item.graduationDate).substring(0, 10)
-                }
-            })
+        // 从简历详情中提取工作经历列表
+        if (workExp.data && workExp.data.workExperienceVOs && Array.isArray(workExp.data.workExperienceVOs)) {
+            jobExperienceList.value = workExp.data.workExperienceVOs.map(item => ({
+                ...item,
+                // 确保日期格式正确
+                startDate: item.startDate ? String(item.startDate).substring(0, 10) : '',
+                endDate: item.endDate ? String(item.endDate).substring(0, 10) : ''
+            }))
+        } else {
+            jobExperienceList.value = []
         }
+        
+        // 从简历详情中提取项目经历列表
+        if (workExp.data && workExp.data.projectExperienceVOs && Array.isArray(workExp.data.projectExperienceVOs)) {
+            projectExperienceList.value = workExp.data.projectExperienceVOs.map(item => ({
+                ...item,
+                // 确保日期格式正确
+                startDate: item.startDate ? String(item.startDate).substring(0, 10) : '',
+                endDate: item.endDate ? String(item.endDate).substring(0, 10) : ''
+            }))
+        } else if (projectExp.data && Array.isArray(projectExp.data)) {
+            projectExperienceList.value = projectExp.data
+        } else {
+            projectExperienceList.value = []
+        }
+        
+        // 教育经历
+        if (education.data && Array.isArray(education.data)) {
+            educationalLists.value = education.data.map(item => ({
+                ...item,
+                // 格式化教育经历日期
+                enrollmentDate: item.enrollmentDate ? String(item.enrollmentDate).substring(0, 10) : '',
+                graduationDate: item.graduationDate ? String(item.graduationDate).substring(0, 10) : ''
+            }))
+        } else {
+            educationalLists.value = []
+        }
+        
+        // 附件列表
+        attachList.value = attachments.data || []
         
         emit('jobExperienceList', jobExperienceList)
         emit('projectExperienceList', projectExperienceList)
@@ -521,13 +545,18 @@ const GetResumeInfo = async() => {
             if (!res.data || (!res.data.workExperienceVOs && !res.data.educationInfoVOs && !res.data.projectExperienceVOs)) {
                 await loadResumeRelatedData(userInfo.value.resumeId)
             } else {
-                // 如果接口已返回数据，只需要加载附件列表
-                try {
-                    const attachmentsRes = await GetAttachListAPI(userInfo.value.resumeId)
-                    attachList.value = attachmentsRes.data || []
-                } catch (err) {
-                    console.error('获取附件列表失败:', err)
-                    attachList.value = []
+                // 如果接口已返回数据，直接使用返回的附件列表，避免重复请求
+                if (res.data.attachments && Array.isArray(res.data.attachments)) {
+                    attachList.value = res.data.attachments
+                } else {
+                    // 如果接口没有返回附件列表，才调用API获取
+                    try {
+                        const attachmentsRes = await GetAttachListAPI(userInfo.value.resumeId)
+                        attachList.value = attachmentsRes.data || []
+                    } catch (err) {
+                        console.error('获取附件列表失败:', err)
+                        attachList.value = []
+                    }
                 }
             }
         } else {
@@ -637,11 +666,38 @@ const formatFileSize = (bytes) => {
 const GetJobExperience = async(resumeId) => {
     try {
         const res = await getResumeDetail(resumeId)
-        jobExperienceList.value = res.data || []
-        emit('jobExperienceList', jobExperienceList)
+        console.log('获取工作经历响应:', res)
+        
+        // 从返回的简历数据中提取工作经历列表
+        if (res && res.data && res.data.workExperienceVOs && Array.isArray(res.data.workExperienceVOs)) {
+            jobExperienceList.value = res.data.workExperienceVOs.map(item => ({
+                ...item,
+                // 确保日期格式正确
+                startDate: item.startDate ? String(item.startDate).substring(0, 10) : '',
+                endDate: item.endDate ? String(item.endDate).substring(0, 10) : ''
+            }))
+            console.log('工作经历列表已更新:', jobExperienceList.value)
+        } else {
+            // 如果接口返回的数据格式不同，尝试其他方式
+            if (res && res.data && Array.isArray(res.data)) {
+                jobExperienceList.value = res.data.map(item => ({
+                    ...item,
+                    startDate: item.startDate ? String(item.startDate).substring(0, 10) : '',
+                    endDate: item.endDate ? String(item.endDate).substring(0, 10) : ''
+                }))
+            } else {
+                jobExperienceList.value = []
+                console.warn('工作经历数据格式异常:', res)
+            }
+        }
+        
+        // 触发事件，通知子组件更新（如果需要）
+        // emit('jobExperienceList', jobExperienceList)
+        // 由于使用了 props 传递，Vue 会自动响应式更新，不需要手动 emit
     } catch (err) {
         console.error('获取工作经历失败:', err)
         ElMessage.warning('获取工作经历失败')
+        jobExperienceList.value = []
     }
 }
 
@@ -743,14 +799,20 @@ const currentForm3 = async(e) => {
 }
 //工作经历
 const currentForm = async(e) =>{
-    console.log("经历", e)
-   const res = await saveWorkExperiences(jobExperience.resumeId, e)
-   ElMessage({
-        message: res.message,
-        type: 'success',
-     })
-     GetJobExperience(jobExperience.resumeId)
-   console.log("res", res)
+    try {
+        console.log("保存工作经历", e)
+        const res = await saveWorkExperiences(jobExperience.resumeId, e)
+        ElMessage({
+            message: res.message || '保存成功',
+            type: 'success',
+        })
+        // 重新加载工作经历列表，确保显示最新数据
+        await GetJobExperience(jobExperience.resumeId)
+        console.log("保存工作经历成功", res)
+    } catch (err) {
+        console.error('保存工作经历失败:', err)
+        ElMessage.error('保存失败，请重试')
+    }
 }
 //项目经历
 const currentForm1 = async(e) =>{
@@ -766,13 +828,19 @@ const currentForm1 = async(e) =>{
 
 //删除工作经历
 const idd = async(e) =>{
-   const res = await delWorkExperiences(e)
-   ElMessage({
-                message: res.message,
-                type: 'success',
-            })
-            GetJobExperience(jobExperience.resumeId)
-    console.log("删除11", e)
+    try {
+        const res = await delWorkExperiences(e)
+        ElMessage({
+            message: res.message || '删除成功',
+            type: 'success',
+        })
+        // 重新加载工作经历列表，确保显示最新数据
+        await GetJobExperience(jobExperience.resumeId)
+        console.log("删除工作经历成功", e)
+    } catch (err) {
+        console.error('删除工作经历失败:', err)
+        ElMessage.error('删除失败，请重试')
+    }
 }
 //删除项目经历
 const idd1 = async(e) =>{

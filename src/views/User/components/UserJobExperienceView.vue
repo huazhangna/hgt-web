@@ -9,9 +9,9 @@
                 <span>添加</span>
             </div>
         </div>
-        <div class="item" v-if="jobExperienceList">
+        <div class="item" v-if="jobExperienceList && jobExperienceList.length > 0">
                
-            <div class="experience-item" v-for="(item, index) in jobExperienceList.workExperienceVOs" :key="index">
+            <div class="experience-item" v-for="(item, index) in jobExperienceList" :key="item.id || index">
                 <div class="title">
                     <div class="job-name">
                         <span>{{ item.company }}</span>
@@ -21,7 +21,9 @@
                 </div>
                 <div class="detail">
                     {{ item.description || '尚未填写' }}
+                    <div class="achievements"><span>{{ item.achievements || '尚未填写' }}</span></div>
                 </div>
+
                 <div class="edit">
                     <div class="btn" @click="changeJobExperience(item)">
                         <span>
@@ -35,8 +37,12 @@
                 </div>
             </div>
         </div>
-        <div class="item" v-else>
-            尚未填写
+        <div class="item empty-state" v-else>
+            <div class="empty-content">
+                <div class="empty-icon">💼</div>
+                <div class="empty-text">尚未填写工作经历</div>
+                <div class="empty-hint">点击上方"添加"按钮开始填写</div>
+            </div>
         </div>
     </div>
     <div v-show="startEdit" class="editBox">
@@ -113,7 +119,7 @@
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
-import { ref, computed } from 'vue'
+import { ref, computed, watch, toRefs } from 'vue'
 import deepEqual from './general/deepequal'
 import SecondConfirm from './SecondConfirm.vue'
 import SecondConfirmDel from './SecondConfirmDel.vue'
@@ -130,9 +136,19 @@ const beforForm = ref({})
 const isHidden = ref(false)
 const idd = ref(0)
 
-if(props.jobExperienceList.length<=0 ){
-    emit("status", 1)
-}
+// 使用 computed 确保响应式更新
+const jobExperienceList = computed(() => {
+    return props.jobExperienceList || []
+})
+
+// 检查工作经历列表是否为空
+watch(() => props.jobExperienceList, (newVal) => {
+    if(!newVal || (Array.isArray(newVal) && newVal.length <= 0)){
+        emit("status", 1)
+    } else {
+        emit("status", 0)
+    }
+}, { immediate: true })
 const currentForm = ref({
     id: undefined,
     company: '',
@@ -172,11 +188,25 @@ const clear = () => {
 const addJobExperience = () => {
     clear()
     startEdit.value = true
+    // 滚动到编辑框位置，确保编辑框可见
+    setTimeout(() => {
+        const editBox = document.getElementById(`editBox-${props.id}`)
+        if (editBox) {
+            editBox.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' })
+        }
+    }, 100)
 }
 const changeJobExperience = (item) => {
     beforForm.value = item
     currentForm.value = JSON.parse(JSON.stringify(item))
     startEdit.value = true
+    // 滚动到编辑框位置，确保编辑框可见
+    setTimeout(() => {
+        const editBox = document.getElementById(`editBox-${props.id}`)
+        if (editBox) {
+            editBox.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' })
+        }
+    }, 100)
 }
 const delJobExperience = (item) => {
     idd.value = item.id
@@ -359,14 +389,47 @@ const submit = () => {
                 color: #000000;
                 line-height: 32px;
             }
+
+            &.empty-state {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 40px 20px;
+                min-height: 120px;
+
+                .empty-content {
+                    text-align: center;
+
+                    .empty-icon {
+                        font-size: 48px;
+                        margin-bottom: 12px;
+                        opacity: 0.5;
+                    }
+
+                    .empty-text {
+                        font-size: 16px;
+                        color: #666;
+                        font-weight: 500;
+                        margin-bottom: 8px;
+                    }
+
+                    .empty-hint {
+                        font-size: 13px;
+                        color: #999;
+                    }
+                }
+            }
         }
     }
 }
 
 .editBox {
+    position: relative;
+    z-index: 10;
     border-radius: 20px;
     padding: 16px;
     background-color: #f8f8f8;
+    margin-top: 24px;
 
     .column-box {
         display: grid;

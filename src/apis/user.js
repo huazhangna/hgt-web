@@ -238,11 +238,6 @@ export const UpdateResumeAPI = (e) => {
 /**根据用户id更新期望职位*/
 export const UpdatePositionAPI = (e) => {
     const rawData = toRaw(e);
-     console.log("rawData", e, rawData)
-    // const formattedDate = e.replace(/=/g, '-');
-
-    // rawData.workStartTime = formattedDate
-    console.log("workStartTime", rawData.workStartTime)
     const formData = {
         id:rawData.value.userId,
         resumeId:rawData.value.resumeId,
@@ -305,7 +300,7 @@ export const saveProjectExperiences = (resumeId, currentForm) =>{
     const rawData = toRaw(currentForm);
     console.log("rawData", rawData.value)
     if(rawData.value.id==undefined){
-        const formData = [{
+        const formData = {
             projectName:rawData.value.projectName,
             role:rawData.value.role,
             position:rawData.value.position,
@@ -313,8 +308,8 @@ export const saveProjectExperiences = (resumeId, currentForm) =>{
             achievements:rawData.value.achievements,
             startDate:rawData.value.startDate,
             endDate:rawData.value.endDate
-        }]
-        return http.post(`/user/resume/${resumeId}/project-experiences`, formData)        
+        }
+        return http.post(`/user/project-experience`, formData)        
     }else{
         const formData = {
             id:rawData.value.id,
@@ -326,7 +321,7 @@ export const saveProjectExperiences = (resumeId, currentForm) =>{
             startDate:rawData.value.startDate,
             endDate:rawData.value.endDate
         }
-        return http.put(`/user/resume/project/update/${formData.id}`, formData)   
+        return http.put(`/user/project-experience/update`, formData)   
     }
 }
 

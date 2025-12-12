@@ -9,26 +9,32 @@
                 </div>
             </div>
             <div class="item">
-                <!-- <div class="tag" v-for="(item, index) in form"> -->
-                    <div class="tag">
-                    <span>{{ form.workType  == 'FULL_TIME' ? '全职' : '兼职' }} | {{ form.expectedPosition || '尚未填写' }} | 
-                        <span>{{ form.expectedSalaryMin || '尚未填写' }}</span><span v-if="form.expectedSalaryMin">k</span>-
-                        <span>{{ form.expectedSalaryMax || '尚未填写' }}</span><span v-if="form.expectedSalaryMax">k</span>
+                <div class="tag" v-if="hasData">
+                    <span>{{ form.workType == 'FULL_TIME' ? '全职' : form.workType == 'PART_TIME' ? '兼职' : '尚未填写' }} | {{ form.expectedPosition || '尚未填写' }} | 
+                        <span>{{ form.expectedSalaryMin || '尚未填写' }}</span>
+                        <span v-if="form.expectedSalaryMin">k</span>-
+                        <span>{{ form.expectedSalaryMax || '尚未填写' }}</span>
+                        <span v-if="form.expectedSalaryMax">k</span>
+                        <span v-if="form.expectedWorkCity"> | {{ form.expectedWorkCity }}</span>
                     </span>
                     <div class="edit">
                         <div class="btn" @click="changeWantJob(form)">
                             <span>修改</span>
                         </div>
-                        <div class="btn" @click="delWantJob(item)">
-                            <span>删除</span>
-                        </div>
+                    </div>
+                </div>
+                <div class="empty-state" v-else>
+                    <div class="empty-content">
+                        <div class="empty-icon">📋</div>
+                        <div class="empty-text">尚未填写期望职位信息</div>
+                        <div class="empty-hint">点击上方"添加"按钮开始填写</div>
                     </div>
                 </div>
             </div>
         </div>
         <div v-show="startEdit" class="editBox">
            
-            <h3>添加求职期望</h3>
+            <h3>{{ isEditMode ? '修改' : '添加' }}求职期望</h3>
            
             <div class="column-box">
                 <div class="column-item">
@@ -69,8 +75,16 @@
                     <div class="title">工作城市</div>
                     <div class="item">
                       
-                        <el-select class="white" @input="handleInput"    filterable  v-model="currentForm.expectedWorkCity" placeholder="选择工作城市">
-                            <el-option v-for="(item, index) in cityList" :key="index" :value="item.itemLabel">{{item.itemLabel}}</el-option>
+                        <el-select 
+                            class="white" 
+                            v-model="currentForm.expectedWorkCity" 
+                            placeholder="选择或输入工作城市"
+                            filterable
+                            allow-create
+                            default-first-option
+                            clearable
+                        >
+                            <el-option v-for="(item, index) in cityList" :key="index" :value="item.itemLabel" :label="item.itemLabel"></el-option>
                         </el-select>
                         <!-- <el-select class="white" v-model="currentForm.city" placeholder="选择工作城市">
                             <el-option></el-option>
@@ -103,6 +117,18 @@ const confirmModel = ref(false)
 const cityList = ref([])
 const beforForm = ref({})
 console.log("期望职位", form)
+
+// 判断是否有数据
+const hasData = computed(() => {
+    if (!form.value) return false
+    return !!(form.value.workType || form.value.expectedPosition || form.value.expectedSalaryMin || form.value.expectedSalaryMax || form.value.expectedWorkCity)
+})
+
+// 判断是否为编辑模式
+const isEditMode = computed(() => {
+    return !!(currentForm.value.workType || currentForm.value.expectedPosition || currentForm.value.expectedSalaryMin || currentForm.value.expectedSalaryMax || currentForm.value.expectedWorkCity)
+})
+
 const currentForm = ref({
     id: undefined,
     workType: '',
@@ -111,7 +137,8 @@ const currentForm = ref({
     expectedSalaryMax:'',
     salaryUp: '',
     salaryDown: '',
-    city: ''
+    city: '',
+    expectedWorkCity: ''
 })
 const clear = () => {
     currentForm.value = {
@@ -123,6 +150,7 @@ const clear = () => {
         salaryUp: '',
         salaryDown: '',
         city: '',
+        expectedWorkCity: '',
         positionTags: []
     }
     beforForm.value = {
@@ -229,36 +257,30 @@ const getWorkCities = async() => {
         const res = await getWorkCitiesAPI()
         console.log('城市API响应数据:', res)
         
-        // 处理不同的响应格式
-        let cities = []
-        if (res && res.data) {
-            // 如果返回的是 { code: 200, data: [...] } 格式
-            cities = Array.isArray(res.data) ? res.data : []
-        } else if (Array.isArray(res)) {
-            // 如果直接返回数组
-            cities = res
-        } else if (res && Array.isArray(res.items)) {
-            // 如果返回的是 { items: [...] } 格式
-            cities = res.items
+        // API现在直接返回数组（经过响应拦截器处理）
+        if (Array.isArray(res)) {
+            cityList.value = res
+            console.log('城市列表加载成功，共', res.length, '个城市')
+        } else if (res && res.data && Array.isArray(res.data)) {
+            // 兼容其他可能的格式
+            cityList.value = res.data
         } else {
-            console.warn('城市数据格式未知:', res)
-            cities = []
+            console.warn('城市数据格式异常:', res)
+            cityList.value = []
+            ElMessage.warning('城市列表数据格式异常')
         }
-        
-        console.log('处理后的城市列表:', cities)
-        cityList.value = cities
         
         // 检查数据是否为空
         if (cityList.value.length === 0) {
-            console.warn('城市列表为空，请检查API返回数据')
-            ElMessage.warning('城市列表加载失败，请稍后重试')
+            console.warn('城市列表为空')
+            ElMessage.warning('城市列表为空，请检查数据配置')
         }
     } catch (error) {
         console.error('获取工作城市列表失败:', error)
         // 设置空数组，避免组件崩溃
         cityList.value = []
         // 提示用户
-        ElMessage.error('工作城市列表加载失败，请稍后重试')
+        ElMessage.error('工作城市列表加载失败: ' + (error.message || '请稍后重试'))
     }
 }
 
@@ -294,17 +316,16 @@ const cancel = () => {
     startEdit.value = false
 }
 const submit = () => {
+    // 确保包含必要的ID字段（从form中获取）
+    if (form.value && form.value.resumeId) {
+        currentForm.value.resumeId = form.value.resumeId
+    }
+    if (form.value && form.value.userId) {
+        currentForm.value.userId = form.value.userId
+    }
+    
+    console.log('提交期望职位数据:', currentForm.value)
     emit('currentForm', currentForm)
-    // if (currentForm.value.id) {
-    //     const index = form.value.findIndex(item => item.id == currentForm.value.id)
-    //     if (index == -1) return startEdit.value = false
-    //     form.value[index] = currentForm.value
-    // } else {
-    //     const ids = form.value.map((item) => item.id)
-    //     const maxid = Math.max(...ids)
-    //     currentForm.value.id = maxid + 1
-    //     form.value.push(currentForm.value)
-    // }
     startEdit.value = false
 }
 
@@ -412,6 +433,36 @@ const submit = () => {
                         color: transparent;
                         background-clip: text;
                         -webkit-background-clip: text;
+                    }
+                }
+            }
+
+            &.empty-state {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 40px 20px;
+                min-height: 120px;
+
+                .empty-content {
+                    text-align: center;
+
+                    .empty-icon {
+                        font-size: 48px;
+                        margin-bottom: 12px;
+                        opacity: 0.5;
+                    }
+
+                    .empty-text {
+                        font-size: 16px;
+                        color: #666;
+                        font-weight: 500;
+                        margin-bottom: 8px;
+                    }
+
+                    .empty-hint {
+                        font-size: 13px;
+                        color: #999;
                     }
                 }
             }

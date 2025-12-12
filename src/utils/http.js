@@ -56,19 +56,30 @@ httpInstance.interceptors.request.use(
 // 响应拦截器
 httpInstance.interceptors.response.use(
     (response) => {
-        // 如果HTTP状态码是200，但业务码不是200，应该作为错误处理
-        if (response.status === 200 && response.data?.code === 200) {
-            return response.data
-        } else if (response.status === 200 && response.data?.code !== 200) {
-            // HTTP状态码是200，但业务码不是200，应该作为错误抛出
-            // 这样会进入错误处理流程，可以统一处理401等错误
-            const error = new Error(response.data?.message || '请求失败')
-            error.response = {
-                status: response.data?.code || 500,
-                data: response.data
+        // 如果HTTP状态码是200，处理响应数据
+        if (response.status === 200) {
+            // 如果响应数据是数组（如字典接口直接返回数组），直接返回
+            if (Array.isArray(response.data)) {
+                return response.data
             }
-            error.config = response.config
-            return Promise.reject(error)
+            // 如果返回的是标准格式 { code: 200, data: [...] }
+            if (response.data?.code === 200) {
+                return response.data
+            }
+            // 如果返回的是错误格式 { code: xxx, message: '...' }
+            if (response.data?.code !== undefined && response.data?.code !== 200) {
+                // HTTP状态码是200，但业务码不是200，应该作为错误抛出
+                // 这样会进入错误处理流程，可以统一处理401等错误
+                const error = new Error(response.data?.message || '请求失败')
+                error.response = {
+                    status: response.data?.code || 500,
+                    data: response.data
+                }
+                error.config = response.config
+                return Promise.reject(error)
+            }
+            // 其他情况，直接返回原始数据
+            return response.data
         } else {
             // HTTP状态码不是200，直接作为错误处理
             let errorMessage = '网络错误，请稍后重试'

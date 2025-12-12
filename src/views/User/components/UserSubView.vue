@@ -332,8 +332,7 @@ const form = defineModel({
     sex: '',
     phone: '',
     email: '',
-    wechat: '',
-    workStartTime: ''
+    wechat: ''
   })
 })
 
