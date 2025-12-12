@@ -31,7 +31,11 @@
                     
                         <span v-if="userStore.userInfo">{{ userStore.userInfo.nickname || userStore.userInfo.user?.nickname || '用户' }}</span>
                         <span v-else>用户</span>
-                        <img src="@/assets/images/头像7_1@2x.png" class="pic">
+                        <img 
+                            :src="getUserAvatar()" 
+                            class="pic"
+                            @error="handleAvatarError"
+                        >
                         <div class="user-control-bar" v-show="userControl" v-click-outside="() => userControl = false">
                             <div class="control-item" @click="gotoUser">
                                 <div class="control-item-left">
@@ -252,6 +256,22 @@ const gotoEnterprise = async () => {
 const gotoUser = () => {
     const _route = router.resolve({ path: '/home/my' })
     window.open(_route.href, '_blank')
+}
+
+// 获取用户头像
+const getUserAvatar = () => {
+    const avatar = userStore.userInfo?.avatar || userStore.userInfo?.user?.avatar
+    if (avatar) {
+        return avatar
+    }
+    // 返回默认头像路径
+    return require('@/assets/images/头像7_1@2x.png')
+}
+
+// 头像加载失败时的处理
+const handleAvatarError = (event) => {
+    // 如果头像加载失败，使用默认头像
+    event.target.src = require('@/assets/images/头像7_1@2x.png')
 }
 
 // 实现子页面开启登录窗口

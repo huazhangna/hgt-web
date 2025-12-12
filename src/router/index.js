@@ -262,11 +262,24 @@ const router = createRouter({
                             theme: 'white', 
                             title: '基础信息设置',
                             requiresCurrentRole: 'JOBSEEKER',
-                            availableRoles: ['JOBSEEKER', 'RECRUITER']
+                            availableRoles: ['JOBSEEKER', 'RECRUITER'],
+                            hideLayout: true // 标记：隐藏布局
                           },
                           component: SettingsBasicInfo
                         }
                       ]
+                    },
+                    {
+                      path: 'basic-info-settings',
+                      name: 'basic_info_settings',
+                      meta: { 
+                        theme: 'white', 
+                        title: '基础信息设置',
+                        requiresCurrentRole: 'JOBSEEKER',
+                        availableRoles: ['JOBSEEKER', 'RECRUITER'],
+                        hideLayout: true // 独立页面，不显示导航
+                      },
+                      component: SettingsBasicInfo
                     }
                   ]
                 },

@@ -1,119 +1,190 @@
 <template>
-    <div class="basic-info-box">
-        <div class="title-box">
-            <h3>基础信息设置</h3>
-            <span>基础信息会同步到所有角色（求职者、招聘者等），修改后所有角色都会使用新的信息</span>
+    <div class="basic-info-settings">
+        <!-- 页面头部 -->
+        <div class="page-header">
+            <div class="header-content">
+                <h1 class="page-title">个人信息设置</h1>
+                <!-- <p class="page-description">基础信息会同步到所有角色（求职者、招聘者等），修改后所有角色都会使用新的信息</p> -->
+            </div>
+            <div class="header-actions">
+                <el-button 
+                    @click="goToResume"
+                    class="resume-btn-header"
+                >
+                    在线简历
+                </el-button>
+            </div>
         </div>
 
-        <div class="ctx-box">
-            <!-- 头像 -->
-            <div class="item">
-                <div class="left">
-                    <div class="top">
-                        <span class="sub">头像</span>
-                    </div>
-                    <div class="bottom">
-                        <span class="sub">此头像将同步到所有角色</span>
+        <!-- 主要内容区域 -->
+        <div class="content-wrapper">
+            <!-- 头像设置卡片 -->
+            <div class="settings-card avatar-card">
+                <div class="card-header">
+                    <div class="header-info">
+                        <h3 class="card-title">
+                            <span class="icon">👤</span>
+                            头像设置
+                        </h3>
+                        <p class="card-hint">此头像将同步到所有角色</p>
                     </div>
                 </div>
-                <div class="right">
-                    <div class="avatar-container">
-                        <img v-if="formData.avatar" :src="formData.avatar" class="avatar" />
-                        <img v-else src="@/assets/images/男1.png" class="avatar" />
-                        <div class="upload-overlay" @click="triggerFileInput">
-                            <input type="file" ref="fileInput" style="display: none;" accept="image/*" @change="handleFileChange">
-                            <img src="@/assets/images/upload.png" class="upload-icon" />
+                <div class="card-body">
+                    <div class="avatar-section">
+                        <div class="avatar-wrapper">
+                            <div class="avatar-display">
+                                <img v-if="formData.avatar" :src="formData.avatar" class="avatar-img" />
+                                <div v-else class="avatar-placeholder">
+                                    <span class="avatar-text">{{ (formData.nickname || '用')?.charAt(0) }}</span>
+                                </div>
+                                <div class="avatar-overlay" @click="triggerFileInput" :class="{ uploading: uploading }">
+                                    <input type="file" ref="fileInput" style="display: none;" accept="image/*" @change="handleFileChange">
+                                    <div v-if="!uploading" class="upload-content">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 15V3M12 3L8 7M12 3L16 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M2 17L2 19C2 20.1046 2.89543 21 4 21L20 21C21.1046 21 22 20.1046 22 19L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                        <span>更换头像</span>
+                                    </div>
+                                    <div v-else class="upload-loading">
+                                        <div class="spinner"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="avatar-tips">
+                            <p>支持 JPG、PNG 格式，文件大小不超过 5MB</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 昵称 -->
-            <div class="item" v-show="!editNickname">
-                <div class="left">
-                    <div class="top">
-                        <span class="sub">昵称</span>
-                        <span>{{ formData.nickname || '未设置' }}</span>
-                    </div>
-                    <div class="bottom">
-                        <span class="sub">此昵称将同步到所有角色</span>
-                    </div>
-                </div>
-                <div class="right">
-                    <div class="btn golden" @click="editNickname = true">
-                        <span>编辑</span>
+            <!-- 基础信息设置卡片 -->
+            <div class="settings-card">
+                <div class="card-header">
+                    <div class="header-info">
+                        <h3 class="card-title">
+                            <span class="icon">📝</span>
+                            基本信息
+                        </h3>
+                        <!-- <p class="card-hint">以下信息将同步到所有角色</p> -->
                     </div>
                 </div>
-            </div>
-            <div class="item_edit" v-show="editNickname">
-                <div class="top inpt">
-                    <div style="width:80px">昵称:</div>
-                    <el-input v-model="formData.nickname" placeholder="请输入昵称（2-24字符）" maxlength="24" />
-                </div>
-                <div class="bbtn">
-                    <button class="cancel" @click="cancelEditNickname">取消</button>
-                    <button class="confirm" @click="saveNickname">确定</button>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <!-- 姓名（显示用户昵称） -->
+                        <div class="form-item">
+                            <label class="form-label">
+                                <span class="label-text">姓名</span>
+                                <span class="label-required">*</span>
+                            </label>
+                            <div class="form-control">
+                                <el-input 
+                                    v-model="formData.nickname" 
+                                    placeholder="请输入姓名（2-24字符）" 
+                                    maxlength="24"
+                                    :disabled="saving"
+                                    size="large"
+                                    class="custom-input"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- 性别 -->
+                        <div class="form-item">
+                            <label class="form-label">
+                                <span class="label-text">性别</span>
+                            </label>
+                            <div class="form-control">
+                                <el-select 
+                                    v-model="formData.gender" 
+                                    placeholder="请选择性别" 
+                                    size="large"
+                                    :disabled="saving"
+                                    class="custom-select"
+                                    style="width: 100%"
+                                >
+                                    <el-option label="男" value="MALE" />
+                                    <el-option label="女" value="FEMALE" />
+                                    <el-option label="其他" value="OTHER" />
+                                </el-select>
+                            </div>
+                        </div>
+
+                        <!-- 手机号 -->
+                        <div class="form-item">
+                            <label class="form-label">
+                                <span class="label-text">手机号</span>
+                                <span class="label-required">*</span>
+                            </label>
+                            <div class="form-control">
+                                <el-input 
+                                    v-model="formData.phone" 
+                                    placeholder="请输入手机号（11位数字）" 
+                                    maxlength="11"
+                                    :disabled="saving"
+                                    size="large"
+                                    class="custom-input"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- 邮箱 -->
+                        <div class="form-item">
+                            <label class="form-label">
+                                <span class="label-text">邮箱</span>
+                            </label>
+                            <div class="form-control">
+                                <el-input 
+                                    v-model="formData.email" 
+                                    placeholder="请输入邮箱地址" 
+                                    type="email"
+                                    :disabled="saving"
+                                    size="large"
+                                    class="custom-input"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- 微信号 -->
+                        <div class="form-item">
+                            <label class="form-label">
+                                <span class="label-text">微信号</span>
+                            </label>
+                            <div class="form-control">
+                                <el-input 
+                                    v-model="formData.wechat" 
+                                    placeholder="请输入微信号（最多20字符）" 
+                                    maxlength="20"
+                                    :disabled="saving"
+                                    size="large"
+                                    class="custom-input"
+                                />
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- 性别 -->
-            <div class="item" v-show="!editGender">
-                <div class="left">
-                    <div class="top">
-                        <span class="sub">性别</span>
-                        <span>{{ getGenderText(formData.gender) }}</span>
-                    </div>
-                    <div class="bottom">
-                        <span class="sub">此性别将同步到求职者角色</span>
-                    </div>
-                </div>
-                <div class="right">
-                    <div class="btn golden" @click="editGender = true">
-                        <span>编辑</span>
-                    </div>
-                </div>
-            </div>
-            <div class="item_edit" v-show="editGender">
-                <div class="top inpt">
-                    <div style="width:80px">性别:</div>
-                    <el-select v-model="formData.gender" placeholder="请选择性别" style="width: 100%">
-                        <el-option label="男" value="MALE" />
-                        <el-option label="女" value="FEMALE" />
-                        <el-option label="其他" value="OTHER" />
-                    </el-select>
-                </div>
-                <div class="bbtn">
-                    <button class="cancel" @click="cancelEditGender">取消</button>
-                    <button class="confirm" @click="saveGender">确定</button>
-                </div>
-            </div>
-
-            <!-- 微信号 -->
-            <div class="item" v-show="!editWechat">
-                <div class="left">
-                    <div class="top">
-                        <span class="sub">微信号</span>
-                        <span>{{ formData.wechat || '未设置' }}</span>
-                    </div>
-                    <div class="bottom">
-                        <span class="sub">此微信号将同步到求职者角色</span>
-                    </div>
-                </div>
-                <div class="right">
-                    <div class="btn golden" @click="editWechat = true">
-                        <span>编辑</span>
-                    </div>
-                </div>
-            </div>
-            <div class="item_edit" v-show="editWechat">
-                <div class="top inpt">
-                    <div style="width:80px">微信号:</div>
-                    <el-input v-model="formData.wechat" placeholder="请输入微信号（最多20字符）" maxlength="20" />
-                </div>
-                <div class="bbtn">
-                    <button class="cancel" @click="cancelEditWechat">取消</button>
-                    <button class="confirm" @click="saveWechat">确定</button>
-                </div>
+            <!-- 操作按钮 -->
+            <div class="action-bar">
+                <el-button 
+                    size="large" 
+                    @click="handleCancel"
+                    :disabled="saving"
+                    class="cancel-btn"
+                >
+                    取消
+                </el-button>
+                <el-button 
+                    type="primary" 
+                    size="large" 
+                    @click="handleSave"
+                    :loading="saving"
+                    class="save-btn"
+                >
+                    {{ saving ? '保存中...' : '保存修改' }}
+                </el-button>
             </div>
         </div>
     </div>
@@ -121,21 +192,33 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { GetUserDetailAPI, UpdateAvatar, updateBasicInfoAPI } from '@/apis/user'
+import { ElMessage, ElButton } from 'element-plus'
+import { GetUserDetailAPI, UpdateAvatar, updateBasicInfoAPI, updateUserInfo } from '@/apis/user'
 import { useUserStore } from '@/stores/user'
+import { useRouter } from 'vue-router'
 
+const router = useRouter()
 const userStore = useUserStore()
 const fileInput = ref(null)
-const editNickname = ref(false)
-const editGender = ref(false)
-const editWechat = ref(false)
-const currentImage = ref(null)
+const saving = ref(false)
+const uploading = ref(false)
 
 const formData = reactive({
+    nickname: '', // 姓名就是昵称
+    avatar: '',
+    gender: '',
+    phone: '',
+    email: '',
+    wechat: ''
+})
+
+// 原始数据备份（用于取消编辑时恢复）
+const originalData = reactive({
     nickname: '',
     avatar: '',
     gender: '',
+    phone: '',
+    email: '',
     wechat: ''
 })
 
@@ -145,10 +228,16 @@ const getUserInfo = async () => {
         const res = await GetUserDetailAPI()
         if (res.code === 200 && res.data) {
             const user = res.data.user || res.data
-            formData.nickname = user.nickname || ''
+            // 姓名就是昵称，优先使用 nickname，如果没有则使用 name
+            formData.nickname = user.nickname || user.name || ''
             formData.avatar = user.avatar || ''
             formData.gender = user.gender || ''
+            formData.phone = user.phone || ''
+            formData.email = user.email || ''
             formData.wechat = user.wechat || ''
+            
+            // 备份原始数据
+            Object.assign(originalData, formData)
         }
     } catch (error) {
         console.error('获取用户信息失败:', error)
@@ -156,18 +245,9 @@ const getUserInfo = async () => {
     }
 }
 
-// 获取性别文本
-const getGenderText = (gender) => {
-    const genderMap = {
-        'MALE': '男',
-        'FEMALE': '女',
-        'OTHER': '其他'
-    }
-    return genderMap[gender] || '未设置'
-}
-
 // 触发文件选择
 const triggerFileInput = () => {
+    if (uploading.value) return
     fileInput.value?.click()
 }
 
@@ -187,96 +267,215 @@ const handleFileChange = async (event) => {
         return
     }
 
+    uploading.value = true
+    let avatarUrl = null
+    
     try {
-        const res = await UpdateAvatar(file)
-        if (res.code === 200 && res.data?.url) {
-            formData.avatar = res.data.url
-            // 立即保存头像
-            await saveBasicInfo({ avatar: formData.avatar })
-            ElMessage.success('头像上传成功')
+        // 第一步：上传头像文件到服务器
+        console.log('开始上传头像文件...')
+        const uploadRes = await UpdateAvatar(file)
+        console.log('头像上传接口响应:', uploadRes)
+        
+        if (uploadRes.code === 200 && uploadRes.data) {
+            // 处理响应数据：/file/upload 返回的是 List<FileVO>，需要取第一个元素
+            let fileData = uploadRes.data
+            if (Array.isArray(fileData)) {
+                fileData = fileData[0]
+            }
+            
+            // 获取文件URL（可能是 url 或 path 字段）
+            avatarUrl = fileData?.url || fileData?.path
+            
+            if (avatarUrl) {
+                console.log('头像上传成功，URL:', avatarUrl)
+            } else {
+                console.error('无法从响应中获取头像URL:', fileData)
+                ElMessage.error('上传成功，但无法获取头像URL')
+                uploading.value = false
+                event.target.value = ''
+                return
+            }
         } else {
-            ElMessage.error(res.message || '头像上传失败')
+            ElMessage.error(uploadRes.message || '头像上传失败')
+            uploading.value = false
+            event.target.value = ''
+            return
         }
     } catch (error) {
         console.error('头像上传失败:', error)
-        ElMessage.error('头像上传失败')
+        ElMessage.error('头像上传失败，请重试')
+        uploading.value = false
+        event.target.value = ''
+        return
     }
 
+    // 重置文件输入
     event.target.value = ''
+
+    // 第二步：将头像URL保存到用户表（调用 user/basic-info 接口）
+    if (avatarUrl) {
+        try {
+            // 更新表单数据中的头像URL
+            formData.avatar = avatarUrl
+            
+            // 准备保存到 user/basic-info 接口的数据（包含头像URL和其他字段）
+            const basicInfoData = {
+                nickname: formData.nickname?.trim() || '',
+                avatar: avatarUrl, // 使用上传成功后返回的URL
+                gender: formData.gender || '',
+                wechat: formData.wechat?.trim() || ''
+            }
+            
+            console.log('准备保存基础信息到 user/basic-info:', basicInfoData)
+            
+            // 调用 saveBasicInfo，内部会调用 PUT /user/basic-info 接口
+            const saveSuccess = await saveBasicInfo(basicInfoData)
+            if (saveSuccess) {
+                ElMessage.success('头像上传并保存成功')
+            } else {
+                ElMessage.warning('头像已上传，但保存到用户信息失败，请重试')
+            }
+        } catch (error) {
+            console.error('保存头像URL到 user/basic-info 失败:', error)
+            ElMessage.error('保存头像失败，请重试')
+        } finally {
+            uploading.value = false
+        }
+    } else {
+        console.warn('头像URL为空，无法保存')
+        uploading.value = false
+    }
 }
 
-// 保存基础信息
+// 保存基础信息（使用基础信息API，调用 PUT /user/basic-info 接口）
 const saveBasicInfo = async (data) => {
     try {
+        console.log('调用 updateBasicInfoAPI (PUT /user/basic-info):', data)
         const res = await updateBasicInfoAPI(data)
+        console.log('user/basic-info 接口响应:', res)
+        
         if (res.code === 200) {
-            ElMessage.success(res.message || '更新成功')
             // 刷新用户信息
-            await userStore.getUserInfo()
+            await userStore.fetchUserInfo()
+            await getUserInfo() // 重新获取最新数据
             return true
         } else {
             ElMessage.error(res.message || '更新失败')
             return false
         }
     } catch (error) {
-        console.error('更新基础信息失败:', error)
+        console.error('调用 user/basic-info 接口失败:', error)
         ElMessage.error('更新失败')
         return false
     }
 }
 
-// 保存昵称
-const saveNickname = async () => {
+// 保存用户信息（使用用户信息API，用于手机号、邮箱）
+const saveUserInfo = async (data) => {
+    try {
+        const res = await updateUserInfo({
+            username: data.nickname || formData.nickname, // 姓名就是昵称
+            phone: data.phone || formData.phone,
+            newEmail: data.email || formData.email,
+            nickname: data.nickname || formData.nickname, // 昵称
+            avatar: data.avatar || formData.avatar,
+            newWechat: data.wechat || formData.wechat
+        })
+        if (res.code === 200) {
+            // 刷新用户信息
+            await userStore.fetchUserInfo()
+            await getUserInfo() // 重新获取最新数据
+            return true
+        } else {
+            ElMessage.error(res.message || '更新失败')
+            return false
+        }
+    } catch (error) {
+        console.error('更新用户信息失败:', error)
+        ElMessage.error('更新失败')
+        return false
+    }
+}
+
+// 表单验证
+const validateForm = () => {
+    // 验证姓名（就是昵称）
     if (!formData.nickname || formData.nickname.trim().length < 2) {
-        ElMessage.error('昵称长度必须在2-24字符之间')
-        return
+        ElMessage.error('姓名长度必须在2-24字符之间')
+        return false
     }
-    const success = await saveBasicInfo({ nickname: formData.nickname.trim() })
-    if (success) {
-        editNickname.value = false
+    
+    // 验证手机号
+    if (!formData.phone) {
+        ElMessage.error('请输入手机号')
+        return false
     }
-}
-
-// 取消编辑昵称
-const cancelEditNickname = () => {
-    getUserInfo() // 恢复原值
-    editNickname.value = false
-}
-
-// 保存性别
-const saveGender = async () => {
-    if (!formData.gender) {
-        ElMessage.error('请选择性别')
-        return
+    if (!/^1[3-9]\d{9}$/.test(formData.phone.trim())) {
+        ElMessage.error('请输入正确的手机号格式')
+        return false
     }
-    const success = await saveBasicInfo({ gender: formData.gender })
-    if (success) {
-        editGender.value = false
+    
+    // 验证邮箱（如果填写）
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+        ElMessage.error('请输入正确的邮箱格式')
+        return false
     }
-}
-
-// 取消编辑性别
-const cancelEditGender = () => {
-    getUserInfo() // 恢复原值
-    editGender.value = false
-}
-
-// 保存微信号
-const saveWechat = async () => {
+    
+    // 验证微信号（如果填写）
     if (formData.wechat && formData.wechat.length > 20) {
         ElMessage.error('微信号长度不能超过20字符')
+        return false
+    }
+    
+    return true
+}
+
+// 保存所有修改
+const handleSave = async () => {
+    if (!validateForm()) {
         return
     }
-    const success = await saveBasicInfo({ wechat: formData.wechat?.trim() || '' })
-    if (success) {
-        editWechat.value = false
+    
+    saving.value = true
+    try {
+        // 保存基础信息（昵称/姓名、头像、性别、微信号）
+        const basicInfoData = {
+            nickname: formData.nickname?.trim() || '',
+            avatar: formData.avatar || '',
+            gender: formData.gender || '',
+            wechat: formData.wechat?.trim() || ''
+        }
+        await saveBasicInfo(basicInfoData)
+        
+        // 保存用户信息（手机号、邮箱，姓名通过 nickname 保存）
+        const userInfoData = {
+            nickname: formData.nickname.trim(), // 姓名就是昵称
+            phone: formData.phone.trim(),
+            email: formData.email?.trim() || ''
+        }
+        await saveUserInfo(userInfoData)
+        
+        ElMessage.success('保存成功')
+        
+        // 更新原始数据备份
+        Object.assign(originalData, formData)
+    } catch (error) {
+        console.error('保存失败:', error)
+    } finally {
+        saving.value = false
     }
 }
 
-// 取消编辑微信号
-const cancelEditWechat = () => {
-    getUserInfo() // 恢复原值
-    editWechat.value = false
+// 取消修改
+const handleCancel = () => {
+    // 恢复原始数据
+    Object.assign(formData, originalData)
+    ElMessage.info('已取消修改')
+}
+
+// 跳转到在线简历
+const goToResume = () => {
+    router.push({ name: 'user' })
 }
 
 onMounted(() => {
@@ -285,189 +484,354 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.basic-info-box {
-    padding: 32px;
-
-    .title-box {
-        margin-bottom: 32px;
-
-        h3 {
-            font-size: 20px;
-            margin-bottom: 8px;
+.basic-info-settings {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding: 40px 24px;
+    
+    .page-header {
+        max-width: 1200px;
+        margin: 0 auto 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        
+        .header-content {
+            flex: 1;
+            
+            .page-title {
+                font-size: 32px;
+                font-weight: 700;
+                color: #1a1a1a;
+                margin: 0 0 12px 0;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+            
+            .page-description {
+                font-size: 15px;
+                color: #666;
+                margin: 0;
+                line-height: 1.6;
+            }
         }
-
-        span {
-            font-size: 14px;
-            color: #666;
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+            
+            .resume-btn-header {
+                height: 40px;
+                padding: 0 24px;
+                border-radius: 8px;
+                font-size: 15px;
+                font-weight: 500;
+                border: 1px solid #b58542;
+                color: #b58542;
+                background: #fff;
+                transition: all 0.3s ease;
+                
+                &:hover {
+                    border-color: #a07538;
+                    color: #a07538;
+                    background: linear-gradient(90deg, rgba(181, 133, 66, 0.08), rgba(223, 189, 129, 0.08));
+                    transform: translateY(-1px);
+                    box-shadow: 0 4px 12px rgba(181, 133, 66, 0.2);
+                }
+                
+                &:active {
+                    transform: translateY(0);
+                }
+            }
+        }
+        
+        @media (max-width: 768px) {
+            flex-direction: column;
+            align-items: flex-start;
+            
+            .header-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
         }
     }
-
-    .ctx-box {
+    
+    .content-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
         display: flex;
         flex-direction: column;
         gap: 24px;
-
-        .item {
-            flex-shrink: 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            min-height: 100px;
-            font-size: 16px;
-            color: #000;
-            border-bottom: 1px solid #e0e0e0;
-
-            &:last-child {
-                border-bottom: 1px solid transparent;
-            }
-
-            .left {
-                display: flex;
-                flex-direction: column;
-                gap: 8px;
-                flex: 1;
-
-                .top {
+    }
+    
+    .settings-card {
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        
+        &:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+        
+        .card-header {
+            padding: 24px 32px;
+            border-bottom: 1px solid #f0f0f0;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            
+            .header-info {
+                .card-title {
+                    font-size: 20px;
+                    font-weight: 600;
+                    color: #1a1a1a;
+                    margin: 0 0 8px 0;
                     display: flex;
-                    gap: 16px;
                     align-items: center;
-                }
-
-                .bottom {
-                    span.sub {
-                        color: #666666;
-                        font-size: 14px;
+                    gap: 12px;
+                    
+                    .icon {
+                        font-size: 24px;
                     }
                 }
-
-                span.sub {
-                    color: #666666;
+                
+                .card-hint {
+                    font-size: 14px;
+                    color: #999;
+                    margin: 0;
                 }
             }
-
-            .right {
-                display: flex;
-                align-items: center;
-                gap: 16px;
-
-                .avatar-container {
+        }
+        
+        .card-body {
+            padding: 32px;
+        }
+    }
+    
+    .avatar-card {
+        .avatar-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            
+            .avatar-wrapper {
+                position: relative;
+                
+                .avatar-display {
+                    width: 120px;
+                    height: 120px;
+                    border-radius: 50%;
+                    overflow: hidden;
+                    border: 4px solid #f0f0f0;
                     position: relative;
-                    width: 80px;
-                    height: 80px;
-
-                    .avatar {
-                        width: 80px;
-                        height: 80px;
-                        border-radius: 50%;
+                    background: #fff;
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                    
+                    .avatar-img {
+                        width: 100%;
+                        height: 100%;
                         object-fit: cover;
                     }
-
-                    .upload-overlay {
+                    
+                    .avatar-placeholder {
+                        width: 100%;
+                        height: 100%;
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        
+                        .avatar-text {
+                            font-size: 48px;
+                            font-weight: 700;
+                            color: #fff;
+                        }
+                    }
+                    
+                    .avatar-overlay {
                         position: absolute;
                         top: 0;
                         left: 0;
-                        width: 80px;
-                        height: 80px;
+                        width: 100%;
+                        height: 100%;
                         border-radius: 50%;
-                        background: rgba(0, 0, 0, 0.5);
+                        background: rgba(0, 0, 0, 0.6);
                         display: flex;
                         align-items: center;
                         justify-content: center;
                         cursor: pointer;
                         opacity: 0;
-                        transition: opacity 0.3s;
-
+                        transition: opacity 0.3s ease;
+                        
                         &:hover {
                             opacity: 1;
                         }
-
-                        .upload-icon {
-                            width: 32px;
-                            height: 32px;
+                        
+                        &.uploading {
+                            opacity: 1;
+                            background: rgba(0, 0, 0, 0.8);
+                        }
+                        
+                        .upload-content {
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            gap: 8px;
+                            color: #fff;
+                            
+                            svg {
+                                width: 24px;
+                                height: 24px;
+                            }
+                            
+                            span {
+                                font-size: 12px;
+                            }
+                        }
+                        
+                        .upload-loading {
+                            .spinner {
+                                width: 32px;
+                                height: 32px;
+                                border: 3px solid rgba(255, 255, 255, 0.3);
+                                border-top-color: #fff;
+                                border-radius: 50%;
+                                animation: spin 0.8s linear infinite;
+                            }
                         }
                     }
                 }
-
-                .btn {
-                    font-size: 16px;
-                    color: #000;
-                    padding: 8px 16px;
-                    background: #f2f2f2;
-                    border-radius: 8px;
-                    cursor: pointer;
-                    transition: all 0.3s ease;
-                    user-select: none;
-
-                    &:hover {
-                        background: #e0e0e0;
-                        transform: translateY(-1px);
-                    }
-
-                    &:active {
-                        transform: translateY(0);
-                    }
-
-                    &.golden {
-                        padding: 0;
-                        color: transparent;
-                        background-clip: text;
-                        -webkit-background-clip: text;
-                        background-image: var(--background-golden);
-                    }
-                }
             }
-        }
-
-        .item_edit {
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            padding: 24px;
-            background: #f8f8f8;
-            border-radius: 20px;
-            font-size: 16px;
-            color: #000;
-
-            .top {
-                display: flex;
-                align-items: center;
-                gap: 16px;
-
-                &.inpt {
-                    background-color: #fff !important;
-                    padding: 12px;
-                    border-radius: 8px;
-                }
-            }
-
-            .bbtn {
-                display: flex;
-                gap: 16px;
-                justify-content: flex-end;
-
-                .cancel {
-                    width: 132px;
-                    height: 41px;
-                    border: 1px solid #000000;
-                    border-radius: 8px;
-                    background: #fff;
-                    cursor: pointer;
-                    font-size: 16px;
-                }
-
-                .confirm {
-                    width: 132px;
-                    height: 41px;
-                    background-image: linear-gradient(90deg, #b58542, #dfbd81 100%);
-                    border-radius: 8px;
-                    border: none;
-                    color: #fff;
-                    cursor: pointer;
-                    font-size: 16px;
+            
+            .avatar-tips {
+                text-align: center;
+                
+                p {
+                    font-size: 13px;
+                    color: #999;
+                    margin: 0;
                 }
             }
         }
     }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        
+        @media (max-width: 768px) {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            
+            .form-label {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                font-size: 14px;
+                font-weight: 500;
+                color: #333;
+                
+                .label-text {
+                    color: #333;
+                }
+                
+                .label-required {
+                    color: #f56c6c;
+                }
+            }
+            
+            .form-control {
+                :deep(.custom-input) {
+                    .el-input__wrapper {
+                        border-radius: 8px;
+                        box-shadow: 0 0 0 1px #e0e0e0 inset;
+                        transition: all 0.3s ease;
+                        
+                        &:hover {
+                            box-shadow: 0 0 0 1px #b58542 inset;
+                        }
+                        
+                        &.is-focus {
+                            box-shadow: 0 0 0 2px rgba(181, 133, 66, 0.2) inset;
+                        }
+                    }
+                    
+                    .el-input__inner {
+                        font-size: 15px;
+                    }
+                }
+                
+                :deep(.custom-select) {
+                    .el-input__wrapper {
+                        border-radius: 8px;
+                        box-shadow: 0 0 0 1px #e0e0e0 inset;
+                        transition: all 0.3s ease;
+                        
+                        &:hover {
+                            box-shadow: 0 0 0 1px #b58542 inset;
+                        }
+                        
+                        &.is-focus {
+                            box-shadow: 0 0 0 2px rgba(181, 133, 66, 0.2) inset;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    .action-bar {
+        display: flex;
+        justify-content: flex-end;
+        gap: 16px;
+        padding: 24px 0;
+        
+        .cancel-btn {
+            min-width: 120px;
+            height: 44px;
+            border-radius: 8px;
+            font-size: 16px;
+            border-color: #d0d0d0;
+            color: #666;
+
+            &:hover:not(:disabled) {
+                border-color: #b58542;
+                color: #b58542;
+            }
+        }
+        
+        .save-btn {
+            min-width: 120px;
+            height: 44px;
+            border-radius: 8px;
+            font-size: 16px;
+            background: linear-gradient(90deg, #b58542, #dfbd81);
+            border: none;
+            font-weight: 500;
+
+            &:hover:not(:disabled) {
+                background: linear-gradient(90deg, #a07538, #c9a96d);
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(181, 133, 66, 0.4);
+            }
+        }
+    }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
 }
 </style>

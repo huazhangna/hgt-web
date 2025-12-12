@@ -1,89 +1,91 @@
 <template>
-    <div class="user-column-box" v-show="!startEdit">
-        <div class="nav-title" :id="id">
-            <h3>期望职位</h3>
-            
-            <div class="edit" @click="addWantJob">
-                <span>添加</span>
+    <div>
+        <div class="user-column-box" v-show="!startEdit">
+            <div class="nav-title" :id="id">
+                <h3>期望职位</h3>
+                
+                <div class="edit" @click="addWantJob">
+                    <span>添加</span>
+                </div>
             </div>
-        </div>
-        <div class="item">
-            <!-- <div class="tag" v-for="(item, index) in form"> -->
-                <div class="tag">
-                <span>{{ form.workType  == 'FULL_TIME' ? '全职' : '兼职' }} | {{ form.expectedPosition || '尚未填写' }} | 
-                    <span>{{ form.expectedSalaryMin || '尚未填写' }}</span><span v-if="form.expectedSalaryMin">k</span>-
-                    <span>{{ form.expectedSalaryMax || '尚未填写' }}</span><span v-if="form.expectedSalaryMax">k</span>
-                </span>
-                <div class="edit">
-                    <div class="btn" @click="changeWantJob(form)">
-                        <span>修改</span>
-                    </div>
-                    <div class="btn" @click="delWantJob(item)">
-                        <span>删除</span>
+            <div class="item">
+                <!-- <div class="tag" v-for="(item, index) in form"> -->
+                    <div class="tag">
+                    <span>{{ form.workType  == 'FULL_TIME' ? '全职' : '兼职' }} | {{ form.expectedPosition || '尚未填写' }} | 
+                        <span>{{ form.expectedSalaryMin || '尚未填写' }}</span><span v-if="form.expectedSalaryMin">k</span>-
+                        <span>{{ form.expectedSalaryMax || '尚未填写' }}</span><span v-if="form.expectedSalaryMax">k</span>
+                    </span>
+                    <div class="edit">
+                        <div class="btn" @click="changeWantJob(form)">
+                            <span>修改</span>
+                        </div>
+                        <div class="btn" @click="delWantJob(item)">
+                            <span>删除</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+        <div v-show="startEdit" class="editBox">
+           
+            <h3>添加求职期望</h3>
+           
+            <div class="column-box">
+                <div class="column-item">
+                    <div class="title">求职类型</div>
+                    <div class="item">
+                        <div :class="{ btn: true, select: currentForm.workType == 'FULL_TIME' }" @click="currentForm.workType = 'FULL_TIME'">
+                            <span>全职</span>
+                        </div>
+                        <div :class="{ btn: true, select: currentForm.workType == 'PART_TIME' }" @click="currentForm.workType = 'PART_TIME'">
+                            <span>兼职</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="column-item">
+                    <div class="title">期望岗位</div>
+                    <div class="item">
+                        <PositionInput class="white" v-model="currentForm.positionTags"></PositionInput>
+                        <!-- <el-input class="white" v-model="currentForm.job" placeholder="选择期望职业" /> -->
+                    </div>
+                </div>
+                <div class="column-item">
+                    <div class="title">薪资要求</div>
+                    <div class="item">
+                        <!-- <el-input type="number" class="white" v-model="currentForm.expectedSalaryMin" placeholder="选择薪资范围"></el-input> -->
+                        <el-select class="white" v-model="currentForm.expectedSalaryMin" placeholder="选择薪资范围">
+                            <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
+                            :value="item.value" />
+                        </el-select>
+                        <span>至</span>
+                        <!-- <el-input type="number" class="white" v-model="currentForm.expectedSalaryMax"  placeholder="选择薪资范围"></el-input> -->
+                        <el-select class="white" v-model="currentForm.expectedSalaryMax" placeholder="选择薪资范围">
+                            <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
+                            :value="item.value" />
+                        </el-select>
+                    </div>
+                </div>
+                <div class="column-item">
+                    <div class="title">工作城市</div>
+                    <div class="item">
+                      
+                        <el-select class="white" @input="handleInput"    filterable  v-model="currentForm.expectedWorkCity" placeholder="选择工作城市">
+                            <el-option v-for="(item, index) in cityList" :key="index" :value="item.itemLabel">{{item.itemLabel}}</el-option>
+                        </el-select>
+                        <!-- <el-select class="white" v-model="currentForm.city" placeholder="选择工作城市">
+                            <el-option></el-option>
+                        </el-select> -->
+                    </div>
+                </div>
+            </div>
+            <div class="sub-box">
+                <div class="btn" @click="cancel">取消</div>
+                <div class="btn sub" @click="submit">保存</div>
+            </div>
+        </div>
+        <!-- 二次确认弹窗 -->
+        <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
     </div>
-    <div v-show="startEdit" class="editBox">
-       
-        <h3>添加求职期望</h3>
-       
-        <div class="column-box">
-            <div class="column-item">
-                <div class="title">求职类型</div>
-                <div class="item">
-                    <div :class="{ btn: true, select: currentForm.workType == 'FULL_TIME' }" @click="currentForm.workType = 'FULL_TIME'">
-                        <span>全职</span>
-                    </div>
-                    <div :class="{ btn: true, select: currentForm.workType == 'PART_TIME' }" @click="currentForm.workType = 'PART_TIME'">
-                        <span>兼职</span>
-                    </div>
-                </div>
-            </div>
-            <div class="column-item">
-                <div class="title">期望岗位</div>
-                <div class="item">
-                    <PositionInput class="white" v-model="currentForm.positionTags"></PositionInput>
-                    <!-- <el-input class="white" v-model="currentForm.job" placeholder="选择期望职业" /> -->
-                </div>
-            </div>
-            <div class="column-item">
-                <div class="title">薪资要求</div>
-                <div class="item">
-                    <!-- <el-input type="number" class="white" v-model="currentForm.expectedSalaryMin" placeholder="选择薪资范围"></el-input> -->
-                    <el-select class="white" v-model="currentForm.expectedSalaryMin" placeholder="选择薪资范围">
-                        <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
-                        :value="item.value" />
-                    </el-select>
-                    <span>至</span>
-                    <!-- <el-input type="number" class="white" v-model="currentForm.expectedSalaryMax"  placeholder="选择薪资范围"></el-input> -->
-                    <el-select class="white" v-model="currentForm.expectedSalaryMax" placeholder="选择薪资范围">
-                        <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
-                        :value="item.value" />
-                    </el-select>
-                </div>
-            </div>
-            <div class="column-item">
-                <div class="title">工作城市</div>
-                <div class="item">
-                  
-                    <el-select class="white" @input="handleInput"    filterable  v-model="currentForm.expectedWorkCity" placeholder="选择工作城市">
-                        <el-option v-for="(item, index) in cityList" :key="index" :value="item.itemLabel">{{item.itemLabel}}</el-option>
-                    </el-select>
-                    <!-- <el-select class="white" v-model="currentForm.city" placeholder="选择工作城市">
-                        <el-option></el-option>
-                    </el-select> -->
-                </div>
-            </div>
-        </div>
-        <div class="sub-box">
-            <div class="btn" @click="cancel">取消</div>
-            <div class="btn sub" @click="submit">保存</div>
-        </div>
-    </div>
-    <!-- 二次确认弹窗 -->
-    <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
 </template>
 
 <script setup>
@@ -92,6 +94,7 @@ import SecondConfirm from './SecondConfirm.vue'
 import deepEqual from './general/deepequal'
 import PositionInput from '@/components/PositionInput1.vue';
 import { getWorkCitiesAPI } from '@/apis/common';
+import { ElMessage } from 'element-plus'
 
 const props = defineProps(['id'])
 const form = defineModel()
@@ -220,14 +223,47 @@ const getPositionTags = (newVal)=>{
 }
 provide("getPositionTags", getPositionTags)
 
-//工作城市
-const getWorkCities = async() =>{
-   const res = await getWorkCitiesAPI()
-   cityList.value=res
-
+//工作城市（优化：添加错误处理）
+const getWorkCities = async() => {
+    try {
+        const res = await getWorkCitiesAPI()
+        console.log('城市API响应数据:', res)
+        
+        // 处理不同的响应格式
+        let cities = []
+        if (res && res.data) {
+            // 如果返回的是 { code: 200, data: [...] } 格式
+            cities = Array.isArray(res.data) ? res.data : []
+        } else if (Array.isArray(res)) {
+            // 如果直接返回数组
+            cities = res
+        } else if (res && Array.isArray(res.items)) {
+            // 如果返回的是 { items: [...] } 格式
+            cities = res.items
+        } else {
+            console.warn('城市数据格式未知:', res)
+            cities = []
+        }
+        
+        console.log('处理后的城市列表:', cities)
+        cityList.value = cities
+        
+        // 检查数据是否为空
+        if (cityList.value.length === 0) {
+            console.warn('城市列表为空，请检查API返回数据')
+            ElMessage.warning('城市列表加载失败，请稍后重试')
+        }
+    } catch (error) {
+        console.error('获取工作城市列表失败:', error)
+        // 设置空数组，避免组件崩溃
+        cityList.value = []
+        // 提示用户
+        ElMessage.error('工作城市列表加载失败，请稍后重试')
+    }
 }
-onMounted(()=>{
-   getWorkCities() 
+
+onMounted(() => {
+    getWorkCities() 
 })
 const emit = defineEmits(['update', 'currentForm'])
 const addWantJob = () => {

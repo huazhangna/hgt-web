@@ -57,41 +57,34 @@ export const GetExpectedPosition = () => {
 //       })
 // }
 
-// 头像上传
+// 头像上传（使用通用文件上传接口）
 export const UploadAvater = (file) => {
     const formData = new FormData();
     formData.append('file', file); 
     formData.append('uploadType', 'avatar'); 
-    return http.post('/file/upload', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      })
+    return http.post('/v1/file/upload', formData)
 }
 
-// 用户更换头像
+// 用户更换头像（优化：使用通用文件上传接口）
 export const UpdateAvatar = (file) => {
     const formData = new FormData();
     formData.append('file', file);
-    return http.post('/user/upload/avatar', formData)
+    formData.append('uploadType', 'avatar'); // 指定上传类型为头像
+    // 注意：http实例的baseURL是'/api'，后端路径是'/api/v1/file/upload'
+    // 所以这里只需要写'/v1/file/upload'
+    return http.post('/file/upload', formData)
 }
 
 
-// 多文件上传
+// 多文件上传（使用通用文件上传接口）
 export const UploadFiles = (files) => {
     console.log("files", files)
     const formData = new FormData();
     for (let i = 0; i < files.length; i++) {
         formData.append('files', files[i].rawFile);
-        
     }
     formData.append('uploadType', 'public');
-    //return http.post('/user/avatar/uploadFiles', formData, {
-        return http.post('/file/upload/multiple', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      })
+    return http.post('/v1/file/upload/multiple', formData)
 }
 
 // 更新用户信息（旧接口，保留兼容性）
@@ -233,12 +226,11 @@ export const UpdateResumeAPI = (e) => {
         resumeId:rawData.resumeId,
         jobStatusOptions:rawData.jobStatusOptions,
         personalAdvantage:rawData.content,
-        sex:rawData.sex,
-        workStartTime:rawData.workStartTime,
+        // 不包含基础信息字段：name、sex、phone、email、avatar（这些在基础信息设置中管理）
+        workYears:rawData.workYears, // 使用工作年限字段
+        workStartTime:rawData.workStartTime, // 保留兼容性
         highestEducation:rawData.highestEducation,
-        wechat:rawData.wechat,
-    
-        email:rawData.email,
+        wechat:rawData.wechat, // 微信号可以在简历中编辑
     }
     return http.put(`/user/resume/${formData.resumeId}`, formData)
 }

@@ -1,5 +1,9 @@
 <template>
-    <div class="settings-box">
+    <!-- 如果路由 meta 中 hideLayout 为 true，则不显示左侧导航，直接显示内容 -->
+    <div class="settings-box" v-if="shouldHideLayout">
+        <RouterView></RouterView>
+    </div>
+    <div class="settings-box" v-else>
         <div class="w">
             <div class="left">
                 <h3 class="title-nav">个人设置</h3>
@@ -15,7 +19,15 @@
 </template>
 
 <script setup>
-import { RouterLink, RouterView } from 'vue-router';
+import { RouterLink, RouterView, useRoute } from 'vue-router';
+import { computed } from 'vue';
+
+const route = useRoute()
+
+// 判断是否应该隐藏左侧导航（根据路由 meta）
+const shouldHideLayout = computed(() => {
+    return route.meta?.hideLayout === true
+})
 </script>
 
 <style lang="scss" scoped>
@@ -28,6 +40,12 @@ import { RouterLink, RouterView } from 'vue-router';
 
     &::-webkit-scrollbar {
         display: none;
+    }
+
+    // 当隐藏布局时，不设置背景色和内边距
+    &:has(> :not(.w)) {
+        padding: 0;
+        background-color: transparent;
     }
 
     .w {
