@@ -96,13 +96,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted, provide } from 'vue'
+import { ref, onMounted, provide, computed } from 'vue'
 import { RouterLink, RouterView } from 'vue-router';
 import { getCenterInfo } from '@/apis/user';
+import { useUserStore } from '@/stores/user';
 import PublishDialog from './Dynamic/components/PublishDialog.vue';
 
 const form = ref({})
 const showPublishDialog = ref(false);
+const userStore = useUserStore()
+
+// 检查是否有多个角色可以切换
 
 // 提供刷新方法给子组件
 const refreshDynamic = ref(null);
@@ -141,6 +145,13 @@ const onPublishSuccess = () => {
         align-items: center;
         justify-content: start;
         height: 298px;
+
+        .role-switch-wrapper {
+            margin-top: 12px;
+            padding: 8px 12px;
+            background-color: #f5f7fa;
+            border-radius: 4px;
+        }
 
         .user-info-content {
             display: flex;

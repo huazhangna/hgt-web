@@ -57,6 +57,10 @@ import NoticeReminders from '@/views/User_System/Notice/Reminder/index.vue'
 import SafetyHome from '@/views/User_System/Safety/index.vue'
 import SafetySystem from '@/views/User_System/Safety/System/index.vue'
 
+// 个人设置
+import SettingsHome from '@/views/User_System/Settings/index.vue'
+import SettingsBasicInfo from '@/views/User_System/Settings/BasicInfo/index.vue'
+
 // 企业端路由
 import EnterprisePosition from '@/views/Enterprise_System/Position/index.vue'
 import EnterpriseExpert from '@/views/Enterprise_System/Expert/index.vue'
@@ -169,7 +173,12 @@ const router = createRouter({
                 },
                 {
                   path: 'my',
-                  meta: { theme: 'white', title: '个人中心' },
+                  meta: { 
+                    theme: 'white', 
+                    title: '个人中心',
+                    requiresCurrentRole: 'JOBSEEKER',
+                    availableRoles: ['JOBSEEKER', 'RECRUITER']
+                  },
                   component: MySystemIndex,
                   children: [
                     {
@@ -179,32 +188,85 @@ const router = createRouter({
                     {
                       path: 'dynamic',
                       name: 'my_dynamic',
-                      meta: { theme: 'white', title: '动态' },
+                      meta: { 
+                        theme: 'white', 
+                        title: '动态',
+                        requiresCurrentRole: 'JOBSEEKER',
+                        availableRoles: ['JOBSEEKER', 'RECRUITER']
+                      },
                       component: MySystemDynamic
                     },
                     {
                       path: 'hunting',
                       name: 'my_hunting',
-                      meta: { theme: 'white', title: '我的求职' },
+                      meta: { 
+                        theme: 'white', 
+                        title: '我的求职',
+                        requiresCurrentRole: 'JOBSEEKER',
+                        availableRoles: ['JOBSEEKER']
+                      },
                       component: MySystemHunting
                     },
                     {
                       path: 'creation',
                       name: 'my_creation',
-                      meta: { theme: 'white', title: '共创项目' },
+                      meta: { 
+                        theme: 'white', 
+                        title: '共创项目',
+                        requiresCurrentRole: 'JOBSEEKER',
+                        availableRoles: ['JOBSEEKER', 'RECRUITER']
+                      },
                       component: MySystemCreation
                     },
                     {
                       path: 'collection',
                       name: 'my_collection',
-                      meta: { theme: 'white', title: '我的收藏' },
+                      meta: { 
+                        theme: 'white', 
+                        title: '我的收藏',
+                        requiresCurrentRole: 'JOBSEEKER',
+                        availableRoles: ['JOBSEEKER', 'RECRUITER']
+                      },
                       component: MySystemCollection
                     },
                     {
                       path: 'follow',
                       name: 'my_follow',
-                      meta: { theme: 'white', title: '我的关注' },
+                      meta: { 
+                        theme: 'white', 
+                        title: '我的关注',
+                        requiresCurrentRole: 'JOBSEEKER',
+                        availableRoles: ['JOBSEEKER', 'RECRUITER']
+                      },
                       component: MySystemFollow
+                    },
+                    {
+                      path: 'settings',
+                      meta: { 
+                        theme: 'white', 
+                        title: '个人设置',
+                        requiresCurrentRole: 'JOBSEEKER',
+                        availableRoles: ['JOBSEEKER', 'RECRUITER']
+                      },
+                      component: SettingsHome,
+                      children: [
+                        {
+                          path: '',
+                          name: 'settings_home',
+                          redirect: { name: 'settings_basic_info' }
+                        },
+                        {
+                          path: 'basic-info',
+                          name: 'settings_basic_info',
+                          meta: { 
+                            theme: 'white', 
+                            title: '基础信息设置',
+                            requiresCurrentRole: 'JOBSEEKER',
+                            availableRoles: ['JOBSEEKER', 'RECRUITER']
+                          },
+                          component: SettingsBasicInfo
+                        }
+                      ]
                     }
                   ]
                 },
@@ -349,12 +411,21 @@ const router = createRouter({
               path: 'together',
               name: 'together',
               component: TogetherView,
-              meta: { theme: 'black' },
+              meta: { 
+                theme: 'black',
+                requiresCurrentRole: 'JOBSEEKER',
+                availableRoles: ['JOBSEEKER', 'RECRUITER']
+              },
               children: [
                 {
                   path: '',
                   name: 'general-together-cooperation',
-                  meta: { theme: 'black', title: '项目合作' },
+                  meta: { 
+                    theme: 'black', 
+                    title: '项目合作',
+                    requiresCurrentRole: 'JOBSEEKER',
+                    availableRoles: ['JOBSEEKER', 'RECRUITER']
+                  },
                   component: CooperationView
                 },
                 // {
@@ -366,7 +437,12 @@ const router = createRouter({
                 {
                   path: 'business',
                   name: 'general-together-business',
-                  meta: { theme: 'black', title: '创业项目' },
+                  meta: { 
+                    theme: 'black', 
+                    title: '创业项目',
+                    requiresCurrentRole: 'JOBSEEKER',
+                    availableRoles: ['JOBSEEKER', 'RECRUITER']
+                  },
                   component: BusinessView
                 }
               ]
@@ -375,7 +451,11 @@ const router = createRouter({
               path: 'square',
               name: 'square',
               component: SquareView,
-              meta: { theme: 'black' },
+              meta: { 
+                theme: 'black',
+                requiresCurrentRole: 'JOBSEEKER',
+                availableRoles: ['JOBSEEKER', 'RECRUITER']
+              },
               children: [
                 {
                   path: '',
@@ -386,25 +466,41 @@ const router = createRouter({
                 {
                   path: 'sub',
                   name: 'square-sub',
-                  meta: { theme: 'black' },
+                  meta: { 
+                    theme: 'black',
+                    requiresCurrentRole: 'JOBSEEKER',
+                    availableRoles: ['JOBSEEKER', 'RECRUITER']
+                  },
                   component: SquareSubSystem,
                   children: [
                     {
                       path: 'works',
                       name: 'square-sub-works',
-                       meta: { theme: 'black' },
+                      meta: { 
+                        theme: 'black',
+                        requiresCurrentRole: 'JOBSEEKER',
+                        availableRoles: ['JOBSEEKER', 'RECRUITER']
+                      },
                       component: SquareSubSystemWorks
                     },
                      {
                       path: 'comments',
                       name: 'square-sub-comments',
-                       meta: { theme: 'black' },
+                      meta: { 
+                        theme: 'black',
+                        requiresCurrentRole: 'JOBSEEKER',
+                        availableRoles: ['JOBSEEKER', 'RECRUITER']
+                      },
                       component: SquareSubSystemComments
                     },
                      {
                       path: 'likes',
                       name: 'square-sub-likes',
-                       meta: { theme: 'black' },
+                      meta: { 
+                        theme: 'black',
+                        requiresCurrentRole: 'JOBSEEKER',
+                        availableRoles: ['JOBSEEKER', 'RECRUITER']
+                      },
                       component: SquareSubSystemLikes
                     }
                   ]
@@ -412,19 +508,31 @@ const router = createRouter({
                 {
                   path: 'follow',
                   name: 'square-myfollow',
-                  meta: { theme: 'black' },
+                  meta: { 
+                    theme: 'black',
+                    requiresCurrentRole: 'JOBSEEKER',
+                    availableRoles: ['JOBSEEKER', 'RECRUITER']
+                  },
                   component: SquareMyFollow
                 },
                 {
                   path: 'help',
                   name: 'square-help',
-                  meta: { theme: 'black' },
+                  meta: { 
+                    theme: 'black',
+                    requiresCurrentRole: 'JOBSEEKER',
+                    availableRoles: ['JOBSEEKER', 'RECRUITER']
+                  },
                   component: SquareHelp
                 },
                 {
                   path: 'settings',
                   name: 'square-settings',
-                  meta: { theme: 'black' },
+                  meta: { 
+                    theme: 'black',
+                    requiresCurrentRole: 'JOBSEEKER',
+                    availableRoles: ['JOBSEEKER', 'RECRUITER']
+                  },
                   component: SquareSettings
                 }
               ]
@@ -437,17 +545,33 @@ const router = createRouter({
     {
       path: '/compsystem',
       component: () => import('../views/Enterprise_System/index.vue'),
-      meta: { theme: 'black', title: '企业管理端', visit: 'enterprise' },
+      meta: { 
+        theme: 'black', 
+        title: '企业管理端', 
+        visit: 'enterprise',
+        requiresCurrentRole: 'RECRUITER',
+        availableRoles: ['RECRUITER', 'JOBSEEKER']
+      },
       children: [
         {
           path: '',
           redirect: '/compsystem/home',
-          meta: { theme: 'black', title: '首页' }
+          meta: { 
+            theme: 'black', 
+            title: '首页',
+            requiresCurrentRole: 'RECRUITER',
+            availableRoles: ['RECRUITER']
+          }
         },
         {
           path: 'home',
           name: 'enterprise_home',
-          meta: { theme: 'black', title: '管理首页' },
+          meta: { 
+            theme: 'black', 
+            title: '管理首页',
+            requiresCurrentRole: 'RECRUITER',
+            availableRoles: ['RECRUITER']
+          },
           component: EnterpriseHome,
           children: [
             {
@@ -531,7 +655,12 @@ const router = createRouter({
         {
           path: 'position',
           name: 'enterprise_position',
-          meta: { theme: 'black', title: '职位管理' },
+          meta: { 
+            theme: 'black', 
+            title: '职位管理',
+            requiresCurrentRole: 'RECRUITER',
+            availableRoles: ['RECRUITER']
+          },
           component: EnterprisePosition,
           children: [
             {
@@ -569,13 +698,23 @@ const router = createRouter({
         {
           path: 'dialogue',
           name: 'enterprise_dialogue',
-          meta: { theme: 'black', title: '正在沟通' },
+          meta: { 
+            theme: 'black', 
+            title: '正在沟通',
+            requiresCurrentRole: 'RECRUITER',
+            availableRoles: ['RECRUITER', 'JOBSEEKER']
+          },
           component: EnterpriseDialogue
         },
         {
           path: 'together',
           name: 'enterprise_together',
-          meta: { theme: 'black', title: '共创合作' },
+          meta: { 
+            theme: 'black', 
+            title: '共创合作',
+            requiresCurrentRole: 'RECRUITER',
+            availableRoles: ['RECRUITER', 'JOBSEEKER']
+          },
           component: EnterpriseTogether,
           children: [
             {
@@ -595,7 +734,12 @@ const router = createRouter({
         {
           path: 'square',
           name: 'enterprise_square',
-          meta: { theme: 'black', title: '经验广场' },
+          meta: { 
+            theme: 'black', 
+            title: '经验广场',
+            requiresCurrentRole: 'RECRUITER',
+            availableRoles: ['RECRUITER', 'JOBSEEKER']
+          },
           component: EnterpriseSquare,
           children: [
             {
@@ -686,6 +830,16 @@ const router = createRouter({
       meta: {
         theme: 'black',
         title: '客服登录',
+        requiresAuth: false  // 登录页面不需要认证
+      }
+    },
+    {
+      path: '/enterprise/login',
+      name: 'enterprise_login',
+      component: () => import('../views/Enterprise_System/Login/index.vue'),
+      meta: {
+        theme: 'black',
+        title: '企业端登录',
         requiresAuth: false  // 登录页面不需要认证
       }
     },
@@ -1114,6 +1268,17 @@ const router = createRouter({
             requiresAuth: true,
             requiresRole: 'ADMIN'
           }
+        },
+        {
+          path: 'path-role-mapping',
+          name: 'admin_path_role_mapping',
+          component: () => import('../views/Admin_System/PathRoleMapping/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '路径角色映射',
+            requiresAuth: true,
+            requiresRole: 'ADMIN'
+          }
         }
       ]
     }
@@ -1151,6 +1316,15 @@ router.beforeEach((to, from, next) => {
       logger.info('路由守卫', '已登录客服/管理员访问登录页，跳转到客服工作台')
     }
     next('/support/workbench')
+    return
+  }
+  
+  // 已登录的企业用户访问企业端登录页，跳转到企业端首页
+  if (to.path === '/enterprise/login' && userStore.userInfo && hasRole('RECRUITER')) {
+    if (import.meta.env.DEV) {
+      logger.info('路由守卫', '已登录企业用户访问登录页，跳转到企业端首页')
+    }
+    next('/compsystem/home')
     return
   }
   
@@ -1227,6 +1401,90 @@ router.beforeEach((to, from, next) => {
     }
   }
   
+  // 访问企业端但未登录，跳转到企业端登录页
+  if (to.path.startsWith('/compsystem') && to.path !== '/enterprise/login') {
+    // 检查用户是否已登录（优先检查 token，因为 token 是登录的必要条件）
+    const hasToken = userStore.getToken()
+    const hasUserInfo = userStore.userInfo && (
+      Object.keys(userStore.userInfo).length > 0 || 
+      userStore.userInfo.id || 
+      userStore.userInfo.username ||
+      userStore.userInfo.phone
+    )
+    
+    // 如果有 token，说明用户已登录，允许访问（即使 userInfo 可能还未完全加载）
+    // 如果没有 token 且没有 userInfo，说明用户未登录
+    if (!hasToken && !hasUserInfo) {
+      console.log('用户未登录，跳转到企业端登录页', {
+        hasToken: !!hasToken,
+        hasUserInfo: !!hasUserInfo,
+        userInfo: userStore.userInfo,
+        roles: userStore.roles,
+        currentRole: userStore.currentRole
+      })
+      if (import.meta.env.DEV) {
+        logger.warn('路由守卫', '用户未登录，跳转到企业端登录页', {
+          hasToken: !!hasToken,
+          hasUserInfo: !!hasUserInfo,
+          userInfo: userStore.userInfo,
+          roles: userStore.roles,
+          currentRole: userStore.currentRole
+        })
+      }
+      ElMessage.warning('请先登录')
+      next('/enterprise/login')
+      return
+    }
+    
+    // 如果有 token 但没有 userInfo，可能是用户信息还未加载完成
+    // 允许访问，但会在后续的角色检查中处理
+    if (hasToken && !hasUserInfo && import.meta.env.DEV) {
+      logger.warn('路由守卫', '用户已登录但 userInfo 未加载完成', {
+        hasToken: !!hasToken,
+        userInfo: userStore.userInfo
+      })
+    }
+    
+    // 检查企业端角色（如果需要）
+    if (to.meta.requiresCurrentRole && !userStore.hasCurrentRole('RECRUITER')) {
+      if (import.meta.env.DEV) {
+        logger.warn('路由守卫', '当前角色不匹配，需要RECRUITER角色', {
+          currentRole: userStore.currentRole,
+          roles: userStore.roles,
+          path: to.path
+        })
+      }
+      
+      // 检查是否是认证相关页面（企业认证、设置等）
+      // 这些页面允许没有RECRUITER角色的用户访问，以便完成企业认证
+      const authRelatedPaths = ['/compsystem/home', '/compsystem/home/setting', '/compsystem/home/info']
+      const isAuthRelatedPath = authRelatedPaths.some(path => to.path.startsWith(path))
+      
+      if (isAuthRelatedPath) {
+        // 允许访问认证相关页面，但提示用户需要完成认证
+        if (to.path !== '/compsystem/home') {
+          ElMessage.warning('请先完成企业四要素认证以使用完整功能')
+        }
+        next() // 允许访问
+        return
+      }
+      
+      // 检查是否有RECRUITER角色可以切换
+      if (userStore.roles && userStore.roles.includes('RECRUITER')) {
+        ElMessage.warning('请切换到企业端角色')
+        // 不跳转到登录页，而是提示切换角色
+        // 用户可以在企业端首页切换角色
+        next('/compsystem/home')
+        return
+      } else {
+        // 其他页面需要RECRUITER角色，拒绝访问
+        ElMessage.error('您没有企业端权限，请先完成企业四要素认证')
+        next('/compsystem/home') // 跳转到企业端首页（可以访问认证页面）
+        return
+      }
+    }
+  }
+  
   // 检查是否需要登录（其他路由）
   if (to.meta.requiresAuth && !to.path.startsWith('/admin') && !userStore.userInfo) {
     if (import.meta.env.DEV) {
@@ -1235,6 +1493,60 @@ router.beforeEach((to, from, next) => {
     ElMessage.warning('请先登录')
     next('/home')
     return
+  }
+  
+  // 检查当前角色是否匹配（用于多角色数据隔离）
+  if (to.meta.requiresCurrentRole && !to.path.startsWith('/admin') && !to.path.startsWith('/support')) {
+    const requiredRole = to.meta.requiresCurrentRole
+    const currentRoleValue = userStore.currentRole
+    
+    if (import.meta.env.DEV) {
+      logger.debug('路由守卫', '当前角色检查', {
+        requiredCurrentRole: requiredRole,
+        currentRole: currentRoleValue,
+        userRoles: userStore.roles
+      })
+    }
+    
+    // 如果当前角色不匹配，检查是否在可用角色列表中
+    if (!userStore.hasCurrentRole(requiredRole)) {
+      const availableRoles = to.meta.availableRoles || []
+      const hasAvailableRole = availableRoles.length > 0 && userStore.roles.some(r => availableRoles.includes(r))
+      
+      if (hasAvailableRole) {
+        // 用户有可用角色，提示切换角色
+        if (import.meta.env.DEV) {
+          logger.warn('路由守卫', '当前角色不匹配，需要切换角色', {
+            requiredRole,
+            currentRole: currentRoleValue,
+            availableRoles
+          })
+        }
+        
+        ElMessage.warning({
+          message: `该页面需要${requiredRole}角色，当前为${currentRoleValue || '未设置'}，是否切换？`,
+          duration: 3000,
+          showClose: true
+        })
+        
+        // 可以在这里添加角色切换的确认对话框
+        // 暂时跳转到首页，让用户手动切换角色
+        next('/home')
+        return
+      } else {
+        // 用户没有可用角色，拒绝访问
+        if (import.meta.env.DEV) {
+          logger.error('路由守卫', '当前角色不匹配且无可用角色', {
+            requiredRole,
+            currentRole: currentRoleValue,
+            availableRoles
+          })
+        }
+        ElMessage.error('您没有权限访问该页面')
+        next('/home')
+        return
+      }
+    }
   }
   
   // 检查角色权限（其他路由）

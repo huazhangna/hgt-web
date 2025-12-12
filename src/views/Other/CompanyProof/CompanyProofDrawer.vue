@@ -27,13 +27,16 @@
 
 <script setup>
 import { reactive, ref, provide } from 'vue';
+import { ElMessageBox, ElMessage } from 'element-plus';
 import RealnameView from './components/RealnameView.vue';
 import BusinessLicenseView from './components/BusinessLicenseView.vue';
 import CompanyInfoView from './components/CompanyInfoView.vue';
 import SuccessView from './components/SuccessView.vue';
 import FailureView from './components/FailureView.vue';
 import { saveCompanyAuth } from '@/apis/companyAuth'
+import { useUserStore } from '@/stores/user'
 
+const userStore = useUserStore()
 const showTip = ref(true)
 const openDrawer = defineModel()
 
@@ -64,22 +67,26 @@ const closeFn = () => {
 }
 
 // 填写完成 准备提交信息
-const submitFn = (e) => {
+const submitFn = async (e) => {
     // 成功 strp.value = 3 (失败 -1)
     
-    saveCompanyAuth(e).then((res)=>{
-        if(res.data.verifySuccess ==true){
-            step.value = 3 
-       
-        }else{
+    try {
+        const res = await saveCompanyAuth(e)
+        if(res.data.verifySuccess == true){
+            step.value = 3
+            // 企业认证成功后，重新加载用户信息（包括角色和权限）
+            // 因为后端会自动升级用户角色（例如：USER -> RECRUITER）
+            await userStore.fetchUserInfo()
+            ElMessage.success('企业认证成功，角色和权限已更新')
+        } else {
             step.value = -1  
-                   
             ElMessage.error(res.data.message)
-        }    
-        
-    }).catch((err)=>{
-        
-    })
+        }
+    } catch (err) {
+        step.value = -1
+        ElMessage.error('企业认证失败，请重试')
+        console.error('企业认证失败:', err)
+    }
 }
 </script>
 

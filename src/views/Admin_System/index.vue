@@ -149,6 +149,10 @@
                                 <el-icon><DataAnalysis /></el-icon>
                                 <span>权限统计</span>
                             </el-menu-item>
+                            <el-menu-item index="/admin/path-role-mapping">
+                                <el-icon><Link /></el-icon>
+                                <span>路径角色映射</span>
+                            </el-menu-item>
                         </el-sub-menu>
                     </el-sub-menu>
 
@@ -494,6 +498,7 @@ import {
     Key,
     List,
     Connection,
+    Link,
     Tools,
     Collection,
     Expand,

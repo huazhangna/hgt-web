@@ -92,8 +92,16 @@ class StompWebSocketClient {
       if (response.code === 200 && response.data) {
         const { access_token, refresh_token } = response.data;
         
+        // 保留当前的loginEntryType（如果存在）
+        const currentLoginEntryType = userStore.getLoginEntryType();
+        
         // 更新tokens
         userStore.setTokens(access_token, refresh_token || refreshToken);
+        
+        // 如果之前有loginEntryType，保留它（作为fallback）
+        if (currentLoginEntryType) {
+          userStore.setLoginEntryType(currentLoginEntryType);
+        }
         
         // 更新当前token
         this.token = access_token;

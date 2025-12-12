@@ -354,20 +354,34 @@ const fetchOverviewDashboard = async () => {
   try {
     loading.value = true
     const res = await adminAPI.getOverviewDashboard()
-    if (res.code === 200 && res.data) {
-      overviewData.value = res.data
-      const users = res.data.users || {}
-      const positions = res.data.positions || {}
+    // 兼容处理响应结构
+    const responseData = res?.data || res
+    if (responseData?.code === 200 && responseData?.data) {
+      overviewData.value = responseData.data
+      const users = responseData.data.users || {}
+      const positions = responseData.data.positions || {}
       
       // 更新总览统计
       overviewStats.value[0].value = users.total || 0
       overviewStats.value[1].value = users.jobseekers || 0
       overviewStats.value[2].value = users.recruiters || 0
       overviewStats.value[3].value = positions.total || 0
+    } else if (responseData?.code !== undefined && responseData.code !== 200) {
+      // 处理错误响应
+      const errorMsg = responseData.message || responseData.msg || '获取总览数据失败'
+      ElMessage.error(errorMsg)
+      console.error('获取总览数据失败:', responseData)
     }
   } catch (error) {
     console.error('获取总览数据失败:', error)
-    ElMessage.error('获取总览数据失败')
+    // 处理403等错误
+    const errorMsg = error.response?.data?.message || error.response?.data?.msg || error.message || '获取总览数据失败'
+    ElMessage.error(errorMsg)
+    
+    // 如果是403错误，可能是角色未激活，提示用户
+    if (error.response?.status === 403) {
+      console.warn('403错误，可能是角色未激活，建议重新登录')
+    }
   } finally {
     loading.value = false
   }
@@ -402,20 +416,30 @@ const fetchRecruiterStats = async () => {
   try {
     recruiterLoading.value = true
     const res = await adminAPI.getRecruiterStats(recruiterDays.value)
-    if (res.code === 200 && res.data) {
-      recruiterData.value = res.data
+    // 兼容处理响应结构
+    const responseData = res?.data || res
+    if (responseData?.code === 200 && responseData?.data) {
+      recruiterData.value = responseData.data
       // 更新总览统计中的招聘者数量
-      if (res.data.total !== undefined) {
-        overviewStats.value[2].value = res.data.total
+      if (responseData.data.total !== undefined) {
+        overviewStats.value[2].value = responseData.data.total
       }
       // 渲染图表
       nextTick(() => {
         renderRecruiterChart()
       })
+    } else if (responseData?.code !== undefined && responseData.code !== 200) {
+      const errorMsg = responseData.message || responseData.msg || '获取招聘者统计失败'
+      ElMessage.error(errorMsg)
+      console.error('获取招聘者统计失败:', responseData)
     }
   } catch (error) {
     console.error('获取招聘者统计失败:', error)
-    ElMessage.error('获取招聘者统计失败')
+    const errorMsg = error.response?.data?.message || error.response?.data?.msg || error.message || '获取招聘者统计失败'
+    ElMessage.error(errorMsg)
+    if (error.response?.status === 403) {
+      console.warn('403错误，可能是角色未激活，建议重新登录')
+    }
   } finally {
     recruiterLoading.value = false
   }
@@ -426,20 +450,30 @@ const fetchPositionStats = async () => {
   try {
     positionLoading.value = true
     const res = await adminAPI.getPositionStats(positionDays.value)
-    if (res.code === 200 && res.data) {
-      positionData.value = res.data
+    // 兼容处理响应结构
+    const responseData = res?.data || res
+    if (responseData?.code === 200 && responseData?.data) {
+      positionData.value = responseData.data
       // 更新总览统计中的职位数量
-      if (res.data.total !== undefined) {
-        overviewStats.value[3].value = res.data.total
+      if (responseData.data.total !== undefined) {
+        overviewStats.value[3].value = responseData.data.total
       }
       // 渲染图表
       nextTick(() => {
         renderPositionChart()
       })
+    } else if (responseData?.code !== undefined && responseData.code !== 200) {
+      const errorMsg = responseData.message || responseData.msg || '获取职位统计失败'
+      ElMessage.error(errorMsg)
+      console.error('获取职位统计失败:', responseData)
     }
   } catch (error) {
     console.error('获取职位统计失败:', error)
-    ElMessage.error('获取职位统计失败')
+    const errorMsg = error.response?.data?.message || error.response?.data?.msg || error.message || '获取职位统计失败'
+    ElMessage.error(errorMsg)
+    if (error.response?.status === 403) {
+      console.warn('403错误，可能是角色未激活，建议重新登录')
+    }
   } finally {
     positionLoading.value = false
   }

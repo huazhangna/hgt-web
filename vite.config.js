@@ -39,6 +39,9 @@ export default defineConfig({
           }
           return 'assets/[name]-[hash][extname]'
         },
+        // 统一 chunk 文件命名规则，确保动态导入的模块文件名一致
+        chunkFileNames: 'assets/[name]-[hash].js',
+        entryFileNames: 'assets/[name]-[hash].js',
         // 启用代码分割
         manualChunks: (id) => {
           if (id.includes('node_modules')) {

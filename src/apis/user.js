@@ -8,8 +8,8 @@ export const SetPhoneCodeAPI = ({ phone = '', }) => {
 }
 
 /** 登录模块 - 使用密码登录 */
-export const LoginByPasswordCodeAPI = ({ phone = '', password = '' }) => {
-    return http.post('/system/auth/login', { username: phone, password })
+export const LoginByPasswordCodeAPI = ({ phone = '', password = '', userType = 'jobseeker' }) => {
+    return http.post('/system/auth/login', { username: phone, password, userType })
 }
 
 /** 登录模块 - 手机验证码登录 */
@@ -29,6 +29,11 @@ export const RefreshTokenAPI = (refreshToken) => {
             'Authorization': `Bearer ${refreshToken}`
         }
     })
+}
+
+/** 退出登录 */
+export const LogoutAPI = () => {
+    return http.post('/system/auth/logout')
 }
 
 /** 获取期望城市列表 */
@@ -89,7 +94,7 @@ export const UploadFiles = (files) => {
       })
 }
 
-// 更新用户信息
+// 更新用户信息（旧接口，保留兼容性）
 export const updateUserInfo = (form) => {
     console.log("更新", form)
     const rawData = toRaw(form);
@@ -102,6 +107,35 @@ export const updateUserInfo = (form) => {
         wechat:rawData.newWechat,
     }
     return http.put('/user', formData)
+}
+
+/**
+ * 更新基础信息（同步到所有角色表）
+ * 基础信息包括：昵称、头像、性别、微信号
+ * @param {Object} formData - 基础信息数据
+ * @param {string} formData.nickname - 昵称（可选）
+ * @param {string} formData.avatar - 头像URL（可选）
+ * @param {string} formData.gender - 性别：MALE/FEMALE/OTHER（可选）
+ * @param {string} formData.wechat - 微信号（可选）
+ * @returns {Promise} 返回更新后的用户信息
+ */
+export const updateBasicInfoAPI = (formData) => {
+    return http.put('/user/basic-info', formData)
+}
+
+/**
+ * 更新角色信息（不同步到基础信息）
+ * 角色信息包括：角色昵称、角色头像、角色特定信息
+ * @param {Object} formData - 角色信息数据
+ * @param {string} formData.nickname - 角色昵称（可选）
+ * @param {string} formData.avatar - 角色头像URL（可选）
+ * @param {string} formData.gender - 性别：MALE/FEMALE/OTHER（可选，仅求职者）
+ * @param {string} formData.hrTitle - HR职位头衔（可选，仅招聘者）
+ * @param {string} formData.workYears - 工作年限（可选，仅求职者）
+ * @returns {Promise} 返回更新后的用户信息
+ */
+export const updateRoleInfoAPI = (formData) => {
+    return http.put('/user/role-info', formData)
 }
 
 // 获取自己的信息
@@ -428,4 +462,29 @@ export const changeUserRole = (newUserType) => {
  */
 export const getResumeByUserIdAndResumeId = (userId, resumeId) => {
     return http.get(`/user/resume/${userId}/${resumeId}`)
+}
+
+/**
+ * 切换当前角色
+ * @param {string} targetRole - 目标角色（如：JOBSEEKER, RECRUITER, ADMIN等）
+ * @returns {Promise} 返回切换结果
+ */
+export const switchCurrentRole = (targetRole) => {
+    return http.post('/system/role/switch', { targetRole })
+}
+
+/**
+ * 获取当前角色信息
+ * @returns {Promise} 返回当前角色信息
+ */
+export const getCurrentRoleInfo = () => {
+    return http.get('/system/role/current')
+}
+
+/**
+ * 获取可切换的角色列表
+ * @returns {Promise} 返回可切换的角色列表
+ */
+export const getSwitchableRoles = () => {
+    return http.get('/system/role/switchable')
 }
