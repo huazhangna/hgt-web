@@ -17,7 +17,7 @@
             </div>
             <div class="right-actions">
                 <template v-if="!userStore.userInfo" >
-                    <span @click="hire">我要招聘</span>
+                    <span @click="goToEnterpriseLogin">我要招聘</span>
                     <a class="gold-outline-button" @click="login">登录</a>
                 </template>
                 <template v-else>
@@ -168,6 +168,13 @@ const square = () => {
 const hire = () => {
     status.value = 1
     modelRef.value = true
+    emit("status", status)
+}
+
+// 跳转到企业端登录页面（打开登录弹窗并自动选择"我要招人"）
+const goToEnterpriseLogin = () => {
+    status.value = 1  // 设置status为1，登录弹窗会自动选择"我要招人"
+    modelRef.value = true  // 打开登录弹窗
     emit("status", status)
 }
 // 注意：未读消息数量通过WebSocket推送更新，不再主动调用API
