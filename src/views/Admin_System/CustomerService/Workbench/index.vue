@@ -1269,7 +1269,7 @@ const formatDateTime = (dateTime) => {
   return date.toLocaleString('zh-CN')
 }
 
-// 客服上线
+// 客服上线（优化版：减少 API 调用）
 const goOnline = async () => {
   try {
     const currentUser = userStore.userInfo
@@ -1284,25 +1284,39 @@ const goOnline = async () => {
       return
     }
 
-    // 获取客服信息
-    const staffRes = await customerServiceAPI.getStaffByUserId(currentUser.id)
-    if (staffRes.code !== 200 || !staffRes.data) {
-      ElMessage.warning('您不是客服人员，无法执行上线操作')
+    // 如果已经有 staffId 且已在线，直接返回，避免重复查询
+    if (currentStaffInfo.value.id && currentStaffInfo.value.isOnline) {
       return
     }
 
-    const staffId = staffRes.data.id
-    
-    // 如果不在线，则上线
-    if (!staffRes.data.isOnline) {
-      const res = await customerServiceAPI.setStaffOnline(staffId)
-      if (res.code === 200) {
-        console.log('客服已上线')
-        currentStaffInfo.value.isOnline = true
-        ElMessage.success('上线成功')
+    // 如果已经有 staffId，直接使用，避免重复查询
+    let staffId = currentStaffInfo.value.id
+    let isOnline = currentStaffInfo.value.isOnline
+
+    // 如果没有 staffId 或需要刷新状态，才查询
+    if (!staffId) {
+      const staffRes = await customerServiceAPI.getStaffByUserId(currentUser.id)
+      if (staffRes.code !== 200 || !staffRes.data) {
+        ElMessage.warning('您不是客服人员，无法执行上线操作')
+        return
       }
-    } else {
+      staffId = staffRes.data.id
+      isOnline = staffRes.data.isOnline || false
+      // 更新本地缓存
+      currentStaffInfo.value.id = staffId
+      currentStaffInfo.value.isOnline = isOnline
+    }
+
+    // 如果已经在线，直接返回
+    if (isOnline) {
+      return
+    }
+
+    // 调用上线接口
+    const res = await customerServiceAPI.setStaffOnline(staffId)
+    if (res.code === 200) {
       currentStaffInfo.value.isOnline = true
+      ElMessage.success('上线成功')
     }
   } catch (error) {
     console.error('客服上线失败:', error)

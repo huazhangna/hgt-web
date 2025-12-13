@@ -1,6 +1,9 @@
 <template>
     <div class="reminder-box">
-        <h3>个人信息</h3>
+        <h3>企业信息</h3>
+        <div style="font-size: 14px; color: #666; margin-top: 8px; margin-bottom: 16px;">
+            此信息仅用于企业端展示，不会同步到基础信息
+        </div>
         <div class="ctx-box">
             <div class="item" v-show="!userInfoModel">
                 <div class="left">
@@ -230,7 +233,7 @@
 
 <script setup>
 import { ref, reactive, watch, onMounted } from 'vue';
-import { SetPhoneCodeAPI, UpdateAvatar, updatePhone, updatePhoneCode, updateUserInfo, GetUserDetailAPI } from '@/apis/user'
+import { SetPhoneCodeAPI, UpdateAvatar, updatePhone, updatePhoneCode, updateUserInfo, GetUserDetailAPI, updateRoleInfoAPI } from '@/apis/user'
 import { useUserStore } from '@/stores/user';
 import safetyConfirm from '@/components/PromptModel_white.vue'
 import { getUserInfo } from '@/apis/user'
@@ -438,19 +441,28 @@ const getCode = async() => {
  // })
 }
 
-//修改用户名和头像
+//修改用户名和头像（企业端使用角色信息接口，不同步到基础信息）
 const updateUsername = async() => {
-    userInfos.newWechat = userInfos.wechat
-    userInfos.newEmail = userInfos.email
-  const res = await updateUserInfo(userInfos)
-  ElMessage({
-                message: res.message,
-                type: 'success',
-            })
+    try {
+        // 企业端编辑的是角色信息（HR信息），使用角色信息接口
+        const roleInfoData = {
+            nickname: userInfos.nickname, // HR姓名
+            avatar: userInfos.avatar      // HR头像
+        }
+        const res = await updateRoleInfoAPI(roleInfoData)
+        if (res.code === 200) {
+            ElMessage.success(res.message || '更新成功')
             getUserInfos()
             userInfoModel.value = false
-            userInfos.newWechat=''
+            userInfos.newWechat = ''
             userInfos.newEmail = ''
+        } else {
+            ElMessage.error(res.message || '更新失败')
+        }
+    } catch (error) {
+        console.error('更新企业信息失败:', error)
+        ElMessage.error('更新失败')
+    }
 }
 
 //修改手机号

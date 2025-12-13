@@ -141,18 +141,29 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
 import { User, Lock, HomeFilled, Phone, Message } from '@element-plus/icons-vue'
-import { LoginByPasswordCodeAPI, GetUserDetailAPI, LoginByPhoneCodeAPI, SetPhoneCodeAPI } from '@/apis/user'
+import { SetPhoneCodeAPI } from '@/apis/user'
+import { useLogin } from '@/composables/useLogin'
 
 const router = useRouter()
 const userStore = useUserStore()
 
+// 使用统一的登录逻辑
+const { loading, errorMessage, handlePasswordLogin: baseHandlePasswordLogin, handleSmsLogin: baseHandleSmsLogin } = useLogin({
+  userType: 'support',
+  redirectPath: '/support/workbench',
+  roleValidator: () => {
+    const hasSupport = userStore.hasRole('SUPPORT')
+    const hasAdmin = userStore.hasRole('ADMIN')
+    return hasSupport || hasAdmin
+  },
+  errorMessage: '您没有客服权限，无法访问客服工作台。请确保账号已分配SUPPORT角色'
+})
+
 const passwordFormRef = ref(null)
 const smsFormRef = ref(null)
-const loading = ref(false)
 const sendingCode = ref(false)
 const loginType = ref('password')
 const codeCountdown = ref(0)
-const errorMessage = ref('')
 let countdownTimer = null
 
 const passwordForm = reactive({
@@ -198,109 +209,9 @@ const handleLoginTypeChange = () => {
 const handlePasswordLogin = async () => {
   if (!passwordFormRef.value) return
   
-  // 清空之前的错误信息
-  errorMessage.value = ''
-  
   await passwordFormRef.value.validate(async (valid) => {
     if (!valid) return
-    
-    loading.value = true
-    try {
-      // 1. 先调用登录API获取token
-      const loginRes = await LoginByPasswordCodeAPI({
-        phone: passwordForm.username,
-        password: passwordForm.password
-      })
-      
-      if (loginRes.code !== 200) {
-        // 显示错误信息在页面上
-        errorMessage.value = loginRes.message || '登录失败，请检查用户名和密码'
-        ElMessage.error(loginRes.message || '登录失败')
-        loading.value = false
-        return
-      }
-      
-      // 2. 保存token和refresh_token
-      userStore.setInfo({ 
-        token: loginRes.data?.access_token,
-        refresh_token: loginRes.data?.refresh_token
-      })
-      
-      // 3. 获取用户详细信息（包括角色和权限）
-      const userRes = await GetUserDetailAPI()
-      console.log('客服登录 - 获取用户信息:', userRes)
-      
-      if (userRes.code !== 200) {
-        errorMessage.value = userRes.message || '获取用户信息失败'
-        ElMessage.error(userRes.message || '获取用户信息失败')
-        userStore.clearInfo()
-        loading.value = false
-        return
-      }
-      
-      if (userRes.data) {
-        // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
-        // 确保token也被包含在用户信息中
-        userStore.setInfo({
-          ...userRes.data,
-          token: loginRes.data?.access_token,  // 确保token被保留
-          refresh_token: loginRes.data?.refresh_token  // 确保refresh_token被保留
-        })
-        
-        // 等待一下确保数据已保存
-        await new Promise(resolve => setTimeout(resolve, 100))
-        
-        console.log('客服登录 - 用户信息已更新:', {
-          userInfo: userStore.userInfo,
-          roles: userStore.roles,
-          rolesArray: Array.isArray(userStore.roles) ? [...userStore.roles] : [],
-          permissions: userStore.permissions,
-          hasRoleSUPPORT: userStore.hasRole('SUPPORT'),
-          hasRoleADMIN: userStore.hasRole('ADMIN')
-        })
-      }
-      
-      // 4. 检查是否是客服或管理员
-      const hasSupport = userStore.hasRole('SUPPORT')
-      const hasAdmin = userStore.hasRole('ADMIN')
-      
-      console.log('客服登录 - 角色检查:', {
-        hasSupport,
-        hasAdmin,
-        roles: userStore.roles,
-        rolesArray: Array.isArray(userStore.roles) ? [...userStore.roles] : []
-      })
-      
-      if (hasSupport || hasAdmin) {
-        errorMessage.value = '' // 清空错误信息
-        ElMessage.success('登录成功')
-        // 跳转到客服工作台
-        await router.push('/support/workbench')
-      } else {
-        errorMessage.value = '您没有客服权限，无法访问客服工作台。请确保账号已分配SUPPORT角色'
-        console.error('客服登录 - 角色检查失败:', {
-          roles: userStore.roles,
-          rolesArray: Array.isArray(userStore.roles) ? [...userStore.roles] : [],
-          userInfo: userStore.userInfo
-        })
-        ElMessage.error('您没有客服权限，无法访问客服工作台。请确保账号已分配SUPPORT角色')
-        userStore.clearInfo()
-      }
-    } catch (error) {
-      console.error('登录失败:', error)
-      // 提取错误信息
-      let errorMsg = '登录失败，请检查网络连接'
-      if (error.response && error.response.data) {
-        errorMsg = error.response.data.message || error.response.data.msg || errorMsg
-      } else if (error.message) {
-        errorMsg = error.message
-      }
-      errorMessage.value = errorMsg
-      ElMessage.error(errorMsg)
-      userStore.clearInfo()
-    } finally {
-      loading.value = false
-    }
+    await baseHandlePasswordLogin(passwordForm.username, passwordForm.password)
   })
 }
 
@@ -353,94 +264,9 @@ const handleSendCode = async () => {
 const handleSmsLogin = async () => {
   if (!smsFormRef.value) return
   
-  // 清空之前的错误信息
-  errorMessage.value = ''
-  
   await smsFormRef.value.validate(async (valid) => {
     if (!valid) return
-    
-    loading.value = true
-    try {
-      // 1. 调用验证码登录API（userType为support）
-      const loginRes = await LoginByPhoneCodeAPI({
-        phone: smsForm.phone,
-        code: smsForm.code,
-        userType: 'support'
-      })
-      
-      if (loginRes.code !== 200) {
-        // 显示错误信息在页面上
-        errorMessage.value = loginRes.message || '登录失败，请检查验证码是否正确'
-        ElMessage.error(loginRes.message || '登录失败')
-        loading.value = false
-        return
-      }
-      
-      // 2. 保存token和refresh_token
-      userStore.setInfo({ 
-        token: loginRes.data?.access_token,
-        refresh_token: loginRes.data?.refresh_token
-      })
-      
-      // 3. 获取用户详细信息（包括角色和权限）
-      const userRes = await GetUserDetailAPI()
-      console.log('客服验证码登录 - 获取用户信息:', userRes)
-      
-      if (userRes.code !== 200) {
-        errorMessage.value = userRes.message || '获取用户信息失败'
-        ElMessage.error(userRes.message || '获取用户信息失败')
-        userStore.clearInfo()
-        loading.value = false
-        return
-      }
-      
-      if (userRes.data) {
-        userStore.setInfo({
-          ...userRes.data,
-          token: loginRes.data?.access_token,
-          refresh_token: loginRes.data?.refresh_token
-        })
-        
-        await new Promise(resolve => setTimeout(resolve, 100))
-        
-        console.log('客服验证码登录 - 用户信息已更新:', {
-          userInfo: userStore.userInfo,
-          roles: userStore.roles,
-          rolesArray: Array.isArray(userStore.roles) ? [...userStore.roles] : [],
-          permissions: userStore.permissions,
-          hasRoleSUPPORT: userStore.hasRole('SUPPORT'),
-          hasRoleADMIN: userStore.hasRole('ADMIN')
-        })
-      }
-      
-      // 4. 检查是否是客服或管理员
-      const hasSupport = userStore.hasRole('SUPPORT')
-      const hasAdmin = userStore.hasRole('ADMIN')
-      
-      if (hasSupport || hasAdmin) {
-        errorMessage.value = '' // 清空错误信息
-        ElMessage.success('登录成功')
-        await router.push('/support/workbench')
-      } else {
-        errorMessage.value = '您没有客服权限，无法访问客服工作台。请确保账号已分配SUPPORT角色'
-        ElMessage.error('您没有客服权限，无法访问客服工作台。请确保账号已分配SUPPORT角色')
-        userStore.clearInfo()
-      }
-    } catch (error) {
-      console.error('验证码登录失败:', error)
-      // 提取错误信息
-      let errorMsg = '登录失败，请检查网络连接'
-      if (error.response && error.response.data) {
-        errorMsg = error.response.data.message || error.response.data.msg || errorMsg
-      } else if (error.message) {
-        errorMsg = error.message
-      }
-      errorMessage.value = errorMsg
-      ElMessage.error(errorMsg)
-      userStore.clearInfo()
-    } finally {
-      loading.value = false
-    }
+    await baseHandleSmsLogin(smsForm.phone, smsForm.code)
   })
 }
 

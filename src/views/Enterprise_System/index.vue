@@ -118,16 +118,17 @@
 </template>
 
 <script setup>
-import { onMounted, ref, provide, inject } from 'vue';
+import { onMounted, ref, provide, inject, computed } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import CompanyProofDrawer from '../Other/CompanyProof/CompanyProofDrawer.vue';
 import CustormerDrawer from '../Other/Feedback/Custormer/CustormerDrawer.vue';
-import { getBasicInfoAPI } from '@/apis/user';
+import { getBasicInfoAPI, getCurrentRoleInfo } from '@/apis/user';
 import { useUserStore } from '@/stores/user';
 const userInfo = ref({})
 const companyInfo = ref({})
 const userStore = useUserStore()
+
 
 // 安全地获取用户信息
 if (userStore.userInfo && userStore.userInfo.user) {
@@ -136,7 +137,6 @@ userInfo.value = userStore.userInfo.user
   // 如果 userInfo 直接就是用户对象
   userInfo.value = userStore.userInfo
 }
-console.log("ue", userInfo.value?.nickname)
 
 const route = useRoute()
 const router = useRouter()
@@ -153,7 +153,35 @@ const { openChat, totalUnreadCount } = globalChat || {};
 onMounted(() => {
     routeName.value = route.meta.title || ''
     
+    // 初始化当前角色（如果为空）
+    initCurrentRole()
 })
+
+// 初始化当前角色
+const initCurrentRole = async () => {
+    // 如果当前角色为空，但有可用角色，尝试获取或设置
+    if (!userStore.currentRole && userStore.roles && userStore.roles.length > 0) {
+        try {
+            // 尝试从后端获取当前角色信息
+            const response = await getCurrentRoleInfo()
+            if (response && response.code === 200 && response.data) {
+                const roleInfo = response.data
+                if (roleInfo.currentRole) {
+                    userStore.setCurrentRole(roleInfo.currentRole)
+                } else if (userStore.roles.length > 0) {
+                    // 如果没有currentRole，使用第一个可用角色作为默认值
+                    userStore.setCurrentRole(userStore.roles[0])
+                }
+            }
+        } catch (error) {
+            console.warn('获取当前角色信息失败:', error)
+            // 如果获取失败，使用第一个可用角色作为默认值
+            if (userStore.roles.length > 0) {
+                userStore.setCurrentRole(userStore.roles[0])
+            }
+        }
+    }
+}
 const gotoHome = async(userType) => {
     const res = await getBasicInfoAPI(userType)
     companyInfo.value = res.data
@@ -253,15 +281,47 @@ const handleMessageClick = () => {
     console.log('========================================');
 };
 
-const logoutFn = () => {
-    ElMessageBox({
-        title: '提示',
-        message: '确定要退出登录吗?',
-        showCancelButton: true
-    }).then((e) => {
-        userStore.clearInfo()
-        router.replace({ name: 'home' })
-    })
+const logoutFn = async () => {
+    try {
+        await ElMessageBox.confirm(
+            '确定要退出登录吗?',
+            '提示',
+            {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+                type: 'warning'
+            }
+        )
+        
+        // 显示加载提示
+        const loadingMessage = ElMessage({
+            message: '正在退出登录...',
+            type: 'info',
+            duration: 0
+        })
+        
+        try {
+            // 调用退出登录方法（会调用后端接口并清理用户信息）
+            await userStore.logout()
+            
+            // 关闭加载提示
+            loadingMessage.close()
+            
+            ElMessage.success('退出登录成功')
+            
+            // 跳转到首页
+            router.replace({ name: 'home' })
+        } catch (error) {
+            loadingMessage.close()
+            console.error('退出登录失败:', error)
+            ElMessage.error('退出登录失败，请稍后重试')
+        }
+    } catch (error) {
+        // 用户取消操作，不处理
+        if (error !== 'cancel') {
+            console.error('退出登录确认异常:', error)
+        }
+    }
 }
 </script>
 
@@ -497,6 +557,12 @@ const logoutFn = () => {
                             width: 100%;
                             height: 100%;
                         }
+                    }
+
+                    .role-switch-wrapper {
+                        padding: 12px 16px;
+                        border-bottom: 1px solid #ebeef5;
+                        background-color: #fafafa;
                     }
 
                     .show-user-detail {

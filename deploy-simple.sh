@@ -240,15 +240,27 @@ server {
         add_header Access-Control-Allow-Headers 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization';
     }
     
-    # 处理 Vue Router 的 history 模式
-    location / {
-        try_files \$uri \$uri/ /index.html;
+    # index.html 不缓存，确保总是获取最新版本
+    location = /index.html {
+        add_header Cache-Control 'no-cache, no-store, must-revalidate, max-age=0';
+        add_header Pragma 'no-cache';
+        add_header Expires '0';
+        # 添加 ETag 支持，基于文件修改时间
+        etag on;
+        # 禁用 CDN 缓存（如果 CDN 支持此头）
+        add_header X-Cache-Control 'no-cache' always;
     }
     
-    # 静态资源缓存
+    # 静态资源缓存（必须在根location之前，避免重定向循环）
     location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
         expires 1y;
         add_header Cache-Control 'public, immutable';
+        access_log off;
+    }
+    
+    # 处理 Vue Router 的 history 模式（必须在最后）
+    location / {
+        try_files \$uri \$uri/ /index.html;
     }
     
     # 安全头
