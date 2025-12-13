@@ -12,7 +12,7 @@
             <div class="left">
              
               <h3>关注服务号 获取更多职位</h3>
-              <img src="../assets/images/二维码@2x.jpg" alt="微信二维码">
+              <img :src="qrcode" alt="微信二维码">
               <span>首次验证通过即注册职畅35+账号</span>
             </div>
             <div class="right">
@@ -80,12 +80,17 @@
 </template>
 
 <script setup>
-import { GetUserDetailAPI, LoginByPasswordCodeAPI, LoginByPhoneCodeAPI, SetPhoneCodeAPI } from '@/apis/user'
+import { GetUserDetailAPI, LoginByPasswordCodeAPI, LoginByPhoneCodeAPI, SetPhoneCodeAPI,getQrcodeAPI, getCheckScanAPI } from '@/apis/user'
 import { useUserStore } from '@/stores/user'
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 let isGettingCode = false 
+
+const isScanSuccess = ref(false)
+const pollingTimer = ref(null) 
 const flag = ref(false)
+const qrcode = ref('')
+const sceneId = ref('')
 const props = defineProps({
   modelValue: {
     type: Boolean,
@@ -98,6 +103,70 @@ const props = defineProps({
 })
 console.log("ssstt", props.status)
 
+onMounted(async()=>{
+  await getQrcode()
+
+})
+
+//获取二维码
+const getQrcode = async() => {
+  const res = await getQrcodeAPI()
+    qrcode.value = res.qrImgUrl,
+    sceneId.value = res.sceneId
+     // 开始轮询
+     startPolling()
+}
+// 开始轮询检查扫码状态
+const startPolling = () => {
+  if (pollingTimer.value) {
+    clearInterval(pollingTimer.value)
+  }
+    pollingTimer.value = setInterval(async()=>{
+        const ress = await getCheckScanAPI(sceneId.value)
+        console.log('询',ress)
+              // 根据后端返回的状态处理
+      if (ress.status === 'EXPIRED') {
+        // 二维码过期，重新获取
+        ElMessage.warning({ message: '二维码已过期，重新生成中...' })
+        stopPolling()
+        await getQrCode()
+      } else if (ress.status === 'SCANNED') {
+        // 用户已扫码
+        console.log('用户已扫码，openId:', ress.openId)
+        // 这里可以显示"已扫码，请确认登录"的提示
+        ElMessage.success({ message: '扫码成功，正在登录...' })
+        
+        // 继续轮询等待最终结果
+      } else if (ress.status === 'LOGIN_SUCCESS') {
+        // 扫码登录成功
+        console.log('微信扫码登录成功:', ress)
+        handleScanLoginSuccess(ress)
+      } else if (ress.status === 'NEED_BIND') {
+        // 需要绑定手机号
+        console.log('新用户需要绑定手机号')
+        handleNeedBind(ress)
+      }
+      }, 60000)
+}
+
+  // 停止轮询
+const stopPolling = () => {
+  if (pollingTimer.value) {
+    clearInterval(pollingTimer.value)
+    pollingTimer.value = null
+  }
+}
+
+// 处理需要绑定手机号
+const handleNeedBind = (data) => {
+  // 这里可以显示绑定手机号的界面
+  // 暂时先停止轮询，显示提示
+  stopPolling()
+  ElMessage.warning({ message: '首次登录请绑定手机号' })
+  
+  // 可以在这里切换显示绑定手机号的表单
+  // 或者调用手机号绑定接口
+}
 
 const usePassword = ref(false)
 

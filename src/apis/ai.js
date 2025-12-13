@@ -27,12 +27,12 @@ export const aiAPI = {
 }
 
 //职位详情ai帮填
-export const aiDescriptionAPI = (positionTitle) => {
-  return http.post('/content/ai/position/description?positionTitle='+positionTitle)
+export const aiDescriptionAPI = (positionTitle, positionType) => {
+  return http.post('/content/ai/position/description?positionTitle='+positionTitle+'&positionType='+positionType)
 }
 
 //任职要求ai帮填
-export const aiRequirementAPI = (positionTitle, positionDescription) => {
-  return http.post('/content/ai/position/requirement?positionTitle=' + positionTitle + '&positionDescription=' + positionDescription)
+export const aiRequirementAPI = (positionTitle, positionDescription, positionType) => {
+  return http.post('/content/ai/position/requirement?positionTitle=' + positionTitle + '&positionDescription=' + positionDescription +'&positionType='+positionType)
 }
 

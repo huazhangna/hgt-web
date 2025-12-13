@@ -5,7 +5,7 @@
                 <div class="title">
                     <h3>推荐</h3>
                     <span class="change" @click="handleOpen">{{positionName == ''? '切换行业' : positionName}}</span>
-                     <PositionListModel :positionList="positionLists" :positionModel="positionModel" v-model:open="openModel"></PositionListModel>  
+                     <PositionListModel :searchPositionList="searchPositionList"  :positionList="positionLists" :positionModel="positionModel" v-model:open="openModel" @keyword="keyword"></PositionListModel>  
                     <!-- <div class="hunting" @click="openDrawer('job-want')">
                         <img src="@/assets/images/添加期望@2x.png" alt="">
                         <span>添加求职期望</span>
@@ -143,6 +143,7 @@ import { getPositionListAPI, choosePosition } from '@/apis/position';
 import { GetExpectedPosition } from '@/apis/user';
 import JobTagItemTemplate from '@/components/JobTagItemTemplate.vue';
 import RealnameDrawer from '@/views/Other/Realname/RealnameDrawer.vue';
+import { searchPosition } from '@/apis/position';
 
 import useAddressMap from '@/utils/address';
 const globalChat = inject('chat');
@@ -153,8 +154,9 @@ const code = ref('')
 // 职位信息列表
 const positionList = ref([])
 const positionLists = ref([])
+const searchPositionList = ref([])
 const openModel = ref(false)
-const emit = defineEmits(['positionModel'])
+const emit = defineEmits(['positionModel', 'searchPositionList'])
 const userStore = useUserStore()
 
 // 使用计算属性确保响应式更新
@@ -169,13 +171,21 @@ const route = useRoute()
 //打开弹窗
 const handleOpen = async() =>{
     const res = await GetExpectedPosition()
-   
+ 
     positionLists.value = res.data
     positionModel.value = 2 
 
     openModel.value = true
     emit('positionModel', 1)
     
+}
+
+const keyword = async(e) =>{
+    const rees = await searchPosition(e);
+   // console.log("搜索", rees, e)
+    searchPositionList.value = rees.data
+    emit("searchPositionList", searchPositionList)
+    console.log('切换', e)
 }
 
 const success = (e) => {

@@ -21,7 +21,7 @@
                     <div class="menuText">
                         职位名称
                     </div>
-                    <el-form-item>
+                    <el-form-item prop="name">
                         <PositionInput @positionModel="handleOpen"  v-model="form.name"></PositionInput>  
                     </el-form-item>
                                         
@@ -105,8 +105,10 @@
                             </div>
                             <div class="useAi uselink" @click="getRequirement">Ai帮填</div>
                         </div>
+                        <el-form-item prop="requirement">
                         <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
                             v-model="form.requirement" class="textCtx"></textarea>
+                            </el-form-item>
                     </div>
                 </div>
             </div>
@@ -123,15 +125,21 @@
                         工资
                     </div>
                     <div class="ctxBox than">
-                        <el-select popper-class="select-item" placeholder="请选择最低工资" v-model="form.salaryDown">
-                            <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
-                                :value="item.value" />
-                        </el-select>
+                        <el-form-item prop="salaryDown">
+                            <el-select popper-class="select-item" placeholder="请选择最低工资" v-model="form.salaryDown">
+                                <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
+                                    :value="item.value" />
+                            </el-select>                           
+                        </el-form-item>
+
                         <span>~</span>
-                        <el-select popper-class="select-item" placeholder="请选择最高工资" v-model="form.salaryUp">
+                        <el-form-item prop="salaryUp">
+                          <el-select popper-class="select-item" placeholder="请选择最高工资" v-model="form.salaryUp">
                             <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
                                 :value="item.value" />
-                        </el-select>
+                            </el-select>           
+                        </el-form-item>
+               
                     </div>
                 </div>
                 <div>
@@ -273,8 +281,20 @@ const props = defineProps({
 })
 
 const rules = reactive({
+    name:[
+        { required: true, message: '职位名称不能为空', trigger: 'blur' },
+    ],
     city:[
         { required: true, message: '请选择工作地址', trigger: 'blur' },
+    ],
+    salaryDown:[
+        { required: true, message: '请选择最低工资', trigger: 'change' },
+    ],
+    salaryUp:[
+        { required: true, message: '请选择最高工资', trigger: 'change' },
+    ],
+    requirement:[
+        { required: true, message: '任职要求不能为空', trigger: 'blur' },
     ]
 })
 
@@ -290,7 +310,7 @@ const getDescription = async() => {
     // setInterval(async()=>{
         if(form.value.name){
             loading.value = true
-            const res = await aiDescriptionAPI(form.value.name)
+            const res = await aiDescriptionAPI(form.value.name, form.value.type)
             console.log('rred', res)
             form.value.description = res.data
         
@@ -313,7 +333,7 @@ const getRequirement = async() => {
     // setInterval(async()=>{
         if(form.value.name && form.value.description){
             loading1.value = true
-            const res = await aiRequirementAPI(form.value.name,form.value.description)
+            const res = await aiRequirementAPI(form.value.name,form.value.description, form.value.type)
             form.value.requirement = res.data
             console.log('职求', res)
             ElMessage({

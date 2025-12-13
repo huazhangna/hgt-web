@@ -185,8 +185,8 @@ onMounted(()=>{
 
 //获取公司id
 const getCompanyId = async(userType) => {
-    const res = await gotoHome(userType)
-   // const res = await getBasicInfoAPI(userType)
+  const res = await gotoHome(userType)
+  //  const res = await getBasicInfoAPI(userType)
    companyInfo.value = res.data
     console.log("公司id", res)
 }

@@ -173,6 +173,8 @@ const gotoPosition = () => {
 
 //公司主页
 const gotoHomes = () => {
+    openUserFn.value = false
+   // router.push('/compsystem/home/info/1')
     if(companyInfo.value.jobseekerIdentityVerified == 0){
         proofDeawer.value = true
     }else{
