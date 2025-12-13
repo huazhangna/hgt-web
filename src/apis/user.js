@@ -270,6 +270,7 @@ export const saveWorkExperiences = (resumeId, currentForm) =>{
     }else{
         const formData = {
             id:rawData.value.id,
+            resumeId:resumeId,
             company:rawData.value.company,
             position:rawData.value.position,
             department:rawData.value.department,
@@ -279,7 +280,7 @@ export const saveWorkExperiences = (resumeId, currentForm) =>{
             endDate:rawData.value.endDate,
             isHideCurrentCompany:rawData.value.isHideCurrentCompany,
         }
-        return http.put(`/user/resume/work-experience/update`, formData)   
+        return http.put(`/user/resume/work-experience`, formData)   
     }
 
 }
@@ -296,11 +297,10 @@ export const delWorkExperiences = (id) =>{
 
 /**保存项目经历*/
 export const saveProjectExperiences = (resumeId, currentForm) =>{
-    console.log("currentForm111", currentForm, resumeId)
     const rawData = toRaw(currentForm);
-    console.log("rawData", rawData.value)
     if(rawData.value.id==undefined){
         const formData = {
+            resumeId:resumeId,
             projectName:rawData.value.projectName,
             role:rawData.value.role,
             position:rawData.value.position,
@@ -309,10 +309,11 @@ export const saveProjectExperiences = (resumeId, currentForm) =>{
             startDate:rawData.value.startDate,
             endDate:rawData.value.endDate
         }
-        return http.post(`/user/project-experience`, formData)        
+        return http.post(`/user/resume/project-experience`, formData)        
     }else{
         const formData = {
             id:rawData.value.id,
+            resumeId:resumeId,
             projectName:rawData.value.projectName,
             role:rawData.value.role,
             position:rawData.value.position,
@@ -321,7 +322,7 @@ export const saveProjectExperiences = (resumeId, currentForm) =>{
             startDate:rawData.value.startDate,
             endDate:rawData.value.endDate
         }
-        return http.put(`/user/project-experience/update`, formData)   
+        return http.put(`/user/resume/project-experience`, formData)   
     }
 }
 
@@ -343,26 +344,28 @@ export const saveEducationExperiences = (resumeId, currentForm) => {
     const rawData = toRaw(currentForm);
     console.log("rawData", rawData.value)
     if(rawData.value.id==undefined){
-        const formData = [{
+        const formData = {
+            resumeId:resumeId,
             university:rawData.value.university,
             educationLevel:rawData.value.educationLevel,
             major:rawData.value.major,
             graduationDate:rawData.value.graduationDate,
             enrollmentDate:rawData.value.enrollmentDate,
             campusExperience:rawData.value.campusExperience
-        }]
-        return http.post(`/user/resume/${resumeId}/education-experiences`, formData)        
+        }
+        return http.post(`/user/resume/education`, formData)        
     }else{
-        const formData = [{
-           
+        const formData = {
+            id:rawData.value.id,
+            resumeId:resumeId,
             university:rawData.value.university,
             educationLevel:rawData.value.educationLevel,
             major:rawData.value.major,
             graduationDate:rawData.value.graduationDate,
             enrollmentDate:rawData.value.enrollmentDate,
             campusExperience:rawData.value.campusExperience
-        }]
-        return http.post(`/user/resume/${resumeId}/education-experiences`, formData)   
+        }
+        return http.put(`/user/resume/education`, formData)   
     }
 }
 
@@ -372,10 +375,8 @@ export const  getAllEducations = (resumeId) => {
 }
 
 /**删除教育经历*/
-export const delEducation = (resumeId) =>{
-    const formData = []
-    return http.post(`/user/resume/${resumeId}/education-experiences`, formData)       
- //   return http.delete(`/user/resume/education/${id}`)
+export const delEducation = (id) =>{
+   return http.delete(`/user/resume/education/${id}`)
 }
 
 // 获取我的求职
@@ -385,7 +386,6 @@ export const getMyPosition = () =>{
 
 //修改手机号，发送验证码
 export const updatePhoneCode = (form) => {
-    console.log("phh",form)
     return http.post(`/user/change_phone/send_code?newPhone=`+form.newPhone)
 }
 //修改手机号
