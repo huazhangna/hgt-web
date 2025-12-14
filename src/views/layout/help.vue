@@ -1,232 +1,86 @@
 <template>
-    <div class="help">
-       <div class="banner w">
-            <div class="bconcent w">
-                <div>
-                    <h1>使用帮助</h1>
-                    <h3>有疑问 · 直接看</h3>                    
-                </div>
-                <img src="@/assets/images/图1.png" />
-            </div>  
-       </div> 
-       <div class="nav w">
-        <span>首页</span>
-        <span style="margin-left: 24px;">使用帮助</span>
-       </div>
-       <div class="body w">
-        <ul>
-            <li class="li" v-show="!status1"  @click="open1">
-               <span>1.发布简历 (个人用户)</span> 
-               <img  src="@/assets/images/打开 icon.png" />
-            </li>
-            <li class="lli" v-show="status1">
-                <div class="lli1">
-                    <span>1.发布简历 (个人用户)</span> 
-                    <img @click="close1"  src="@/assets/images/关闭 1icon.png" />                    
-                </div>
-                <div>
-                    <p>路径A: 职位 → 点击职位列表 → 创建简历</p>
-                    <p>路径B: 头像 → 我的简历 → 填写在线简历</p>
-                </div>
-             </li>
-            <li class="li" v-show="!status2" @click="open2" >
-                <span>2.发布职位 (企业用户)</span> 
-                <img src="@/assets/images/打开 icon.png" />
-             </li>
-             <li class="lli" v-show="status2">
-                <div class="lli1">
-                    <span>2.发布职位 (企业用户)</span> 
-                    <img @click="close2"  src="@/assets/images/关闭 1icon.png" />                    
-                </div>
-                <div>
-                    <p>路径 A: 进入企业首页→ 职位管理 → 企业认证 → 发布职位</p>
-                    <p>路径 B: 进入企业首页→ 快捷入口 → 企业认证 → 发布职位</p>
-                </div>
-             </li>
-             <li  class="li" v-show="!status3" @click="open3">
-                <span>3.发布共创 (项目合作)</span> 
-                <img  src="@/assets/images/打开 icon.png" />
-             </li>
-             <li class="lli" v-show="status3">
-                <div class="lli1">
-                    <span>3.发布共创 (项目合作)</span> 
-                    <img @click="close3"  src="@/assets/images/关闭 1icon.png" />                    
-                </div>
-                <div>
-                    <p>个人用户: 导航栏共创→ 发布需求 → 项目合作</p>
-                    <p>企业用户: 首页→ 侧边栏共创合作 → 发布需求 → 项目合作</p>
-                </div>
-             </li>
-             <li class="li" v-show="!status4" @click="open4">
-                <span>4.发布共创 (创业空间)</span> 
-                <img  src="@/assets/images/打开 icon.png" />
-             </li>
-             <li class="lli" v-show="status4">
-                <div class="lli1">
-                    <span>4.发布共创 (创业空间)</span> 
-                    <img @click="close4"  src="@/assets/images/关闭 1icon.png" />                    
-                </div>
-                <div>
-                    <p>个人用户: 导航栏共创→ 发布需求 → 创建空间</p>
-                    <p>企业用户: 首页→ 侧边栏共创合作 → 发布需求 → 创业空间</p>
-                </div>
-             </li>
-             <li class="li"  @click="open5" v-show="!status5">
-                <span>5.发布动态</span> 
-                <img src="@/assets/images/打开 icon.png" />
-             </li>
-             <li class="lli" v-show="status5">
-                <div class="lli1">
-                    <span>5.发布动态</span> 
-                    <img @click="close5"  src="@/assets/images/关闭 1icon.png" />                    
-                </div>
-                <div>
-                    <p>个人用户: 导航栏广场→ 填写并发布动态</p>
-                    <p> 企业用户: 左侧导航栏经验广场→ 发布动态</p>
-                </div>
-             </li>
-        </ul>
-       </div>
-       <div class="intro w">
-        <p>说明</p>
-        <p>一、简历与职位：个人（求职者）可以在这里创建和管理自己的简历，企业（招聘方）可以发布职位并寻找合适的人才。</p>
-        <p>二、共创平台：</p>
-        <p>1、项目合作：企业用户比如公司有项目缺人，但不招全职，就可以在这里“发布需求”，找专家或团队来“接单”（项目合作）。个人用户比如您是某个领域的专家，想在业余时间“接私活”或做项目顾问，就可以在这里找到合作机会。</p>
-        <p>2、创业空间：找合伙人：如果您有好的创业点子，但缺少技术、市场或运营的合伙人，可以在这里“创建空间”来招募您的创始团队。找投资：如果您的项目已经启动，需要资金支持，这里也提供了连接投资人的渠道。</p>
-        <p>三、广场功能：</p>
-        <p>1、个人用户把它当作一个“职场版朋友圈”您可以在这里分享您的工作经验、行业思考，让更多人认识您，从而建立您的专业形象，吸引潜在的合作伙伴或工作机会。</p>
-        <p>2、企业用户企业可以在这里发布行业动态、企业文化或经验分享，提升品牌影响力，吸引优秀人才的关注。关注用户后可以进行沟通交流。</p>
-       </div>
+    <div  class="w">
+        <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;个人用户（求职者端）
+
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;1. 创建与管理简历
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;路径 A（首次创建）： 顶部导航栏 【简历】 → 进入引导页 → 点击 [立即创建简历] → 右侧滑出填写抽屉 → 填写基础信息保存。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;路径 B（编辑/管理）： 顶部导航栏 【简历】 → 进入 [简历管理工作台] → 编辑个人优势/工作经历/上传附件。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;路径 C（被动触发）： 职位详情页 → 点击 [立即申请] → （若无简历）自动弹出 [创建简历抽屉]。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;2. 职位申请与顾问对接
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;浏览职位： 顶部导航栏 【职位】 → 筛选城市/行业 → 进入职位详情页。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;申请职位（核心）： 职位详情页 → 点击 [立即申请] 或页面上的 [统一扫码入口] → 扫码添加专属顾问（企业微信）。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;联系顾问（备选入口）： 点击头像 → 进入 【个人中心】 → 点击 [我的顾问] → 扫码添加。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;3.网站客服与帮助
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;路径： 顶部导航栏 【客服】 
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;智能客服： 自动回答“如何发简历”、“审核时间”等基础问题。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;在线客服： 仅处理 网站Bug、账号登录失败 等技术问题（不负责推荐工作）。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;二、 企业用户（招聘端）
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;1. 企业入驻与认证
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;路径： 注册/登录 → 进入企业后台首页 → 侧边栏/快捷入口 【企业认证】。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;审核机制： 提交营业执照资料 → 调用工商局接口自动审核 → 审核通过即可发布职位。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;2. 发布职位
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;路径： 企业后台 → 【职位管理】 → [发布新职位]。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;类型： 全职引进 / 灵活用工（兼职）。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;3. 寻找与预约人才
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;路径： 左侧导航栏 → 【搜索人才】 → 浏览人才列表。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;操作： 点击 [查看简历] → 点击 [预约人才]。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;交付流程： 点击预约后 → 后台通知平台顾问 → 顾问人工联系人才核实意向 → 顾问通过微信向企业反馈结果。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;4. 账号管理
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;现状： 目前阶段，一个企业仅支持一个HR账号。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;说明：多账号协作功能将在后续版本开放。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;5.职位管理
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;在【职位管理】 列表中，可对职位进行以下操作：
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;[编辑]：修改职位描述或薪资。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;[关闭]：暂停该职位的招聘（简历通道关闭）。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;[删除]：永久删除该职位记录。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;三、 核心服务体系说明
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;双通道服务机制：
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;企业微信（顾问）： 是 “业务通道”。负责推人、约面试、谈薪资。入口在职位页二维码和个人中心。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;在线客服（网页）： 是 “技术通道”。负责修Bug、教怎么用网站。入口在导航栏。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;人才交付逻辑：
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;浏览： 企业可以自由搜索查看去敏简历。
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;
+         <br> <br>&nbsp;&nbsp;&nbsp;&nbsp;触达： 企业不能直接打电话，必须点击“预约”，由平台顾问作为中间人进行撮合，保护双方隐私，确保匹配精准度。
     </div>
+  </template>
   
-</template>
-
-<script setup>
-import { ref } from 'vue'
-const status1 = ref(false)
-const status2 = ref(false)
-const status3 = ref(false)
-const status4 = ref(false)
-const status5 = ref(false)
-
-const open1 = () => {
-    status1.value = true
-}
-const close1 = () => {
-    status1.value = false
-}
-const open2 = () => {
-    status2.value = true
-}
-const close2 = () => {
-    status2.value = false
-}
-
-const open3 = () => {
-    status3.value = true
-}
-const close3 = () => {
-    status3.value = false
-}
-
-const open4 = () => {
-    status4.value = true
-}
-const close4 = () => {
-    status4.value = false
-}
-
-const open5 = () => {
-    status5.value = true
-}
-const close5 = () => {
-    status5.value = false
-}
-</script>
-
-<style lang="scss" scoped>
-.banner {
-    width: 100%;
-    height: 384px;
-    background: #f1f1f4;
-   
-}
-.bconcent{
-   
-    height: 384px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    img{
-        max-width: 610px;
-        max-height: 384px;
-    }
-    h1{
-        font-size: 56px;
-    }
-    h3{
-        font-size: 20px;
-        margin-top: 16px;
-    }
-}
-.nav{
-    height: 40px;
-    display: flex;
-    align-items: center;
-    font-size: 14px;
-}
-.body{
-    .li{
-        width: calc(100% - 24px) ;
-        height: 103px;
-        border: 1px solid #dbdbdb;
-        border-radius: 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 24px;
-        margin-top: 24px;
-        font-size: 24px;
-        color: #000;
-        font-weight: bold;
-
-        img{
-            width:24px;
-            height: 24px;
-        }
-    }
-    .lli1{
-        display: flex;
-        align-items: center;
-        justify-content: space-between;   
-        margin-bottom: 40px;     
-    }
-    .lli{
-        width: calc(100% - 24px) ;
-        height: 238px;
-        background: linear-gradient(90deg,rgba(181, 133, 66, 0.3), rgba(223, 189, 129, 0.3) 1%);
-        border: 1px solid #dbdbdb;
-        border-radius: 20px;
-
-        padding: 32px 24px;
-        margin-top: 24px;
-        
-        font-size: 24px;
-        color: #000;
-        font-weight: bold;
-        p{
-            font-size: 18px;
-            line-height: 50px;
-        }
-        img{
-            width:34px;
-            height: 34px;
-        }
-    }
-}
-.intro{
-    font-size: 18px;
-    line-height: 50px;
-    margin-top: 42px;
-}
-</style>
+  <script>
+  export default {
+  
+  }
+  </script>
+  
+  <style>
+  
+  </style>
