@@ -70,15 +70,13 @@
         position: relative;
         z-index: 1;
         display: flex;
-        color: #fff;
+
         justify-content: space-between;
         padding: 32px 32px;
         padding-top: 48px;
         border-radius: 20px;
         align-items: center;
         flex-shrink: 0;
-    
-        background-color: #f2f2f2;
 
         .tap-box {
             display: flex;
@@ -133,26 +131,31 @@
             content: '';
            // display: block;
             width: 100%;
-            height: 280px;
-            background: linear-gradient(180deg, #212528, #434a50 95%);
+            height: 280px;          
+        //    background-image: linear-gradient(180deg, rgba(181, 133, 66, 0.1), rgba(223, 189, 129, 0.1));
+        background: linear-gradient(180deg, #b58542, #dfbd81);
+            opacity: 0.05;
             border-radius: 20px;
         }
         .left{
-        p{
-            font-size: 18px;
-            margin-bottom: 12px;
-        }
-        .btn{
-            width:150px;
-            height: 40px;
-            background-color: #fff;
-            border-radius: 8px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color:#333;
-            font-weight: bold;
-        }
+            h1{
+                font-size: 32px;
+            }
+            p{
+                font-size: 16px;
+                margin-bottom: 12px;
+            }
+            .btn{
+                width:150px;
+                height: 40px;
+                background-color: #fff;
+                border-radius: 8px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                color:#333;
+                font-weight: bold;
+            }
         
             img{
                 width: 24px;
