@@ -21,7 +21,7 @@
             </div>
             <div class="right-actions">
                 <template v-if="!userStore.userInfo" >
-                    <span @click="hire">我要招聘</span>
+                    <span @click="goToEnterpriseLogin">我要招聘</span>
                     <a class="gold-outline-button" @click="login">登录</a>
                 </template>
                 <template v-else>
@@ -35,7 +35,11 @@
                     
                         <span v-if="userStore.userInfo">{{ userStore.userInfo.nickname || userStore.userInfo.user?.nickname || '用户' }}</span>
                         <span v-else>用户</span>
-                        <img src="@/assets/images/头像7_1@2x.png" class="pic">
+                        <img 
+                            :src="getUserAvatar()" 
+                            class="pic"
+                            @error="handleAvatarError"
+                        >
                         <div class="user-control-bar" v-show="userControl" v-click-outside="() => userControl = false">
                             <div class="control-item" @click="gotoUser">
                                 <div class="control-item-left">
@@ -52,6 +56,16 @@
                                     <img src="@/assets/images/我的简历 icon@2x.png" class="control-icon dark" />
                                     <img src="@/assets/images/我的简历 icon@2x.png" class="control-icon golden" />
                                     <span>我的简历</span>
+                                </div>
+                                <div class="control-item-right">
+                                    <img src="@/assets/images/arrow _ chevron_right@2x.png">
+                                </div>
+                            </div>
+                            <div class="control-item" @click="$router.push({ path: '/home/my/settings/basic-info' })">
+                                <div class="control-item-left">
+                                    <img src="@/assets/images/账号与安全 icon@2x.png" class="control-icon dark" />
+                                    <img src="@/assets/images/_账号与安全 icon@2x.png" class="control-icon golden" />
+                                    <span>基础信息设置</span>
                                 </div>
                                 <div class="control-item-right">
                                     <img src="@/assets/images/arrow _ chevron_right@2x.png">
@@ -174,6 +188,13 @@ const hire = () => {
     modelRef.value = true
     emit("status", status)
 }
+
+// 跳转到企业端登录页面（打开登录弹窗并自动选择"我要招人"）
+const goToEnterpriseLogin = () => {
+    status.value = 1  // 设置status为1，登录弹窗会自动选择"我要招人"
+    modelRef.value = true  // 打开登录弹窗
+    emit("status", status)
+}
 // 注意：未读消息数量通过WebSocket推送更新，不再主动调用API
 // 避免重复请求，减少服务器压力
 
@@ -239,6 +260,22 @@ const gotoEnterprise = async () => {
 const gotoUser = () => {
     const _route = router.resolve({ path: '/home/my' })
     window.open(_route.href, '_blank')
+}
+
+// 获取用户头像
+const getUserAvatar = () => {
+    const avatar = userStore.userInfo?.avatar || userStore.userInfo?.user?.avatar
+    if (avatar) {
+        return avatar
+    }
+    // 返回默认头像路径
+    return require('@/assets/images/头像7_1@2x.png')
+}
+
+// 头像加载失败时的处理
+const handleAvatarError = (event) => {
+    // 如果头像加载失败，使用默认头像
+    event.target.src = require('@/assets/images/头像7_1@2x.png')
 }
 
 // 实现子页面开启登录窗口

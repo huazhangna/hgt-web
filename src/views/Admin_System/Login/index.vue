@@ -141,18 +141,29 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
 import { User, Lock, HomeFilled, Phone, Message } from '@element-plus/icons-vue'
-import { LoginByPasswordCodeAPI, GetUserDetailAPI, LoginByPhoneCodeAPI, SetPhoneCodeAPI } from '@/apis/user'
+import { SetPhoneCodeAPI } from '@/apis/user'
+import { useLogin } from '@/composables/useLogin'
 
 const router = useRouter()
 const userStore = useUserStore()
 
+// 使用统一的登录逻辑
+const { loading, errorMessage, handlePasswordLogin: baseHandlePasswordLogin, handleSmsLogin: baseHandleSmsLogin } = useLogin({
+  userType: 'admin',
+  redirectPath: '/admin/dashboard',
+  roleValidator: () => {
+    const hasAdmin = userStore.hasRole('ADMIN')
+    const hasSuperAdmin = userStore.hasRole('SUPER_ADMIN')
+    return hasAdmin || hasSuperAdmin
+  },
+  errorMessage: '您没有管理员权限，无法访问管理后台'
+})
+
 const passwordFormRef = ref(null)
 const smsFormRef = ref(null)
-const loading = ref(false)
 const sendingCode = ref(false)
 const loginType = ref('password')
 const codeCountdown = ref(0)
-const errorMessage = ref('')
 let countdownTimer = null
 
 const passwordForm = reactive({
@@ -198,112 +209,9 @@ const handleLoginTypeChange = () => {
 const handlePasswordLogin = async () => {
   if (!passwordFormRef.value) return
   
-  // 清空之前的错误信息
-  errorMessage.value = ''
-  
   await passwordFormRef.value.validate(async (valid) => {
     if (!valid) return
-    
-    loading.value = true
-    try {
-      // 1. 先调用登录API获取token
-      const loginRes = await LoginByPasswordCodeAPI({
-        phone: passwordForm.username,
-        password: passwordForm.password
-      })
-      
-      if (loginRes.code !== 200) {
-        // 显示错误信息在页面上
-        errorMessage.value = loginRes.message || '登录失败，请检查用户名和密码'
-        ElMessage.error(loginRes.message || '登录失败')
-        loading.value = false
-        return
-      }
-      
-      // 2. 保存token和refresh_token
-      userStore.setInfo({ 
-        token: loginRes.data?.access_token,
-        refresh_token: loginRes.data?.refresh_token
-      })
-      
-      // 3. 获取用户详细信息（包括角色和权限）
-      const userRes = await GetUserDetailAPI()
-      console.log('管理员登录 - 获取用户信息:', userRes)
-      
-      if (userRes.code !== 200) {
-        errorMessage.value = userRes.message || '获取用户信息失败'
-        ElMessage.error(userRes.message || '获取用户信息失败')
-        userStore.clearInfo()
-        loading.value = false
-        return
-      }
-      
-      if (userRes.data) {
-        // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
-        // 确保token也被包含在用户信息中
-        userStore.setInfo({
-          ...userRes.data,
-          token: loginRes.data?.access_token,  // 确保token被保留
-          refresh_token: loginRes.data?.refresh_token  // 确保refresh_token被保留
-        })
-        
-        // 等待一下确保数据已保存
-        await new Promise(resolve => setTimeout(resolve, 100))
-        
-        console.log('管理员登录 - 用户信息已更新:', {
-          userInfo: userStore.userInfo,
-          roles: userStore.roles,
-          rolesArray: Array.isArray(userStore.roles) ? [...userStore.roles] : [],
-          permissions: userStore.permissions,
-          hasRoleADMIN: userStore.hasRole('ADMIN'),
-          hasRoleSUPER_ADMIN: userStore.hasRole('SUPER_ADMIN')
-        })
-      }
-      
-      // 4. 检查是否是管理员（支持 ADMIN 和 SUPER_ADMIN）
-      const hasAdmin = userStore.hasRole('ADMIN')
-      const hasSuperAdmin = userStore.hasRole('SUPER_ADMIN')
-      const isAdminUser = hasAdmin || hasSuperAdmin
-      
-      console.log('管理员登录 - 角色检查:', {
-        hasAdmin,
-        hasSuperAdmin,
-        isAdminUser,
-        roles: userStore.roles,
-        rolesArray: Array.isArray(userStore.roles) ? [...userStore.roles] : []
-      })
-      
-      if (isAdminUser) {
-        errorMessage.value = '' // 清空错误信息
-        ElMessage.success('登录成功')
-        // 使用 nextTick 确保状态已更新
-        await router.push('/admin/dashboard')
-      } else {
-        const currentRoles = Array.isArray(userStore.roles) ? userStore.roles.join(', ') : '无'
-        errorMessage.value = `您没有管理员权限，无法访问管理后台。当前角色: ${currentRoles}`
-        ElMessage.error(`您没有管理员权限，无法访问管理后台。当前角色: ${currentRoles}`)
-        console.error('管理员登录失败 - 角色不匹配:', {
-          required: ['ADMIN', 'SUPER_ADMIN'],
-          current: userStore.roles,
-          rolesArray: Array.isArray(userStore.roles) ? [...userStore.roles] : []
-        })
-        userStore.clearInfo()
-      }
-    } catch (error) {
-      console.error('登录失败:', error)
-      // 提取错误信息
-      let errorMsg = '登录失败，请检查网络连接'
-      if (error.response && error.response.data) {
-        errorMsg = error.response.data.message || error.response.data.msg || errorMsg
-      } else if (error.message) {
-        errorMsg = error.message
-      }
-      errorMessage.value = errorMsg
-      ElMessage.error(errorMsg)
-      userStore.clearInfo()
-    } finally {
-      loading.value = false
-    }
+    await baseHandlePasswordLogin(passwordForm.username, passwordForm.password)
   })
 }
 
@@ -356,86 +264,9 @@ const handleSendCode = async () => {
 const handleSmsLogin = async () => {
   if (!smsFormRef.value) return
   
-  // 清空之前的错误信息
-  errorMessage.value = ''
-  
   await smsFormRef.value.validate(async (valid) => {
     if (!valid) return
-    
-    loading.value = true
-    try {
-      // 1. 调用验证码登录API（userType为admin）
-      const loginRes = await LoginByPhoneCodeAPI({
-        phone: smsForm.phone,
-        code: smsForm.code,
-        userType: 'admin'
-      })
-      
-      if (loginRes.code !== 200) {
-        // 显示错误信息在页面上
-        errorMessage.value = loginRes.message || '登录失败，请检查验证码是否正确'
-        ElMessage.error(loginRes.message || '登录失败')
-        loading.value = false
-        return
-      }
-      
-      // 2. 保存token和refresh_token
-      userStore.setInfo({ 
-        token: loginRes.data?.access_token,
-        refresh_token: loginRes.data?.refresh_token
-      })
-      
-      // 3. 获取用户详细信息（包括角色和权限）
-      const userRes = await GetUserDetailAPI()
-      console.log('管理员验证码登录 - 获取用户信息:', userRes)
-      
-      if (userRes.code !== 200) {
-        errorMessage.value = userRes.message || '获取用户信息失败'
-        ElMessage.error(userRes.message || '获取用户信息失败')
-        userStore.clearInfo()
-        loading.value = false
-        return
-      }
-      
-      if (userRes.data) {
-        userStore.setInfo({
-          ...userRes.data,
-          token: loginRes.data?.access_token,
-          refresh_token: loginRes.data?.refresh_token
-        })
-        
-        console.log('管理员验证码登录 - 用户信息已更新:', {
-          userInfo: userStore.userInfo,
-          roles: userStore.roles,
-          permissions: userStore.permissions
-        })
-      }
-      
-      // 4. 检查是否是管理员
-      if (userStore.hasRole('ADMIN')) {
-        errorMessage.value = '' // 清空错误信息
-        ElMessage.success('登录成功')
-        await router.push('/admin/dashboard')
-      } else {
-        errorMessage.value = '您没有管理员权限，无法访问管理后台'
-        ElMessage.error('您没有管理员权限，无法访问管理后台')
-        userStore.clearInfo()
-      }
-    } catch (error) {
-      console.error('验证码登录失败:', error)
-      // 提取错误信息
-      let errorMsg = '登录失败，请检查网络连接'
-      if (error.response && error.response.data) {
-        errorMsg = error.response.data.message || error.response.data.msg || errorMsg
-      } else if (error.message) {
-        errorMsg = error.message
-      }
-      errorMessage.value = errorMsg
-      ElMessage.error(errorMsg)
-      userStore.clearInfo()
-    } finally {
-      loading.value = false
-    }
+    await baseHandleSmsLogin(smsForm.phone, smsForm.code)
   })
 }
 

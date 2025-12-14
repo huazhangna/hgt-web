@@ -57,7 +57,7 @@ export const adminAPI = {
    * @deprecated 使用 getJobseekerStats 替代
    */
   getJobseekerDashboard: () => {
-    return http.get('/system/management/jobseeker/dashboard')
+    return http.get('/admin/management/jobseeker/dashboard')
   },
   
   /**
@@ -74,7 +74,7 @@ export const adminAPI = {
    * @param {number} params.count - 每页数量
    */
   getJobseekerList: (params) => {
-    return http.get('/system/management/jobseeker/list', params)
+    return http.get('/admin/management/jobseeker/list', params)
   },
   
   /**
@@ -82,7 +82,7 @@ export const adminAPI = {
    * @param {number} userId - 用户ID
    */
   getJobseekerDetail: (userId) => {
-    return http.get(`/system/management/jobseeker/${userId}/detail`)
+    return http.get(`/admin/management/jobseeker/${userId}/detail`)
   },
   
   // ========== 招聘者管理 ==========
@@ -91,7 +91,7 @@ export const adminAPI = {
    * 获取招聘者看板数据
    */
   getRecruiterDashboard: () => {
-    return http.get('/system/management/recruiter/dashboard')
+    return http.get('/admin/management/recruiter/dashboard')
   },
   
   /**
@@ -99,7 +99,7 @@ export const adminAPI = {
    * @param {Object} params - 查询参数
    */
   getRecruiterList: (params) => {
-    return http.get('/system/management/recruiter/list', params)
+    return http.get('/admin/management/recruiter/list', params)
   },
   
   // ========== 投诉管理 ==========
@@ -109,7 +109,7 @@ export const adminAPI = {
    * @param {Object} params - 查询参数
    */
   getComplaintList: (params) => {
-    return http.get('/system/management/complaint/list', params)
+    return http.get('/admin/management/complaint/list', params)
   },
   
   /**
@@ -117,7 +117,7 @@ export const adminAPI = {
    * @param {number} id - 投诉ID
    */
   getComplaintDetail: (id) => {
-    return http.get(`/system/management/complaint/${id}`)
+    return http.get(`/admin/management/complaint/${id}`)
   },
   
   /**
@@ -126,7 +126,7 @@ export const adminAPI = {
    * @param {Object} data - 处理数据
    */
   handleComplaint: (id, data) => {
-    return http.post(`/system/management/complaint/${id}/handle`, data)
+    return http.post(`/admin/management/complaint/${id}/handle`, data)
   },
   
   // ========== 意见反馈 ==========
@@ -136,7 +136,7 @@ export const adminAPI = {
    * @param {Object} params - 查询参数
    */
   getFeedbackList: (params) => {
-    return http.get('/system/management/feedback/list', params)
+    return http.get('/admin/management/feedback/list', params)
   },
   
   /**
@@ -144,7 +144,7 @@ export const adminAPI = {
    * @param {number} id - 反馈ID
    */
   getFeedbackDetail: (id) => {
-    return http.get(`/system/management/feedback/${id}`)
+    return http.get(`/admin/management/feedback/${id}`)
   },
   
   /**
@@ -153,7 +153,7 @@ export const adminAPI = {
    * @param {Object} data - 处理数据
    */
   handleFeedback: (id, data) => {
-    return http.post(`/system/management/feedback/${id}/handle`, data)
+    return http.post(`/admin/management/feedback/${id}/handle`, data)
   },
   
   // ========== 客服管理 ==========
@@ -163,7 +163,7 @@ export const adminAPI = {
    * @param {Object} params - 查询参数
    */
   getCustomerServiceList: (params) => {
-    return http.get('/system/management/customer-service/list', params)
+    return http.get('/admin/management/customer-service/list', params)
   },
   
   /**
@@ -171,7 +171,7 @@ export const adminAPI = {
    * @param {number} id - 客服ID
    */
   getCustomerServiceDetail: (id) => {
-    return http.get(`/system/management/customer-service/${id}`)
+    return http.get(`/admin/management/customer-service/${id}`)
   },
   
   /**
@@ -179,7 +179,7 @@ export const adminAPI = {
    * @param {Object} data - 客服数据
    */
   addCustomerService: (data) => {
-    return http.post('/system/management/customer-service', data)
+    return http.post('/admin/management/customer-service', data)
   },
   
   /**
@@ -188,7 +188,7 @@ export const adminAPI = {
    * @param {Object} data - 客服数据
    */
   updateCustomerService: (id, data) => {
-    return http.put(`/system/management/customer-service/${id}`, data)
+    return http.put(`/admin/management/customer-service/${id}`, data)
   },
   
   /**
@@ -196,7 +196,7 @@ export const adminAPI = {
    * @param {number} id - 客服ID
    */
   deleteCustomerService: (id) => {
-    return http.delete(`/system/management/customer-service/${id}`)
+    return http.delete(`/admin/management/customer-service/${id}`)
   },
   
   // ========== 用户操作 ==========
@@ -233,7 +233,7 @@ export const adminAPI = {
    * @param {Object} data - 注销数据
    */
   deactivateUser: (userId, data) => {
-    return http.post(`/system/management/user/${userId}/deactivate`, data)
+    return http.post(`/admin/management/user/${userId}/deactivate`, data)
   },
   
   // ========== 角色管理 ==========
@@ -243,7 +243,7 @@ export const adminAPI = {
    * @param {Object} params - 查询参数
    */
   getRoles: (params) => {
-    return http.get('/roles', params)
+    return http.get('/admin/roles', params)
   },
   
   /**
@@ -336,14 +336,14 @@ export const adminAPI = {
    * 获取所有权限
    */
   getPermissions: () => {
-    return http.get('/system/permissions')
+    return http.get('/admin/permissions')
   },
   
   /**
    * 获取权限树
    */
   getPermissionTree: () => {
-    return http.get('/system/permissions/tree')
+    return http.get('/admin/permissions/tree')
   },
   
   /**
@@ -351,7 +351,7 @@ export const adminAPI = {
    * @param {Object} data - 权限数据
    */
   createPermission: (data) => {
-    return http.post('/system/permissions', data)
+    return http.post('/admin/permissions', data)
   },
   
   /**
@@ -360,7 +360,7 @@ export const adminAPI = {
    * @param {Object} data - 权限数据
    */
   updatePermission: (id, data) => {
-    return http.put(`/system/permissions/${id}`, data)
+    return http.put(`/admin/permissions/${id}`, data)
   },
   
   /**
@@ -368,7 +368,7 @@ export const adminAPI = {
    * @param {number} id - 权限ID
    */
   deletePermission: (id) => {
-    return http.delete(`/system/permissions/${id}`)
+    return http.delete(`/admin/permissions/${id}`)
   },
   
   // ========== 权限统计 ==========
@@ -1622,6 +1622,79 @@ export const adminAPI = {
    */
   testBailianPositionRequirement: (data) => {
     return http.post('/admin/bailian/test/position-requirement', data)
+  },
+
+  // ========== 路径角色映射管理 ==========
+  
+  /**
+   * 分页查询路径角色映射列表
+   * @param {Object} params - 查询参数
+   * @param {string} params.pathPattern - 路径模式（模糊查询）
+   * @param {string} params.httpMethod - HTTP方法
+   * @param {string} params.requiredRole - 需要的角色编码
+   * @param {number} params.matchType - 匹配类型（1-前缀匹配，2-精确匹配，3-正则匹配）
+   * @param {number} params.status - 状态（0-禁用，1-启用）
+   * @param {number} params.page - 页码
+   * @param {number} params.size - 每页数量
+   */
+  getPathRoleMappingList: (params) => {
+    return http.get('/admin/path-role-mapping/list', params)
+  },
+  
+  /**
+   * 获取路径角色映射详情
+   * @param {number} id - 映射ID
+   */
+  getPathRoleMappingDetail: (id) => {
+    return http.get(`/admin/path-role-mapping/${id}`)
+  },
+  
+  /**
+   * 创建路径角色映射
+   * @param {Object} data - 路径角色映射数据
+   */
+  createPathRoleMapping: (data) => {
+    return http.post('/admin/path-role-mapping', data)
+  },
+  
+  /**
+   * 更新路径角色映射
+   * @param {number} id - 映射ID
+   * @param {Object} data - 路径角色映射数据
+   */
+  updatePathRoleMapping: (id, data) => {
+    return http.put(`/admin/path-role-mapping/${id}`, data)
+  },
+  
+  /**
+   * 删除路径角色映射
+   * @param {number} id - 映射ID
+   */
+  deletePathRoleMapping: (id) => {
+    return http.delete(`/admin/path-role-mapping/${id}`)
+  },
+  
+  /**
+   * 启用/禁用路径角色映射
+   * @param {number} id - 映射ID
+   * @param {number} status - 状态（0-禁用，1-启用）
+   */
+  updatePathRoleMappingStatus: (id, status) => {
+    return http.put(`/admin/path-role-mapping/${id}/status`, null, { params: { status } })
+  },
+  
+  /**
+   * 刷新路径角色映射缓存
+   */
+  refreshPathRoleMappingCache: () => {
+    return http.post('/admin/path-role-mapping/refresh-cache')
+  },
+  
+  /**
+   * 获取所有角色列表（用于路径角色映射配置）
+   */
+  getPathRoleMappingRoles: () => {
+    return http.get('/admin/path-role-mapping/roles')
   }
 }
 

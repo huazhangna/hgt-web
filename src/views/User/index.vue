@@ -1,6 +1,20 @@
 <template>
     <div class="content-box" ref="baseCtx">
-        <div class="w" v-if="userStore.userInfo && ((userStore.userInfo.user?.hasResume == 1) || (userStore.userInfo.hasResume == 1))">
+        <!-- 加载状态 -->
+        <div v-if="loading" class="loading-container">
+            <div style="text-align: center; padding: 40px;">
+                <div style="font-size: 16px; color: #666;">加载中...</div>
+            </div>
+        </div>
+        <!-- 错误状态 -->
+        <!-- <div v-else-if="error" class="error-container">
+            <div style="text-align: center; padding: 40px;">
+                <div style="font-size: 16px; color: #f56c6c; margin-bottom: 20px;">{{ error }}</div>
+                <button @click="GetResumeInfo" class="retry-btn">重试</button>
+            </div>
+        </div> -->
+        <!-- 正常内容 -->
+        <div class="w" v-else-if="userStore.userInfo && ((userStore.userInfo.user?.hasResume == 1) || (userStore.userInfo.hasResume == 1))">
             <div class="nav-menu">
                 <div class="title">
                     简历内容
@@ -70,8 +84,10 @@
             <!-- <p>完善简历后，平台合伙人将为您进行1对1入岗匹配</p> -->
             <button @click="openReaume=true" class="createResume">立即创建简历</button>
             <ReaumeDrawer @success="success" v-model="openReaume"></ReaumeDrawer>
+        <!-- <div style="height:600px" v-else-if="!loading && !error">
+            <button @click="createRsume" class="createResume">发布在线简历</button>
         </div>
-        
+         -->
         <ResumeUploadModal 
         @fileChange = "fileChange"
         v-for="(item, index) in modalList" 
@@ -82,27 +98,13 @@
         <el-drawer class="roundedDrawer" size="50%" v-model="openDrawer">
             <UserResume></UserResume>
         </el-drawer>
-        <promptModel v-model="openModel">
-            <template #title>
-                <h3 class="tip">温馨提示</h3>
-            </template>
-            <template #default>
-                <div class="delbox">
-                    您的简历尚未完成
-                    <div class="btnBox">
-                  
-                        <div class="btn suss" @click="openModel=false">
-                            <span>知道了</span>
-                        </div>
-                    </div>
-                </div>
-            </template>
-        </promptModel>
+        <!-- 简历完整度提醒已移除 -->
+    </div>
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted, reactive, onUnmounted, provide } from 'vue';
+import { ref, onMounted, reactive, onUnmounted, onBeforeUnmount, provide, toRaw, nextTick } from 'vue';
 import UserSubView from './components/UserSubView.vue';
 import UserAdvView from './components/UserAdvView.vue';
 import UserWantJobView from './components/UserWantJobView.vue';
@@ -113,14 +115,15 @@ import UserCertificateView from './components/UserCertificateView.vue';
 import UserResume from './components/UserResumeDraswer.vue';
 import ReaumeDrawer from '@/views/Other/Resume/ReaumeDrawer.vue';
 import ResumeUploadModal from './components/ResumeUploadModal.vue';
-import promptModel from '@/components/PromptModel_white.vue'
+// promptModel 已移除（简历完整度提醒功能已移除）
 import { GetResumeAPI, UpdateResumeAPI, 
     saveWorkExperiences, getResumeDetail, 
     delWorkExperiences, saveProjectExperiences, 
     getProjectDetail, delProjectExperiences, 
     saveEducationExperiences, getAllEducations,
      delEducation, UpdatePositionAPI, UploadResume,
-     GetAttachListAPI} from '@/apis/user'
+     GetAttachListAPI, getDefaultResumeAPI} from '@/apis/user'
+import { ElMessage } from 'element-plus'
 const state = ref(0)
 const openReaume = ref(false)
 const openModel = ref(false)
@@ -147,13 +150,15 @@ const modalList = ref({});
 //     userInfo.value = userStore.userInfo
 //         console.log("存在", userStore, userStore.userInfo)
 // }
-const status = (e) =>  {
+// 简历完整度检查功能已移除
+
+// 状态检查（已简化：不再显示完整度提醒）
+const status = (e) => {
     state.value = e
-    if(state.value > 0){
-        openModel.value = true
-    }
-    console.log("eeeeee", e)
+    // 移除完整度提醒功能
 }
+
+// goToSection 函数已移除（简历完整度提醒功能已移除）
 // 图片素材
 import work_1 from '@/assets/images/作品图1@2x.png'
 import work_2 from '@/assets/images/作品图2@2x.png'
@@ -168,9 +173,15 @@ const selectItem = ref('')
 const jumpIng = ref(false)
 let timer = null
 let offsetCount = 0;
+// 组件挂载状态
+const isMounted = ref(false)
 // 组件
 const baseCtx = ref(null)
 const router = useRouter()
+// 加载状态
+const loading = ref(false)
+const uploading = ref(false)
+const error = ref(null)
 const setRefTo = [
     '_sub',
     '_adv',
@@ -182,7 +193,9 @@ const setRefTo = [
     // '_custom'
 ]
 
-const createRsume = () =>{
+const createRsume = () => {
+    // 在路由导航前设置卸载标志，防止组件更新
+    isMounted.value = false
     router.push('/position')
 }
 
@@ -197,157 +210,469 @@ provide("openNewModal", openNewModal)
 const handleClose = (index) => {
   modalList.value={};
 };
-// 实现目标跳转
+// 实现目标跳转（优化：添加DOM元素存在性检查和错误处理，防止组件卸载后执行）
 const jumpTo = (id) => {
-    timer && clearTimeout(timer)
-    jumpIng.value = true
-    const dom = document.querySelector(`#${id}`)
-    selectItem.value = id
-    baseCtx.value.scrollTo({
-        top: dom.offsetTop - 10,
-        behavior: 'smooth'
-    })
-    timer = setTimeout(() => {
-        jumpIng.value = false
-        timer = null
-    }, 800);
-}
-// 获取每个下标的位置区域
-const getDomScrollLocal = (val) => {
-  
-    const offsetInfo = setRefTo.map((keys) => { 
-        if(document.querySelector(`#${keys}`) != null){
-            return {
-                name: keys,
-                offset: document.querySelector(`#${keys}`).offsetTop
-            }  
-        }
-          
-        
-    })
-    console.log("offsetInfo", offsetInfo)
-    const data = offsetInfo.reverse().find((item) => val + 10 > item.offset)
-    if(data != null){
-        if (selectItem.value == data.name) return
-        selectItem.value = data.name        
+    if (!id) return
+    
+    // 检查组件是否已挂载
+    if (!isMounted.value) return
+    
+    // 检查 baseCtx 是否存在
+    if (!baseCtx.value) {
+        return
     }
-
+    
+    // 清除之前的定时器
+    if (timer) {
+        clearTimeout(timer)
+        timer = null
+    }
+    
+    jumpIng.value = true
+    
+    try {
+        // 使用 nextTick 确保 DOM 已渲染
+        nextTick(() => {
+            try {
+                // 再次检查组件挂载状态
+                if (!isMounted.value) {
+                    jumpIng.value = false
+                    return
+                }
+                
+                // 再次检查 baseCtx（可能在 nextTick 期间被卸载）
+                if (!baseCtx.value) {
+                    jumpIng.value = false
+                    return
+                }
+                
+                // 检查组件是否还在挂载状态
+                if (!baseCtx.value.parentNode && baseCtx.value !== document.body) {
+                    jumpIng.value = false
+                    return
+                }
+                
+                const dom = document.querySelector(`#${id}`)
+                if (!dom) {
+                    // 静默处理，不输出警告（可能是路由跳转导致的正常情况）
+                    jumpIng.value = false
+                    return
+                }
+                
+                // 检查元素是否还在 DOM 中
+                if (!dom.parentNode) {
+                    jumpIng.value = false
+                    return
+                }
+                
+                // 再次检查组件挂载状态和 baseCtx 是否仍然有效
+                if (!isMounted.value || !baseCtx.value || typeof baseCtx.value.scrollTo !== 'function') {
+                    jumpIng.value = false
+                    return
+                }
+                
+                selectItem.value = id
+                
+                baseCtx.value.scrollTo({
+                    top: dom.offsetTop - 10,
+                    behavior: 'smooth'
+                })
+                
+                timer = setTimeout(() => {
+                    if (isMounted.value && jumpIng.value) {
+                        jumpIng.value = false
+                    }
+                    timer = null
+                }, 800)
+            } catch (error) {
+                // 静默处理错误，避免在组件卸载时输出错误
+                jumpIng.value = false
+            }
+        })
+    } catch (error) {
+        // 静默处理错误
+        jumpIng.value = false
+    }
+}
+// 获取每个下标的位置区域（优化：添加DOM元素存在性检查和错误处理）
+const getDomScrollLocal = (val) => {
+    // 检查组件是否已挂载
+    if (!isMounted.value) return
+    // 检查 baseCtx 是否存在且有效
+    if (!baseCtx.value) return
+    
+    try {
+        // 再次检查 baseCtx 是否仍然在 DOM 中
+        if (!baseCtx.value.parentNode && baseCtx.value !== document.body) {
+            return
+        }
+        
+        const offsetInfo = setRefTo
+            .map((keys) => { 
+                try {
+                    // 再次检查组件挂载状态
+                    if (!isMounted.value) return null
+                    
+                    const element = document.querySelector(`#${keys}`)
+                    // 检查元素是否存在且在 DOM 中
+                    if (element != null && element.parentNode != null && element.offsetTop != null) {
+                        return {
+                            name: keys,
+                            offset: element.offsetTop
+                        }
+                    }
+                } catch (error) {
+                    // 忽略单个元素查询错误
+                    return null
+                }
+                return null
+            })
+            .filter(item => item !== null) // 过滤掉 null 值
+        
+        if (offsetInfo.length === 0) return
+        
+        // 最后一次检查组件挂载状态
+        if (!isMounted.value) return
+        
+        const data = offsetInfo.reverse().find((item) => item && val + 10 > item.offset)
+        if (data != null) {
+            if (selectItem.value == data.name) return
+            selectItem.value = data.name        
+        }
+    } catch (error) {
+        // 静默处理错误，避免影响滚动功能
+        if (isMounted.value) {
+            console.warn('获取滚动位置失败:', error)
+        }
+    }
 }
 
+
+// 滚动事件处理函数（用于正确清理，添加错误处理）
+const handleScroll = (e) => {
+    // 检查组件是否已挂载
+    if (!isMounted.value) return
+    if (jumpIng.value) return
+    
+    try {
+        // 检查事件目标是否有效
+        if (!e || !e.target) return
+        
+        // 检查 baseCtx 是否仍然有效
+        if (!baseCtx.value) return
+        
+        // 检查元素是否还在 DOM 中
+        if (!e.target.parentNode && e.target !== document.body) {
+            return
+        }
+        
+        // 再次检查组件挂载状态
+        if (!isMounted.value) return
+        
+        getDomScrollLocal(e.target.scrollTop)
+    } catch (error) {
+        // 静默处理滚动事件错误
+        if (isMounted.value) {
+            console.warn('滚动事件处理失败:', error)
+        }
+    }
+}
 
 onMounted(() => {
-
     if (baseCtx.value) {
-        baseCtx.value.addEventListener('scroll', function (e) {
-            if (jumpIng.value) return
-            getDomScrollLocal(this.scrollTop)
-        });
+        baseCtx.value.addEventListener('scroll', handleScroll)
     }
     GetResumeInfo()
-   
-   
 })
 //预览
 const preview = () => {
     openDrawer.value = true 
 }
-//获取简历信息
-const GetResumeInfo = async() => {
-    console.log("个人", userStore.userInfo)
-    // 安全访问用户ID，支持两种数据结构
-    const userId = userStore.userInfo?.id || userStore.userInfo?.user?.id
-    if (!userId) {
-        console.error('无法获取用户ID')
-        return
+// 并行加载关联数据
+const loadResumeRelatedData = async (resumeId) => {
+    try {
+        const [workExp, projectExp, education, attachments] = await Promise.all([
+            getResumeDetail(resumeId),
+            getProjectDetail(resumeId),
+            getAllEducations(resumeId),
+            GetAttachListAPI(resumeId)
+        ])
+        
+        // 从简历详情中提取工作经历列表
+        if (workExp.data && workExp.data.workExperienceVOs && Array.isArray(workExp.data.workExperienceVOs)) {
+            jobExperienceList.value = workExp.data.workExperienceVOs.map(item => ({
+                ...item,
+                // 确保日期格式正确
+                startDate: item.startDate ? String(item.startDate).substring(0, 10) : '',
+                endDate: item.endDate ? String(item.endDate).substring(0, 10) : ''
+            }))
+        } else {
+            jobExperienceList.value = []
+        }
+        
+        // 从简历详情中提取项目经历列表
+        if (workExp.data && workExp.data.projectExperienceVOs && Array.isArray(workExp.data.projectExperienceVOs)) {
+            projectExperienceList.value = workExp.data.projectExperienceVOs.map(item => ({
+                ...item,
+                // 确保日期格式正确
+                startDate: item.startDate ? String(item.startDate).substring(0, 10) : '',
+                endDate: item.endDate ? String(item.endDate).substring(0, 10) : ''
+            }))
+        } else if (projectExp.data && Array.isArray(projectExp.data)) {
+            projectExperienceList.value = projectExp.data
+        } else {
+            projectExperienceList.value = []
+        }
+        
+        // 教育经历
+        if (education.data && Array.isArray(education.data)) {
+            educationalLists.value = education.data.map(item => ({
+                ...item,
+                // 格式化教育经历日期
+                enrollmentDate: item.enrollmentDate ? String(item.enrollmentDate).substring(0, 10) : '',
+                graduationDate: item.graduationDate ? String(item.graduationDate).substring(0, 10) : ''
+            }))
+        } else {
+            educationalLists.value = []
+        }
+        
+        // 附件列表
+        attachList.value = attachments.data || []
+        
+        emit('jobExperienceList', jobExperienceList)
+        emit('projectExperienceList', projectExperienceList)
+    } catch (err) {
+        console.error('加载简历关联数据失败:', err)
+        ElMessage.warning('部分数据加载失败，请刷新重试')
     }
-    const res = await GetResumeAPI(userId)
-    userInfo.value = res.data.records[0]
-    console.log("简历api", res)
-    if(userInfo.value != null || userInfo.value != undefined){
-        userAdv.content = userInfo.value.personalAdvantage
-        userAdv.resumeId = userInfo.value.resumeId
-        jobExperience.resumeId = userInfo.value.resumeId
-        projectExperience.resumeId = userInfo.value.resumeId
-        educationalList.resumeId = userInfo.value.resumeId
-        userWantJob.value.userId = userInfo.value.userId
-        userWantJob.value.resumeId = userInfo.value.resumeId
-        userWantJob.value.workType = userInfo.value.workType
-        userWantJob.value.expectedPosition = userInfo.value.expectedPosition
-        userWantJob.value.expectedSalaryMin = userInfo.value.expectedSalaryMin
-        userWantJob.value.expectedSalaryMax = userInfo.value.expectedSalaryMax
-        userWantJob.value.expectedWorkCity = userInfo.value.expectedWorkCity
-        userWantJob.value['positionTags'] = userInfo.value.expectedPosition
-        GetJobExperience(jobExperience.resumeId)
-        GetProjectExperience(projectExperience.resumeId)  
-        GetAllEducationsList(educationalList.resumeId)   
-        getAttachList(userInfo.value.resumeId)
-    }
+}
 
-    console.log("个人简历", res, userInfo, userWantJob)
+// 将workYears枚举值转换为显示文本
+const convertWorkYearsToText = (workYears) => {
+    if (!workYears) return ''
+    const workYearsMap = {
+        'LESS_THAN_ONE': '不足一年',
+        'ONE_TO_TWO': '1-2年',
+        'TWO_TO_THREE': '2-3年',
+        'THREE_TO_FIVE': '3-5年',
+        'FIVE_TO_EIGHT': '5-8年',
+        'EIGHT_TO_TEN': '8-10年',
+        'MORE_THAN_TEN': '10年以上'
+    }
+    return workYearsMap[workYears] || workYears
+}
+
+// 将workYears转换为startJobTime（用于计算显示）
+const convertWorkYearsToStartDate = (workYears) => {
+    if (!workYears) return null
+    const currentDate = new Date()
+    const yearsMap = {
+        'LESS_THAN_ONE': 0,
+        'ONE_TO_TWO': 1,
+        'TWO_TO_THREE': 2,
+        'THREE_TO_FIVE': 3,
+        'FIVE_TO_EIGHT': 5,
+        'EIGHT_TO_TEN': 8,
+        'MORE_THAN_TEN': 10
+    }
+    const years = yearsMap[workYears] || 0
+    if (years === 0) return null
+    
+    const startDate = new Date(currentDate)
+    startDate.setFullYear(currentDate.getFullYear() - years)
+    return startDate.toISOString().split('T')[0] // 返回 YYYY-MM-DD 格式
+}
+
+//获取简历信息（优化：直接使用接口返回的完整数据，避免重复API调用）
+const GetResumeInfo = async() => {
+    loading.value = true
+    error.value = null
+    
+    try {
+        // 优先使用默认简历API（该接口已返回完整数据）
+        const res = await getDefaultResumeAPI()
+        
+        if (!res.data) {
+            // 如果没有默认简历，尝试获取用户的第一份简历
+            const userId = userStore.userInfo?.id || userStore.userInfo?.user?.id
+            if (!userId) {
+                throw new Error('无法获取用户ID，请重新登录')
+            }
+            
+            const resumeListRes = await GetResumeAPI(userId)
+            if (!resumeListRes.data?.records || resumeListRes.data.records.length === 0) {
+                throw new Error('未找到简历信息')
+            }
+            userInfo.value = resumeListRes.data.records[0]
+        } else {
+            userInfo.value = res.data
+            
+            // 直接使用接口返回的关联数据（避免重复API调用）
+            if (res.data.workExperienceVOs && Array.isArray(res.data.workExperienceVOs)) {
+                jobExperienceList.value = res.data.workExperienceVOs.map(item => ({
+                    ...item,
+                    // 确保日期格式正确
+                    startDate: item.startDate ? String(item.startDate).substring(0, 10) : '',
+                    endDate: item.endDate ? String(item.endDate).substring(0, 10) : ''
+                }))
+            }
+            
+            if (res.data.projectExperienceVOs && Array.isArray(res.data.projectExperienceVOs)) {
+                projectExperienceList.value = res.data.projectExperienceVOs
+            }
+            
+            if (res.data.educationInfoVOs && Array.isArray(res.data.educationInfoVOs)) {
+                educationalLists.value = res.data.educationInfoVOs.map(item => ({
+                    ...item,
+                    // 格式化教育经历日期
+                    enrollmentDate: item.enrollmentDate ? String(item.enrollmentDate).substring(0, 10) : '',
+                    graduationDate: item.graduationDate ? String(item.graduationDate).substring(0, 10) : ''
+                }))
+            }
+        }
+        
+        // 修复条件判断：使用 && 而不是 ||
+        if (userInfo.value != null && userInfo.value != undefined && userInfo.value.resumeId) {
+            // 映射基本信息（确保所有字段都正确映射）
+            userAdv.content = userInfo.value.personalAdvantage || ''
+            userAdv.resumeId = userInfo.value.resumeId
+            
+            // 映射工作经历、项目经历、教育经历
+            jobExperience.resumeId = userInfo.value.resumeId
+            projectExperience.resumeId = userInfo.value.resumeId
+            educationalList.resumeId = userInfo.value.resumeId
+            
+            // 映射期望职位信息
+            userWantJob.value.userId = userInfo.value.userId
+            userWantJob.value.resumeId = userInfo.value.resumeId
+            userWantJob.value.workType = userInfo.value.workType
+            userWantJob.value.expectedPosition = userInfo.value.expectedPosition
+            userWantJob.value.expectedSalaryMin = userInfo.value.expectedSalaryMin
+            userWantJob.value.expectedSalaryMax = userInfo.value.expectedSalaryMax
+            userWantJob.value.expectedWorkCity = userInfo.value.expectedWorkCity
+            userWantJob.value['positionTags'] = userInfo.value.expectedPosition
+            
+            // 确保userInfo包含所有必要字段，用于UserSubView组件显示
+            // 这些字段会通过v-model传递给UserSubView组件
+            if (!userInfo.value.workYears && userInfo.value.workYears !== '') {
+                // 如果接口返回了workYears，确保它被包含在userInfo中
+                // userInfo已经包含了所有返回的字段，这里只是确保完整性
+            }
+            
+            // 如果接口返回的数据中没有关联数据，则调用API加载
+            if (!res.data || (!res.data.workExperienceVOs && !res.data.educationInfoVOs && !res.data.projectExperienceVOs)) {
+                await loadResumeRelatedData(userInfo.value.resumeId)
+            } else {
+                // 如果接口已返回数据，直接使用返回的附件列表，避免重复请求
+                if (res.data.attachments && Array.isArray(res.data.attachments)) {
+                    attachList.value = res.data.attachments
+                } else {
+                    // 如果接口没有返回附件列表，才调用API获取
+                    try {
+                        const attachmentsRes = await GetAttachListAPI(userInfo.value.resumeId)
+                        attachList.value = attachmentsRes.data || []
+                    } catch (err) {
+                        console.error('获取附件列表失败:', err)
+                        attachList.value = []
+                    }
+                }
+            }
+        } else {
+            throw new Error('简历数据不完整')
+        }
+    } catch (err) {
+        error.value = err.message || '加载简历信息失败'
+        ElMessage.error(error.value)
+        console.error('获取简历信息失败:', err)
+    } finally {
+        loading.value = false
+    }
 }
 
 // 获取简历附件列表
 const getAttachList = async(resumeId) => {
-    const res = await GetAttachListAPI(resumeId)
-    attachList.value = res.data
-    console.log("附件列表", res, attachList)
+    try {
+        const res = await GetAttachListAPI(resumeId)
+        attachList.value = res.data || []
+    } catch (err) {
+        console.error('获取附件列表失败:', err)
+        ElMessage.warning('获取附件列表失败')
+    }
 }
 
-//附件上传
+//附件上传（优化：并发控制，批量上传）
 const fileChange = async(e) => {
-    console.log("图片上传", e)
-    const files = Array.from(e.target.files);
-    if (files.length === 0) return;
+    const files = Array.from(e.target.files)
+    if (files.length === 0) return
 
-    const maxSize = 20 * 1024 * 1024; // 20M限制
-    const maxTotal = 3; // 最多3个文件
-    const resumeId = userInfo.value.resumeId;
- //   const file = e.target.files[0];
- if (!resumeId) {
-        ElMessage.error('简历ID不存在，无法上传附件');
-        return;
-    }
-    for (const file of files) {
-        // 跳过已达上限的文件
-        if (attachList.value.length >= maxTotal) {
-            ElMessage.warning(`文件数量已达上限`); 
-            return
-        }
-        // 校验文件大小
-    if (file.size > maxSize) {
-      ElMessage.warning(`文件${file.name}大小超过20M，已跳过`);
-      e.target.value = ''; // 清空输入框
-      return;
-    }
-    // 为文件添加唯一标识（避免重复）和格式化大小
-    const fileInfo = {
-      id: Date.now(), // 用时间戳作为唯一ID
-      name: file.name,
-      size: formatFileSize(file.size), // 格式化文件大小（如1.2MB）
-      raw: file // 存储原始文件对象，用于后续上传
-    };
-    fileList.value.push(fileInfo); // 添加到文件列表
-    console.log('选择的文件：', file, fileList, userInfo); 
-    e.target.value = ''; // 清空输入框，支持重复选同一文件
-    const form = ref({
-        file:file,
-        resumeId:resumeId,
-        attachmentType:"RESUME"
-    })
-    const res = await UploadResume(form)
-    console.log('图传',res)
-    ElMessage({
-                message: res.message,
-                type: 'success',
-            })
+    const maxSize = 20 * 1024 * 1024 // 20M限制
+    const maxTotal = 3 // 最多3个文件
+    const resumeId = userInfo.value?.resumeId
     
-  }
-  GetResumeInfo()
+    if (!resumeId) {
+        ElMessage.error('简历ID不存在，无法上传附件')
+        return
+    }
+    
+    // 检查文件数量限制
+    if (attachList.value.length + files.length > maxTotal) {
+        ElMessage.warning(`最多只能上传${maxTotal}个文件，当前已有${attachList.value.length}个`)
+        e.target.value = ''
+        return
+    }
+    
+    // 校验文件大小
+    const validFiles = []
+    for (const file of files) {
+        if (file.size > maxSize) {
+            ElMessage.warning(`文件"${file.name}"大小超过20M，已跳过`)
+            continue
+        }
+        validFiles.push(file)
+    }
+    
+    if (validFiles.length === 0) {
+        e.target.value = ''
+        return
+    }
+    
+    uploading.value = true
+    
+    try {
+        // 并发上传所有文件
+        const uploadPromises = validFiles.map(async (file) => {
+            const form = {
+                value: {
+                    file: file,
+                    resumeId: resumeId,
+                    attachmentType: "RESUME"
+                }
+            }
+            return await UploadResume(form)
+        })
+        
+        const results = await Promise.all(uploadPromises)
+        const successCount = results.filter(r => r && r.message).length
+        
+        if (successCount > 0) {
+            ElMessage.success(`成功上传${successCount}个文件`)
+            // 只刷新附件列表，不刷新全部数据
+            await getAttachList(resumeId)
+        }
+    } catch (err) {
+        console.error('文件上传失败:', err)
+        ElMessage.error('文件上传失败，请重试')
+    } finally {
+        uploading.value = false
+        e.target.value = '' // 清空输入框
+    }
 }
 
-//删除附件简历
-const delResume = () =>  {
-    GetResumeInfo() 
+//删除附件简历（优化：只刷新附件列表）
+const delResume = () => {
+    if (userInfo.value?.resumeId) {
+        getAttachList(userInfo.value.resumeId)
+    }
 }
 // 辅助函数：格式化文件大小
 const formatFileSize = (bytes) => {
@@ -355,23 +680,83 @@ const formatFileSize = (bytes) => {
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + 'KB';
   return (bytes / (1024 * 1024)).toFixed(1) + 'MB';
 };
-//工作经历
+//工作经历（保留用于单独刷新）
 const GetJobExperience = async(resumeId) => {
-    const res = await getResumeDetail(resumeId)
-    jobExperienceList.value = res.data
-    emit('jobExperienceList', jobExperienceList);
-    console.log("工作经历", res)
+    try {
+        const res = await getResumeDetail(resumeId)
+        console.log('获取工作经历响应:', res)
+        
+        // 从返回的简历数据中提取工作经历列表
+        if (res && res.data && res.data.workExperienceVOs && Array.isArray(res.data.workExperienceVOs)) {
+            jobExperienceList.value = res.data.workExperienceVOs.map(item => ({
+                ...item,
+                // 确保日期格式正确
+                startDate: item.startDate ? String(item.startDate).substring(0, 10) : '',
+                endDate: item.endDate ? String(item.endDate).substring(0, 10) : ''
+            }))
+            console.log('工作经历列表已更新:', jobExperienceList.value)
+        } else {
+            // 如果接口返回的数据格式不同，尝试其他方式
+            if (res && res.data && Array.isArray(res.data)) {
+                jobExperienceList.value = res.data.map(item => ({
+                    ...item,
+                    startDate: item.startDate ? String(item.startDate).substring(0, 10) : '',
+                    endDate: item.endDate ? String(item.endDate).substring(0, 10) : ''
+                }))
+            } else {
+                jobExperienceList.value = []
+                console.warn('工作经历数据格式异常:', res)
+            }
+        }
+        
+        // 触发事件，通知子组件更新（如果需要）
+        // emit('jobExperienceList', jobExperienceList)
+        // 由于使用了 props 传递，Vue 会自动响应式更新，不需要手动 emit
+    } catch (err) {
+        console.error('获取工作经历失败:', err)
+        ElMessage.warning('获取工作经历失败')
+        jobExperienceList.value = []
+    }
 }
-//项目经历
+
+//项目经历（保留用于单独刷新）
 const GetProjectExperience = async(resumeId) => {
-    const res = await getProjectDetail(resumeId)
-    projectExperienceList.value = res.data
-    emit('projectExperienceList', projectExperienceList);
-    console.log("项目经历", res)
+    try {
+        const res = await getProjectDetail(resumeId)
+        projectExperienceList.value = res.data || []
+        emit('projectExperienceList', projectExperienceList)
+    } catch (err) {
+        console.error('获取项目经历失败:', err)
+        ElMessage.warning('获取项目经历失败')
+    }
 }
-onUnmounted(() => {
+onBeforeUnmount(() => {
+    // 立即设置卸载标志，阻止所有后续更新
+    isMounted.value = false
+    
+    // 清理滚动事件监听器
     if (baseCtx.value) {
-        baseCtx.value.removeEventListener('scroll');
+        baseCtx.value.removeEventListener('scroll', handleScroll)
+    }
+    
+    // 清理定时器
+    if (timer) {
+        clearTimeout(timer)
+        timer = null
+    }
+})
+
+onUnmounted(() => {
+    // 确保标志已设置
+    isMounted.value = false
+    
+    // 再次清理（双重保险）
+    if (baseCtx.value) {
+        baseCtx.value.removeEventListener('scroll', handleScroll)
+    }
+    if (timer) {
+        clearTimeout(timer)
+        timer = null
     }
 })
 
@@ -391,35 +776,61 @@ onUnmounted(() => {
 // ])
 
 //更新个人信息
-const update = async(e) =>{
-    console.log("更新11", e)
-    const res = await UpdateResumeAPI(e)
-    console.log("更新", res, e)
-    ElMessage({
-                message: res.message,
-                type: 'success'
-            })
-    
+const update = async(e) => {
+    try {
+        const res = await UpdateResumeAPI(e)
+        if (res && res.message) {
+            ElMessage.success(res.message)
+        } else {
+            ElMessage.success('更新成功')
+        }
+        // 更新本地状态，避免全量刷新
+        if (res && res.data) {
+            Object.assign(userInfo.value, res.data)
+        }
+    } catch (err) {
+        console.error('更新个人信息失败:', err)
+        ElMessage.error('更新失败，请重试')
+    }
 }
-//更新期望职位
+
+//更新期望职位（优化：避免全量刷新）
 const currentForm3 = async(e) => {
-   const res = await UpdatePositionAPI(e)
-   ElMessage({
-        message: res.message,
-        type: 'success',
-     })
-    GetResumeInfo()
+    try {
+        const res = await UpdatePositionAPI(e)
+        ElMessage.success(res?.message || '更新成功')
+        
+        // 只更新期望职位相关字段，避免全量刷新
+        if (userWantJob.value && e) {
+            if (e.value) {
+                userWantJob.value.workType = e.value.workType
+                userWantJob.value.expectedPosition = e.value.positionTags
+                userWantJob.value.expectedSalaryMin = e.value.expectedSalaryMin
+                userWantJob.value.expectedSalaryMax = e.value.expectedSalaryMax
+                userWantJob.value.expectedWorkCity = e.value.expectedWorkCity
+            }
+        }
+    } catch (err) {
+        console.error('更新期望职位失败:', err)
+        ElMessage.error('更新失败，请重试')
+    }
 }
 //工作经历
 const currentForm = async(e) =>{
-    console.log("经历", e)
-   const res = await saveWorkExperiences(jobExperience.resumeId, e)
-   ElMessage({
-        message: res.message,
-        type: 'success',
-     })
-     GetJobExperience(jobExperience.resumeId)
-   console.log("res", res)
+    try {
+        console.log("保存工作经历", e)
+        const res = await saveWorkExperiences(jobExperience.resumeId, e)
+        ElMessage({
+            message: res.message || '保存成功',
+            type: 'success',
+        })
+        // 重新加载工作经历列表，确保显示最新数据
+        await GetJobExperience(jobExperience.resumeId)
+        console.log("保存工作经历成功", res)
+    } catch (err) {
+        console.error('保存工作经历失败:', err)
+        ElMessage.error('保存失败，请重试')
+    }
 }
 //项目经历
 const currentForm1 = async(e) =>{
@@ -435,13 +846,19 @@ const currentForm1 = async(e) =>{
 
 //删除工作经历
 const idd = async(e) =>{
-   const res = await delWorkExperiences(e)
-   ElMessage({
-                message: res.message,
-                type: 'success',
-            })
-            GetJobExperience(jobExperience.resumeId)
-    console.log("删除11", e)
+    try {
+        const res = await delWorkExperiences(e)
+        ElMessage({
+            message: res.message || '删除成功',
+            type: 'success',
+        })
+        // 重新加载工作经历列表，确保显示最新数据
+        await GetJobExperience(jobExperience.resumeId)
+        console.log("删除工作经历成功", e)
+    } catch (err) {
+        console.error('删除工作经历失败:', err)
+        ElMessage.error('删除失败，请重试')
+    }
 }
 //删除项目经历
 const idd1 = async(e) =>{
@@ -454,40 +871,82 @@ const idd1 = async(e) =>{
     console.log("删除项目经历", e)
 }
 
-//保存教育经历
+//保存教育经历（优化：局部更新）
 const currentForm2 = async(e) => {
-   const res = await saveEducationExperiences(educationalList.resumeId, e)
-   ElMessage({
-        message: res.message,
-        type: 'success',
-     })
-     GetAllEducationsList(educationalList.resumeId) 
-}
-//获取教育经历信息
-const GetAllEducationsList = async(resumeId) => {
-    const res = await getAllEducations(resumeId)
-    educationalLists.value = res.data
-    console.log("教育", educationalLists)
-    for(let i = 0; i < educationalLists.value.length; i++){
-        // 安全地处理日期字段，避免 undefined 或 null 导致的错误
-        if (educationalLists.value[i].enrollmentDate) {
-            educationalLists.value[i].enrollmentDate = String(educationalLists.value[i].enrollmentDate).substring(0, 10)
+    try {
+        const res = await saveEducationExperiences(educationalList.resumeId, e)
+        ElMessage.success(res?.message || '保存成功')
+        
+        // 局部更新
+        if (res && res.data && res.data.length > 0) {
+            const rawData = toRaw(e)
+            if (rawData.value && rawData.value.id) {
+                // 更新
+                const index = educationalLists.value.findIndex(item => item.id === rawData.value.id)
+                if (index !== -1) {
+                    educationalLists.value[index] = res.data[0]
+                    // 格式化日期
+                    if (educationalLists.value[index].enrollmentDate) {
+                        educationalLists.value[index].enrollmentDate = String(educationalLists.value[index].enrollmentDate).substring(0, 10)
+                    }
+                    if (educationalLists.value[index].graduationDate) {
+                        educationalLists.value[index].graduationDate = String(educationalLists.value[index].graduationDate).substring(0, 10)
+                    }
+                }
+            } else {
+                // 新增
+                res.data.forEach(item => {
+                    if (item.enrollmentDate) {
+                        item.enrollmentDate = String(item.enrollmentDate).substring(0, 10)
+                    }
+                    if (item.graduationDate) {
+                        item.graduationDate = String(item.graduationDate).substring(0, 10)
+                    }
+                })
+                educationalLists.value.push(...res.data)
+            }
+        } else {
+            await GetAllEducationsList(educationalList.resumeId)
         }
-        if (educationalLists.value[i].graduationDate) {
-            educationalLists.value[i].graduationDate = String(educationalLists.value[i].graduationDate).substring(0, 10)
-        }
-    }  
+    } catch (err) {
+        console.error('保存教育经历失败:', err)
+        ElMessage.error('保存失败，请重试')
+    }
 }
 
-//删除教育经历
-const idd2 = async(e) =>{
-   const res = await delEducation(educationalList.resumeId)
-   ElMessage({
-                message: res.message,
-                type: 'success',
-            })
-    GetAllEducationsList(educationalList.resumeId) 
-    console.log("删除项目经历", e)
+//获取教育经历信息
+const GetAllEducationsList = async(resumeId) => {
+    try {
+        const res = await getAllEducations(resumeId)
+        educationalLists.value = res.data || []
+        
+        // 格式化日期
+        educationalLists.value.forEach(item => {
+            if (item.enrollmentDate) {
+                item.enrollmentDate = String(item.enrollmentDate).substring(0, 10)
+            }
+            if (item.graduationDate) {
+                item.graduationDate = String(item.graduationDate).substring(0, 10)
+            }
+        })
+    } catch (err) {
+        console.error('获取教育经历失败:', err)
+        ElMessage.warning('获取教育经历失败')
+    }
+}
+
+//删除教育经历（优化：局部更新）
+const idd2 = async(eduId) => {
+    try {
+        const res = await delEducation(eduId)
+        ElMessage.success(res?.message || '删除成功')
+        
+        // 从列表中移除
+        await GetAllEducationsList(eduId)
+    } catch (err) {
+        console.error('删除教育经历失败:', err)
+        ElMessage.error('删除失败，请重试')
+    }
 }
 // const jobExperience = ref([
 //     {
@@ -585,7 +1044,10 @@ const success = (e) => {
     flex-direction: column;
     justify-content: space-between;
     padding-top: 24px;
-    width: 400px;
+    width: 450px;
+    max-height: 500px;
+    overflow-y: auto;
+    
     .phone{
         font-size: 18px;
         display: flex;
@@ -593,11 +1055,12 @@ const success = (e) => {
         margin-bottom: 10px;    
     }
 
+    // 简历完整度提醒相关样式已移除
 
     .btnBox {
-        margin-top: 32px;
+        margin-top: 24px;
         display: flex;
-        justify-content: end;
+        justify-content: center;
         align-items: center;
         gap: 16px;
 
@@ -607,8 +1070,14 @@ const success = (e) => {
             justify-content: center;
             align-items: center;
             border-radius: 8px;
-            width: 112px;
+            width: 120px;
             height: 46px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+
+            &:hover {
+                opacity: 0.9;
+            }
 
             &.close {
                 background-color: #fff;
@@ -691,9 +1160,34 @@ const success = (e) => {
     background-color: #eeeded;
     overflow: auto;
     gap: 24px;
+    position: relative;
 
     &::-webkit-scrollbar {
         display: none;
+    }
+
+    .loading-container,
+    .error-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 400px;
+        padding: 40px;
+
+        .retry-btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            background-image: var(--background-golden);
+            border: none;
+            color: #fff;
+            cursor: pointer;
+
+            &:hover {
+                opacity: 0.9;
+            }
+        }
     }
 
     .w {

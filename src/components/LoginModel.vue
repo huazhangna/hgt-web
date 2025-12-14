@@ -12,15 +12,15 @@
             <div class="left">
              
               <h3>关注服务号 获取更多职位</h3>
-              <img :src="qrcode" alt="微信二维码">
+              <img :src="qrcode" alt="微信二维码" />
               <span>首次验证通过即注册职畅35+账号</span>
             </div>
             <div class="right">
               <h3>验证登录</h3>
               <div class="loginType">
                 <div class="slider" :style="sliderStyle"></div>
-                <div :class="{ active: activeTab === 'jobseeker' }" @click="activeTab = 'jobseeker'">我要找工作</div>
-                <div :class="{ active: activeTab === 'recruiter' }" @click="activeTab = 'recruiter'">我要招人</div>
+                <div :class="{ active: activeTab === 'jobseeker' }" @click="activeTab = 'jobseeker'">求职者登录</div>
+                <div :class="{ active: activeTab === 'recruiter' }" @click="activeTab = 'recruiter'">企业登录</div>
               </div>
               <div class="phone">
                 <input v-model="phone" type="text" placeholder="请输入手机号">
@@ -77,6 +77,7 @@
       </div>
     </div>
   </div>
+
 </template>
 
 <script setup>
@@ -178,7 +179,7 @@ const closeModal = () => {
 }
 
 
-// 登录类型切换
+// 登录类型切换（优化文案：求职者登录 / 企业登录）
 const activeTab = ref('jobseeker')
 const sliderStyle = computed(() => ({
   transform: `translateX(${activeTab.value == 'jobseeker' ? 0 : 1 * 100}%)`
@@ -289,8 +290,12 @@ const subLogin = () => {
   console.log("usePassword:", usePassword)
 
   if (!usePassword.value) {
-    // 手机验证码登录用户
-    LoginByPhoneCodeAPI({ phone: phone.value, code: code.value }).then(async (res) => {
+    // 手机验证码登录用户（传递登录入口类型）
+    LoginByPhoneCodeAPI({ 
+      phone: phone.value, 
+      code: code.value, 
+      userType: activeTab.value  // 传递用户选择的登录入口类型
+    }).then(async (res) => {
       ElMessage.success({ message: res.message })
       // 保存 access_token 和 refresh_token
       userStore.setInfo({ 
@@ -316,9 +321,29 @@ const subLogin = () => {
             permissions: res.data.permissions || []
           })
           
+          // 如果currentRole为空，尝试从用户信息中获取或设置默认值
+          if (!userStore.currentRole && userStore.roles && userStore.roles.length > 0) {
+            // 优先使用用户信息中的currentRole
+            if (res.data.user?.currentRole) {
+              userStore.setCurrentRole(res.data.user.currentRole)
+            } else if (res.data.currentRole) {
+              userStore.setCurrentRole(res.data.currentRole)
+            } else {
+              // 如果没有，根据登录类型设置默认角色
+              const defaultRole = activeTab.value === 'jobseeker' ? 'JOBSEEKER' : 'RECRUITER'
+              if (userStore.roles.includes(defaultRole)) {
+                userStore.setCurrentRole(defaultRole)
+              } else {
+                // 如果默认角色不在可用角色列表中，使用第一个可用角色
+                userStore.setCurrentRole(userStore.roles[0])
+              }
+            }
+          }
+          
           console.log('LoginModel - 用户信息已更新:', {
             userInfo: userStore.userInfo,
             roles: userStore.roles,
+            currentRole: userStore.currentRole,
             permissions: userStore.permissions
           })
           
@@ -344,69 +369,26 @@ const subLogin = () => {
         phone.value = ''
         code.value = ''
         emit('update:modelValue', false)
-        console.log("activeTab", activeTab)
-        if(activeTab.value == 'jobseeker'){
-          // 刷新路由 - 使用 nextTick 确保数据已更新
-          await nextTick()
-          if(props.status == 0){
-            // 刷新路由
-            router.push({
-              path: '/position',
-              query: {
-                ...route.query,
-                refresh: Math.random().toString(36).substring(7)
-              }
-            }).then(() => {
-              if (route.query.refresh) {
-                const query = { ...route.query };
-                delete query.refresh;
-                closeModal()
-                router.replace({ ...route, query });
-              
-              }
-            });
-            emit("getInfo", userStore)
-          } else if(props.status == 2){
-            // 刷新路由
-            router.push({
-              path: '/user',
-              query: {
-                ...route.query,
-                refresh: Math.random().toString(36).substring(7)
-              }
-            }).then(() => {
-              if (route.query.refresh) {
-                const query = { ...route.query };
-                delete query.refresh;
-                closeModal()
-                router.replace({ ...route, query });
-              
-              }
-            });
-            emit("getInfo", userStore)
-          }else if(props.status == 3){
-            // 刷新路由
-            router.push({
-              path: '/square',
-              query: {
-                ...route.query,
-                refresh: Math.random().toString(36).substring(7)
-              }
-            }).then(() => {
-              if (route.query.refresh) {
-                const query = { ...route.query };
-                delete query.refresh;
-                closeModal()
-                router.replace({ ...route, query });
-              
-              }
-            });
-            emit("getInfo", userStore)
-          }
-        }
-        //跳转企业端
-        if(activeTab.value == 'recruiter'){
-          // 刷新路由
+        
+        // 等待用户信息更新完成
+        await nextTick()
+        
+        // 基于后端返回的 currentRole 和用户选择的登录入口类型进行跳转
+        const currentRole = userStore.currentRole?.toUpperCase() || ''
+        const isRecruiter = currentRole === 'RECRUITER' || currentRole === 'ROLE_RECRUITER'
+        const isJobseeker = currentRole === 'JOBSEEKER' || currentRole === 'ROLE_JOBSEEKER'
+        const isUser = currentRole === 'USER' || currentRole === 'ROLE_USER'
+        
+        console.log('LoginModel - 登录后跳转:', {
+          activeTab: activeTab.value,
+          currentRole: currentRole,
+          isRecruiter,
+          isJobseeker,
+          isUser
+        })
+        
+        // 企业端跳转（招聘者角色，或USER角色但用户选择了"我要招人"）
+        if (isRecruiter || (isUser && activeTab.value === 'recruiter')) {
           router.push({
             path: '/compsystem/home',
             query: {
@@ -422,6 +404,59 @@ const subLogin = () => {
             }
             emit("getInfo", userStore)
           });
+        } 
+        // 用户端跳转（求职者角色，或USER角色但用户选择了"我要找工作"，或其他角色）
+        else if (isJobseeker || (isUser && activeTab.value === 'jobseeker') || (!isRecruiter && !isUser)) {
+          // 根据 status prop 决定跳转到哪个页面
+          if (props.status == 0) {
+            router.push({
+              path: '/position',
+              query: {
+                ...route.query,
+                refresh: Math.random().toString(36).substring(7)
+              }
+            }).then(() => {
+              if (route.query.refresh) {
+                const query = { ...route.query };
+                delete query.refresh;
+                closeModal()
+                router.replace({ ...route, query });
+              }
+              emit("getInfo", userStore)
+            });
+          } else if (props.status == 2) {
+            router.push({
+              path: '/together',
+              query: {
+                ...route.query,
+                refresh: Math.random().toString(36).substring(7)
+              }
+            }).then(() => {
+              if (route.query.refresh) {
+                const query = { ...route.query };
+                delete query.refresh;
+                closeModal()
+                router.replace({ ...route, query });
+              }
+              emit("getInfo", userStore)
+            });
+          } else if (props.status == 3) {
+            router.push({
+              path: '/square',
+              query: {
+                ...route.query,
+                refresh: Math.random().toString(36).substring(7)
+              }
+            }).then(() => {
+              if (route.query.refresh) {
+                const query = { ...route.query };
+                delete query.refresh;
+                closeModal()
+                router.replace({ ...route, query });
+              }
+              emit("getInfo", userStore)
+            });
+          }
         }
 
       })
@@ -429,7 +464,12 @@ const subLogin = () => {
       }
  }) 
   } else {
-    LoginByPasswordCodeAPI({ phone: phone.value, password: password.value, userType:activeTab.value }).then((res) => {
+    // 密码登录（传递登录入口类型）
+    LoginByPasswordCodeAPI({ 
+      phone: phone.value, 
+      password: password.value, 
+      userType: activeTab.value  // 传递用户选择的登录入口类型
+    }).then((res) => {
       ElMessage.success({ message: res.message })
       // 保存 access_token 和 refresh_token
       userStore.setInfo({ 
@@ -456,6 +496,25 @@ const subLogin = () => {
               permissions: res.data.permissions || []
             })
             
+            // 如果currentRole为空，尝试从用户信息中获取或设置默认值
+            if (!userStore.currentRole && userStore.roles && userStore.roles.length > 0) {
+              // 优先使用用户信息中的currentRole
+              if (res.data.user?.currentRole) {
+                userStore.setCurrentRole(res.data.user.currentRole)
+              } else if (res.data.currentRole) {
+                userStore.setCurrentRole(res.data.currentRole)
+              } else {
+                // 如果没有，根据登录类型设置默认角色
+                const defaultRole = activeTab.value === 'jobseeker' ? 'JOBSEEKER' : 'RECRUITER'
+                if (userStore.roles.includes(defaultRole)) {
+                  userStore.setCurrentRole(defaultRole)
+                } else {
+                  // 如果默认角色不在可用角色列表中，使用第一个可用角色
+                  userStore.setCurrentRole(userStore.roles[0])
+                }
+              }
+            }
+            
             // 确保 userInfo 不为 null（双重保险）
             if (!userStore.userInfo || Object.keys(userStore.userInfo).length === 0) {
               console.warn('LoginModel - 用户信息设置失败，尝试重新设置')
@@ -472,14 +531,15 @@ const subLogin = () => {
               userInfo: userStore.userInfo,
               hasUserInfo: !!userStore.userInfo,
               userInfoKeys: userStore.userInfo ? Object.keys(userStore.userInfo) : [],
-              isLoggedIn: !!userStore.userInfo && Object.keys(userStore.userInfo).length > 0
+              isLoggedIn: !!userStore.userInfo && Object.keys(userStore.userInfo).length > 0,
+              currentRole: userStore.currentRole
             })
           }
           phone.value = ''
           password.value = ''
           emit('update:modelValue', false)
-          console.log("fullPath", route)
-          // 刷新路由 - 使用 nextTick 确保数据已更新
+          
+          // 等待用户信息更新完成
           await nextTick()
           // 刷新路由
           if(activeTab.value == 'jobseeker'){
@@ -535,8 +595,25 @@ const subLogin = () => {
 
           }
           //跳转企业端
-          if(activeTab.value == 'recruiter'){
+        //  if(activeTab.value == 'recruiter'){
             // 刷新路由
+          
+          // 基于后端返回的 currentRole 和用户选择的登录入口类型进行跳转
+          const currentRole = userStore.currentRole?.toUpperCase() || ''
+          const isRecruiter = currentRole === 'RECRUITER' || currentRole === 'ROLE_RECRUITER'
+          const isJobseeker = currentRole === 'JOBSEEKER' || currentRole === 'ROLE_JOBSEEKER'
+          const isUser = currentRole === 'USER' || currentRole === 'ROLE_USER'
+          
+          console.log('LoginModel - 密码登录后跳转:', {
+            activeTab: activeTab.value,
+            currentRole: currentRole,
+            isRecruiter,
+            isJobseeker,
+            isUser
+          })
+          
+          // 企业端跳转（招聘者角色，或USER角色但用户选择了"我要招人"）
+          if (isRecruiter || (isUser && activeTab.value === 'recruiter')) {
             router.push({
               path: '/compsystem/home',
               query: {
@@ -552,6 +629,59 @@ const subLogin = () => {
               }
               emit("getInfo", userStore)
             });
+          } 
+          // 用户端跳转（求职者角色，或USER角色但用户选择了"我要找工作"，或其他角色）
+          else if (isJobseeker || (isUser && activeTab.value === 'jobseeker') || (!isRecruiter && !isUser)) {
+            // 根据 status prop 决定跳转到哪个页面
+            if (props.status == 0) {
+              router.push({
+                path: '/position',
+                query: {
+                  ...route.query,
+                  refresh: Math.random().toString(36).substring(7)
+                }
+              }).then(() => {
+                if (route.query.refresh) {
+                  const query = { ...route.query };
+                  delete query.refresh;
+                  closeModal()
+                  router.replace({ ...route, query });
+                }
+                emit("getInfo", userStore)
+              });
+            } else if (props.status == 2) {
+              router.push({
+                path: '/together',
+                query: {
+                  ...route.query,
+                  refresh: Math.random().toString(36).substring(7)
+                }
+              }).then(() => {
+                if (route.query.refresh) {
+                  const query = { ...route.query };
+                  delete query.refresh;
+                  closeModal()
+                  router.replace({ ...route, query });
+                }
+                emit("getInfo", userStore)
+              });
+            } else if (props.status == 3) {
+              router.push({
+                path: '/square',
+                query: {
+                  ...route.query,
+                  refresh: Math.random().toString(36).substring(7)
+                }
+              }).then(() => {
+                if (route.query.refresh) {
+                  const query = { ...route.query };
+                  delete query.refresh;
+                  closeModal()
+                  router.replace({ ...route, query });
+                }
+                emit("getInfo", userStore)
+              });
+            }
           }
 
         })        

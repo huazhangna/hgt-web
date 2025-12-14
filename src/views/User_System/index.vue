@@ -1,108 +1,112 @@
 <template>
-    <div class="top-nav-box">
-        <div class="w">
-            <breadcrumb></breadcrumb>
-            <div class="user-info-box" v-if="form != undefined">
-                <div class="user-info-content">
-                    <div class="avatar-box">
-                        <img :src="form.avatar" class="avatar">
+    <div>
+        <!-- 如果路由 meta 中 hideLayout 为 true，则不显示导航，直接显示内容 -->
+        <RouterView v-if="shouldHideLayout"></RouterView>
+        <template v-else>
+            <div class="top-nav-box">
+                <div class="w">
+                    <breadcrumb></breadcrumb>
+                    <div class="user-info-box" v-if="form != undefined">
+                        <div class="user-info-content">
+                            <div class="avatar-box">
+                                <img :src="form.avatar" class="avatar">
+                            </div>
+                            <div class="right">
+                                <div class="content">
+                                    <div class="top">
+                                        <h3>{{form.nickName}}</h3>
+                                        <span class="rz">
+                                            <img src="@/assets/images/企业认证 icon@2x.png" class="icon">
+                                            已认证
+                                        </span>
+                                    </div>
+                                    <div class="sub">
+                                        <span v-if="form.workYears =='LT_1_YEAR'" class="tag">1年以下</span>
+                                        <span v-if="form.workYears =='ONE_TO_THREE'" class="tag">1~3年</span>
+                                        <span v-if="form.workYears =='THREE_TO_FIVE'" class="tag">3~5年</span>
+                                        <span v-if="form.workYears =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
+                                        <span v-if="form.workYears =='EIGHT_TO_TEN'" class="tag">8~10年</span>
+                                        <span v-if="form.workYears =='GT_TEN'" class="tag">10年以上</span>
+                                        <span>工作经验 | {{ form.education }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="router-user-menu">
+                        <RouterLink to="/home/my/dynamic">动态</RouterLink>
+                        <RouterLink to="/home/my/hunting">我的求职</RouterLink>
+                        <RouterLink to="/home/my/creation">共创项目</RouterLink>
+                        <!-- <RouterLink to="/home/my/collection">我的收藏</RouterLink> -->
+                        <RouterLink to="/home/my/follow">我的关注</RouterLink>
+                    </div>
+                </div>
+            </div>
+            <div class="content-router-box">
+                <div class="w">
+                    <div class="left">
+                        <RouterView></RouterView>
                     </div>
                     <div class="right">
-                        <div class="content">
-                            <div class="top">
-                                <h3>{{form.nickName}}</h3>
-                                <span class="rz">
-                                    <img src="@/assets/images/企业认证 icon@2x.png" class="icon">
-                                    已认证
-                                </span>
+                        <div class="sub-btn-box">
+                            <div class="btn golden" @click="openPublishDialog">
+                                <span>发动态</span>
                             </div>
-                            <div class="sub">
-                                <span v-if="form.workYears =='LT_1_YEAR'" class="tag">1年以下</span>
-                                <span v-if="form.workYears =='ONE_TO_THREE'" class="tag">1~3年</span>
-                                <span v-if="form.workYears =='THREE_TO_FIVE'" class="tag">3~5年</span>
-                                <span v-if="form.workYears =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
-                                <span v-if="form.workYears =='EIGHT_TO_TEN'" class="tag">8~10年</span>
-                                <span v-if="form.workYears =='GT_TEN'" class="tag">10年以上</span>
-                                <span>工作经验 | {{ form.education }}</span>
+                            <div class="btn dark" @click="$router.push('/user')">
+                                <span>在线简历</span>
                             </div>
                         </div>
-                        <!-- <div class="btn">
-                            <div class="custom-select">
-                                <select>
-                                    <option value="" selected>
-                                        <span v-if="form.jobStatusOptions=== 'immediately'">离职-随时到岗</span>
-                                        <span v-if="form.jobStatusOptions=== 'ACTIVE'">积极求职中</span>
-                                        <span v-if="form.jobStatusOptions=== 'open_to_opportunities'">在职-考虑机会</span>
-                                        <span v-if="form.jobStatusOptions=== 'one_month'">在职-月内到岗</span>
-                                        <span v-if="form.jobStatusOptions=== 'not_looking'">在职-暂不考虑</span>
-                                    </option>
-                                </select>
+                        <div class="more-box">
+                            <div class="who-top">
+                                <div class="item select">谁看过我</div>
+                                <div class="item">对我感兴趣的</div>
                             </div>
-                        </div> -->
-                    </div>
-                </div>
-            </div>
-            <div class="router-user-menu">
-                <RouterLink to="/home/my/dynamic">动态</RouterLink>
-                <RouterLink to="/home/my/hunting">我的求职</RouterLink>
-                <RouterLink to="/home/my/creation">共创项目</RouterLink>
-                <!-- <RouterLink to="/home/my/collection">我的收藏</RouterLink> -->
-                <RouterLink to="/home/my/follow">我的关注</RouterLink>
-            </div>
-        </div>
-    </div>
-    <div class="content-router-box">
-        <div class="w">
-            <div class="left">
-                <RouterView></RouterView>
-            </div>
-            <div class="right">
-                <div class="sub-btn-box">
-                    <div class="btn golden" @click="openPublishDialog">
-                        <span>发动态</span>
-                    </div>
-                    <div class="btn dark" @click="$router.push('/user')">
-                        <span>在线简历</span>
-                    </div>
-                </div>
-                <div class="more-box">
-                    <div class="who-top">
-                        <div class="item select">谁看过我</div>
-                        <div class="item">对我感兴趣的</div>
-                    </div>
-                    <div class="content-box">
-                        <div class="item" v-for="(item, index) in 4" :key="index">
-                            <div class="top">
-                                <h3>高级客服经理</h3>
-                                <h3 class="salary">8-12K</h3>
-                            </div>
-                            <div class="bottom">
-                                <div class="sub">
-                                    <img src="@/assets/images/公司logo6@2x.png">
-                                    爵冠口腔
+                            <div class="content-box">
+                                <div class="item" v-for="(item, index) in 4" :key="index">
+                                    <div class="top">
+                                        <h3>高级客服经理</h3>
+                                        <h3 class="salary">8-12K</h3>
+                                    </div>
+                                    <div class="bottom">
+                                        <div class="sub">
+                                            <img src="@/assets/images/公司logo6@2x.png">
+                                            爵冠口腔
+                                        </div>
+                                        <div class="address">西安</div>
+                                    </div>
                                 </div>
-                                <div class="address">西安</div>
                             </div>
+                            <div class="btn">查看详情</div>
                         </div>
                     </div>
-                    <div class="btn">查看详情</div>
                 </div>
             </div>
-        </div>
+        </template>
+        
+        <!-- 发布动态弹窗 -->
+        <PublishDialog v-model="showPublishDialog" @success="onPublishSuccess" />
     </div>
-    
-    <!-- 发布动态弹窗 -->
-    <PublishDialog v-model="showPublishDialog" @success="onPublishSuccess" />
 </template>
 
 <script setup>
-import { ref, onMounted, provide } from 'vue'
-import { RouterLink, RouterView } from 'vue-router';
+import { ref, onMounted, provide, computed } from 'vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router';
 import { getCenterInfo } from '@/apis/user';
+import { useUserStore } from '@/stores/user';
 import PublishDialog from './Dynamic/components/PublishDialog.vue';
+
+const route = useRoute()
+
+// 判断是否应该隐藏布局（根据路由 meta）
+const shouldHideLayout = computed(() => {
+    return route.meta?.hideLayout === true
+})
 
 const form = ref({})
 const showPublishDialog = ref(false);
+const userStore = useUserStore()
+
+// 检查是否有多个角色可以切换
 
 // 提供刷新方法给子组件
 const refreshDynamic = ref(null);
@@ -141,6 +145,13 @@ const onPublishSuccess = () => {
         align-items: center;
         justify-content: start;
         height: 298px;
+
+        .role-switch-wrapper {
+            margin-top: 12px;
+            padding: 8px 12px;
+            background-color: #f5f7fa;
+            border-radius: 4px;
+        }
 
         .user-info-content {
             display: flex;

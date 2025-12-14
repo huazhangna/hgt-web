@@ -87,6 +87,10 @@
                         <img src="@/assets/images/公司主页 icon@2x.png" class="menu-icon">
                         <span>公司主页</span>
                     </div>
+                    <div class="item" @click="gotoEnterpriseAuth" v-if="!companyInfo?.recruiterCompanyVerified || companyInfo?.recruiterCompanyVerified === 0">
+                        <img src="@/assets/images/企业认证 icon@2x.png" class="menu-icon">
+                        <span>企业认证</span>
+                    </div>
                     <div class="item" @click="$router.push({ path: '/compsystem/position/create' })">
                         <img src="@/assets/images/发布职位 icon@2x.png" class="menu-icon">
                         <span>发布职位</span>
@@ -212,6 +216,17 @@ const gotoHomes = () => {
     if(companyInfo.value.recruiterCompanyVerified == 0 || companyInfo.value.recruiterCompanyVerified == null){
         proofDeawer.value = true
     }else{
+        router.push('/compsystem/home/info/1')
+    }
+}
+
+//企业认证入口
+const gotoEnterpriseAuth = () => {
+    // 如果未认证，打开认证抽屉
+    if(companyInfo.value.recruiterCompanyVerified == 0 || companyInfo.value.recruiterCompanyVerified == null){
+        proofDeawer.value = true
+    }else{
+        // 如果已认证，跳转到企业信息页面
         router.push('/compsystem/home/info/1')
     }
 }

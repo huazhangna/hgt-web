@@ -615,9 +615,13 @@ server {
     
     # index.html 不缓存，确保总是获取最新版本
     location = /index.html {
-        add_header Cache-Control 'no-cache, no-store, must-revalidate';
+        add_header Cache-Control 'no-cache, no-store, must-revalidate, max-age=0';
         add_header Pragma 'no-cache';
         add_header Expires '0';
+        # 添加 ETag 支持，基于文件修改时间
+        etag on;
+        # 禁用 CDN 缓存（如果 CDN 支持此头）
+        add_header X-Cache-Control 'no-cache' always;
     }
     
     # 静态资源缓存（必须在根location之前，避免重定向循环）
@@ -708,9 +712,13 @@ server {
     
     # index.html 不缓存，确保总是获取最新版本
     location = /index.html {
-        add_header Cache-Control 'no-cache, no-store, must-revalidate';
+        add_header Cache-Control 'no-cache, no-store, must-revalidate, max-age=0';
         add_header Pragma 'no-cache';
         add_header Expires '0';
+        # 添加 ETag 支持，基于文件修改时间
+        etag on;
+        # 禁用 CDN 缓存（如果 CDN 支持此头）
+        add_header X-Cache-Control 'no-cache' always;
     }
     
     # 静态资源缓存（必须在根location之前，避免重定向循环）

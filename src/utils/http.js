@@ -56,23 +56,45 @@ httpInstance.interceptors.request.use(
 // 响应拦截器
 httpInstance.interceptors.response.use(
     (response) => {
-        if (response.status === 200 || response.data?.code === 200) {
+        // 如果HTTP状态码是200，处理响应数据
+        if (response.status === 200) {
+            // 如果响应数据是数组（如字典接口直接返回数组），直接返回
+            if (Array.isArray(response.data)) {
+                return response.data
+            }
+            // 如果返回的是标准格式 { code: 200, data: [...] }
+            if (response.data?.code === 200) {
+                return response.data
+            }
+            // 如果返回的是错误格式 { code: xxx, message: '...' }
+            if (response.data?.code !== undefined && response.data?.code !== 200) {
+                // HTTP状态码是200，但业务码不是200，应该作为错误抛出
+                // 这样会进入错误处理流程，可以统一处理401等错误
+                const error = new Error(response.data?.message || '请求失败')
+                error.response = {
+                    status: response.data?.code || 500,
+                    data: response.data
+                }
+                error.config = response.config
+                return Promise.reject(error)
+            }
+            // 其他情况，直接返回原始数据
             return response.data
         } else {
+            // HTTP状态码不是200，直接作为错误处理
             let errorMessage = '网络错误，请稍后重试'
-            const { data } = response?.data
-            switch (response.data?.code) {
+            const { data } = response?.data || {}
+            switch (response.status) {
                 case 400:
                     errorMessage = data?.message || '请求参数错误'
                     break
                 case 401:
                     errorMessage = data?.message || '登录已过期，请重新登录'
-                     const userStore = useUserStore()
-                     userStore.clearInfo()
-                    // router.push('/login')
+                    // 401错误应该在错误处理流程中统一处理，这里不清空用户信息
                     break
                 case 403:
                     errorMessage = data?.message || '没有权限访问该资源'
+                    // 403错误不应该清空用户信息，用户已登录，只是没有权限
                     break
                 case 404:
                     errorMessage = data?.message || '请求的资源不存在'
@@ -109,17 +131,21 @@ httpInstance.interceptors.response.use(
     async (error) => {
         const originalRequest = error.config
         
+        // 检查是否是401错误（可能是HTTP状态码401，也可能是业务码401）
+        const is401Error = error.response?.status === 401 || 
+                          error.response?.data?.code === 401 ||
+                          (error.response?.data && !error.response?.data?.code && error.response?.status === 401)
+        
         // 如果是 401 错误，尝试刷新 token
-        if (error.response?.status === 401 && !originalRequest._retry) {
+        if (is401Error && !originalRequest?._retry) {
             const userStore = useUserStore()
-            userStore.clearInfo()
             const refreshToken = userStore.getRefreshToken()
             
             // 如果没有 refresh_token，直接清空信息并拒绝请求
             if (!refreshToken) {
                 const errorMessage = error.response?.data?.message || '登录已过期，请重新登录'
                 userStore.clearInfo()
-              //  ElMessage.error(errorMessage)
+                ElMessage.error(errorMessage)
                 return Promise.reject(new Error(errorMessage))
             }
             
@@ -147,8 +173,16 @@ httpInstance.interceptors.response.use(
                 if (response.code === 200 && response.data) {
                     const { access_token, refresh_token } = response.data
                     
+                    // 保留当前的loginEntryType（如果存在）
+                    const currentLoginEntryType = userStore.getLoginEntryType()
+                    
                     // 更新 tokens
                     userStore.setTokens(access_token, refresh_token || refreshToken)
+                    
+                    // 如果之前有loginEntryType，保留它（作为fallback）
+                    if (currentLoginEntryType) {
+                        userStore.setLoginEntryType(currentLoginEntryType)
+                    }
                     
                     // 更新原请求的 token
                     originalRequest.headers.Authorization = `Bearer ${access_token}`
@@ -188,9 +222,8 @@ httpInstance.interceptors.response.use(
                     break
                 case 401:
                     errorMessage = message || '登录已过期，请重新登录'
-                    
-                    userStore.clearInfo()
-                    // router.push('/login')
+                    // 401错误已经在上面统一处理了（尝试刷新token，失败后清空）
+                    // 这里不需要再次清空，避免重复处理
                     break
                 case 403:
                     errorMessage = message || '没有权限访问该资源'
@@ -221,36 +254,50 @@ httpInstance.interceptors.response.use(
                     break
             }
         } else if (error.request) {
-            const userStore = useUserStore()
-            userStore.clearInfo()
-            userStore.getRefreshToken()
-            //userStore.clearInfo()
-            // 请求已发出但没有收到响应
+            // 请求已发出但没有收到响应（网络错误）
+            // 网络错误不应该清空用户信息，用户可能只是网络暂时断开
             if (error.code === 'ECONNABORTED') {
                 errorMessage = '请求超时，请稍后重试'
             } else {
                 errorMessage = '网络连接失败，请检查网络设置'
             }
         } else {
-            const userStore = useUserStore()
-            userStore.clearInfo()
-            userStore.getRefreshToken()
             // 请求配置错误，优先使用 error.message
+            // 配置错误不应该清空用户信息
             errorMessage = error.message || '请求配置错误'
         }
+        
+        // 只有在401（未授权/登录过期）时才清空用户信息
+        // 403（没有权限）不应该清空，因为用户已经登录，只是没有权限访问该资源
+        // 网络错误、配置错误等也不应该清空用户信息
         const userStore = useUserStore()
-        userStore.clearInfo()
-        userStore.getRefreshToken()
+        const is401Error2 = error.response?.status === 401 || error.response?.data?.code === 401
+        if (is401Error2) {
+            // 401错误已经在上面处理过了（尝试刷新token），这里不需要再次清空
+            // 但如果走到这里说明token刷新失败或没有refresh_token，需要清空
+            // 检查是否已经尝试过刷新（通过_retry标志）
+            if (!originalRequest?._retry) {
+                userStore.clearInfo()
+            }
+        }
+        
         // 显示错误提示
-        ElMessage.error(errorMessage || '登录过期请重新登录')
+        // 403错误不应该显示"登录过期"，应该显示"没有权限"
+        if (error.response?.status === 403) {
+            ElMessage.error(errorMessage || '没有权限访问该资源')
+        } else if (error.response?.status === 401) {
+            ElMessage.error(errorMessage || '登录已过期，请重新登录')
+        } else {
+            ElMessage.error(errorMessage || '请求失败，请稍后重试')
+        }
 
         // 创建一个包含完整错误信息的 Error 对象
-        // const errorObj = new Error(errorMessage)
-        // errorObj.response = error.response
-        // errorObj.config = error.config
+        const errorObj = new Error(errorMessage)
+        errorObj.response = error.response
+        errorObj.config = error.config
         
-        // // 抛出错误，可以在具体的请求中捕获处理
-        // return Promise.reject(errorObj)
+        // 抛出错误，可以在具体的请求中捕获处理
+        return Promise.reject(errorObj)
     }
 )
 
