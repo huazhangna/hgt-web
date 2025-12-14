@@ -8,8 +8,8 @@ export const SetPhoneCodeAPI = ({ phone = '', }) => {
 }
 
 /** 登录模块 - 使用密码登录 */
-export const LoginByPasswordCodeAPI = ({ phone = '', password = '' }) => {
-    return http.post('/system/auth/login', { username: phone, password })
+export const LoginByPasswordCodeAPI = ({ phone = '', password = '', userType }) => {
+    return http.post('/system/auth/login', { username: phone, password, userType })
 }
 
 /** 登录模块 - 手机验证码登录 */

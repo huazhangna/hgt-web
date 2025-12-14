@@ -9,10 +9,14 @@
                     <RouterLink to="/home">首页</RouterLink>
                     <RouterLink to="/position">职位</RouterLink>
                     <!-- <RouterLink to="/talent">人才</RouterLink> -->
-                    <a v-if="!userStore.userInfo" @click="together">共创</a>
+                    <!-- <a v-if="!userStore.userInfo" @click="together">共创</a>
                    <RouterLink v-else to="/together">共创</RouterLink> 
                    <a v-if="!userStore.userInfo" @click="square">广场</a>
-                    <RouterLink v-else to="/square">广场</RouterLink>
+                    <RouterLink v-else to="/square">广场</RouterLink> -->
+                    <a v-if="!userStore.userInfo" @click="resume">简历</a>
+                    <RouterLink v-else to="/user">简历</RouterLink> 
+                    <a v-if="!userStore.userInfo" @click="square">客服</a>
+                     <RouterLink v-else to="/square">客服</RouterLink>
                 </div>
             </div>
             <div class="right-actions">
@@ -63,7 +67,7 @@
                                     <img src="@/assets/images/arrow _ chevron_right@2x.png">
                                 </div>
                             </div>
-                            <div class="control-item" @click="$router.push({ path: '/home/privacy' })">
+                          <!--   <div class="control-item" @click="$router.push({ path: '/home/privacy' })">
                                 <div class="control-item-left">
                                     <img src="@/assets/images/隐私保护 icon@2x.png" class="control-icon dark" />
                                     <img src="@/assets/images/_隐私保护 icon@2x.png" class="control-icon golden" />
@@ -89,7 +93,7 @@
                                     <img src="@/assets/images/_切换为招聘者 icon@2x.png" class="control-icon golden" />
                                     <span>切换为招聘者</span>
                                 </div>
-                            </div>
+                            </div> -->
                             <div class="control-item" @click="logout">
                                 <div class="control-item-left">
                                     <img src="@/assets/images/退出登录 icon@2x.png" class="control-icon dark" />
@@ -153,7 +157,7 @@ const login = () => {
 }
 
 //共创登录
-const together = () => {
+const resume = () => {
     status.value = 2
     modelRef.value = true
     emit("status", status)

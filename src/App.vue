@@ -83,7 +83,7 @@ const handleUnreadCountUpdate = (event) => {
 // 打开聊天抽屉
 const openChat = () => {
   console.log('点击消息按钮，打开聊天抽屉');
-  chatRef.value = true;
+  // chatRef.value = true;
 };
 
 // 与指定HR发起聊天

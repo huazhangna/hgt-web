@@ -369,7 +369,7 @@ const subLogin = () => {
           } else if(props.status == 2){
             // 刷新路由
             router.push({
-              path: '/together',
+              path: '/user',
               query: {
                 ...route.query,
                 refresh: Math.random().toString(36).substring(7)
@@ -429,7 +429,7 @@ const subLogin = () => {
       }
  }) 
   } else {
-    LoginByPasswordCodeAPI({ phone: phone.value, password: password.value }).then((res) => {
+    LoginByPasswordCodeAPI({ phone: phone.value, password: password.value, userType:activeTab.value }).then((res) => {
       ElMessage.success({ message: res.message })
       // 保存 access_token 和 refresh_token
       userStore.setInfo({ 
@@ -501,7 +501,7 @@ const subLogin = () => {
               });            
             }else if(props.status == 2){
               router.push({
-                path: '/together',
+                path: '/user',
                 query: {
                   ...route.query,
                   refresh: Math.random().toString(36).substring(7)

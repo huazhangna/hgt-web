@@ -174,10 +174,10 @@ import companyPic_2 from '@/assets/images/公司图2@2x.png'
 import companyPic_3 from '@/assets/images/公司图3@2x.png'
 import { ref, onMounted, watch } from 'vue';
 import { getCompanyBusinessInfo } from '@/apis/company'
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { useUserStore } from '@/stores/user';
 const userStore = useUserStore();
-
+const detail = defineModel('detail')
 const form = defineModel()
 const business = ref({})
 const imgList = ref([companyPic_1, companyPic_2, companyPic_3])
@@ -185,6 +185,7 @@ const showTextMore = ref(false)
 const showComInfoMore = ref(false)
 
 const router = useRouter()
+
 const gotoComp = () => {
    
     const route = router.resolve({ path: `/comany/${form.value.id}` });
@@ -203,8 +204,7 @@ onMounted(() => {
 
 //获取工商信息
 const getCompanyBusinessInfos = async() => {
-   
-    business.value = await getCompanyBusinessInfo(form.value.companyId)
+    business.value = await getCompanyBusinessInfo(detail.value.companyId)
  }  
 
 // 监听 form.value 的变化（尤其是 id 字段），初始化完成后调用接口

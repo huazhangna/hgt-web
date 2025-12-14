@@ -21,7 +21,7 @@
                         </div> -->
                     </div>
                 </div>
-                <div class="top-statistics-box">
+                <!-- <div class="top-statistics-box">
                     <div class="item">
                         <img src="@/assets/images/待处理消息 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
@@ -54,7 +54,7 @@
                         </div>
                         <img src="@/assets/images/更多_icon@2x.png" class="more">
                     </div> 
-                </div>
+                </div> -->
                 <div class="tap-box">
                     <div class="master">
                         <img src="@/assets/images/招聘icon@2x.png" class="pen">
@@ -95,33 +95,35 @@
                         <img src="@/assets/images/管理职位 icon@2x.png" class="menu-icon">
                         <span>管理职位</span>
                     </div>
-                    <div class="item" @click="createProjectModel = true">
+                </div>
+                <div class="fast-menu-box">  
+                    <!-- <div class="item" @click="createProjectModel = true">
                         <img src="@/assets/images/发布项目 icon@2x.png" class="menu-icon">
                         <span>发布共创</span>
                     </div>
                     <div class="item">
                         <img src="@/assets/images/管理账号 icon@2x.png" class="menu-icon">
                         <span>管理账号</span>
-                    </div>
-                    <div class="item">
-                        <!-- <div class="item" @click="$router.push({ path: '/compsystem/home/address' })"> -->
+                    </div> -->
+                    <!-- <div class="item">
+                        <div class="item" @click="$router.push({ path: '/compsystem/home/address' })">
                         <div class="menu-icon">
                             <img src="@/assets/images/地址管理icon@2x.png" alt="" class="icon">
                         </div>
                         <span>地址管理</span>
-                    </div>
+                    </div> -->
                     <div class="item" @click="$router.push({ path: '/compsystem/home/setting' })">
                         <div class="menu-icon">
                             <img src="@/assets/images/账号设置 icon@2x.png" alt="" class="icon">
                         </div>
                         <span>账号设置</span>
                     </div>
-                    <div class="item">
+                    <!-- <div class="item">
                         <div class="menu-icon">
                             <img src="@/assets/images/招聘数据 icon@2x.png" alt="" class="icon">
                         </div>
                         <span>招聘数据</span>
-                    </div>
+                    </div> -->
                     <div class="item" @click="openDrawer = true">
                         <div class="menu-icon">
                             <img src="@/assets/images/问题反馈 icon@2x.png" alt="" class="icon">
@@ -143,6 +145,18 @@
                 </div>
                 <CalendarCtx :highlighted-dates="highlightedDates"></CalendarCtx>
             </div> -->
+            <div class="consultant-service">
+                <div class="consultant-service-header">
+                    <h3>专属顾问服务</h3>
+                    <p>一对一招聘支持</p>                    
+                </div>
+
+                <img src="@/assets/images/顾问图.png" />
+                <div class="consultant-service-footer">
+                    <p>想招人?想催进度?直接找顾问对接，省心又高效</p>
+                    <el-button class="bttn">联系专属顾问</el-button>
+                </div>
+            </div>
         </div>
         <TogetherProjectDrawer v-model="createProjectModel"></TogetherProjectDrawer>
         <CustormerDrawer v-model="CustormerModel"></CustormerDrawer>
@@ -284,7 +298,7 @@ const getHomeInfo = async() => {
             border-radius: 20px;
             align-items: center;
             flex-shrink: 0;
-            height: 402px;
+            /*height: 402px;*/
             background-color: #f2f2f2;
 
             .tap-box {
@@ -548,7 +562,7 @@ const getHomeInfo = async() => {
 
             .fast-menu-box {
                 display: grid;
-                grid-template-columns: repeat(5, 1fr);
+                grid-template-columns: repeat(3, 1fr);
                 column-gap: 40px;
                 row-gap: 24px;
                 margin-top: 44px;
@@ -585,7 +599,63 @@ const getHomeInfo = async() => {
                 }
             }
         }
+        .consultant-service{
+            flex-shrink: 0;
+            height:550px; 
+            background: #ffffff;
+            border-radius: 12px;          
+            box-shadow: 5px 6px 15.3px 0px #eaecf5; 
+            .consultant-service-header{
+                padding: 60px 40px 0; 
+                h3{
+                    font-size:24px;
+                }
 
+                p{
+                    font-size:14px;
+                    margin: 16px 0;
+                }
+            }
+
+
+            img{
+               width:472px;
+               height: 312px; 
+      
+            }
+            .consultant-service-footer{
+                position:relative;
+                top:-68px;
+                z-index:99;
+                width: 100%;
+                height: 152px;
+                padding-top: 24px;
+                text-align: center;
+                background: linear-gradient(90deg,#b58542, #dfbd81 100%);
+                border-radius: 20px 20px 0px 0px;
+
+                p{
+                    font-size: 16px;
+                    color:#fff;
+                }
+
+                .bttn{
+                    width:264px;
+                    height: 48px;
+                    margin-top: 24px;
+                    color:#DFBD81;
+                    font-size:16px;
+                    outline:none;
+                    border:none;
+
+                    &:hover{
+                        background-color: #fff;
+                        
+                    }
+                }
+            }
+
+        }
         .calendar-box {
             flex-shrink: 0;
             padding: 24px;

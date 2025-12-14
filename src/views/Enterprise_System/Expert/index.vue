@@ -99,6 +99,7 @@ provide("openDetailFn", openDetailFn)
 
 // 处理发消息
 const handleChat = (targetUserId) => {
+    ElMessage.success('预约成功！顾问已收到您的需求，将尽快与您联系。');
     console.log('点击发消息，对方用户ID:', targetUserId)
     
     // 获取当前用户ID

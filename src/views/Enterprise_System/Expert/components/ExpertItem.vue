@@ -45,7 +45,7 @@
                 <span>看简历</span>
             </div>
             <div class="btn gold" @click="$emit('getChat', item.userId)">
-                <span>发消息</span>
+                <span>预约人才</span>
             </div>
         </div>
     </div>

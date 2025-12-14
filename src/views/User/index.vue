@@ -54,11 +54,24 @@
         
                 
             </div>
+           <FooterView></FooterView> 
         </div>
-        <div style="height:600px" v-else>
-            <button @click="createRsume" class="createResume">发布在线简历</button>
+        <div class="block" style="height:auto" v-else>
+            <div class="image">
+                <div class="title">
+                    <span></span>
+                    <span>
+                   完善简历后，将为您进行 1对1<br>人岗匹配
+                </span> 
+                </div>
+                
+            </div>
+            <h1>您尚未创建在线简历</h1>
+            <!-- <p>完善简历后，平台合伙人将为您进行1对1入岗匹配</p> -->
+            <button @click="openReaume=true" class="createResume">立即创建简历</button>
+            <ReaumeDrawer @success="success" v-model="openReaume"></ReaumeDrawer>
         </div>
-        <FooterView></FooterView>
+        
         <ResumeUploadModal 
         @fileChange = "fileChange"
         v-for="(item, index) in modalList" 
@@ -97,7 +110,8 @@ import UserJobExperienceView from './components/UserJobExperienceView.vue';
 import UserProjectExperienceView from './components/UserProjectExperienceView.vue';
 import UserEducationalView from './components/UserEducationalView.vue';
 import UserCertificateView from './components/UserCertificateView.vue';
-import UserResume from './components/UserResumeDraswer.vue'
+import UserResume from './components/UserResumeDraswer.vue';
+import ReaumeDrawer from '@/views/Other/Resume/ReaumeDrawer.vue';
 import ResumeUploadModal from './components/ResumeUploadModal.vue';
 import promptModel from '@/components/PromptModel_white.vue'
 import { GetResumeAPI, UpdateResumeAPI, 
@@ -108,6 +122,7 @@ import { GetResumeAPI, UpdateResumeAPI,
      delEducation, UpdatePositionAPI, UploadResume,
      GetAttachListAPI} from '@/apis/user'
 const state = ref(0)
+const openReaume = ref(false)
 const openModel = ref(false)
 const emit = defineEmits(['jobExperienceList', 'projectExperienceList'])
 const userInfo = ref({})
@@ -553,6 +568,11 @@ const userCustomData = ref([
         ]
     }
 ])
+
+const success = (e) => {
+    userStore.userInfo.hasResume = 1;
+    GetResumeInfo()
+}
 </script>
 
 <style lang="scss" scoped>
@@ -608,15 +628,56 @@ const userCustomData = ref([
         }
     }
 }
+.block{
+ 
+    display: flex;
+    flex-direction: column;
+
+    align-items:center;
+    margin: 12px auto;
+    width:1424px;
+    min-height: calc(100% - 56px);
+    background: #ffffff;
+    border-radius: 20px;
+    padding-top: 120px;
+    padding-bottom: 20px;
+    
+    h1{
+        font-size:28px;
+        font-weight:bold;
+    }
+    p{
+        font-size:36px;
+        color:#666
+    }
+    .image{
+        width:568px;
+        height: 284px;
+        background-image: url('@/assets/images/简历icon.png');
+        background-size: cover;
+        margin-bottom: 8px;
+        font-size: 16px;
+
+        .title{
+         
+            height: 77px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding-right: 15px;
+        }
+    }
+}
 .createResume{
-    position: relative;
+/*    position: relative;
     top:50%;
-    left:40%;
-    width:190px;
-    height: 74px;
-    font-size: 22px;
+    left:30%;*/
+    width:236px;
+    height: 65px;
+    font-size: 18px;
     border-radius: 10px;
     background-image: var(--background-golden);
+    margin-top:40px;
     border: none;
     color: #fff;
 }

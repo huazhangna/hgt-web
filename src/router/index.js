@@ -337,7 +337,7 @@ const router = createRouter({
               path: 'user',
               name: 'user',
               component: UserHome,
-              meta: { theme: 'black', title: '我的信息' }
+              meta: { theme: 'white', title: '我的信息' }
             },
             {
               path: 'talent',

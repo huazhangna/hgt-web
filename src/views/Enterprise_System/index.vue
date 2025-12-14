@@ -14,8 +14,11 @@
                     <a class="item position" @click="gotoPosition"
                         :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('position') }">
                         <span>职位管理</span>
-                </a>
-                    <a class="item expert" @click="gotoExpert"
+                    </a>
+                    <a class="item create" @click="createPosition"
+                    :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('position/Create') }">
+                    <span>发布岗位</span>
+                </a>                    <a class="item expert" @click="gotoExpert"
                     :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('expert') }">
                         <span>搜索人才</span>
                     </a>
@@ -30,7 +33,7 @@
                     </a> -->
                     <a class="item together" @click="gotoTogether"
                     :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('together') }">
-                        <span>共创合作</span>
+                        <span>我的客服</span>
                     </a>
                     <!-- <a class="item square" @click="gotoSquare">
                         <span>经验广场</span>
@@ -171,6 +174,15 @@ const gotoPosition = () => {
     }
 }
 
+//发布职位
+const createPosition = () => {
+    if(companyInfo.value.jobseekerIdentityVerified == 0){
+        proofDeawer.value = true
+    }else{
+        router.push('/compsystem/position/create')
+    }
+}
+
 //公司主页
 const gotoHomes = () => {
     openUserFn.value = false
@@ -301,8 +313,12 @@ const logoutFn = () => {
                 width: 100%;
                 flex-direction: column;
                 background-color: #f5f6fa;
-
+                span{
+                    color:#dfbd81;
+                     font-weight: bold;      
+                }
                 a.item {
+                   
                     display: flex;
                     padding-left: 36px;
                     font-size: 16px;
@@ -311,10 +327,10 @@ const logoutFn = () => {
                     gap: 5px;
                     background-color: var(--themeBlack-enterprise-backagecolor);
                     &:hover{
-                        background-image: linear-gradient(to bottom, #1d212b, #29303d);
+                        background-color: #fff;
                     }
                     b.num {
-                        color: #fff;
+                        color: #dfbd81;
                         display: flex;
                         align-items: center;
                         justify-content: center;
@@ -335,31 +351,37 @@ const logoutFn = () => {
 
                     &.home {
                         &::before {
-                            background-image: url('@/assets/images/首页 icon@2x.png');
+                            background-image: url('@/assets/images/首页-选中icon.png');
                         }
                     }
 
                     &.position {
                         &::before {
-                            background-image: url('@/assets/images/职位管理 icon@2x.png');
+                            background-image: url('@/assets/images/职位管理-选中icon.png');
+                        }
+                    }
+
+                    &.create {
+                        &::before {
+                            background-image: url('@/assets/images/发布岗位 icon.png');
                         }
                     }
 
                     &.expert {
                         &::before {
-                            background-image: url('@/assets/images/搜索牛人 icon@2x.png');
+                            background-image: url('@/assets/images/搜索人才 icon.png');
                         }
                     }
 
                     &.dialogue {
                         &::before {
-                            background-image: url('@/assets/images/正在沟通 icon@2x.png');
+                            background-image: url('@/assets/images/我的顾问 hover.png');
                         }
                     }
 
                     &.together {
                         &::before {
-                            background-image: url('@/assets/images/共创合作 icon@2x.png');
+                            background-image: url('@/assets/images/我的客服 hover.png');
                         }
                     }
 

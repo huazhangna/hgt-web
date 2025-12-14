@@ -65,7 +65,7 @@
                   
                     <PositionDes v-model="detail"></PositionDes>
                     <!-- 公司介绍 -->
-                    <JobInfo v-model="compInfo"></JobInfo>
+                    <JobInfo v-model:detail="detail" v-model="compInfo"></JobInfo>
                     <!-- 职位推荐 -->
                     <!-- <JobRecommend></JobRecommend> -->
                 </div>
@@ -73,7 +73,7 @@
                     <!-- 公司信息 -->
                     <CompanyDes v-model="compInfo" v-model:detail="detail"></CompanyDes>
                     <!-- 相似职位 -->
-                    <SimilarPositions></SimilarPositions>
+                    <!-- <SimilarPositions></SimilarPositions> -->
                     <!-- 广告栏 -->
                     <!-- <AdverView></AdverView> -->
                 </div>
@@ -241,7 +241,8 @@ const chat = async () => {
         
         const applyRes = await applyPositionAPI(applyData);
         console.log('💬 [JobDetail-立即沟通] 申请职位成功:', applyRes);
-        ElMessage.success('申请成功，正在为您打开聊天窗口...');
+        // ElMessage.success('申请成功，正在为您打开聊天窗口...');
+        ElMessage.success('申请已送达，可联系顾问跟踪最新进展！');
         
         // 第三步：发起聊天
         console.log('💬 [JobDetail-立即沟通] 步骤3：发起与HR的聊天');

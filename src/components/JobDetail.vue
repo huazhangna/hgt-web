@@ -19,7 +19,7 @@
                             收藏
                         </span>
                     </div>-->
-                    <div @click="chat" class="communication">立即沟通</div>
+                    <div @click="chat" class="communication">立即申请</div>
                 </div> 
             </div>
             <div class="bottom">
@@ -115,10 +115,10 @@
                 <div class="ctx"></div>
             </div> -->
         </div>
-        <JobInfo v-model='positions'></JobInfo>
-        <!-- <div class="moreDetail">
+        <!-- <JobInfo v-model='positions'></JobInfo> -->
+        <div class="moreDetail">
             <a href="JavaScript:;" @click="gotoDetail" class="moreBtn uselink">查看岗位详情</a>
-        </div> -->
+        </div>
     </div>
 </template>
 
@@ -207,7 +207,8 @@ const chat = async () => {
         
         const applyRes = await applyPositionAPI(applyData);
         console.log('💬 [JobDetail-立即沟通] 申请职位成功:', applyRes);
-        ElMessage.success('申请成功，正在为您打开聊天窗口...');
+    //    ElMessage.success('申请成功，正在为您打开聊天窗口...');
+        ElMessage.success('申请已送达，可联系顾问跟踪最新进展！');
         
         // 第三步：发起聊天
         console.log('💬 [JobDetail-立即沟通] 步骤3：发起与HR的聊天');
