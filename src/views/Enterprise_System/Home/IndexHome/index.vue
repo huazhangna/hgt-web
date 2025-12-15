@@ -21,40 +21,40 @@
                         </div> -->
                     </div>
                 </div>
-                <!-- <div class="top-statistics-box">
+                <div class="top-statistics-box">
                     <div class="item">
                         <img src="@/assets/images/待处理消息 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
-                            <div class="menu-text">待处理消息</div>
-                            <div class="num">{{stats?.unreadMessages ?? 0}}</div>
+                            <div class="menu-text">在招职位</div>
+                            <!-- <div class="num">{{stats?.unreadMessages ?? 0}}</div> -->
                         </div>
-                        <img src="@/assets/images/更多_icon@2x.png" class="more">
+                        <!-- <img src="@/assets/images/更多_icon@2x.png" class="more"> -->
                     </div>
                     <div class="item">
                         <img src="@/assets/images/收到新简历 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
-                            <div class="menu-text">收到新简历</div>
-                            <div class="num">{{stats?.totalApplications ?? 0}}</div>
+                            <div class="menu-text">发全职</div>
+                            <!-- <div class="num">{{stats?.totalApplications ?? 0}}</div> -->
                         </div>
-                        <img src="@/assets/images/更多_icon@2x.png" class="more">
+                        <!-- <img src="@/assets/images/更多_icon@2x.png" class="more"> -->
                     </div>
                     <div class="item">
                         <img src="@/assets/images/在招职位 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
-                            <div class="menu-text">在招职位</div>
-                            <div class="num">{{stats?.totalPositions ?? 0}}</div>
+                            <div class="menu-text">发兼职</div>
+                            <!-- <div class="num">{{stats?.totalPositions ?? 0}}</div> -->
                         </div>
-                        <img src="@/assets/images/更多_icon@2x.png" class="more">
+                        <!-- <img src="@/assets/images/更多_icon@2x.png" class="more"> -->
                     </div>
                      <div class="item">
                         <img src="@/assets/images/待面试 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
-                            <div class="menu-text">待面试</div>
-                            <div class="num">暂未开通</div>
+                            <div class="menu-text">编辑主页</div>
+                            <!-- <div class="num">暂未开通</div> -->
                         </div>
-                        <img src="@/assets/images/更多_icon@2x.png" class="more">
+                        <!-- <img src="@/assets/images/更多_icon@2x.png" class="more"> -->
                     </div> 
-                </div> -->
+                </div>
                 <div class="tap-box">
                     <div class="master">
                         <img src="@/assets/images/招聘icon@2x.png" class="pen">
@@ -65,15 +65,26 @@
                     </div>
                 </div>
             </div>
-            <div class="dynamic-bar">
+            <!-- <div class="dynamic-bar">
                 <div class="dynamic-content">
                     <h3>最新动态</h3>
                     <span>王二妮 申请了[大客户经理]岗位，请及时查看和沟通</span>
                     <span class="time">11:30</span>
                 </div>
                 <span class="get-more">查看详情</span>
+            </div> -->
+            <div class="exp">
+                <div class="exp-title">
+                    <h3>人才列表</h3>
+                    <div class="more">
+                       <router-link to="/compsystem/expert">查看更多</router-link> 
+                        <img src="@/assets/images/更多_icon@2x.png" class="more">
+                    </div>
+                </div>
+               <Expert v-model="flag"></Expert> 
             </div>
-            <DynamicView></DynamicView>
+            
+            <!-- <DynamicView></DynamicView> -->
         </div>
         <div class="right">
             <div class="fast-entrance-box">
@@ -91,14 +102,15 @@
                         <img src="@/assets/images/企业认证 icon@2x.png" class="menu-icon">
                         <span>企业认证</span>
                     </div>
+                    <div class="item" @click="gotoEnterpriseAuth" v-else>
+                        <img src="@/assets/images/企业认证 icon@2x.png" class="menu-icon">
+                        <span>已认证</span>
+                    </div>
                     <div class="item" @click="$router.push({ path: '/compsystem/position/create' })">
                         <img src="@/assets/images/发布职位 icon@2x.png" class="menu-icon">
                         <span>发布职位</span>
                     </div>
-                    <div class="item" @click="$router.push({ path: '/compsystem/position' })">
-                        <img src="@/assets/images/管理职位 icon@2x.png" class="menu-icon">
-                        <span>管理职位</span>
-                    </div>
+
                 </div>
                 <div class="fast-menu-box">  
                     <!-- <div class="item" @click="createProjectModel = true">
@@ -116,18 +128,22 @@
                         </div>
                         <span>地址管理</span>
                     </div> -->
-                    <div class="item" @click="$router.push({ path: '/compsystem/home/setting' })">
+                    <!-- <div class="item" @click="$router.push({ path: '/compsystem/home/setting' })">
                         <div class="menu-icon">
                             <img src="@/assets/images/账号设置 icon@2x.png" alt="" class="icon">
                         </div>
                         <span>账号设置</span>
-                    </div>
+                    </div> -->
                     <!-- <div class="item">
                         <div class="menu-icon">
                             <img src="@/assets/images/招聘数据 icon@2x.png" alt="" class="icon">
                         </div>
                         <span>招聘数据</span>
                     </div> -->
+                    <div class="item" @click="$router.push({ path: '/compsystem/position' })">
+                        <img src="@/assets/images/管理职位 icon@2x.png" class="menu-icon">
+                        <span>职位管理</span>
+                    </div>
                     <div class="item" @click="openDrawer = true">
                         <div class="menu-icon">
                             <img src="@/assets/images/问题反馈 icon@2x.png" alt="" class="icon">
@@ -138,7 +154,7 @@
                         <div class="menu-icon" @click="CustormerModel = true">
                             <img src="@/assets/images/我的客服 icon@2x.png" alt="" class="icon">
                         </div>
-                        <span>我的客服</span>
+                        <span>联系顾问</span>
                     </div>
                 </div>
             </div>
@@ -178,6 +194,7 @@ import CompanyProofDrawer from '@/views/Other/CompanyProof/CompanyProofDrawer.vu
 import Feedback from '../Feedback/index.vue'
 import CalendarCtx from './components/CalendarCtx.vue';
 import DynamicView from './components/DynamicView.vue';
+import Expert from '@/views/Enterprise_System/Expert/index.vue'
 import { getHomeInfoAPI } from '@/apis/enterpriseHome';
 
 const  gotoHome  = inject('gotoHome', () => {})
@@ -185,6 +202,7 @@ const proofDeawer = ref(false)
 const createProjectModel = ref(false)
 const CustormerModel = ref(false)
 const openDrawer = ref(false)
+const flag = ref(true)
 const userInfo = ref({});
 const companyInfo = ref({});
 const stats = ref({});
@@ -426,6 +444,7 @@ const getHomeInfo = async() => {
                         .item {
                             display: flex;
                             align-items: center;
+                            
                             gap: 4px;
 
                             &::before {
@@ -467,24 +486,26 @@ const getHomeInfo = async() => {
                 gap: 31px;
 
                 .item {
-                    position: relative;
-                    display: flex;
+                   position: relative;
+                   /*  display: flex;
                     flex-direction: column;
-                    justify-content: space-between;
+                    justify-content: space-between;*/
                     height: 172px;
                     padding: 32px;
                     padding-right: 24px;
                     background-color: #fff;
                     border-radius: 12px;
+                    text-align: center;
 
                     img.menu-icon {
                         width: 50px;
                         height: 50px;
+                        margin-bottom: 24px;
                     }
 
                     .menu-box {
                         display: flex;
-                        justify-content: space-between;
+                        justify-content: center;
                         align-items: end;
 
                         .num {
@@ -671,13 +692,35 @@ const getHomeInfo = async() => {
             }
 
         }
-        .calendar-box {
-            flex-shrink: 0;
-            padding: 24px;
-            background: #ffffff;
-            border-radius: 12px;
-            height: 620px;
-            box-shadow: 5px 6px 15.3px 0px #eaecf5;
+
+    }
+}
+.exp{
+    background-color: #f2f2f2; 
+    height:600px;
+    padding: 32px;
+    border-radius: 20px;
+    .exp-title{
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        h3{
+            font-size:20px
+        }
+        .more{
+            display: flex;
+           
+            align-items: center;
+            a{
+                font-size: 16px;
+                color:#666666
+            }
+            img.more {
+                width: 18px;
+                height: 18px;
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 <template>
     <div class="base-box" ref="containerRef">
         <RouterView></RouterView>
+
     </div>
 </template>
 

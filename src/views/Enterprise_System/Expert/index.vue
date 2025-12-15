@@ -1,10 +1,10 @@
 <template>
     <div class="base-expert-box">
-        <div class="search-box">
+        <div class="search-box" :class="{'active': flag ==true}">
             <!-- <div class="address-select">
                 <SelectBox :options="cityList" placeholder="选择地址"></SelectBox>
             </div> -->
-            <div class="search-bar">
+            <div class="search-bar" v-if="flag==undefined">
                 <div class="left">
                     <!-- <div class="select-job">
                         <SelectBox :options="jobList" placeholder="选择职位"></SelectBox>
@@ -34,7 +34,11 @@
                 清空
             </div>
         </div> -->
-        <div class="expert-list-content">
+        <div v-if="flag==true" class="expert-list-content1">
+            <ExpertItem v-model:flag="flag" v-model="searchPersonList" @getResume="openDetailFn($event)" @getChat="handleChat($event)"></ExpertItem>
+            
+        </div>
+        <div v-else class="expert-list-content">
             <ExpertItem v-model="searchPersonList" @getResume="openDetailFn($event)" @getChat="handleChat($event)"></ExpertItem>
             
         </div>
@@ -49,7 +53,7 @@ import SelectItem from './components/SelectItem.vue';
 import ExpertItem from './components/ExpertItem.vue';
 import DetailDrawer from './components/DetailDrawer.vue';
 import { useUserStore } from '@/stores/user';
-
+const flag = defineModel()
 
 // 注入全局聊天对象
 const chat = inject('chat')
@@ -143,7 +147,10 @@ const addressList = ref([
     display: flex;
     flex-direction: column;
     height: 100%;
-
+    .active{
+        background-color: #f5f6fa !important;
+        height:0 !important;
+    }
     .search-box {
         flex-shrink: 0;
         display: flex;
@@ -239,8 +246,17 @@ const addressList = ref([
         flex-shrink: 0;
         overflow: auto;
         padding: 0 40px;
-        display: grid;
+       display: grid;
         grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+    }
+    .expert-list-content1 {
+        margin-top: 24px;
+        flex: 1;
+        flex-shrink: 0;
+        overflow: auto;
+        padding: 0 40px;
+
         gap: 24px;
     }
 }

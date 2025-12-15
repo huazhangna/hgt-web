@@ -2,58 +2,64 @@
     <div class="counse">
         <div class="base-user-box">
             <div class="left">
-                <h1>您的专属招聘顾问</h1>
-                <p style="line-height: 48px;">职畅35+为每位企业客户配备专属顾问，提供一对一招聘支持服务。想招人?想催进度?直接找顾问对接，省心又高效。</p>
+                <h1>企业招聘专属顾问支持</h1>
+                <p style="line-height: 48px;">专注 35+ 人才招聘的专业顾问团队
+                    协助您进行岗位理解、人才匹配与招聘推进</p>
                 <div class="btn">
-                    <img  src="@/assets/images/dianhua.png" />
-                    <span>电话咨询</span>                    
+                    <img  src="@/assets/images/dianhua1.png" />
+                    <span>咨询电话    400-835-5782</span>                    
                 </div>
             </div>
+            <!-- <div class="middle">
+                <img src="@/assets/images/顾问 图片.png" />
+            </div> -->
             <div class="right">
                 <img src="@/assets/images/二维码@2x.jpg" />
-                <p>扫码添加顾问</p>
+                <p>扫码联系平台招聘支持</p>
             </div>
         </div>
         <div class="serviceContent">
             <h3>顾问服务内容</h3>
             <div class="content">
                 <div class="content_item">
-                    <img src="@/assets/images/BACKGROUNDCHECK.png" />
+                    
                     <div>
-                        <h3>人才匹配</h3>
-                        <p>根据您的职位需求，精准匹配严选候选人</p>
+                        <h3>岗位需求分析与人才匹配</h3>
+                        <p>基于岗位实际需求与用人背景，协助筛选并推荐匹配度更高的 35+ 候选人，减少无效面试</p>
+                    </div>
+                    <img src="@/assets/images/111.png" />
+                </div>
+                <div class="content_item">
+                    <img src="@/assets/images/444.png" />
+                    <div>
+                        <h3>候选人评估与推荐</h3>
+                        <p>结合候选人经历、稳定性与岗位适配度，提供有针对性的推荐建议，提升录用成功率。</p>
                     </div>
                 </div>
                 <div class="content_item">
-                    <img src="@/assets/images/zhinengjianlituijian.png" />
+                    <img src="@/assets/images/面试安排.png" />
                     <div>
-                        <h3>简历推荐</h3>
-                        <p>获取完整候选人简历及联系方式</p>
+                        <h3>协助与沟通支持</h3>
+                        <p>协助安排面试流程，提供必要的沟通支持，确保招聘过程顺畅高效。</p>
                     </div>
                 </div>
                 <div class="content_item">
-                    <img src="@/assets/images/shijian.png" />
+                    <img src="@/assets/images/人才匹配.png" />
                     <div>
-                        <h3>面试安排</h3>
-                        <p>协调加图片，安排面试事宜</p>
+                        <h3>入职确认与后续支持</h3>
+                        <p>在候选人入职阶段提供必要跟进，保障招聘流程完整闭环。</p>
                     </div>
                 </div>
-                <div class="content_item">
-                    <img src="@/assets/images/daishenpi.png" />
-                    <div>
-                        <h3>入职跟进</h3>
-                        <p>候选人入职后的持续跟进服务</p>
-                    </div>
-                </div>
-                <div class="content_item">
-                    <img src="@/assets/images/fuwu.png" />
-                    <div>
-                        <h3>服务时间</h3>
-                        <p>周一至周五 9:00-17:00</p>
-                    </div>
-                </div>
+
             </div>
-        </div>        
+        </div>  
+        <div class="serviceTime">
+            <h2>服务合规</h2>
+            <div class="serviceTimeContent">
+                顾问服务由平台统一管理
+                沟通记录留存，服务流程透明。<br /> 本平台为依法设立的人力资源服务机构，相关招聘及推荐服务在合法合规框架内进行。 
+            </div>
+        </div>      
     </div>
 
 </template>
@@ -146,34 +152,39 @@
                 margin-bottom: 12px;
             }
             .btn{
-                width:150px;
-                height: 40px;
-                background-color: #fff;
-                border-radius: 8px;
+                width: 286px;
+                height: 54px;
+                background:linear-gradient(90deg,#b58542, #dfbd81);
+                border-radius: 10px;
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                color:#333;
-                font-weight: bold;
+                color:#fff
             }
         
             img{
                 width: 24px;
                 height: 24px;
+                margin-right: 10px;
+            }
+        }
+        .middle{
+            img{
+                width:404px;
+                height: 228px;
             }
         }
         .right{
-            margin-right: 12px;
+            margin-right: 240px;
             img{
-                width: 128px;
-                height: 128px;
+                width: 156px;
+                height: 156px;
                 margin-bottom: 12px;
             }
 
             p{
-                width: 128px;
-                font-size: 18px;
-                color: #fff;
+                font-size: 16px;
+           
                 text-align: center;
             }
         }
@@ -187,25 +198,52 @@
           
 
             .content_item{
-                width:530px;
-                height:120px;
+                width:386px;
+                height:379px;
                 background-color: #fff;
-                border:2px solid #f1f2f4;
+                padding: 48px 32px 0;
+               
                 display: flex;
+                flex-direction: column;
                 border-radius: 10px;
                 margin-right: 24px;
                 margin-bottom: 24px;
-                padding:24px;
-
+                position: relative;
+                h3{
+                    font-size: 18px;
+                    color:#dfbd81;
+                }
                 img{
-                    margin-right: 12px;
+                    position:absolute;
+                    width:260px;
+                    height: 260px;
+                    right: 0;
+                    bottom:0
                 }
 
                 p{
-                    margin-top: 12px;
-                    font-size: 18px;
+                    margin-top: 8px;
+                    font-size: 16px;
+                    line-height: 26px;
                 }
             }
+        }
+    }
+    .serviceTime{
+        width:100%;
+        background-color: #fff;
+        border-radius: 20px;
+        padding: 24px;
+        h2{
+            font-size: 20px;
+        }
+        .serviceTimeContent{
+            width:100%;
+            padding: 24px;
+            line-height: 28px;
+            background: #f5f6fa;
+            border-radius: 10px;
+            font-size: 16px;
         }
     }
 }

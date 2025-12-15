@@ -34,7 +34,7 @@
                     </ul> -->
                 </div>
                  <div class="right">
-                    <p>关注服务号 获取更多职位</p>
+                    <p>关注服务号 获取更多资源</p>
                     <img src="@/assets/images/二维码@2x.jpg" alt="">
                 </div>
             </div>
