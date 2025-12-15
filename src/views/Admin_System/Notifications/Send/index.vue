@@ -11,9 +11,9 @@
         <el-form-item label="通知类型" prop="type">
           <el-select v-model="form.type" placeholder="请选择通知类型" style="width: 100%">
             <el-option label="系统通知" value="SYSTEM" />
-            <el-option label="活动通知" value="ACTIVITY" />
             <el-option label="公告通知" value="ANNOUNCEMENT" />
             <el-option label="提醒通知" value="REMINDER" />
+            <el-option label="消息" value="MESSAGE" />
           </el-select>
         </el-form-item>
         
@@ -30,17 +30,17 @@
           />
         </el-form-item>
         
-        <el-form-item label="接收对象" prop="targetType">
-          <el-radio-group v-model="form.targetType">
-            <el-radio label="ALL">全部用户</el-radio>
-            <el-radio label="JOBSEEKER">求职者</el-radio>
-            <el-radio label="RECRUITER">招聘者</el-radio>
-            <el-radio label="SPECIFIC">指定用户</el-radio>
+        <el-form-item label="接收对象" prop="userType">
+          <el-radio-group v-model="form.userType">
+            <el-radio label="all">全部用户</el-radio>
+            <el-radio label="jobseeker">求职者</el-radio>
+            <el-radio label="recruiter">招聘者</el-radio>
+            <el-radio label="specific">指定用户</el-radio>
           </el-radio-group>
         </el-form-item>
         
         <el-form-item 
-          v-if="form.targetType === 'SPECIFIC'" 
+          v-if="form.userType === 'specific'" 
           label="用户ID列表" 
           prop="userIds"
         >
@@ -52,12 +52,24 @@
           />
         </el-form-item>
         
-        <el-form-item label="发送方式">
-          <el-checkbox-group v-model="form.channels">
-            <el-checkbox label="PUSH">推送</el-checkbox>
-            <el-checkbox label="SMS">短信</el-checkbox>
-            <el-checkbox label="EMAIL">邮件</el-checkbox>
-          </el-checkbox-group>
+        <el-form-item label="跳转链接">
+          <el-input v-model="form.link" placeholder="请输入跳转链接（可选）" />
+        </el-form-item>
+        
+        <el-form-item label="跳转类型">
+          <el-select v-model="form.linkType" placeholder="请选择跳转类型" style="width: 100%">
+            <el-option label="无跳转" value="NONE" />
+            <el-option label="外部链接" value="URL" />
+            <el-option label="内部页面" value="PAGE" />
+          </el-select>
+        </el-form-item>
+        
+        <el-form-item label="优先级">
+          <el-radio-group v-model="form.priority">
+            <el-radio :label="0">普通</el-radio>
+            <el-radio :label="1">重要</el-radio>
+            <el-radio :label="2">紧急</el-radio>
+          </el-radio-group>
         </el-form-item>
         
         <el-form-item label="立即发送">
@@ -116,9 +128,11 @@ const form = reactive({
   type: 'SYSTEM',
   title: '',
   content: '',
-  targetType: 'ALL',
+  userType: 'all',
   userIds: '',
-  channels: ['PUSH'],
+  link: '',
+  linkType: 'NONE',
+  priority: 0,
   sendImmediately: true,
   sendTime: ''
 })
@@ -127,13 +141,13 @@ const rules = {
   type: [{ required: true, message: '请选择通知类型', trigger: 'change' }],
   title: [{ required: true, message: '请输入通知标题', trigger: 'blur' }],
   content: [{ required: true, message: '请输入通知内容', trigger: 'blur' }],
-  targetType: [{ required: true, message: '请选择接收对象', trigger: 'change' }],
+  userType: [{ required: true, message: '请选择接收对象', trigger: 'change' }],
   userIds: [
     {
       validator: (rule, value, callback) => {
-        if (form.targetType === 'SPECIFIC' && !value) {
+        if (form.userType === 'specific' && !value) {
           callback(new Error('请输入用户ID列表'))
-        } else if (form.targetType === 'SPECIFIC' && value) {
+        } else if (form.userType === 'specific' && value) {
           const ids = value.split(',').map(id => id.trim()).filter(id => id)
           if (ids.length === 0) {
             callback(new Error('请输入有效的用户ID'))
@@ -164,14 +178,14 @@ const rules = {
 }
 
 // 获取接收对象文本
-const getTargetText = (targetType) => {
+const getTargetText = (userType) => {
   const map = {
-    'ALL': '全部用户',
-    'JOBSEEKER': '求职者',
-    'RECRUITER': '招聘者',
-    'SPECIFIC': '指定用户'
+    'all': '全部用户',
+    'jobseeker': '求职者',
+    'recruiter': '招聘者',
+    'specific': '指定用户'
   }
-  return map[targetType] || targetType
+  return map[userType] || userType
 }
 
 // 提交
@@ -187,17 +201,18 @@ const handleSubmit = async () => {
         type: form.type,
         title: form.title,
         content: form.content,
-        targetType: form.targetType,
-        channels: form.channels,
+        userType: form.userType,
+        link: form.link || null,
+        linkType: form.linkType || 'NONE',
         sendImmediately: form.sendImmediately
       }
       
-      if (form.targetType === 'SPECIFIC') {
+      if (form.userType === 'specific') {
         data.userIds = form.userIds.split(',').map(id => Number(id.trim())).filter(id => !isNaN(id))
       }
       
       if (!form.sendImmediately && form.sendTime) {
-        data.sendTime = form.sendTime
+        data.scheduledTime = form.sendTime
       }
       
       await adminAPI.sendNotification(data)
@@ -218,9 +233,11 @@ const handleReset = () => {
     type: 'SYSTEM',
     title: '',
     content: '',
-    targetType: 'ALL',
+    userType: 'all',
     userIds: '',
-    channels: ['PUSH'],
+    link: '',
+    linkType: 'NONE',
+    priority: 0,
     sendImmediately: true,
     sendTime: ''
   })

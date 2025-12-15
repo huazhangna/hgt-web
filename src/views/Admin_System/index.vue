@@ -190,6 +190,26 @@
                         </el-sub-menu>
                     </el-sub-menu>
 
+                    <!-- 顾问服务 -->
+                    <el-sub-menu index="consultant-service">
+                        <template #title>
+                            <el-icon><UserFilled /></el-icon>
+                            <span>顾问服务</span>
+                        </template>
+                        <el-menu-item index="/admin/consultant/applications">
+                            <el-icon><Document /></el-icon>
+                            <span>求职申请管理</span>
+                        </el-menu-item>
+                        <el-menu-item index="/admin/consultant/talent-intentions">
+                            <el-icon><Star /></el-icon>
+                            <span>人才意向记录</span>
+                        </el-menu-item>
+                        <el-menu-item index="/admin/consultant/statistics">
+                            <el-icon><DataAnalysis /></el-icon>
+                            <span>顾问服务统计</span>
+                        </el-menu-item>
+                    </el-sub-menu>
+
                     <!-- 内容管理 -->
                     <el-sub-menu index="content-management">
                         <template #title>
@@ -507,6 +527,7 @@ import {
     Iphone,
     OfficeBuilding,
     Briefcase,
+    Star,
     HomeFilled,
     MagicStick
 } from '@element-plus/icons-vue';
