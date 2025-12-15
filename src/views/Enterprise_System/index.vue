@@ -51,12 +51,12 @@
                         routeName }}
                 </div>
                 <div class="control">
-                    <div class="message" @click="handleMessageClick" style="cursor: pointer;">
+                    <!-- <div class="message" @click="handleMessageClick" style="cursor: pointer;">
                         <span>消息</span>
                         <span class="num" v-if="totalUnreadCount && totalUnreadCount > 0">
                             {{ totalUnreadCount > 99 ? '99+' : totalUnreadCount }}
                         </span>
-                    </div>
+                    </div> -->
                     <!-- <div class="interview">
                         <span>面试</span>
                     </div> -->

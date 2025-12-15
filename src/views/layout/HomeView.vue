@@ -6,7 +6,7 @@
                 <div class="w">
                     <div class="text">
                         <h2>让经验发光&nbsp;让价值被看见</h2>
-                        <span>专为35+职场人打造的专属求职社区。</span>
+                        <span>专为35+职场人打造的专属人才服务平台。</span>
                     </div>
                     <div class="searchBar">
                         <div class="search-content">
