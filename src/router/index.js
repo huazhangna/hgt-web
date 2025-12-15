@@ -19,7 +19,8 @@ import ComanyIndex from '@/views/Company/Home/index.vue'
 import ComanyDynamic from '@/views/Company/Dynamic/index.vue'
 import ComanyEvaluate from '@/views/Company/Evaluate/index.vue'
 import ComanyRecruitment from '@/views/Company/Recruitment/index.vue'
-import SquareView from '@/views/Square/index.vue'
+// import SquareView from '@/views/Square/index.vue'
+import SquareView from '@/views/Customer/index.vue'
 import TalentView from '@/views/Talent/index.vue'
 import TogetherView from '@/views/Together/index.vue'
 
@@ -466,8 +467,8 @@ const router = createRouter({
               component: SquareView,
               meta: { 
                 theme: 'black',
-                requiresCurrentRole: 'JOBSEEKER',
-                availableRoles: ['JOBSEEKER', 'RECRUITER']
+                // requiresCurrentRole: 'JOBSEEKER',
+                // availableRoles: ['JOBSEEKER', 'RECRUITER']
               },
               children: [
                 {
