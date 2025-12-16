@@ -1696,6 +1696,65 @@ export const adminAPI = {
   getPathRoleMappingRoles: () => {
     return http.get('/admin/path-role-mapping/roles')
   },
+  
+  // ========== SQL执行 ==========
+  
+  /**
+   * 执行SQL查询（SELECT语句）
+   * @param {string} sql - SQL查询语句
+   */
+  executeSqlQuery: (sql) => {
+    return http.post('/admin/sql/query', { sql })
+  },
+  
+  /**
+   * 执行SQL更新（INSERT、UPDATE、DELETE等）
+   * @param {string} sql - SQL更新语句
+   */
+  executeSqlUpdate: (sql) => {
+    return http.post('/admin/sql/update', { sql })
+  },
+  
+  /**
+   * 执行SQL脚本（多条SQL语句）
+   * @param {string} sql - SQL脚本（多条语句用分号分隔）
+   */
+  executeSqlScript: (sql) => {
+    return http.post('/admin/sql/script', { sql })
+  },
+  
+  /**
+   * 获取数据库表列表
+   */
+  getSqlTableList: () => {
+    return http.get('/admin/sql/tables')
+  },
+  
+  /**
+   * 获取表结构信息
+   * @param {string} tableName - 表名
+   */
+  getSqlTableStructure: (tableName) => {
+    return http.get(`/admin/sql/tables/${tableName}/structure`)
+  },
+  
+  /**
+   * 获取表数据（分页）
+   * @param {string} tableName - 表名
+   * @param {number} page - 页码
+   * @param {number} size - 每页数量
+   */
+  getSqlTableData: (tableName, page = 1, size = 10) => {
+    return http.get(`/admin/sql/tables/${tableName}/data`, { params: { page, size } })
+  },
+  
+  /**
+   * 执行迁移脚本（支持DDL语句）
+   * @param {string} sql - SQL迁移脚本（支持CREATE、ALTER、DROP等DDL语句）
+   */
+  executeSqlMigration: (sql) => {
+    return http.post('/admin/sql/migration', { sql })
+  },
 
   // ========== 顾问服务 ==========
   

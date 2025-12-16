@@ -1100,9 +1100,19 @@ const router = createRouter({
           path: 'system',
           name: 'admin_system',
           component: () => import('../views/Admin_System/System/index.vue'),
-          meta: { 
+          meta: {
             theme: 'black',
             title: '系统设置'
+          }
+        },
+        {
+          path: 'sql',
+          name: 'admin_sql',
+          component: () => import('../views/Admin_System/Sql/index.vue'),
+          meta: {
+            theme: 'black',
+            title: 'SQL执行',
+            permissions: ['ADMIN_SQL_EXECUTE', 'ADMIN_SQL_VIEW']
           }
         },
         {
