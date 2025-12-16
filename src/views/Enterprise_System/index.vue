@@ -119,6 +119,10 @@
             </div>
             <div class="router-content">
                 <RouterView></RouterView>
+                <div style="margin-top: 12px;">
+                  <FooterView></FooterView>  
+                </div>
+                
             </div>
         </div>
         <CompanyProofDrawer v-model="proofDeawer"></CompanyProofDrawer>
@@ -132,6 +136,7 @@ import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import CompanyProofDrawer from '../Other/CompanyProof/CompanyProofDrawer.vue';
 import CustormerDrawer from '../Other/Feedback/Custormer/CustormerDrawer.vue';
+import FooterView from '@/components/FooterView.vue'
 import { getBasicInfoAPI, getCurrentRoleInfo } from '@/apis/user';
 import { useUserStore } from '@/stores/user';
 const userInfo = ref({})
