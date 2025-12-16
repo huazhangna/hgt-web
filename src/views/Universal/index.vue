@@ -25,6 +25,12 @@
                     <a class="gold-outline-button" @click="login">登录</a>
                 </template>
                 <template v-else>
+                    <span class="notify" @click="openNotify" style="cursor: pointer;">
+                        通知
+                        <a href="JavaScript:;" class="num" v-if="totalNotifyUnreadCount > 0">
+                            {{ totalNotifyUnreadCount > 99 ? '99+' : totalNotifyUnreadCount }}
+                        </a>
+                    </span>
                     <span class="msg" @click="openChat" style="cursor: pointer;">
                         消息
                         <a href="JavaScript:;" class="num" v-if="totalUnreadCount > 0">
@@ -135,23 +141,29 @@
     </GeneralModel>
     <LoginModel @getInfo="getInfo" :status="status" v-model="modelRef"></LoginModel>
     <ChatDrawer v-model="chatRef"></ChatDrawer>
+    <NotifyDrawer v-model="notifyRef" @unreadCountChange="handleNotifyUnreadCountChange"></NotifyDrawer>
 
 </template>
 
 <script setup>
-import { nextTick, provide, ref, onMounted, onUnmounted } from 'vue';
+import { nextTick, provide, ref, onMounted, onUnmounted, watch } from 'vue';
 import LoginModel from '@/components/LoginModel.vue';
 import { useUserStore } from '@/stores/user';
 import GeneralModel from '@/components/GeneralModel.vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import ChatDrawer from '../Other/Chat/ChatDrawer.vue';
+import NotifyDrawer from '../Other/Notify/NotifyDrawer.vue';
+import { ElMessage } from 'element-plus';
 // chatAPI 已移除，未读消息数量通过WebSocket推送更新
 import { GetUserDetailAPI } from '@/apis/user';
 import { switchUserTypeAndRedirect } from '@/utils/userTypeSwitch';
+import { notifyAPI } from '@/apis/notify';
 
 const modelRef = ref(false) // 登录
 const chatRef = ref(false) // 聊天
+const notifyRef = ref(false) // 通知
 const totalUnreadCount = ref(0) // 总未读消息数量
+const totalNotifyUnreadCount = ref(0) // 总未读通知数量
 const userControl = ref(false)
 const emit = defineEmits(['getInfo', 'status'])
 const logoutModel = ref(false)
@@ -215,6 +227,22 @@ const getInfo = (e) => {
 const openChat = () => {
     console.log('点击消息按钮，打开聊天抽屉');
     chatRef.value = true;
+};
+
+// 打开通知抽屉
+const openNotify = () => {
+    console.log('点击通知按钮，打开通知抽屉', { notifyRef: notifyRef.value, userInfo: userStore.userInfo });
+    if (!userStore.userInfo) {
+        ElMessage.warning('请先登录');
+        return;
+    }
+    notifyRef.value = true;
+};
+
+// 处理通知未读数量变化
+const handleNotifyUnreadCountChange = (count) => {
+    console.log('通知未读数量变化:', count);
+    totalNotifyUnreadCount.value = count;
 };
 
 // 模拟登出
@@ -297,23 +325,69 @@ const handleUnreadCountUpdate = (event) => {
     totalUnreadCount.value = event.detail.count || 0;
 };
 
+// 获取通知未读数量
+const fetchNotifyUnreadCount = async () => {
+    if (!userStore.userInfo) return;
+    
+    const userId = userStore.userInfo?.id || userStore.userInfo?.user?.id;
+    if (!userId) return;
+
+    try {
+        // 获取当前角色类型，映射到客户端类型
+        const roleType = userStore.currentRole || 
+                        userStore.userInfo?.currentRole || 
+                        userStore.userInfo?.user?.currentRole;
+        const clientType = mapRoleToClientType(roleType);
+        const res = await notifyAPI.getUnreadCount(userId, clientType);
+        if (res.code === 200) {
+            totalNotifyUnreadCount.value = res.data || 0;
+        }
+    } catch (error) {
+        console.error('获取通知未读数量失败:', error);
+    }
+};
+
+// 通知未读数量定时器
+let notifyInterval = null;
+
+// 监听角色变化，刷新通知未读数量（通过客户端类型映射）
+watch(() => userStore.currentRole, (newRole, oldRole) => {
+    if (newRole !== oldRole && userStore.userInfo) {
+        const oldClientType = mapRoleToClientType(oldRole);
+        const newClientType = mapRoleToClientType(newRole);
+        console.log('角色切换，刷新通知未读数量:', { oldRole, newRole, oldClientType, newClientType });
+        fetchNotifyUnreadCount();
+    }
+});
+
 // 组件挂载时监听全局未读消息数量变化事件
 // 不再主动调用API，避免重复请求，依赖WebSocket推送和App.vue的统一管理
 onMounted(() => {
     // 监听全局未读消息数量变化事件
     window.addEventListener('unreadCountUpdate', handleUnreadCountUpdate);
     
-    // 如果用户已登录，尝试从App.vue提供的状态中获取初始值
-    // 如果没有，等待WebSocket推送或App.vue的定时刷新
-    if (userStore.userInfo && totalUnreadCount.value === 0) {
-        // 可以触发一次事件来同步App.vue中的值
-        // 但为了避免循环，这里不主动调用，等待WebSocket推送
+    // 如果用户已登录，获取通知未读数量
+    if (userStore.userInfo) {
+        fetchNotifyUnreadCount();
+        // 定时刷新通知未读数量（每30秒）
+        notifyInterval = setInterval(() => {
+            if (userStore.userInfo) {
+                fetchNotifyUnreadCount();
+            } else {
+                clearInterval(notifyInterval);
+                notifyInterval = null;
+            }
+        }, 30000);
     }
 });
 
-// 组件卸载时清理事件监听
+// 组件卸载时清理事件监听和定时器
 onUnmounted(() => {
     window.removeEventListener('unreadCountUpdate', handleUnreadCountUpdate);
+    if (notifyInterval) {
+        clearInterval(notifyInterval);
+        notifyInterval = null;
+    }
 });
 
 // 路由切换更新回调

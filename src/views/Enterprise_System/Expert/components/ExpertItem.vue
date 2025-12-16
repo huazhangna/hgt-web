@@ -45,21 +45,47 @@
                 <div class="btn white" @click="$emit('getResume', item)">
                     <span>看简历</span>
                 </div>
-                <div class="btn gold" @click="$emit('getChat', item.userId)">
+                <div class="btn gold" @click="handleRecordIntention(item)">
                     <span>预约人才</span>
                 </div>
             </div>
-        </div>            
-
-
+        </div>
 </template>
 
 <script setup>
+import { ElMessage } from 'element-plus'
+import { recordTalentIntention } from '@/apis/expert'
 
 const prop = defineProps([])
 const emit = defineEmits(['getResume', 'getChat'])
 const searchPersonList = defineModel()
 const flag = defineModel('flag')
+
+// 记录对人才的意向操作
+const handleRecordIntention = async (item) => {
+  try {
+    // 检查必要字段
+    if (!item.userId || !item.resumeId) {
+      ElMessage.error('缺少必要信息，无法记录意向')
+      return
+    }
+
+    // 调用后端接口记录意向
+    const res = await recordTalentIntention(item.userId, item.resumeId, {
+      intentionType: 'INTERESTED', // 预约人才默认为"感兴趣"
+      remark: '预约人才'
+    })
+
+    if (res.code === 200) {
+      ElMessage.success('预约成功！顾问已收到您的需求，将尽快与您联系。')
+    } else {
+      ElMessage.error(res.message || '预约失败，请稍后重试')
+    }
+  } catch (error) {
+    console.error('记录意向操作失败:', error)
+    ElMessage.error('预约失败，请稍后重试')
+  }
+}
 
 </script>
 

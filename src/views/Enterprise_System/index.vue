@@ -51,6 +51,12 @@
                         routeName }}
                 </div>
                 <div class="control">
+                    <div class="notify" @click="openNotify" style="cursor: pointer;">
+                        通知
+                        <a href="JavaScript:;" class="num" v-if="totalNotifyUnreadCount > 0">
+                            {{ totalNotifyUnreadCount > 99 ? '99+' : totalNotifyUnreadCount }}
+                        </a>
+                    </div>
                     <!-- <div class="message" @click="handleMessageClick" style="cursor: pointer;">
                         <span>消息</span>
                         <span class="num" v-if="totalUnreadCount && totalUnreadCount > 0">

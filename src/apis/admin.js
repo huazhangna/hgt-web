@@ -1695,6 +1695,136 @@ export const adminAPI = {
    */
   getPathRoleMappingRoles: () => {
     return http.get('/admin/path-role-mapping/roles')
+  },
+  
+  // ========== SQL执行 ==========
+  
+  /**
+   * 执行SQL查询（SELECT语句）
+   * @param {string} sql - SQL查询语句
+   */
+  executeSqlQuery: (sql) => {
+    return http.post('/admin/sql/query', { sql })
+  },
+  
+  /**
+   * 执行SQL更新（INSERT、UPDATE、DELETE等）
+   * @param {string} sql - SQL更新语句
+   */
+  executeSqlUpdate: (sql) => {
+    return http.post('/admin/sql/update', { sql })
+  },
+  
+  /**
+   * 执行SQL脚本（多条SQL语句）
+   * @param {string} sql - SQL脚本（多条语句用分号分隔）
+   */
+  executeSqlScript: (sql) => {
+    return http.post('/admin/sql/script', { sql })
+  },
+  
+  /**
+   * 获取数据库表列表
+   */
+  getSqlTableList: () => {
+    return http.get('/admin/sql/tables')
+  },
+  
+  /**
+   * 获取表结构信息
+   * @param {string} tableName - 表名
+   */
+  getSqlTableStructure: (tableName) => {
+    return http.get(`/admin/sql/tables/${tableName}/structure`)
+  },
+  
+  /**
+   * 获取表数据（分页）
+   * @param {string} tableName - 表名
+   * @param {number} page - 页码
+   * @param {number} size - 每页数量
+   */
+  getSqlTableData: (tableName, page = 1, size = 10) => {
+    return http.get(`/admin/sql/tables/${tableName}/data`, { params: { page, size } })
+  },
+  
+  /**
+   * 执行迁移脚本（支持DDL语句）
+   * @param {string} sql - SQL迁移脚本（支持CREATE、ALTER、DROP等DDL语句）
+   */
+  executeSqlMigration: (sql) => {
+    return http.post('/admin/sql/migration', { sql })
+  },
+
+  // ========== 顾问服务 ==========
+  
+  /**
+   * 获取所有求职申请列表
+   * @param {Object} params - 查询参数
+   * @param {string} params.status - 申请状态筛选
+   * @param {string} params.keyword - 关键词搜索
+   * @param {number} params.userId - 求职者ID筛选
+   * @param {number} params.positionId - 职位ID筛选
+   * @param {number} params.companyId - 公司ID筛选
+   * @param {number} params.page - 页码
+   * @param {number} params.size - 每页数量
+   */
+  getConsultantApplications: (params) => {
+    return http.get('/admin/consultant/applications/list', params)
+  },
+  
+  /**
+   * 获取申请详情
+   * @param {number} applicationId - 申请ID
+   */
+  getConsultantApplicationDetail: (applicationId) => {
+    return http.get(`/admin/consultant/applications/${applicationId}`)
+  },
+  
+  /**
+   * 获取申请统计信息
+   * @param {Object} params - 查询参数
+   * @param {string} params.startDate - 开始日期（格式：yyyy-MM-dd）
+   * @param {string} params.endDate - 结束日期（格式：yyyy-MM-dd）
+   */
+  getConsultantApplicationStatistics: (params) => {
+    return http.get('/admin/consultant/applications/statistics', params)
+  },
+  
+  /**
+   * 获取人才意向记录列表
+   * @param {Object} params - 查询参数
+   * @param {number} params.recruiterId - 招聘者ID筛选
+   * @param {number} params.companyId - 公司ID筛选
+   * @param {number} params.talentUserId - 人才ID筛选
+   * @param {string} params.intentionType - 意向类型筛选
+   * @param {string} params.keyword - 关键词搜索
+   * @param {string} params.startDate - 开始日期
+   * @param {string} params.endDate - 结束日期
+   * @param {number} params.page - 页码
+   * @param {number} params.size - 每页数量
+   */
+  getConsultantTalentIntentions: (params) => {
+    return http.get('/admin/consultant/talent-intentions/list', params)
+  },
+  
+  /**
+   * 获取意向记录详情
+   * @param {number} intentionId - 记录ID
+   */
+  getConsultantTalentIntentionDetail: (intentionId) => {
+    return http.get(`/admin/consultant/talent-intentions/${intentionId}`)
+  },
+  
+  /**
+   * 获取意向统计信息
+   * @param {Object} params - 查询参数
+   * @param {number} params.companyId - 公司ID筛选（可选）
+   * @param {string} params.startDate - 开始日期（格式：yyyy-MM-dd）
+   * @param {string} params.endDate - 结束日期（格式：yyyy-MM-dd）
+   */
+  getConsultantTalentIntentionStatistics: (params) => {
+    return http.get('/admin/consultant/talent-intentions/statistics', params)
   }
 }
 
