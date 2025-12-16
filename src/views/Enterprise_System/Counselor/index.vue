@@ -14,7 +14,7 @@
                 <img src="@/assets/images/顾问 图片.png" />
             </div> -->
             <div class="right">
-                <img src="@/assets/images/二维码@2x.jpg" />
+                <img src="@/assets/images/企业微信二维码.png" />
                 <p>扫码联系平台招聘支持</p>
             </div>
         </div>

@@ -44,29 +44,33 @@
         </div>
         <div class="detail">
             <div class="nav-title">
-                <h3>职位描述</h3>
+                <div>
+                   <h3>职位描述</h3> 
+                    <div class="tagbox">
+                        <span v-if="positionItem.workExperience"  class="tag">
+                            <span v-if="positionItem.workExperience =='LT_1_YEAR'" class="tag">1年以下</span>
+                            <span v-if="positionItem.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
+                            <span v-if="positionItem.workExperience =='THREE_TO_FIVE'" class="tag">3~5年</span>
+                            <span v-if="positionItem.workExperience =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
+                            <span v-if="positionItem.workExperience =='EIGHT_TO_TEN'" class="tag">8~10年</span>
+                            <span v-if="positionItem.workExperience =='GT_TEN'" class="tag">10年以上</span>
+                        </span>
+                        <span v-else class="tag">工作经验暂无</span>
+                        <span v-if="positionItem.eduBack" class="tag">
+                            {{ positionItem.eduBack || '学历要求暂无' }}
+                        </span>
+                        <span v-if="positionItem.type" class="tag">
+                            {{ positionItem.type == 'FULL_TIME' ? '全职' : '兼职' }}
+                        </span>
+                    </div>                  
+                </div>
+                
                 <div class="get-code">
-                    <img class="code" src="@/assets/images/扫码分享 icon_1@2x.png">
-                    <span>扫码分享职位</span>
+                    <img class="code" src="@/assets/images/企业微信二维码.png">
+                    <p>免费咨询顾问<br>获取更多信息</p>
                 </div>
             </div>
-            <div class="tagbox">
-                <span v-if="positionItem.workExperience"  class="tag">
-                    <span v-if="positionItem.workExperience =='LT_1_YEAR'" class="tag">1年以下</span>
-                    <span v-if="positionItem.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
-                    <span v-if="positionItem.workExperience =='THREE_TO_FIVE'" class="tag">3~5年</span>
-                    <span v-if="positionItem.workExperience =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
-                    <span v-if="positionItem.workExperience =='EIGHT_TO_TEN'" class="tag">8~10年</span>
-                    <span v-if="positionItem.workExperience =='GT_TEN'" class="tag">10年以上</span>
-                </span>
-                <span v-else class="tag">工作经验暂无</span>
-                <span v-if="positionItem.eduBack" class="tag">
-                    {{ positionItem.eduBack || '学历要求暂无' }}
-                </span>
-                <span v-if="positionItem.type" class="tag">
-                    {{ positionItem.type == 'FULL_TIME' ? '全职' : '兼职' }}
-                </span>
-            </div>
+
             
             <div class="introduction" style="border-bottom: none;">
                 {{ positionItem.description || '无职位描述' }}
@@ -96,10 +100,10 @@
                         </div>
                     </div>
                 </div>
-                <div class="get-code">
+                <!-- <div class="get-code">
                     <img class="code" src="@/assets/images/微信扫码 icon_1@2x.png">
                     <span>扫码与老板随时沟通</span>
-                </div>
+                </div> -->
             </div>
         </div>
         <div class="mapBox">
@@ -480,12 +484,15 @@ function getDateDistanceInfoSimple(dateString) {
             }
 
             .get-code {
+                display:flex;
+                flex-direction: column;
+                align-items: center;
                 img.code {
-                    width: 14px;
-                    margin-right: 5px;
+                    width: 86px;
+                    height:86px;
                 }
 
-                span {
+                p {
                     color: #666666;
                     font-size: 16px;
                 }
@@ -494,7 +501,7 @@ function getDateDistanceInfoSimple(dateString) {
         }
 
         .tagbox {
-            padding: 0 32px;
+          /*  padding: 0 32px;*/
             margin: 16px 0;
             display: flex;
             column-gap: 17px;

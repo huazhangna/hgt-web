@@ -255,6 +255,7 @@
 </template>
 
 <script setup>
+import { useRoute } from 'vue-router'
 import PositionInput from '@/components/PositionInput1.vue';
 import { computed, ref, reactive, watch,  onMounted, provide } from 'vue';
 import cityList from '@/assets/address.json'
@@ -274,6 +275,8 @@ const formRef = ref()
 const Top = ref(0)
 const Left = ref(0)
 const flag = ref(-1)
+const route = useRoute()
+console.log('type',route.query.type)
 
 const emit = defineEmits(['positionList']);
 const props = defineProps({
@@ -593,6 +596,13 @@ const form = ref({
     requirement:'',
     salarySettlement:''
 })
+
+if(route.query.type=='full'){
+    form.value.type = '全职'
+}
+if(route.query.type=='part'){
+    form.value.type = '兼职'
+}
 const onAddOption = () => {
   isAdding.value = true
 }

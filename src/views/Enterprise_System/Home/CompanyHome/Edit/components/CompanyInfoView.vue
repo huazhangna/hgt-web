@@ -20,7 +20,7 @@
             <el-form ref="formRef" :model="form" :rules="rules" class="edit-list">
                 <div class="edit-item" v-if="step==1">
                     <div class="edit-tip">公司行业</div>
-                    <el-form-item prop="" style="flex: 1;">
+                    <el-form-item prop="companyIndustry" style="flex: 1;">
                         <div class="item">
                            <el-select v-model="form.companyIndustry" placeholder="请选择公司行业">
                             <el-option v-for="(item, index) in companyIndustryList" :key="index" :label="item.itemLabel" :value="item.itemLabel"></el-option>
@@ -39,7 +39,7 @@
             </el-form>
         </div>
         <div class="btn-box" v-if="step==1">
-            <div class="btn" @click="step = 2">跳过</div>
+            <!-- <div class="btn" @click="step = 2">跳过</div> -->
             <!-- <div class="btn befor" @click="step = 3">上一步</div> -->
             <div class="btn next" @click="next">下一步</div>
         </div>
@@ -70,6 +70,10 @@ const getCompanyIndustry = async() => {
 }
 
 const rules = reactive({
+    companyIndustry: [
+         { required: true, message: '请选择公司行业', trigger: 'change' },
+ 
+    ],
     description: [
         // { required: true, message: '请选择融资阶段的具体情况', trigger: 'blur' },
         { min: 5, message: '公司介绍的内容过短,请大于五个字', trigger: 'blur' }

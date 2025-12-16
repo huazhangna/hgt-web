@@ -77,10 +77,10 @@ onMounted(() => {
 // 用于最后的数据提交
 const submit = async (e) => {
   const uploadPromises = []; // 存储所有文件上传的 Promise
-
+    console.log("e",e)
   // 1. 处理 logo 上传（单个文件）
-  if (e.value.logo.file !== undefined) {
-    const logoPromise = uploadFile(e.value.logo.file,'logo').then(res => {
+  if (e.value.logo !== undefined) {
+    const logoPromise = uploadFile(e.value.logo,'logo').then(res => {
       form.logo = res.data.url; // 保存 logo 地址
     });
     uploadPromises.push(logoPromise);
@@ -88,7 +88,11 @@ const submit = async (e) => {
 
   // 2. 处理相册多图上传（多个文件）
   if (e.value.album.length > 0) {
-    const albumPromise = UploadFiles(e.value.album).then(rres => {
+    let arr =[]
+    for(let i = 0; i < e.value.album.length; i++){
+        arr.push(e.value.album[i].file)
+    }
+    const albumPromise = uploadFile(arr, 'public').then(rres => {
       rres.data.forEach(item => {
         form.albumArr.push(item.url); // 逐个保存相册图片地址
       });

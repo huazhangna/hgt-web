@@ -61,6 +61,7 @@ const validateForm = () => {
 
 const next = async () => {
     await validateForm()
+    console.log('foom', form)
     emit('submit', form)
   //  step.value = 8
 }

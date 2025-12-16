@@ -41,7 +41,7 @@
             <div class="buttom">
                 <div>
                 <div class="left">
-                    <span>Copyright © 2025 职场35+</span>
+                    <span>西安和光通信息科技有限公司</span>
                     <span><a href="https://beian.miit.gov.cn/#/Integrated/index">陕ICP备2025074585号</a></span>
                     <span>陕B2-20250370</span>                
                     <span>（陕）人服证字[2025]第01 04 0048 2 3号</span>

@@ -282,12 +282,12 @@
                 </el-col>
             </el-row>
         </div>
-        <div class="title" data-label="公司地址">
+       <!-- <div class="title" data-label="公司地址">
             <h3>公司地址</h3>
-            <!-- <div class="edit-box" @click="openDrawer2=true">
+             <div class="edit-box" @click="openDrawer2=true">
                 <img src="@/assets/images/编辑 icon1@2x.png">
                 <span>编辑</span>
-            </div> -->
+            </div> 
         </div>
         <div class="mapBox">
             <div class="address">
@@ -295,7 +295,7 @@
                 <span>{{form.address}}</span>
             </div>
             <div class="mapCtx"></div>
-        </div>
+        </div>-->
         <AddressDarwer v-model="openDrawer2"></AddressDarwer>
     </div>
 </template>
@@ -348,13 +348,16 @@ const sumb = async(e) => {
 
 // 定义格式化函数：递归处理数组 + 替换字符串中的中括号
 const formatItem = (val) => {
-  if (Array.isArray(val)) {
-    // 数组则递归取第一个元素
-    return formatItem(val[0] || val);
-  } else {
-    // 字符串则替换中括号
-    return val.replace(/\[|\"|\]/g, '');
-  }
+    if(val){
+        if (Array.isArray(val)) {
+            // 数组则递归取第一个元素
+            return formatItem(val[0] || val);
+        } else {
+            // 字符串则替换中括号
+            return val.replace(/\[|\"|\]/g, '');
+        }        
+    }
+
 };
 
 //获取工商信息

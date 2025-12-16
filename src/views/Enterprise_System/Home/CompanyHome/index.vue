@@ -123,7 +123,7 @@ const startEdit1 = ref(false)
 const companyInfo = ref({})
 const currentImage = ref(null)
 const route = useRoute()
-const editDrawer = ref(true) // 编辑抽屉状态
+const editDrawer = ref(false) // 编辑抽屉状态
 const currentComponentRef = ref(null) // 当前路由组件
 const componentName = ref('') // 当前路由组件暴露组件名信息
 
@@ -218,13 +218,23 @@ const getCompanyInfos = async() => {
     console.log('公', res)
     companyInfo.value = res.data
     console.log("公司", companyInfo)
+    if(companyInfo.value.companyIndustry){
+        editDrawer.value = false
+    }else{
+        editDrawer.value = true
+    }
     companyInfo.value['talentDevelopmentArr'] = JSON.parse(companyInfo.value.talentDevelopment)
     companyInfo.value['talentDevelopmentArr1'] = [
         ...(companyInfo.value.talentDevelopmentArr.promotion || []), ...(companyInfo.value.talentDevelopmentArr.incentive || []),
         ...(companyInfo.value.talentDevelopmentArr.development || []), ...(companyInfo.value.talentDevelopmentArr.more || []),
     ]
-    companyInfo.value['companyBenefitsArr'] = companyInfo.value.companyBenefits.split(',')
-    companyInfo.value['companyAlbumArr'] = companyInfo.value.companyAlbum.split(',')
+    if(companyInfo.value.companyBenefits){
+        companyInfo.value['companyBenefitsArr'] = companyInfo.value.companyBenefits.split(',')
+    }
+    if(companyInfo.value.companyAlbum){
+        companyInfo.value['companyAlbumArr'] = companyInfo.value.companyAlbum.split(',')
+    }
+    
             // 对talentDevelopmentArr及其子属性进行空值判断
             if (companyInfo.value.talentDevelopmentArr) {
                 companyInfo.value['upSystem'] = res.data.talentDevelopmentArr.promotion

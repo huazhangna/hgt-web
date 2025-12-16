@@ -8,9 +8,9 @@
                     
                     <div class="user-right-box">
                         <div class="user-info-top">
-                            <h3>{{userInfo.nickname || '暂无'}}</h3>
+                            <h3>{{userInfo.nickname || '暂无姓名'}}</h3>
                             <div class="more-info">
-                                <span class="sub">{{userInfo.recruiterHrTitle || '暂无'}}</span>
+                                <span class="sub">{{userInfo.recruiterHrTitle || '暂无hr标题'}}</span>
                                 <img src="@/assets/images/认证icon@2x.png" class="rz">
                             </div>
                         </div>
@@ -22,7 +22,7 @@
                     </div>
                 </div>
                 <div class="top-statistics-box">
-                    <div class="item">
+                    <div class="item" @click="getPositionList">
                         <img src="@/assets/images/待处理消息 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
                             <div class="menu-text">在招职位</div>
@@ -30,7 +30,7 @@
                         </div>
                         <!-- <img src="@/assets/images/更多_icon@2x.png" class="more"> -->
                     </div>
-                    <div class="item">
+                    <div class="item" @click="fullTime">
                         <img src="@/assets/images/收到新简历 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
                             <div class="menu-text">发全职</div>
@@ -38,15 +38,15 @@
                         </div>
                         <!-- <img src="@/assets/images/更多_icon@2x.png" class="more"> -->
                     </div>
-                    <div class="item">
-                        <img src="@/assets/images/在招职位 icon@2x.png" class="menu-icon">
+                    <div class="item" @click="partTime">
+                        <img src="@/assets/images/在招职位 icon@2x.png" class="menu-icon" >
                         <div class="menu-box">
                             <div class="menu-text">发兼职</div>
                             <!-- <div class="num">{{stats?.totalPositions ?? 0}}</div> -->
                         </div>
                         <!-- <img src="@/assets/images/更多_icon@2x.png" class="more"> -->
                     </div>
-                     <div class="item">
+                     <div class="item" @click="gotoHomes">
                         <img src="@/assets/images/待面试 icon@2x.png" class="menu-icon">
                         <div class="menu-box">
                             <div class="menu-text">编辑主页</div>
@@ -106,7 +106,7 @@
                         <img src="@/assets/images/企业认证 icon@2x.png" class="menu-icon">
                         <span>已认证</span>
                     </div>
-                    <div class="item" @click="$router.push({ path: '/compsystem/position/create' })">
+                    <div class="item" @click="createPosition">
                         <img src="@/assets/images/发布职位 icon@2x.png" class="menu-icon">
                         <span>发布职位</span>
                     </div>
@@ -140,7 +140,7 @@
                         </div>
                         <span>招聘数据</span>
                     </div> -->
-                    <div class="item" @click="$router.push({ path: '/compsystem/position' })">
+                    <div class="item" @click="getPositionList">
                         <img src="@/assets/images/管理职位 icon@2x.png" class="menu-icon">
                         <span>职位管理</span>
                     </div>
@@ -151,7 +151,7 @@
                         <span>问题反馈</span>
                     </div>
                     <div class="item">
-                        <div class="menu-icon" @click="CustormerModel = true">
+                        <div class="menu-icon" @click="prompt=true">
                             <img src="@/assets/images/我的客服 icon@2x.png" alt="" class="icon">
                         </div>
                         <span>联系顾问</span>
@@ -174,14 +174,37 @@
                 <img src="@/assets/images/顾问图.png" />
                 <div class="consultant-service-footer">
                     <p>想招人?想催进度?直接找顾问对接，省心又高效</p>
-                    <el-button class="bttn">联系专属顾问</el-button>
+                    <el-button class="bttn" @click="prompt=true">联系专属顾问</el-button>
                 </div>
             </div>
         </div>
         <TogetherProjectDrawer v-model="createProjectModel"></TogetherProjectDrawer>
-        <CustormerDrawer v-model="CustormerModel"></CustormerDrawer>
+        
         <CompanyProofDrawer v-model="proofDeawer"></CompanyProofDrawer>
         <Feedback v-model="openDrawer"></Feedback>
+        <PromptModel v-model="prompt">
+           
+                <template  #title>
+                    <div class="pomp">
+                        <img src="@/assets/images/联系专属顾问 icon.png" />
+                        <div>
+                          <h3>联系专属顾问</h3>  
+                          <p>想招人?想催进度?直接找您的专属顾问对接。</p>  
+                        </div>
+                      
+                    </div>               
+                </template> 
+                <template #default>
+                  <div class="propBody">
+                    <img src="@/assets/images/企业微信二维码.png" />
+                    <p>微信扫码添加顾问</p>
+                    <div class="part2">添加后请发送“<span style="color: #DFBD81;">公司名</span>+<span style="color: #DFBD81;">岗位</span>”</div>
+                    <div class="part3">服务时间:周一至周五9:00-18:00</div>
+                  </div>
+                </template>               
+           
+
+        </PromptModel>
     </div>
 </template>
 
@@ -196,11 +219,12 @@ import CalendarCtx from './components/CalendarCtx.vue';
 import DynamicView from './components/DynamicView.vue';
 import Expert from '@/views/Enterprise_System/Expert/index.vue'
 import { getHomeInfoAPI } from '@/apis/enterpriseHome';
+import PromptModel from '@/components/PromptModel_customer.vue'
 
+const prompt = ref(false)
 const  gotoHome  = inject('gotoHome', () => {})
 const proofDeawer = ref(false)
 const createProjectModel = ref(false)
-const CustormerModel = ref(false)
 const openDrawer = ref(false)
 const flag = ref(true)
 const userInfo = ref({});
@@ -235,6 +259,60 @@ const gotoHomes = () => {
         proofDeawer.value = true
     }else{
         router.push('/compsystem/home/info/1')
+    }
+}
+
+//发布职位
+const createPosition = () => {
+    // 使用 recruiterCompanyVerified 检查公司认证状态
+    // 0 表示未认证，需要跳转到认证页面
+    if(companyInfo.value.recruiterCompanyVerified == 0 || companyInfo.value.recruiterCompanyVerified == null){
+        proofDeawer.value = true
+    }else{
+        router.push('/compsystem/position/create')
+    }
+}
+
+//发布全职职位
+const fullTime = () => {
+    // 使用 recruiterCompanyVerified 检查公司认证状态
+    // 0 表示未认证，需要跳转到认证页面
+    if(companyInfo.value.recruiterCompanyVerified == 0 || companyInfo.value.recruiterCompanyVerified == null){
+        proofDeawer.value = true
+    }else{
+        router.push({
+            path : '/compsystem/position/create',
+            query:{
+                type:'full'
+            }
+        })
+    }
+}
+
+//发布兼职职位
+const partTime = () => {
+    // 使用 recruiterCompanyVerified 检查公司认证状态
+    // 0 表示未认证，需要跳转到认证页面
+    if(companyInfo.value.recruiterCompanyVerified == 0 || companyInfo.value.recruiterCompanyVerified == null){
+        proofDeawer.value = true
+    }else{
+        router.push({
+            path : '/compsystem/position/create',
+            query:{
+                type:'part'
+            }
+        })
+    }
+}
+
+//职位管理
+const getPositionList = () => {
+    // 使用 recruiterCompanyVerified 检查公司认证状态
+    // 0 表示未认证，需要跳转到认证页面
+    if(companyInfo.value.recruiterCompanyVerified == 0 || companyInfo.value.recruiterCompanyVerified == null){
+        proofDeawer.value = true
+    }else{
+        router.push('/compsystem/position')
     }
 }
 
@@ -292,6 +370,49 @@ const getHomeInfo = async() => {
 </script>
 
 <style lang="scss" scoped>
+    .pomp{
+        display: flex;
+        align-items: center;
+
+        img{
+            width:48px;
+            height:48px;
+            margin-right: 8px;
+        }
+        h3{
+            font-size:24px;
+        }
+        p{
+            font-size:16px;
+        }
+
+    }
+    .propBody{
+        width:100%;
+        display:flex;
+        flex-direction: column;
+        align-items: center;
+
+        img{
+            width:179px;
+            height: 179px;
+        }
+        p{
+            margin-top:12px;
+            font-size: 16px;
+            color: #DFBD81;
+        }
+        .part2{
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 56px;
+        }
+        .part3{
+            font-size: 14px;
+            color:#666666;
+            margin-top: 81px;
+        }
+    }
 .nav-bar {
     display: flex;
     justify-content: space-between;

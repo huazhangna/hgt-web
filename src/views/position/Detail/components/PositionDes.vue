@@ -1,13 +1,17 @@
 <template>
     <div class="box-card" v-if="form">
         <div class="title">
-            <h3>职位介绍</h3>
+            <div>
+               <h3>职位介绍</h3> 
+               <AdvantageTags class="tags" :tags="form.positionTagsArr"></AdvantageTags>
+            </div>
+            
             <div class="codeBox">
-                <img class="code" src="@/assets/images/扫码分享 icon_1@2x.png">
-                <span>扫码分享职位</span>
+                <img class="code" src="@/assets/images/企业微信二维码.png">
+                <p>免费咨询顾问<br>获取更多信息</p>
             </div>
         </div>
-        <AdvantageTags class="tags" :tags="form.positionTagsArr"></AdvantageTags>
+        
         <div class="description">
           
           {{ form.description }}<br />
@@ -37,10 +41,10 @@
                     </div>
                 </div>
             </div>
-            <div class="get-code">
+            <!-- <div class="get-code">
                 <img class="code" src="@/assets/images/微信扫码 icon_1@2x.png">
                 <span>扫码与老板随时沟通</span>
-            </div>
+            </div> -->
         </div>
     </div>
 </template>
@@ -86,14 +90,17 @@ const gotoComp = () => {
         }
 
         .codeBox {
+            display:flex;
+            flex-direction: column;
+            align-items: center;
             span {
                 font-size: 16px;
                 color: #666666;
             }
 
             img.code {
-                width: 14px;
-                height: 14px;
+                width: 86px;
+                height: 86px;
                 vertical-align: middle;
                 margin-right: 4px;
             }
@@ -101,7 +108,7 @@ const gotoComp = () => {
     }
 
     .tags {
-        padding: 0 32px;
+       /* padding: 0 32px;*/
         margin-top: 16px;
     }
 

@@ -10,71 +10,82 @@
         <div class="loginBox">
           <div class="top">
             <div class="left">
-             
-              <h3>关注服务号 获取更多职位</h3>
+              <div class="modelFooter">
+                <div class="item">
+                  <img src="@/assets/images/精准匹配@2x.png" alt="">
+                  <div class="text">
+                    <div class="title">精确匹配</div>
+                    <span>为35+人群提供优质机会</span>
+                  </div>
+                </div>
+                <div class="item">
+                  <img src="@/assets/images/极致灵活@2x.png" alt="">
+                  <div class="text">
+                    <div class="title">极致灵活</div>
+                    <span>全职到碎片化的工作机会</span>
+                  </div>
+                </div>
+                <div class="item">
+                  <img src="@/assets/images/生态社区@2x.png" alt="">
+                  <div class="text">
+                    <div class="title">生态社区</div>
+                    <span>个体找到一起前进的力量</span>
+                  </div>
+                </div>
+              </div>
+              <!-- <h3>关注服务号 获取更多职位</h3>
               <img :src="qrcode" alt="微信二维码" />
-              <span>首次验证通过即注册职畅35+账号</span>
+              <span>首次验证通过即注册职畅35+账号</span> -->
             </div>
             <div class="right">
-              <h3>验证登录</h3>
-              <div class="loginType">
-                <div class="slider" :style="sliderStyle"></div>
-                <div :class="{ active: activeTab === 'jobseeker' }" @click="activeTab = 'jobseeker'">求职者登录</div>
-                <div :class="{ active: activeTab === 'recruiter' }" @click="activeTab = 'recruiter'">企业登录</div>
+              <div class="icon" @click="open=!open">
+                <img src="@/assets/images/手机号登录 icon.png" />
               </div>
-              <div class="phone">
-                <input v-model="phone" type="text" placeholder="请输入手机号">
-                <svg v-if="phone" @click="phone = ''" class="clear-icon" viewBox="0 0 24 24" fill="none"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                </svg>
+              <div class="qr" v-if="open==false">
+                <h3>微信扫码登录</h3>
+                <img style="width:214px; height:214px" :src="qrcode" alt="微信二维码" />
+                <p>首次验证通过即注册职畅35+账号</p>
               </div>
-              <div class="code" v-show="!usePassword">
-                <input v-model="code" type="text" placeholder="请输入验证码">
-                <button class="get-code" @click="getCode" :disabled="!canGetCode">{{ codeText }}</button>
+              <div v-if="open==true">
+                <h3>验证码登录</h3>
+                <div class="loginType">
+                  <div class="slider" :style="sliderStyle"></div>
+                  <div :class="{ active: activeTab === 'jobseeker' }" @click="activeTab = 'jobseeker'">求职者登录</div>
+                  <div :class="{ active: activeTab === 'recruiter' }" @click="activeTab = 'recruiter'">企业登录</div>
+                </div>
+                <div class="phone">
+                  <input v-model="phone" type="text" placeholder="请输入手机号">
+                  <svg v-if="phone" @click="phone = ''" class="clear-icon" viewBox="0 0 24 24" fill="none"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div class="code" v-show="!usePassword">
+                  <input v-model="code" type="text" placeholder="请输入验证码">
+                  <button class="get-code" @click="getCode" :disabled="!canGetCode">{{ codeText }}</button>
+                </div>
+                <div class="phone" v-show="usePassword">
+                  <input v-model="password" type="password" placeholder="请输入密码">
+                </div>
+                <div class="readme">
+                  <input type="checkbox" v-model="agreed" id="agreeCheck">
+                  <label for="agreeCheck">已阅读并同意
+                    <router-link to="/home/privacy" target="_blank"> 《隐私政策》</router-link>
+                  <router-link to="/home/service" target="_blank">《服务协议》</router-link> 
+                  </label>
+                  <span class="uselink" v-show="!usePassword" @click="usePassword = true"
+                    style="font-size: 10px;margin-left: 12px;">切换为密码登录</span>
+                  <span class="uselink" v-show="usePassword" @click="usePassword = false"
+                    style="font-size: 10px;margin-left: 2px;">切换为手机号登录</span>
+                </div>
+                <button class="login-btn" @click="subLogin" :disabled="!canLogin">登录</button>                
               </div>
-              <div class="phone" v-show="usePassword">
-                <input v-model="password" type="password" placeholder="请输入密码">
-              </div>
-              <div class="readme">
-                <input type="checkbox" v-model="agreed" id="agreeCheck">
-                <label for="agreeCheck">已阅读并同意
-                  <router-link to="/home/privacy" target="_blank"> 《隐私政策》</router-link>
-                 <router-link to="/home/service" target="_blank">《服务协议》</router-link> 
-                </label>
-                <span class="uselink" v-show="!usePassword" @click="usePassword = true"
-                  style="font-size: 10px;margin-left: 12px;">切换为密码登录</span>
-                <span class="uselink" v-show="usePassword" @click="usePassword = false"
-                  style="font-size: 10px;margin-left: 2px;">切换为手机号登录</span>
-              </div>
-              <button class="login-btn" @click="subLogin" :disabled="!canLogin">登录</button>
+
             </div>
           </div>
         </div>
       </div>
-      <div class="modelFooter">
-        <div class="item">
-          <img src="@/assets/images/精准匹配@2x.png" alt="">
-          <div class="text">
-            <div class="title">精确匹配</div>
-            <span>为35+人群提供优质机会</span>
-          </div>
-        </div>
-        <div class="item">
-          <img src="@/assets/images/极致灵活@2x.png" alt="">
-          <div class="text">
-            <div class="title">极致灵活</div>
-            <span>全职到碎片化的工作机会</span>
-          </div>
-        </div>
-        <div class="item">
-          <img src="@/assets/images/生态社区@2x.png" alt="">
-          <div class="text">
-            <div class="title">生态社区</div>
-            <span>个体找到一起前进的力量</span>
-          </div>
-        </div>
-      </div>
+
     </div>
   </div>
 
@@ -90,6 +101,7 @@ let isGettingCode = false
 const isScanSuccess = ref(false)
 const pollingTimer = ref(null) 
 const flag = ref(false)
+const open = ref(false)
 const qrcode = ref('')
 const sceneId = ref('')
 const props = defineProps({
@@ -147,7 +159,7 @@ const startPolling = () => {
         console.log('新用户需要绑定手机号')
         handleNeedBind(ress)
       }
-      }, 60000)
+      }, 1500)
 }
 
   // 停止轮询
@@ -692,7 +704,7 @@ const subLogin = () => {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 /* 遮罩层样式 */
 .modal-overlay {
   position: fixed;
@@ -721,6 +733,7 @@ a:hover{
   background-color: white;
   border-radius: 16px;
   width: 840px;
+  height:520px;
   max-width: 90%;
   /* max-height: 90vh; */
   overflow-y: auto;
@@ -744,9 +757,9 @@ a:hover{
 }
 
 /* 内容区域 */
-.model-content {
+/*.model-content {
   padding: 50px;
-}
+}*/
 
 .loginBox {
   width: 100%;
@@ -758,21 +771,42 @@ a:hover{
 }
 
 .left {
-  flex: 0.8;
+  flex: 0.5;
 }
 
 .right {
   flex: 1;
-}
+  position:relative;
+    .icon{
+      img{
+        width:76px;
+        height:76px;
+        position:absolute;
+        top:8px;
+        left:-32px
+      }    
+    }
 
+}
+.qr{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  p{
+    font-size:14px;
+    margin-top:24px;
+  }
+}
 .left {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: start;
-  text-align: center;
-  padding: 20px;
+ /* text-align: center;*/
+  padding: 70px;
   border-right: 1px solid #f2f2f2;
+  background-color: #f8f6f1;
+  height:520px;
 }
 
 .left h3 {
@@ -783,8 +817,8 @@ a:hover{
 }
 
 .left img {
-  width: 200px;
-  height: 200px;
+  /*width: 200px;
+  height: 200px;*/
   margin-bottom: 20px;
 }
 
@@ -794,7 +828,8 @@ a:hover{
 }
 
 .right {
-  padding: 20px;
+  padding: 70px;
+  height:520px;
 }
 
 .right h3 {
@@ -856,7 +891,7 @@ div.slider {
 
 .phone input,
 .code input {
-  width: 100%;
+  width: 88%;
   max-width: 310px;
   padding: 12px 17px;
   border: none;
@@ -959,12 +994,8 @@ div.slider {
 .modelFooter {
   user-select: none;
   display: flex;
-  flex-direction: row;
-  justify-content: space-evenly;
-  align-items: center;
-  height: 90px;
-  background-color: #f2f2f2;
-  -webkit-user-drag: none;
+  flex-direction: column;
+  gap:40px;
 }
 
 .modelFooter * {
@@ -974,7 +1005,8 @@ div.slider {
 
 .modelFooter .item {
   display: flex;
-  height: 45px;
+  width:228px;
+  height: 79px;
   gap: 8px;
   color: #666666;
 }
