@@ -119,6 +119,43 @@ const getUserId = () => {
     return userId;
 };
 
+// 获取当前角色类型
+const getCurrentRoleType = () => {
+    // 优先从 currentRole 获取，如果没有则从 userInfo 获取
+    const roleType = userStore.currentRole || 
+                     userStore.userInfo?.currentRole || 
+                     userStore.userInfo?.user?.currentRole;
+    console.log('获取当前角色类型:', { roleType, currentRole: userStore.currentRole });
+    return roleType;
+};
+
+// 将角色类型映射到客户端类型
+const mapRoleToClientType = (roleType) => {
+    if (!roleType) return null;
+    const role = roleType.toUpperCase();
+    // JOBSEEKER -> JOBSEEKER
+    if (role === 'JOBSEEKER' || role === 'ROLE_JOBSEEKER') {
+        return 'JOBSEEKER';
+    }
+    // RECRUITER -> RECRUITER
+    if (role === 'RECRUITER' || role === 'ROLE_RECRUITER') {
+        return 'RECRUITER';
+    }
+    // ADMIN, CONSULTANT, SUPPORT -> ADMIN
+    if (role === 'ADMIN' || role === 'ROLE_ADMIN' ||
+        role === 'CONSULTANT' || role === 'ROLE_CONSULTANT' ||
+        role === 'SUPPORT' || role === 'ROLE_SUPPORT') {
+        return 'ADMIN';
+    }
+    return null;
+};
+
+// 获取当前客户端类型
+const getCurrentClientType = () => {
+    const roleType = getCurrentRoleType();
+    return mapRoleToClientType(roleType);
+};
+
 // 获取通知列表
 const fetchNotifications = async (isLoadMore = false) => {
     const userId = getUserId();
@@ -134,8 +171,9 @@ const fetchNotifications = async (isLoadMore = false) => {
             loading.value = true;
         }
 
-        const res = await notifyAPI.getAllNotifications(userId);
-        console.log('获取通知列表响应:', res);
+        const clientType = getCurrentClientType();
+        const res = await notifyAPI.getAllNotifications(userId, clientType);
+        console.log('获取通知列表响应:', res, { userId, clientType });
         if (res.code === 200) {
             const data = res.data || [];
             console.log('通知列表数据:', data);
@@ -165,7 +203,8 @@ const updateUnreadCount = async () => {
     if (!userId) return;
 
     try {
-        const res = await notifyAPI.getUnreadCount(userId);
+        const clientType = getCurrentClientType();
+        const res = await notifyAPI.getUnreadCount(userId, clientType);
         if (res.code === 200) {
             unreadCount.value = res.data || 0;
             emit('unreadCountChange', unreadCount.value);
@@ -181,7 +220,8 @@ const handleMarkAllRead = async () => {
     if (!userId) return;
 
     try {
-        const res = await notifyAPI.markAllAsRead(userId);
+        const roleType = getCurrentRoleType();
+        const res = await notifyAPI.markAllAsRead(userId, roleType);
         if (res.code === 200) {
             ElMessage.success('已全部标记为已读');
             // 更新列表
@@ -277,6 +317,16 @@ const getTypeText = (type) => {
 // 监听抽屉打开
 watch(drawerVisible, (val) => {
     if (val) {
+        fetchNotifications();
+    }
+});
+
+// 监听角色变化，刷新通知列表（通过客户端类型映射）
+watch(() => userStore.currentRole, (newRole, oldRole) => {
+    if (newRole !== oldRole && drawerVisible.value) {
+        const oldClientType = mapRoleToClientType(oldRole);
+        const newClientType = mapRoleToClientType(newRole);
+        console.log('角色切换，刷新通知列表:', { oldRole, newRole, oldClientType, newClientType });
         fetchNotifications();
     }
 });

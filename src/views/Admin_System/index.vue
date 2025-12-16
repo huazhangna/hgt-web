@@ -9,6 +9,12 @@
                 </div>
                 <div class="nav-title">管理后台</div>
                 <div class="nav-control">
+                    <!-- 通知入口 -->
+                    <div class="notify-box" @click="openNotify">
+                        <el-badge :value="totalNotifyUnreadCount" :hidden="totalNotifyUnreadCount === 0" :max="99">
+                            <el-icon class="notify-icon"><Bell /></el-icon>
+                        </el-badge>
+                    </div>
                     <div class="userBox" :class="{ active: openUserFn }" @click.stop="openUserFn = !openUserFn">
                         <span class="user-name">{{ userInfo?.nickname || userInfo?.username || '管理员' }}</span>
                         <el-avatar 
@@ -365,6 +371,9 @@
             </div>
         </div>
 
+        <!-- 通知抽屉 -->
+        <NotifyDrawer v-model="notifyDrawerVisible" @unreadCountChange="handleNotifyUnreadCountChange"></NotifyDrawer>
+
         <!-- 修改个人信息对话框 -->
         <el-dialog 
             v-model="editProfileDialogVisible" 
@@ -484,13 +493,15 @@
 </template>
 
 <script setup>
-import { onMounted, ref, computed, watch, nextTick } from 'vue';
+import { onMounted, ref, computed, watch, nextTick, onUnmounted } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useUserStore } from '@/stores/user';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import { updateUserInfo, updatePhoneCode, updatePhone } from '@/apis/user';
 import http from '@/utils/http';
 import { handleApiError } from '@/utils/errorHandler';
+import NotifyDrawer from '@/views/Other/Notify/NotifyDrawer.vue';
+import { notifyAPI } from '@/apis/notify';
 import {
     UserFilled,
     Message,
@@ -539,6 +550,11 @@ const openUserFn = ref(false)
 const isCollapsed = ref(false)
 
 const userStore = useUserStore()
+
+// 通知相关
+const notifyDrawerVisible = ref(false)
+const totalNotifyUnreadCount = ref(0)
+let notifyInterval = null
 
 // 修改个人信息相关
 const editProfileDialogVisible = ref(false)
@@ -819,6 +835,97 @@ const handleSubmitChangePhone = async () => {
         changePhoneLoading.value = false
     }
 }
+
+// 将角色类型映射到客户端类型
+const mapRoleToClientType = (roleType) => {
+    if (!roleType) return null;
+    const role = roleType.toUpperCase();
+    // JOBSEEKER -> JOBSEEKER
+    if (role === 'JOBSEEKER' || role === 'ROLE_JOBSEEKER') {
+        return 'JOBSEEKER';
+    }
+    // RECRUITER -> RECRUITER
+    if (role === 'RECRUITER' || role === 'ROLE_RECRUITER') {
+        return 'RECRUITER';
+    }
+    // ADMIN, CONSULTANT, SUPPORT -> ADMIN
+    if (role === 'ADMIN' || role === 'ROLE_ADMIN' ||
+        role === 'CONSULTANT' || role === 'ROLE_CONSULTANT' ||
+        role === 'SUPPORT' || role === 'ROLE_SUPPORT') {
+        return 'ADMIN';
+    }
+    return null;
+};
+
+// 打开通知抽屉
+const openNotify = () => {
+    if (!userStore.userInfo) {
+        ElMessage.warning('请先登录');
+        return;
+    }
+    notifyDrawerVisible.value = true;
+};
+
+// 处理通知未读数量变化
+const handleNotifyUnreadCountChange = (count) => {
+    totalNotifyUnreadCount.value = count;
+};
+
+// 获取通知未读数量
+const fetchNotifyUnreadCount = async () => {
+    if (!userStore.userInfo) return;
+    
+    const userId = userStore.userInfo?.id || userStore.userInfo?.user?.id;
+    if (!userId) return;
+
+    try {
+        // 获取当前角色类型，映射到客户端类型
+        const roleType = userStore.currentRole || 
+                        userStore.userInfo?.currentRole || 
+                        userStore.userInfo?.user?.currentRole;
+        const clientType = mapRoleToClientType(roleType);
+        const res = await notifyAPI.getUnreadCount(userId, clientType);
+        if (res.code === 200) {
+            totalNotifyUnreadCount.value = res.data || 0;
+        }
+    } catch (error) {
+        console.error('获取通知未读数量失败:', error);
+    }
+};
+
+// 监听角色变化，刷新通知未读数量
+watch(() => userStore.currentRole, (newRole, oldRole) => {
+    if (newRole !== oldRole && userStore.userInfo) {
+        const oldClientType = mapRoleToClientType(oldRole);
+        const newClientType = mapRoleToClientType(newRole);
+        console.log('角色切换，刷新通知未读数量:', { oldRole, newRole, oldClientType, newClientType });
+        fetchNotifyUnreadCount();
+    }
+});
+
+// 组件挂载时获取通知未读数量
+onMounted(() => {
+    if (userStore.userInfo) {
+        fetchNotifyUnreadCount();
+        // 定时刷新通知未读数量（每30秒）
+        notifyInterval = setInterval(() => {
+            if (userStore.userInfo) {
+                fetchNotifyUnreadCount();
+            } else {
+                clearInterval(notifyInterval);
+                notifyInterval = null;
+            }
+        }, 30000);
+    }
+});
+
+// 组件卸载时清理定时器
+onUnmounted(() => {
+    if (notifyInterval) {
+        clearInterval(notifyInterval);
+        notifyInterval = null;
+    }
+});
 </script>
 
 <style lang="scss" scoped>
@@ -860,7 +967,50 @@ const handleSubmitChangePhone = async () => {
             .nav-control {
                 display: flex;
                 align-items: center;
+                gap: 16px;
                 position: relative;
+            }
+
+            .notify-box {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                position: relative;
+                background: rgba(255, 255, 255, 0.08);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+
+                &:hover {
+                    background: rgba(255, 255, 255, 0.15);
+                    border-color: rgba(255, 255, 255, 0.2);
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                }
+
+                .notify-icon {
+                    font-size: 20px;
+                    color: #fff;
+                    transition: transform 0.3s ease;
+                }
+
+                &:hover .notify-icon {
+                    transform: scale(1.1);
+                }
+
+                :deep(.el-badge__content) {
+                    border: 2px solid #1a1a1a;
+                    font-size: 11px;
+                    font-weight: 600;
+                    min-width: 18px;
+                    height: 18px;
+                    line-height: 14px;
+                    padding: 0 4px;
+                }
             }
 
             .userBox {

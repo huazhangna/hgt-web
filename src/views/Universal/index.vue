@@ -146,7 +146,7 @@
 </template>
 
 <script setup>
-import { nextTick, provide, ref, onMounted, onUnmounted } from 'vue';
+import { nextTick, provide, ref, onMounted, onUnmounted, watch } from 'vue';
 import LoginModel from '@/components/LoginModel.vue';
 import { useUserStore } from '@/stores/user';
 import GeneralModel from '@/components/GeneralModel.vue';
@@ -333,7 +333,12 @@ const fetchNotifyUnreadCount = async () => {
     if (!userId) return;
 
     try {
-        const res = await notifyAPI.getUnreadCount(userId);
+        // 获取当前角色类型，映射到客户端类型
+        const roleType = userStore.currentRole || 
+                        userStore.userInfo?.currentRole || 
+                        userStore.userInfo?.user?.currentRole;
+        const clientType = mapRoleToClientType(roleType);
+        const res = await notifyAPI.getUnreadCount(userId, clientType);
         if (res.code === 200) {
             totalNotifyUnreadCount.value = res.data || 0;
         }
@@ -344,6 +349,16 @@ const fetchNotifyUnreadCount = async () => {
 
 // 通知未读数量定时器
 let notifyInterval = null;
+
+// 监听角色变化，刷新通知未读数量（通过客户端类型映射）
+watch(() => userStore.currentRole, (newRole, oldRole) => {
+    if (newRole !== oldRole && userStore.userInfo) {
+        const oldClientType = mapRoleToClientType(oldRole);
+        const newClientType = mapRoleToClientType(newRole);
+        console.log('角色切换，刷新通知未读数量:', { oldRole, newRole, oldClientType, newClientType });
+        fetchNotifyUnreadCount();
+    }
+});
 
 // 组件挂载时监听全局未读消息数量变化事件
 // 不再主动调用API，避免重复请求，依赖WebSocket推送和App.vue的统一管理
