@@ -16,23 +16,29 @@
         <el-form-item label="通知类型">
           <el-select v-model="searchForm.type" placeholder="请选择" clearable>
             <el-option label="系统通知" value="SYSTEM" />
-            <el-option label="活动通知" value="ACTIVITY" />
             <el-option label="公告通知" value="ANNOUNCEMENT" />
             <el-option label="提醒通知" value="REMINDER" />
+            <el-option label="消息" value="MESSAGE" />
           </el-select>
         </el-form-item>
         <el-form-item label="用户ID">
-          <el-input v-model="searchForm.userId" placeholder="用户ID" clearable />
+          <el-input 
+            v-model.number="searchForm.userId" 
+            placeholder="用户ID" 
+            clearable 
+            type="number"
+            @clear="searchForm.userId = null"
+          />
         </el-form-item>
-        <el-form-item label="发送时间">
+        <el-form-item label="创建时间">
           <el-date-picker
             v-model="dateRange"
-            type="datetimerange"
+            type="daterange"
             range-separator="至"
-            start-placeholder="开始时间"
-            end-placeholder="结束时间"
-            format="YYYY-MM-DD HH:mm:ss"
-            value-format="YYYY-MM-DD HH:mm:ss"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
           />
         </el-form-item>
         <el-form-item>
@@ -43,7 +49,8 @@
 
       <!-- 数据表格 -->
       <el-table v-loading="loading" :data="tableData" border style="width: 100%">
-        <el-table-column prop="id" label="ID" width="80" />
+        <el-table-column type="index" label="序号" width="60" align="center" :index="indexMethod" />
+        <el-table-column prop="notifyId" label="通知ID" width="100" />
         <el-table-column prop="type" label="类型" width="120">
           <template #default="{ row }">
             <el-tag :type="getTypeTag(row.type)">
@@ -52,19 +59,35 @@
           </template>
         </el-table-column>
         <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="content" label="内容" min-width="300" show-overflow-tooltip />
-        <el-table-column prop="targetType" label="接收对象" width="120">
+        <el-table-column prop="content" label="内容" min-width="250" show-overflow-tooltip>
           <template #default="{ row }">
-            {{ getTargetText(row.targetType) }}
+            <div class="content-cell">{{ row.content || '-' }}</div>
           </template>
         </el-table-column>
-        <el-table-column prop="sendCount" label="发送数量" width="100" />
-        <el-table-column prop="readCount" label="已读数量" width="100" />
-        <el-table-column prop="sendTime" label="发送时间" width="180" />
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column prop="userId" label="用户ID" width="100" />
+        <el-table-column prop="userName" label="用户名" width="120" show-overflow-tooltip />
+        <el-table-column prop="isRead" label="已读状态" width="100">
           <template #default="{ row }">
-            <el-button type="primary" link @click="handleView(row)">查看</el-button>
-            <el-button type="info" link @click="handleStatistics(row)">统计</el-button>
+            <el-tag :type="row.isRead ? 'success' : 'info'">
+              {{ row.isRead ? '已读' : '未读' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="priority" label="优先级" width="100">
+          <template #default="{ row }">
+            <el-tag :type="getPriorityTag(row.priority)">
+              {{ getPriorityText(row.priority) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="创建时间" width="180">
+          <template #default="{ row }">
+            {{ formatDate(row.createTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="120" fixed="right">
+          <template #default="{ row }">
+            <el-button type="primary" link @click="handleView(row)">查看详情</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -84,24 +107,47 @@
     </el-card>
 
     <!-- 详情对话框 -->
-    <el-dialog v-model="viewDialogVisible" title="通知详情" width="700px">
+    <el-dialog v-model="viewDialogVisible" title="通知详情" width="800px">
       <el-descriptions v-if="currentRow" :column="2" border>
-        <el-descriptions-item label="ID">{{ currentRow.id }}</el-descriptions-item>
+        <el-descriptions-item label="通知ID">{{ currentRow.notifyId }}</el-descriptions-item>
         <el-descriptions-item label="类型">
           <el-tag :type="getTypeTag(currentRow.type)">
             {{ getTypeText(currentRow.type) }}
           </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="标题" :span="2">{{ currentRow.title }}</el-descriptions-item>
-        <el-descriptions-item label="内容" :span="2">
-          <div class="content-preview">{{ currentRow.content }}</div>
+        <el-descriptions-item label="优先级">
+          <el-tag :type="getPriorityTag(currentRow.priority)">
+            {{ getPriorityText(currentRow.priority) }}
+          </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="接收对象">{{ getTargetText(currentRow.targetType) }}</el-descriptions-item>
-        <el-descriptions-item label="发送方式">{{ currentRow.channels?.join(', ') || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="发送数量">{{ currentRow.sendCount || 0 }}</el-descriptions-item>
-        <el-descriptions-item label="已读数量">{{ currentRow.readCount || 0 }}</el-descriptions-item>
-        <el-descriptions-item label="发送时间">{{ currentRow.sendTime }}</el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ currentRow.createTime }}</el-descriptions-item>
+        <el-descriptions-item label="已读状态">
+          <el-tag :type="currentRow.isRead ? 'success' : 'info'">
+            {{ currentRow.isRead ? '已读' : '未读' }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="标题" :span="2">{{ currentRow.title || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="内容" :span="2">
+          <div class="content-preview">{{ currentRow.content || '-' }}</div>
+        </el-descriptions-item>
+        <el-descriptions-item label="用户ID">{{ currentRow.userId || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="用户名">{{ currentRow.userName || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="发送者ID">{{ currentRow.senderId || '系统' }}</el-descriptions-item>
+        <el-descriptions-item label="阅读时间">
+          {{ currentRow.readTime ? formatDate(currentRow.readTime) : '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="跳转链接" :span="2">
+          <el-link v-if="currentRow.link" :href="currentRow.link" target="_blank" type="primary">
+            {{ currentRow.link }}
+          </el-link>
+          <span v-else>-</span>
+        </el-descriptions-item>
+        <el-descriptions-item label="跳转类型">
+          {{ getLinkTypeText(currentRow.linkType) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="过期时间">
+          {{ currentRow.expireTime ? formatDate(currentRow.expireTime) : '永不过期' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ formatDate(currentRow.createTime) }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
   </div>
@@ -112,6 +158,7 @@ import { ref, reactive, watch, onMounted } from 'vue'
 import { adminAPI } from '@/apis/admin'
 import { ElMessage } from 'element-plus'
 import { handleApiError } from '@/utils/errorHandler'
+import { formatDate } from '@/utils/export'
 
 const loading = ref(false)
 const tableData = ref([])
@@ -119,7 +166,7 @@ const dateRange = ref([])
 const searchForm = reactive({
   keyword: '',
   type: '',
-  userId: '',
+  userId: null,
   startTime: '',
   endTime: ''
 })
@@ -142,7 +189,7 @@ watch(dateRange, (val) => {
     searchForm.startTime = ''
     searchForm.endTime = ''
   }
-})
+}, { immediate: true })
 
 // 获取列表数据
 const fetchList = async () => {
@@ -153,15 +200,21 @@ const fetchList = async () => {
       size: pagination.value.size,
       ...searchForm
     }
-    // 移除空值
+    // 移除空值并转换类型
     Object.keys(params).forEach(key => {
       if (params[key] === '' || params[key] === null || params[key] === undefined) {
         delete params[key]
+      } else if (key === 'userId' && params[key]) {
+        // 确保 userId 是数字类型
+        params[key] = Number(params[key])
+        if (isNaN(params[key])) {
+          delete params[key]
+        }
       }
     })
     const res = await adminAPI.getNotificationHistory(params)
     if (res.code === 200) {
-      tableData.value = res.data?.items || res.data?.records || []
+      tableData.value = res.data?.items || []
       pagination.value.total = res.data?.total || 0
     } else {
       handleApiError(new Error(res.message || '获取数据失败'))
@@ -184,7 +237,7 @@ const handleReset = () => {
   Object.assign(searchForm, {
     keyword: '',
     type: '',
-    userId: '',
+    userId: null,
     startTime: '',
     endTime: ''
   })
@@ -212,9 +265,9 @@ const handleStatistics = (row) => {
 const getTypeTag = (type) => {
   const map = {
     'SYSTEM': 'info',
-    'ACTIVITY': 'success',
     'ANNOUNCEMENT': 'warning',
-    'REMINDER': 'primary'
+    'REMINDER': 'primary',
+    'MESSAGE': 'success'
   }
   return map[type] || 'info'
 }
@@ -223,22 +276,46 @@ const getTypeTag = (type) => {
 const getTypeText = (type) => {
   const map = {
     'SYSTEM': '系统通知',
-    'ACTIVITY': '活动通知',
     'ANNOUNCEMENT': '公告通知',
-    'REMINDER': '提醒通知'
+    'REMINDER': '提醒通知',
+    'MESSAGE': '消息'
   }
   return map[type] || type
 }
 
-// 接收对象文本
-const getTargetText = (targetType) => {
+// 优先级标签
+const getPriorityTag = (priority) => {
   const map = {
-    'ALL': '全部用户',
-    'JOBSEEKER': '求职者',
-    'RECRUITER': '招聘者',
-    'SPECIFIC': '指定用户'
+    0: 'info',
+    1: 'warning',
+    2: 'danger'
   }
-  return map[targetType] || targetType
+  return map[priority] || 'info'
+}
+
+// 优先级文本
+const getPriorityText = (priority) => {
+  const map = {
+    0: '普通',
+    1: '重要',
+    2: '紧急'
+  }
+  return map[priority] || '普通'
+}
+
+// 跳转类型文本
+const getLinkTypeText = (linkType) => {
+  if (!linkType || linkType === 'NONE') return '无跳转'
+  const map = {
+    'URL': '外部链接',
+    'PAGE': '内部页面'
+  }
+  return map[linkType] || linkType
+}
+
+// 序号计算
+const indexMethod = (index) => {
+  return (pagination.value.page - 1) * pagination.value.size + index + 1
 }
 
 // 分页
@@ -284,6 +361,15 @@ onMounted(() => {
     border-radius: 4px;
     white-space: pre-wrap;
     line-height: 1.6;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+  
+  .content-cell {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 </style>

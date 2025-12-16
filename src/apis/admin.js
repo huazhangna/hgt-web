@@ -1695,6 +1695,77 @@ export const adminAPI = {
    */
   getPathRoleMappingRoles: () => {
     return http.get('/admin/path-role-mapping/roles')
+  },
+
+  // ========== 顾问服务 ==========
+  
+  /**
+   * 获取所有求职申请列表
+   * @param {Object} params - 查询参数
+   * @param {string} params.status - 申请状态筛选
+   * @param {string} params.keyword - 关键词搜索
+   * @param {number} params.userId - 求职者ID筛选
+   * @param {number} params.positionId - 职位ID筛选
+   * @param {number} params.companyId - 公司ID筛选
+   * @param {number} params.page - 页码
+   * @param {number} params.size - 每页数量
+   */
+  getConsultantApplications: (params) => {
+    return http.get('/admin/consultant/applications/list', params)
+  },
+  
+  /**
+   * 获取申请详情
+   * @param {number} applicationId - 申请ID
+   */
+  getConsultantApplicationDetail: (applicationId) => {
+    return http.get(`/admin/consultant/applications/${applicationId}`)
+  },
+  
+  /**
+   * 获取申请统计信息
+   * @param {Object} params - 查询参数
+   * @param {string} params.startDate - 开始日期（格式：yyyy-MM-dd）
+   * @param {string} params.endDate - 结束日期（格式：yyyy-MM-dd）
+   */
+  getConsultantApplicationStatistics: (params) => {
+    return http.get('/admin/consultant/applications/statistics', params)
+  },
+  
+  /**
+   * 获取人才意向记录列表
+   * @param {Object} params - 查询参数
+   * @param {number} params.recruiterId - 招聘者ID筛选
+   * @param {number} params.companyId - 公司ID筛选
+   * @param {number} params.talentUserId - 人才ID筛选
+   * @param {string} params.intentionType - 意向类型筛选
+   * @param {string} params.keyword - 关键词搜索
+   * @param {string} params.startDate - 开始日期
+   * @param {string} params.endDate - 结束日期
+   * @param {number} params.page - 页码
+   * @param {number} params.size - 每页数量
+   */
+  getConsultantTalentIntentions: (params) => {
+    return http.get('/admin/consultant/talent-intentions/list', params)
+  },
+  
+  /**
+   * 获取意向记录详情
+   * @param {number} intentionId - 记录ID
+   */
+  getConsultantTalentIntentionDetail: (intentionId) => {
+    return http.get(`/admin/consultant/talent-intentions/${intentionId}`)
+  },
+  
+  /**
+   * 获取意向统计信息
+   * @param {Object} params - 查询参数
+   * @param {number} params.companyId - 公司ID筛选（可选）
+   * @param {string} params.startDate - 开始日期（格式：yyyy-MM-dd）
+   * @param {string} params.endDate - 结束日期（格式：yyyy-MM-dd）
+   */
+  getConsultantTalentIntentionStatistics: (params) => {
+    return http.get('/admin/consultant/talent-intentions/statistics', params)
   }
 }
 

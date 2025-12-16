@@ -1031,6 +1031,62 @@ const router = createRouter({
           ]
         },
         {
+          path: 'consultant',
+          name: 'admin_consultant',
+          component: () => import('../views/Admin_System/Consultant/index.vue'),
+          meta: { 
+            theme: 'black',
+            title: '顾问服务',
+            permissions: ['CONSULTANT_APPLICATION_VIEW']
+          },
+          children: [
+            {
+              path: '',
+              redirect: '/admin/consultant/applications'
+            },
+            {
+              path: 'applications',
+              name: 'admin_consultant_applications',
+              component: () => import('../views/Admin_System/Consultant/Applications/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '求职申请管理',
+                permissions: ['CONSULTANT_APPLICATION_VIEW']
+              }
+            },
+            {
+              path: 'applications/:id',
+              name: 'admin_consultant_application_detail',
+              component: () => import('../views/Admin_System/Consultant/Applications/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '申请详情',
+                permissions: ['CONSULTANT_APPLICATION_DETAIL']
+              }
+            },
+            {
+              path: 'talent-intentions',
+              name: 'admin_consultant_talent_intentions',
+              component: () => import('../views/Admin_System/Consultant/TalentInterests/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '人才意向记录',
+                permissions: ['CONSULTANT_TALENT_INTENTION_VIEW']
+              }
+            },
+            {
+              path: 'statistics',
+              name: 'admin_consultant_statistics',
+              component: () => import('../views/Admin_System/Consultant/Statistics/index.vue'),
+              meta: { 
+                theme: 'black',
+                title: '顾问服务统计',
+                permissions: ['CONSULTANT_STATISTICS_VIEW']
+              }
+            }
+          ]
+        },
+        {
           path: 'dict',
           name: 'admin_dict',
           component: () => import('../views/Admin_System/Dict/index.vue'),
