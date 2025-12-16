@@ -187,6 +187,7 @@
                 </el-button>
             </div>
         </div>
+        <FooterView></FooterView>
     </div>
 </template>
 
@@ -196,6 +197,7 @@ import { ElMessage, ElButton } from 'element-plus'
 import { GetUserDetailAPI, UpdateAvatar, updateBasicInfoAPI, updateUserInfo } from '@/apis/user'
 import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
+import FooterView from '@/components/FooterView.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
