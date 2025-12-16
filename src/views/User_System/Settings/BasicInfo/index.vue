@@ -127,6 +127,29 @@
                                     class="custom-input"
                                 />
                             </div>
+                            <!-- 如果手机号改变，显示验证码输入 -->
+                            <div v-if="isPhoneChanged" class="verification-section">
+                                <div class="verification-input-wrapper">
+                                    <el-input 
+                                        v-model="formData.phoneCode" 
+                                        placeholder="请输入6位验证码" 
+                                        maxlength="6"
+                                        :disabled="saving"
+                                        size="large"
+                                        class="custom-input verification-input"
+                                    />
+                                    <el-button 
+                                        type="primary"
+                                        :disabled="codeCountdown > 0 || sendingCode || saving || !isValidPhone"
+                                        :loading="sendingCode"
+                                        @click="handleSendPhoneCode"
+                                        class="send-code-btn"
+                                    >
+                                        {{ codeCountdown > 0 ? `${codeCountdown}秒后重发` : '发送验证码' }}
+                                    </el-button>
+                                </div>
+                                <p class="verification-hint">修改手机号需要验证码验证</p>
+                            </div>
                         </div>
 
                         <!-- 邮箱 -->
@@ -192,9 +215,9 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElButton } from 'element-plus'
-import { GetUserDetailAPI, UpdateAvatar, updateBasicInfoAPI, updateUserInfo } from '@/apis/user'
+import { GetUserDetailAPI, UpdateAvatar, updateBasicInfoAPI, updateUserInfo, updatePhoneCode, updatePhone } from '@/apis/user'
 import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
 import FooterView from '@/components/FooterView.vue'
@@ -204,12 +227,15 @@ const userStore = useUserStore()
 const fileInput = ref(null)
 const saving = ref(false)
 const uploading = ref(false)
+const sendingCode = ref(false)
+const codeCountdown = ref(0)
 
 const formData = reactive({
     nickname: '', // 姓名就是昵称
     avatar: '',
     gender: '',
     phone: '',
+    phoneCode: '', // 手机号验证码
     email: '',
     wechat: ''
 })
@@ -239,13 +265,34 @@ const getUserInfo = async () => {
             formData.wechat = user.wechat || ''
             
             // 备份原始数据
-            Object.assign(originalData, formData)
+            originalData.nickname = formData.nickname || ''
+            originalData.avatar = formData.avatar || ''
+            originalData.gender = formData.gender || ''
+            originalData.phone = formData.phone || ''
+            originalData.email = formData.email || ''
+            originalData.wechat = formData.wechat || ''
+            // 重置验证码
+            formData.phoneCode = ''
+            codeCountdown.value = 0
         }
     } catch (error) {
         console.error('获取用户信息失败:', error)
         ElMessage.error('获取用户信息失败')
     }
 }
+
+// 计算属性：手机号是否改变
+const isPhoneChanged = computed(() => {
+    const currentPhone = (formData.phone || '').toString().trim()
+    const originalPhone = (originalData.phone || '').toString().trim()
+    // 如果当前手机号不为空，且与原始手机号不同，则显示验证码
+    return currentPhone !== '' && currentPhone !== originalPhone
+})
+
+// 计算属性：手机号格式是否有效
+const isValidPhone = computed(() => {
+    return /^1[3-9]\d{9}$/.test(formData.phone?.trim() || '')
+})
 
 // 触发文件选择
 const triggerFileInput = () => {
@@ -399,6 +446,54 @@ const saveUserInfo = async (data) => {
     }
 }
 
+// 发送手机号验证码
+const handleSendPhoneCode = async () => {
+    if (!formData.phone) {
+        ElMessage.error('请先输入手机号')
+        return
+    }
+    
+    if (!isValidPhone.value) {
+        ElMessage.error('请输入正确的手机号格式')
+        return
+    }
+    
+    if (formData.phone.trim() === originalData.phone) {
+        ElMessage.error('新手机号不能与当前手机号相同')
+        return
+    }
+    
+    sendingCode.value = true
+    try {
+        const res = await updatePhoneCode({ newPhone: formData.phone.trim() })
+        if (res.code === 200) {
+            ElMessage.success('验证码已发送，请查收短信')
+            
+            // 开始倒计时
+            codeCountdown.value = 60
+            const timer = setInterval(() => {
+                codeCountdown.value--
+                if (codeCountdown.value <= 0) {
+                    clearInterval(timer)
+                }
+            }, 1000)
+        } else {
+            ElMessage.error(res.message || '验证码发送失败')
+        }
+    } catch (error) {
+        console.error('发送验证码失败:', error)
+        // 错误拦截器应该已经显示了错误消息
+        // 但如果错误拦截器没有显示（比如网络错误），这里作为备用显示
+        const errorMessage = error.response?.data?.message || error.message || '验证码发送失败，请重试'
+        // 如果错误对象没有 response（网络错误等），显示错误消息
+        if (!error.response) {
+            ElMessage.error(errorMessage)
+        }
+    } finally {
+        sendingCode.value = false
+    }
+}
+
 // 表单验证
 const validateForm = () => {
     // 验证姓名（就是昵称）
@@ -415,6 +510,18 @@ const validateForm = () => {
     if (!/^1[3-9]\d{9}$/.test(formData.phone.trim())) {
         ElMessage.error('请输入正确的手机号格式')
         return false
+    }
+    
+    // 如果手机号改变，需要验证码
+    if (isPhoneChanged.value) {
+        if (!formData.phoneCode) {
+            ElMessage.error('修改手机号需要输入验证码')
+            return false
+        }
+        if (!/^\d{6}$/.test(formData.phoneCode.trim())) {
+            ElMessage.error('验证码必须是6位数字')
+            return false
+        }
     }
     
     // 验证邮箱（如果填写）
@@ -449,20 +556,69 @@ const handleSave = async () => {
         }
         await saveBasicInfo(basicInfoData)
         
-        // 保存用户信息（手机号、邮箱，姓名通过 nickname 保存）
-        const userInfoData = {
-            nickname: formData.nickname.trim(), // 姓名就是昵称
-            phone: formData.phone.trim(),
-            email: formData.email?.trim() || ''
+        // 如果手机号改变，使用修改手机号接口（带验证码）
+        if (isPhoneChanged.value) {
+            try {
+                const res = await updatePhone({
+                    newPhone: formData.phone.trim(),
+                    code: formData.phoneCode.trim()
+                })
+                if (res.code === 200) {
+                    ElMessage.success('手机号修改成功')
+                    // 更新原始手机号
+                    originalData.phone = formData.phone.trim()
+                    // 重置验证码
+                    formData.phoneCode = ''
+                    codeCountdown.value = 0
+                } else {
+                    ElMessage.error(res.message || '手机号修改失败')
+                    saving.value = false
+                    return
+                }
+            } catch (error) {
+                console.error('修改手机号失败:', error)
+                // 错误拦截器应该已经显示了错误消息
+                // 但如果错误拦截器没有显示（比如网络错误），这里作为备用显示
+                const errorMessage = error.response?.data?.message || error.message || '手机号修改失败'
+                // 如果错误对象没有 response（网络错误等），显示错误消息
+                if (!error.response) {
+                    ElMessage.error(errorMessage)
+                }
+                saving.value = false
+                return
+            }
+        } else {
+            // 手机号未改变，使用原来的更新接口（用于更新邮箱等）
+            const userInfoData = {
+                nickname: formData.nickname.trim(), // 姓名就是昵称
+                phone: formData.phone.trim(),
+                email: formData.email?.trim() || ''
+            }
+            await saveUserInfo(userInfoData)
         }
-        await saveUserInfo(userInfoData)
         
         ElMessage.success('保存成功')
         
         // 更新原始数据备份
-        Object.assign(originalData, formData)
+        originalData.nickname = formData.nickname || ''
+        originalData.avatar = formData.avatar || ''
+        originalData.gender = formData.gender || ''
+        originalData.phone = formData.phone || ''
+        originalData.email = formData.email || ''
+        originalData.wechat = formData.wechat || ''
+        
+        // 刷新用户信息
+        await userStore.fetchUserInfo()
+        await getUserInfo()
     } catch (error) {
         console.error('保存失败:', error)
+        // 错误拦截器应该已经显示了错误消息
+        // 但如果错误拦截器没有显示（比如网络错误），这里作为备用显示
+        const errorMessage = error.response?.data?.message || error.message || '保存失败，请重试'
+        // 如果错误对象没有 response（网络错误等），显示错误消息
+        if (!error.response) {
+            ElMessage.error(errorMessage)
+        }
     } finally {
         saving.value = false
     }
@@ -471,7 +627,17 @@ const handleSave = async () => {
 // 取消修改
 const handleCancel = () => {
     // 恢复原始数据
-    Object.assign(formData, originalData)
+    Object.assign(formData, {
+        nickname: originalData.nickname,
+        avatar: originalData.avatar,
+        gender: originalData.gender,
+        phone: originalData.phone,
+        email: originalData.email,
+        wechat: originalData.wechat
+    })
+    // 重置验证码
+    formData.phoneCode = ''
+    codeCountdown.value = 0
     ElMessage.info('已取消修改')
 }
 
@@ -790,6 +956,47 @@ onMounted(() => {
                             box-shadow: 0 0 0 2px rgba(181, 133, 66, 0.2) inset;
                         }
                     }
+                }
+            }
+            
+            .verification-section {
+                margin-top: 12px;
+                
+                .verification-input-wrapper {
+                    display: flex;
+                    gap: 12px;
+                    align-items: flex-start;
+                    
+                    .verification-input {
+                        flex: 1;
+                    }
+                    
+                    .send-code-btn {
+                        flex-shrink: 0;
+                        min-width: 120px;
+                        height: 40px;
+                        border-radius: 8px;
+                        font-size: 14px;
+                        background: linear-gradient(90deg, #b58542, #dfbd81);
+                        border: none;
+                        font-weight: 500;
+                        white-space: nowrap;
+                        
+                        &:hover:not(:disabled) {
+                            background: linear-gradient(90deg, #a07538, #c9a96d);
+                        }
+                        
+                        &:disabled {
+                            background: #f5f5f5;
+                            color: #999;
+                        }
+                    }
+                }
+                
+                .verification-hint {
+                    margin: 8px 0 0 0;
+                    font-size: 13px;
+                    color: #999;
                 }
             }
         }

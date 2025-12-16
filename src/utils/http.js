@@ -70,12 +70,23 @@ httpInstance.interceptors.response.use(
             if (response.data?.code !== undefined && response.data?.code !== 200) {
                 // HTTP状态码是200，但业务码不是200，应该作为错误抛出
                 // 这样会进入错误处理流程，可以统一处理401等错误
-                const error = new Error(response.data?.message || '请求失败')
+                const businessCode = response.data?.code || 500
+                const errorMessage = response.data?.message || '请求失败'
+                const error = new Error(errorMessage)
+                // 创建完整的错误响应对象，确保错误拦截器能正确处理
+                // 注意：这里将业务码设置为 status，这样错误拦截器可以根据 status 判断错误类型
                 error.response = {
-                    status: response.data?.code || 500,
-                    data: response.data
+                    status: businessCode,  // 使用业务码作为 status，这样错误拦截器可以根据它判断错误类型
+                    statusText: response.statusText || 'Error',
+                    data: response.data,  // 包含完整的响应数据 { code, message, timestamp }
+                    headers: response.headers || {},
+                    config: response.config
                 }
                 error.config = response.config
+                // 确保错误对象能被错误拦截器正确识别
+                error.isAxiosError = true
+                // 确保错误对象能被正确处理
+                error.request = response.request || null
                 return Promise.reject(error)
             }
             // 其他情况，直接返回原始数据
@@ -214,7 +225,7 @@ httpInstance.interceptors.response.use(
         if (error.response) {
             const { status, data } = error.response
             // 优先使用 data.message，如果没有则使用 data.msg，最后使用默认消息
-            const message = data?.message || data?.msg || null
+            const message = data?.message || data?.msg || error.message || null
             
             switch (status) {
                 case 400:
@@ -288,6 +299,9 @@ httpInstance.interceptors.response.use(
         } else if (error.response?.status === 401) {
             ElMessage.error(errorMessage || '登录已过期，请重新登录')
         } else {
+            // 确保所有错误都能显示，包括业务码错误（如400）
+            // errorMessage 已经包含了从 data.message 提取的错误信息
+            // 对于业务码错误（如400），errorMessage 应该包含后端返回的具体错误信息
             ElMessage.error(errorMessage || '请求失败，请稍后重试')
         }
 
