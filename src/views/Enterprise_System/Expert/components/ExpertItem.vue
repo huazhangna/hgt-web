@@ -59,7 +59,7 @@ import { recordTalentIntention } from '@/apis/expert'
 const prop = defineProps([])
 const emit = defineEmits(['getResume', 'getChat'])
 const searchPersonList = defineModel()
-<<<<<<< HEAD
+const flag = defineModel('flag')
 
 // 记录对人才的意向操作
 const handleRecordIntention = async (item) => {
@@ -86,9 +86,6 @@ const handleRecordIntention = async (item) => {
     ElMessage.error('预约失败，请稍后重试')
   }
 }
-=======
-const flag = defineModel('flag')
->>>>>>> origin/main
 
 </script>
 
