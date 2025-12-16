@@ -68,7 +68,6 @@
         
                 
             </div>
-           <FooterView></FooterView> 
         </div>
         <div class="block" style="height:auto" v-else>
             <div class="image">
@@ -98,8 +97,9 @@
         <el-drawer class="roundedDrawer" size="50%" v-model="openDrawer">
             <UserResume></UserResume>
         </el-drawer>
+        </div>
+        <FooterView></FooterView>
         <!-- 简历完整度提醒已移除 -->
-    </div>
     </div>
 </template>
 
@@ -273,8 +273,14 @@ const jumpTo = (id) => {
                 
                 selectItem.value = id
                 
+                // 计算目标元素相对于滚动容器的位置
+                const containerRect = baseCtx.value.getBoundingClientRect()
+                const targetRect = dom.getBoundingClientRect()
+                const scrollTop = baseCtx.value.scrollTop
+                const targetTop = scrollTop + (targetRect.top - containerRect.top) - 10
+                
                 baseCtx.value.scrollTo({
-                    top: dom.offsetTop - 10,
+                    top: targetTop,
                     behavior: 'smooth'
                 })
                 
@@ -862,13 +868,20 @@ const idd = async(e) =>{
 }
 //删除项目经历
 const idd1 = async(e) =>{
-   const res = await delProjectExperiences(projectExperience.resumeId)
-   ElMessage({
-                message: res.message,
-                type: 'success',
-            })
-    GetProjectExperience(projectExperience.resumeId)
-    console.log("删除项目经历", e)
+    try {
+        // e 是项目经历的 id（从 UserProjectExperienceView 组件传递过来）
+        const res = await delProjectExperiences(e)
+        ElMessage({
+            message: res.message || '删除成功',
+            type: 'success',
+        })
+        // 重新加载项目经历列表，确保显示最新数据
+        await GetProjectExperience(projectExperience.resumeId)
+        console.log("删除项目经历成功", e)
+    } catch (err) {
+        console.error('删除项目经历失败:', err)
+        ElMessage.error('删除失败，请重试')
+    }
 }
 
 //保存教育经历（优化：局部更新）
@@ -1035,10 +1048,6 @@ const success = (e) => {
 </script>
 
 <style lang="scss" scoped>
-.tip {
-    font-size: 24px;
-}
-
 .delbox {
     display: flex;
     flex-direction: column;
@@ -1194,16 +1203,18 @@ const success = (e) => {
         position: relative;
         display: flex;
         flex-direction: row;
-        justify-content: center;
         align-items: start;
         gap: 24px;
+        width: 100%; /* 确保容器占满父元素宽度 */
 
         .fill {
-            width: 167px;
+            width: 415px; /* 258px (left) + 157px (width) = 415px，为左侧固定菜单留出空间 */
+            flex-shrink: 0;
         }
 
         .right-fill {
-            width: 348px;
+            width: 596px; /* 258px (right) + 338px (width) = 596px，为右侧固定区域留出空间 */
+            flex-shrink: 0;
         }
 
         .nav-menu {
@@ -1265,12 +1276,15 @@ const success = (e) => {
         }
 
         .user-router-box {
-            flex: 5;
+            flex: 1;
+            min-width: 0; /* 允许flex item收缩 */
+            width: 100%; /* 确保占满可用空间 */
             min-height: calc(100vh - 64px - 48px - 288px);
 
             .user-card {
                 background: #ffffff;
                 border-radius: 20px;
+                width: 100%; /* 确保卡片占满容器宽度 */
 
                 &>.title {
                     border-radius: 20px 20px 0 0;

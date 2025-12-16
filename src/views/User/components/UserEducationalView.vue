@@ -11,7 +11,8 @@
         <div class="item" v-if="educationalLists.length>0">
             <div class="school-item" v-for="(item, index) in educationalLists" :key="index">
                 <div class="school-info">
-                    <img src="@/assets/images/学校 logo@2x.png" class="avatar">
+                    <img :src="item.universityLogoUrl || defaultLogoUrl" class="avatar" 
+                         @error="handleImageError">
                     <div class="info-box">
                         <div class="top">
                             <h3>{{ item.university }}</h3>
@@ -48,7 +49,23 @@
             <div class="column-item">
                 <div class="title">学校名称</div>
                 <div class="item">
-                    <el-input class="white" v-model="currentForm.university" placeholder="例如: 清华大学"></el-input>
+                    <el-autocomplete
+                        class="white"
+                        v-model="currentForm.university"
+                        :fetch-suggestions="searchUniversities"
+                        :trigger-on-focus="false"
+                        placeholder="例如: 清华大学"
+                        @select="handleUniversitySelect"
+                        style="width: 100%"
+                        clearable
+                    >
+                        <template #default="{ item }">
+                            <div class="university-option">
+                                <img v-if="item.logoUrl" :src="item.logoUrl" class="university-logo" />
+                                <span>{{ item.universityName }}</span>
+                            </div>
+                        </template>
+                    </el-autocomplete>
                 </div>
             </div>
             <div class="column-item">
@@ -107,6 +124,7 @@ import { ref, computed, reactive } from 'vue'
 import deepEqual from './general/deepequal'
 import SecondConfirm from './SecondConfirm.vue'
 import SecondConfirmDel from './SecondConfirmDel.vue'
+import { searchUniversities as searchUniversitiesAPI } from '@/apis/university'
 
 const emit = defineEmits(['update', 'currentForm', 'status'])
 const props = defineProps(['id', 'educationalLists'])
@@ -126,6 +144,7 @@ const beforForm = ref({})
 const currentForm = ref({
     id: undefined,
     university: '',
+    universityLogoUrl: '',
     educationLevel: '',
     major: '',
     graduationDate: '',
@@ -136,6 +155,7 @@ const clear = () => {
     currentForm.value = {
         id: undefined,
         university: '',
+        universityLogoUrl: '',
         educationLevel: '',
         major: '',
         graduationDate: '',
@@ -145,6 +165,7 @@ const clear = () => {
     beforForm.value = {
         id: undefined,
         university: '',
+        universityLogoUrl: '',
         educationLevel: '',
         major: '',
         graduationDate: '',
@@ -220,6 +241,53 @@ const submit = () => {
 
 const submitDel = () => {
     emit("idd", idd.value)
+}
+
+// 搜索学校
+let searchTimer = null
+const searchUniversities = async (queryString, cb) => {
+    if (!queryString || queryString.trim().length < 1) {
+        cb([])
+        return
+    }
+    
+    // 防抖处理
+    if (searchTimer) {
+        clearTimeout(searchTimer)
+    }
+    
+    searchTimer = setTimeout(async () => {
+        try {
+            const res = await searchUniversitiesAPI(queryString.trim(), 20)
+            if (res && res.data && Array.isArray(res.data)) {
+                const options = res.data.map(uni => ({
+                    value: uni.universityName,
+                    universityName: uni.universityName,
+                    logoUrl: uni.logoUrl,
+                    ...uni
+                }))
+                cb(options)
+            } else {
+                cb([])
+            }
+        } catch (error) {
+            console.error('搜索学校失败:', error)
+            cb([])
+        }
+    }, 300)
+}
+
+// 选择学校
+const handleUniversitySelect = (item) => {
+    currentForm.value.university = item.universityName
+    currentForm.value.universityLogoUrl = item.logoUrl || ''
+}
+
+// 图片加载失败处理
+const handleImageError = (event) => {
+    // 如果图片加载失败，使用默认图片
+    event.target.src = defaultLogoUrl
+    event.target.onerror = null // 防止无限循环
 }
 
 </script>
@@ -464,6 +532,19 @@ const submitDel = () => {
                 }
             }
         }
+    }
+}
+
+.university-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    
+    .university-logo {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        border-radius: 4px;
     }
 }
 </style>

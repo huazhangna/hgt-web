@@ -347,6 +347,7 @@ export const saveEducationExperiences = (resumeId, currentForm) => {
         const formData = {
             resumeId:resumeId,
             university:rawData.value.university,
+            universityLogoUrl:rawData.value.universityLogoUrl || '',
             educationLevel:rawData.value.educationLevel,
             major:rawData.value.major,
             graduationDate:rawData.value.graduationDate,
@@ -359,6 +360,7 @@ export const saveEducationExperiences = (resumeId, currentForm) => {
             id:rawData.value.id,
             resumeId:resumeId,
             university:rawData.value.university,
+            universityLogoUrl:rawData.value.universityLogoUrl || '',
             educationLevel:rawData.value.educationLevel,
             major:rawData.value.major,
             graduationDate:rawData.value.graduationDate,
