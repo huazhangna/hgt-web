@@ -1092,8 +1092,8 @@ const refreshSessions = () => {
 const getUserName = (userId) => {
   try {
     if (!userId) return '未知用户'
-    const user = userInfoCache.value.get(userId?.toString())
-    return user?.nickname || user?.username || `用户${userId}`
+  const user = userInfoCache.value.get(userId?.toString())
+  return user?.nickname || user?.username || `用户${userId}`
   } catch (error) {
     console.error('获取用户名失败:', error)
     return `用户${userId || '未知'}`
@@ -1103,7 +1103,7 @@ const getUserName = (userId) => {
 const getUserAvatar = (userId) => {
   try {
     if (!userId) return ''
-    const user = userInfoCache.value.get(userId?.toString())
+  const user = userInfoCache.value.get(userId?.toString())
     // 确保返回的是有效的 URL 字符串，避免 undefined 或 null
     const avatar = user?.avatar
     if (avatar && typeof avatar === 'string' && avatar.trim() !== '') {
@@ -1896,25 +1896,25 @@ onMounted(async () => {
     
     // 防抖：延迟500ms执行
     visibilityChangeTimer = setTimeout(async () => {
-      if (document.hidden && currentStaffInfo.value.isOnline) {
-        console.log('🔍 [客服工作台] 页面隐藏，自动下线客服')
-        try {
-          await goOffline(true) // 静默下线
-        } catch (error) {
-          console.error('🔍 [客服工作台] 页面隐藏时自动下线失败:', error)
-        }
-      } else if (!document.hidden && !currentStaffInfo.value.isOnline && currentStaffInfo.value.id) {
-        // 页面重新可见时，如果之前是在线状态，则重新上线
-        console.log('🔍 [客服工作台] 页面重新可见，检查是否需要重新上线')
-        try {
-          const staffRes = await customerServiceAPI.getStaffByUserId(userStore.userInfo?.id)
-          if (staffRes.code === 200 && staffRes.data && !staffRes.data.isOnline) {
-            await goOnline()
-          }
-        } catch (error) {
-          console.error('🔍 [客服工作台] 页面重新可见时检查上线状态失败:', error)
-        }
+    if (document.hidden && currentStaffInfo.value.isOnline) {
+      console.log('🔍 [客服工作台] 页面隐藏，自动下线客服')
+      try {
+        await goOffline(true) // 静默下线
+      } catch (error) {
+        console.error('🔍 [客服工作台] 页面隐藏时自动下线失败:', error)
       }
+    } else if (!document.hidden && !currentStaffInfo.value.isOnline && currentStaffInfo.value.id) {
+      // 页面重新可见时，如果之前是在线状态，则重新上线
+      console.log('🔍 [客服工作台] 页面重新可见，检查是否需要重新上线')
+      try {
+        const staffRes = await customerServiceAPI.getStaffByUserId(userStore.userInfo?.id)
+        if (staffRes.code === 200 && staffRes.data && !staffRes.data.isOnline) {
+          await goOnline()
+        }
+      } catch (error) {
+        console.error('🔍 [客服工作台] 页面重新可见时检查上线状态失败:', error)
+      }
+    }
       visibilityChangeTimer = null
     }, 500)
   }
@@ -1923,27 +1923,27 @@ onMounted(async () => {
 })
 
 // 组件卸载时清理资源
-onBeforeUnmount(async () => {
+  onBeforeUnmount(async () => {
   // 移除窗口大小监听
   window.removeEventListener('resize', checkMobile)
-  
-  // 清理定时器
-  if (refreshTimer.value) {
-    clearInterval(refreshTimer.value)
-    refreshTimer.value = null
-  }
+    
+    // 清理定时器
+    if (refreshTimer.value) {
+      clearInterval(refreshTimer.value)
+      refreshTimer.value = null
+    }
   
   // 移除页面可见性监听（需要在组件级别定义 handleVisibilityChange，这里简化处理）
   // 注意：由于 handleVisibilityChange 在 onMounted 内部定义，这里无法直接移除
   // 但定时器清理是最重要的
-  
-  // 离开时自动下线（静默模式，不显示消息）
-  try {
-    await goOffline(true)
-  } catch (error) {
-    console.error('自动下线失败:', error)
-    // 静默失败，不显示错误消息
-  }
+    
+    // 离开时自动下线（静默模式，不显示消息）
+    try {
+      await goOffline(true)
+    } catch (error) {
+      console.error('自动下线失败:', error)
+      // 静默失败，不显示错误消息
+    }
 })
 </script>
 
@@ -2100,6 +2100,9 @@ onBeforeUnmount(async () => {
           flex: 1;
           overflow: hidden;
           background: #f0f2f5;
+          min-height: 0; // 重要：允许flex子元素缩小
+          display: flex;
+          flex-direction: column;
         }
       }
     }
@@ -2190,13 +2193,13 @@ onBeforeUnmount(async () => {
           font-size: 12px;
           color: rgba(255, 255, 255, 0.85);
 
-        .staff-code,
-        .staff-id {
-          display: flex;
-          align-items: center;
-          gap: 4px;
+          .staff-code,
+          .staff-id {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+          }
         }
-      }
 
       .staff-actions {
         position: absolute;
@@ -2214,7 +2217,7 @@ onBeforeUnmount(async () => {
           }
         }
       }
-    }
+      }
     }
 
     .stats-panel {
@@ -2901,8 +2904,22 @@ onBeforeUnmount(async () => {
     }
 
     .chat-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      
+      .chat-container-wrapper {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        min-height: 0; // 重要：允许flex子元素缩小
+      }
+      
       .support-toolbar {
         padding: 12px 16px;
+        flex-shrink: 0;
 
         .user-info {
           gap: 10px;
@@ -2929,6 +2946,14 @@ onBeforeUnmount(async () => {
             font-size: 12px;
           }
         }
+      }
+      
+      .support-chat-wrapper {
+        flex: 1;
+        min-height: 0; // 重要：允许flex子元素缩小
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
       }
     }
   }

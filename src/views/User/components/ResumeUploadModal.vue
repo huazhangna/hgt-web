@@ -47,8 +47,8 @@
         
                   <button class="delete-btn" @click="removeFile(file.id)">×</button>
                 </div>
+                </div>
               </div>
-        </div>
     </div>
   </template>
   
@@ -104,7 +104,7 @@ const formatFileSize = (bytes) => {
   // 点击按钮触发文件选择
   const handleFileSelect = () => {
     if (fileInput.value) {
-      fileInput.value.click();
+    fileInput.value.click();
     }
   };
   
@@ -148,7 +148,7 @@ const formatFileSize = (bytes) => {
 
 const removeFile = (fileId) => {
   if (fileList.value && Array.isArray(fileList.value)) {
-    fileList.value = fileList.value.filter(file => file.id !== fileId);
+  fileList.value = fileList.value.filter(file => file.id !== fileId);
     emit('update:modelValue', fileList.value);
   }
 };

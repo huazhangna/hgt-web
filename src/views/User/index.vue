@@ -91,12 +91,12 @@
         
         <!-- 上传弹框 - 移到外面，确保在所有情况下都能显示 -->
         <ResumeUploadModal 
-            v-for="(item, index) in modalList" 
+        v-for="(item, index) in modalList" 
             :key="item.id || index"
             @fileChange="fileChange"
-            @close="handleClose(index)"
-            v-model="fileList"
-        />
+        @close="handleClose(index)"
+        v-model="fileList"
+      />
         
         <el-drawer class="roundedDrawer" size="50%" v-model="openDrawer">
             <UserResume></UserResume>

@@ -389,7 +389,7 @@ export const useUserStore = defineStore('userInfo', () => {
                 if (response.data && response.data.currentRole) {
                     currentRole.value = response.data.currentRole
                 } else {
-                    currentRole.value = targetRole
+                currentRole.value = targetRole
                 }
                 
                 // 如果响应中包含新的 token，更新 token

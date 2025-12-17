@@ -350,11 +350,33 @@ const sendMessage = async () => {
         // 使用客服专用的HTTP接口发送消息
         const res = await http.post('/customerservice/chat/send', messageData)
         if (res.code === 200 && res.data) {
-          // 更新消息ID和时间戳
+          // 检查消息是否已经在列表中（可能WebSocket发送成功但返回false）
+          let sentMessage = null
           const lastMessage = messages.value[messages.value.length - 1]
           if (lastMessage && lastMessage.isOwn && lastMessage.content === messageData.content) {
+            // 消息已在列表中，更新ID和时间戳
             lastMessage.id = res.data.id || lastMessage.id
             lastMessage.timestamp = res.data.timestamp || lastMessage.timestamp
+            sentMessage = lastMessage
+          } else {
+            // 消息不在列表中，添加新消息
+            const newMessage = {
+              ...messageData,
+              id: res.data.id || Date.now() + Math.random(),
+              sendId: currentUserId,
+              isOwn: true,
+              timestamp: res.data.timestamp || new Date().toISOString(),
+              isRead: false
+            }
+            messages.value.push(newMessage)
+            sentMessage = newMessage
+            scrollToBottom()
+          }
+          // 清空输入框
+          messageContent.value = ''
+          // 触发事件
+          if (sentMessage) {
+            emit('message-sent', sentMessage)
           }
           ElMessage.success('消息已发送')
         } else {
@@ -614,7 +636,10 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
+  max-height: 100%;
   background: #f0f2f5;
+  position: relative;
+  overflow: hidden;
 
   .no-session-placeholder {
     display: flex;
@@ -627,9 +652,11 @@ onUnmounted(() => {
   .messages-container {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 20px;
     background: linear-gradient(to bottom, #f5f7fa 0%, #f0f2f5 100%);
     scroll-behavior: smooth;
+    min-height: 0; // 重要：允许flex子元素缩小
     
     &::-webkit-scrollbar {
       width: 6px;
@@ -778,10 +805,13 @@ onUnmounted(() => {
 
   .input-area {
     padding: 16px 20px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); // 适配底部安全区域
     background: white;
     border-top: 1px solid #e4e7ed;
     flex-shrink: 0;
     box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+    position: relative;
+    z-index: 10;
 
     .quick-reply-bar {
       display: flex;
@@ -898,6 +928,7 @@ onUnmounted(() => {
   .support-chat-container {
     .messages-container {
       padding: 10px;
+      padding-bottom: 70px; // 为输入框留出空间
 
       .messages-list {
         .message-item {
@@ -914,11 +945,52 @@ onUnmounted(() => {
 
     .input-area {
       padding: 10px 12px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
 
       .quick-reply-bar {
+        margin-bottom: 8px;
+        max-height: 50px;
+        
         .el-button {
           font-size: 10px;
           padding: 3px 6px;
+        }
+      }
+      
+      .input-wrapper {
+        .message-input {
+          :deep(.el-textarea__inner) {
+            font-size: 16px; // 防止iOS自动缩放
+            min-height: 50px !important;
+            max-height: 100px;
+          }
+        }
+        
+        .input-actions {
+          .el-button {
+            padding: 6px 12px;
+            font-size: 13px;
+            min-width: 50px;
+          }
+        }
+      }
+    }
+  }
+}
+
+// 横屏模式适配
+@media (max-width: 768px) and (orientation: landscape) {
+  .support-chat-container {
+    .input-area {
+      padding: 8px 12px;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      
+      .input-wrapper {
+        .message-input {
+          :deep(.el-textarea__inner) {
+            min-height: 40px !important;
+            max-height: 80px;
+          }
         }
       }
     }
