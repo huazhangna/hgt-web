@@ -255,8 +255,6 @@ provide("getPositionTags", getPositionTags)
 const getWorkCities = async() => {
     try {
         const res = await getWorkCitiesAPI()
-        console.log('城市API响应数据:', res)
-        
         // API现在直接返回数组（经过响应拦截器处理）
         if (Array.isArray(res)) {
             cityList.value = res

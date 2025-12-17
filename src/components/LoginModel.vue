@@ -114,7 +114,6 @@ const props = defineProps({
     default:0
   }
 })
-console.log("ssstt", props.status)
 
 onMounted(async()=>{
   await getQrcode()
@@ -136,7 +135,6 @@ const startPolling = () => {
   }
     pollingTimer.value = setInterval(async()=>{
         const ress = await getCheckScanAPI(sceneId.value)
-        console.log('询',ress)
               // 根据后端返回的状态处理
       if (ress.status === 'EXPIRED') {
         // 二维码过期，重新获取
@@ -200,7 +198,6 @@ const sliderStyle = computed(() => ({
 watch(
   () => props.status,
   (newStatus) => {
-    console.log('登录状态变化:', newStatus)
     // 根据状态执行相应的业务逻辑
    newStatus === 1 ? activeTab.value = 'recruiter' : activeTab.value = 'jobseeker'
 
@@ -282,12 +279,10 @@ const getCode = () => {
 }
 
 const userStore = useUserStore()
-console.log(userStore.getToken());
 
 const router = useRouter()
 const route = useRoute()
 const subLogin = () => {
-  console.log("st", props.status)
   if (usePassword.value) {
     if (!phone.value || !password.value) return
   } else {
@@ -299,7 +294,6 @@ const subLogin = () => {
     return
   }
 
-  console.log("usePassword:", usePassword)
 
   if (!usePassword.value) {
     // 手机验证码登录用户（传递登录入口类型）
@@ -317,7 +311,6 @@ const subLogin = () => {
       // 获取用户信息详情
       if(userStore.userInfo){
       GetUserDetailAPI().then(async (res) => {
-        console.log('LoginModel - 获取用户信息:', res);
         // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
         // 需要正确合并数据，保留 roles 和 permissions
         if (res.data) {
@@ -352,13 +345,6 @@ const subLogin = () => {
             }
           }
           
-          console.log('LoginModel - 用户信息已更新:', {
-            userInfo: userStore.userInfo,
-            roles: userStore.roles,
-            currentRole: userStore.currentRole,
-            permissions: userStore.permissions
-          })
-          
           // 确保 userInfo 不为 null（双重保险）
           if (!userStore.userInfo || Object.keys(userStore.userInfo).length === 0) {
             console.warn('LoginModel - 用户信息设置失败，尝试重新设置')
@@ -371,12 +357,6 @@ const subLogin = () => {
           }
           
           // 验证登录状态
-          console.log('LoginModel - 登录状态验证:', {
-            userInfo: userStore.userInfo,
-            hasUserInfo: !!userStore.userInfo,
-            userInfoKeys: userStore.userInfo ? Object.keys(userStore.userInfo) : [],
-            isLoggedIn: !!userStore.userInfo && Object.keys(userStore.userInfo).length > 0
-          })
         }
         phone.value = ''
         code.value = ''
@@ -390,14 +370,6 @@ const subLogin = () => {
         const isRecruiter = currentRole === 'RECRUITER' || currentRole === 'ROLE_RECRUITER'
         const isJobseeker = currentRole === 'JOBSEEKER' || currentRole === 'ROLE_JOBSEEKER'
         const isUser = currentRole === 'USER' || currentRole === 'ROLE_USER'
-        
-        console.log('LoginModel - 登录后跳转:', {
-          activeTab: activeTab.value,
-          currentRole: currentRole,
-          isRecruiter,
-          isJobseeker,
-          isUser
-        })
         
         // 企业端跳转（招聘者角色，或USER角色但用户选择了"我要招人"）
         if (isRecruiter || (isUser && activeTab.value === 'recruiter')) {
@@ -492,7 +464,6 @@ const subLogin = () => {
       // 获取用户信息详情
       if(userStore.userInfo){
         GetUserDetailAPI().then(async (res) => {
-          console.log('LoginModel - 获取用户信息:', res);
           // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
           // 需要正确合并数据，保留 roles 和 permissions
           if (res.data) {
@@ -539,13 +510,6 @@ const subLogin = () => {
             }
             
             // 验证登录状态
-            console.log('LoginModel - 登录状态验证:', {
-              userInfo: userStore.userInfo,
-              hasUserInfo: !!userStore.userInfo,
-              userInfoKeys: userStore.userInfo ? Object.keys(userStore.userInfo) : [],
-              isLoggedIn: !!userStore.userInfo && Object.keys(userStore.userInfo).length > 0,
-              currentRole: userStore.currentRole
-            })
           }
           phone.value = ''
           password.value = ''
