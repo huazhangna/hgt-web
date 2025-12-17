@@ -78,6 +78,14 @@
                                     </div>
                                     <img src="@/assets/images/后@2x.png" class="goto">
                                 </div>
+                                <!-- 切换到客服登录页面（如果用户有SUPPORT角色） -->
+                                <div class="item" v-if="userStore.hasRole('SUPPORT')">
+                                    <div class="menu-text" @click="goToCustomerServiceLogin">
+                                        <el-icon class="menu-icon"><Headset /></el-icon>
+                                        切换到客服登录页面
+                                    </div>
+                                    <img src="@/assets/images/后@2x.png" class="goto">
+                                </div>
                                 <div class="item">
                                     <div class="menu-text logout" @click="logoutFn">
                                         <img src="@/assets/images/退出登录 icon@2x.png" class="menu-icon">
@@ -538,8 +546,8 @@ import {
     Collection,
     Expand,
     Fold,
-    Edit,
     Iphone,
+    Edit,
     OfficeBuilding,
     Briefcase,
     Star,
@@ -679,13 +687,60 @@ const userInfo = computed(() => {
 })
 
 // 获取路由名
-onMounted(() => {
+onMounted(async () => {
+    // 检查用户角色：必须有 ADMIN 角色才能访问管理后台
+    const currentUser = userStore.userInfo
+    if (!currentUser || !currentUser.id) {
+        ElMessage.warning('请先登录')
+        router.push({ path: '/admin/login', query: { userType: 'admin' } })
+        return
+    }
+
+    const isAdmin = userStore.hasRole('ADMIN')
+    
+    if (!isAdmin) {
+        ElMessage.error('您没有管理员权限，请使用管理员账号登录')
+        // 跳转到管理员登录页，并传递登录入口类型
+        router.push({ path: '/admin/login', query: { userType: 'admin' } })
+        return
+    }
+
+    // 检查当前角色：如果不是 ADMIN，提示需要重新登录
+    const currentRole = userStore.currentRole?.toUpperCase()
+    if (currentRole !== 'ADMIN' && currentRole !== 'ROLE_ADMIN') {
+        console.log('🔍 [管理后台] 当前角色不是 ADMIN，需要重新登录', {
+            currentRole,
+            requiredRole: 'ADMIN'
+        })
+        ElMessage.warning('当前角色不匹配，请使用管理员账号登录')
+        router.push({ path: '/admin/login', query: { userType: 'admin' } })
+        return
+    }
+
     routeName.value = route.meta.title || '管理后台'
 })
 
 onBeforeRouteUpdate(async (to) => {
     routeName.value = to.meta.title || '管理后台'
 })
+
+// 从头像菜单跳转到客服工作台登录页（先退出当前账号）
+const goToCustomerServiceLogin = async () => {
+    openUserFn.value = false
+    
+    try {
+        // 先退出当前账号
+        userStore.clearInfo()
+        ElMessage.success('已退出登录')
+        
+        // 跳转到客服登录页面
+        router.push({ path: '/support/login', query: { userType: 'support' } })
+    } catch (error) {
+        console.error('退出登录失败:', error)
+        // 即使退出失败，也跳转到登录页面
+        router.push({ path: '/support/login', query: { userType: 'support' } })
+    }
+}
 
 // 退出登录
 const logoutFn = () => {
@@ -973,6 +1028,18 @@ onUnmounted(() => {
                 align-items: center;
                 gap: 16px;
                 position: relative;
+            }
+
+            .customer-service-btn {
+                margin-right: 8px;
+                font-weight: 500;
+                box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+                transition: all 0.3s ease;
+                
+                &:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px rgba(24, 144, 255, 0.4);
+                }
             }
 
             .notify-box {

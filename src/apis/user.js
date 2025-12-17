@@ -459,7 +459,7 @@ export const getResumeByUserIdAndResumeId = (userId, resumeId) => {
  * @returns {Promise} 返回切换结果
  */
 export const switchCurrentRole = (targetRole) => {
-    return http.post('/system/role/switch', { targetRole })
+    return http.post('/role-switch/switch', { targetRole })
 }
 
 /**

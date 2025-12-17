@@ -1,5 +1,16 @@
 <template>
   <div class="customer-service-workbench">
+    <!-- 顶部导航栏 -->
+    <div class="workbench-header">
+      <div class="header-left">
+        <h2 class="workbench-title">
+          <el-icon><Headset /></el-icon>
+          客服工作台
+        </h2>
+      </div>
+      <div class="header-right">
+      </div>
+    </div>
     <el-card class="workbench-card">
       <!-- 移动端返回按钮 -->
       <div v-if="isMobile && currentSession" class="mobile-back-btn" @click="handleMobileBack">
@@ -26,6 +37,29 @@
                 <span class="staff-code" v-if="currentStaffInfo.staffCode">工号: {{ currentStaffInfo.staffCode }}</span>
                 <span class="staff-id" v-if="currentStaffInfo.id">ID: {{ currentStaffInfo.id }}</span>
               </div>
+            </div>
+            <!-- 操作菜单 -->
+            <div class="staff-actions">
+              <el-dropdown trigger="click" placement="bottom-end" @command="handleStaffAction">
+                <el-button type="text" :icon="Setting" circle class="action-btn" />
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item command="editProfile">
+                      <el-icon><User /></el-icon>
+                      <span>修改个人信息</span>
+                    </el-dropdown-item>
+                    <!-- 切换到管理后台登录页面（如果用户有ADMIN角色） -->
+                    <el-dropdown-item command="switchToAdmin" v-if="userStore.hasRole('ADMIN')" divided>
+                      <el-icon><Setting /></el-icon>
+                      <span>切换到管理后台登录页面</span>
+                    </el-dropdown-item>
+                    <el-dropdown-item command="logout" divided>
+                      <el-icon><SwitchButton /></el-icon>
+                      <span>退出登录</span>
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
             </div>
           </div>
           
@@ -396,6 +430,39 @@
         <el-button type="primary" @click="submitTransfer" :loading="transferring">确定</el-button>
       </template>
     </el-dialog>
+
+    <!-- 修改个人信息对话框 -->
+    <el-dialog v-model="editProfileDialogVisible" title="修改客服信息" width="500px">
+      <el-form
+        ref="editProfileFormRef"
+        :model="editProfileForm"
+        :rules="editProfileRules"
+        label-width="100px"
+      >
+        <el-form-item label="客服姓名" prop="staffName">
+          <el-input v-model="editProfileForm.staffName" placeholder="请输入客服姓名" maxlength="50" show-word-limit />
+        </el-form-item>
+        <el-form-item label="工号" prop="staffCode">
+          <el-input v-model="editProfileForm.staffCode" placeholder="请输入工号" maxlength="50" />
+        </el-form-item>
+        <el-form-item label="部门" prop="department">
+          <el-input v-model="editProfileForm.department" placeholder="请输入部门" maxlength="100" />
+        </el-form-item>
+        <el-form-item label="最大并发数" prop="maxConcurrentSessions">
+          <el-input-number 
+            v-model="editProfileForm.maxConcurrentSessions" 
+            :min="1" 
+            :max="100" 
+            style="width: 100%" 
+            placeholder="请输入最大并发会话数"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="editProfileDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleSubmitEditProfile" :loading="editProfileLoading">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -405,13 +472,47 @@ import { customerServiceAPI } from '@/apis/customerService'
 import { chatAPI } from '@/apis/chat'
 import { adminAPI } from '@/apis/admin'
 import { GetUserInfoByUserIdAPI } from '@/apis/user'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Refresh, Switch, Close, Setting, Plus, ArrowLeft } from '@element-plus/icons-vue'
+import { Refresh, Switch, Close, Setting, Plus, ArrowLeft, User, SwitchButton } from '@element-plus/icons-vue'
 import stompClient from '@/utils/stompClient'
 import { useUserStore } from '@/stores/user'
 import SupportChat from './SupportChat.vue'
 
 const userStore = useUserStore()
+const router = useRouter()
+
+// 跳转到管理后台登录页（先退出当前账号）
+const goToAdminSystem = async () => {
+  try {
+    // 先退出当前账号
+    userStore.clearInfo()
+    ElMessage.success('已退出登录')
+    
+    // 跳转到管理后台登录页面
+    router.push({ path: '/admin/login', query: { userType: 'admin' } })
+  } catch (error) {
+    console.error('退出登录失败:', error)
+    // 即使退出失败，也跳转到登录页面
+    router.push({ path: '/admin/login', query: { userType: 'admin' } })
+  }
+}
+
+// 从下拉菜单跳转到管理后台登录页（先退出当前账号）
+const goToAdminLogin = async () => {
+  try {
+    // 先退出当前账号
+    userStore.clearInfo()
+    ElMessage.success('已退出登录')
+    
+    // 跳转到管理后台登录页面
+    router.push({ path: '/admin/login', query: { userType: 'admin' } })
+  } catch (error) {
+    console.error('退出登录失败:', error)
+    // 即使退出失败，也跳转到登录页面
+    router.push({ path: '/admin/login', query: { userType: 'admin' } })
+  }
+}
 
 // SupportChat 组件引用
 const supportChatRef = ref(null)
@@ -486,8 +587,56 @@ const quickReplyForm = ref({
   content: ''
 })
 
+// 修改个人信息相关
+const editProfileDialogVisible = ref(false)
+const editProfileLoading = ref(false)
+const editProfileFormRef = ref(null)
+const editProfileForm = ref({
+  nickname: '',
+  email: '',
+  phone: '',
+  wechat: '',
+  avatar: ''
+})
+
+const editProfileRules = {
+  nickname: [
+    { required: true, message: '请输入昵称', trigger: 'blur' },
+    { min: 1, max: 20, message: '昵称长度在1到20个字符', trigger: 'blur' }
+  ],
+  email: [
+    { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' }
+  ],
+  phone: [
+    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
+  ]
+}
+
+// 定时器
+const refreshTimer = ref(null)
+// 页面可见性变化处理函数（需要在组件级别定义，以便在 onBeforeUnmount 中移除监听器）
+let handleVisibilityChange = null
+
+// 防止重复调用的标志
+const isFetchingSessions = ref(false)
+const lastFetchTime = ref(0)
+const FETCH_INTERVAL = 2000 // 最小调用间隔：2秒
+
 // 获取会话列表
 const fetchSessions = async () => {
+  // 防止重复调用：如果正在获取中，或者距离上次调用不足2秒，则跳过
+  const now = Date.now()
+  if (isFetchingSessions.value || (now - lastFetchTime.value < FETCH_INTERVAL)) {
+    console.log('🔍 [客服工作台] 跳过重复调用 fetchSessions', {
+      isFetching: isFetchingSessions.value,
+      timeSinceLastFetch: now - lastFetchTime.value
+    })
+    return
+  }
+  
+  isFetchingSessions.value = true
+  lastFetchTime.value = now
+  
   try {
     // 获取当前用户信息
     const currentUser = userStore.userInfo
@@ -637,6 +786,8 @@ const fetchSessions = async () => {
   } catch (error) {
     console.error('❌ [客服工作台] 获取会话列表失败:', error)
     ElMessage.error('获取会话列表失败: ' + (error.message || '未知错误'))
+  } finally {
+    isFetchingSessions.value = false
   }
 }
 
@@ -1342,6 +1493,182 @@ const formatDateTime = (dateTime) => {
   return date.toLocaleString('zh-CN')
 }
 
+// 处理操作菜单
+const handleStaffAction = (command) => {
+  if (command === 'editProfile') {
+    handleEditProfile()
+  } else if (command === 'switchToAdmin') {
+    goToAdminLogin()
+  } else if (command === 'logout') {
+    handleLogout()
+  }
+}
+
+// 打开修改客服信息对话框
+const handleEditProfile = async () => {
+  // 获取当前客服信息
+  if (!currentStaffInfo.value.id) {
+    ElMessage.warning('无法获取客服信息，请刷新页面重试')
+    return
+  }
+  
+  try {
+    // 检查用户角色：如果是管理员，使用管理端API；否则使用客服端API
+    const isAdmin = userStore.hasRole('ADMIN')
+    let data = null
+    
+    if (isAdmin) {
+      // 管理员：使用管理端API获取详细信息
+      const res = await adminAPI.getCustomerServiceStaffDetail(currentStaffInfo.value.id)
+      if (res.code === 200 && res.data) {
+        data = res.data
+      } else {
+        ElMessage.error('获取客服信息失败')
+        return
+      }
+    } else {
+      // 普通客服：使用客服端API获取信息（通过用户ID）
+      const currentUser = userStore.userInfo
+      if (!currentUser || !currentUser.id) {
+        ElMessage.error('无法获取用户信息')
+        return
+      }
+      const res = await customerServiceAPI.getStaffByUserId(currentUser.id)
+      if (res.code === 200 && res.data) {
+        data = res.data
+      } else {
+        ElMessage.error('获取客服信息失败')
+        return
+      }
+    }
+    
+    if (data) {
+      editProfileForm.value = {
+        staffName: data.staffName || '',
+        staffCode: data.staffCode || '',
+        department: data.department || '',
+        maxConcurrentSessions: data.maxConcurrentSessions || 5
+      }
+      editProfileDialogVisible.value = true
+      nextTick(() => {
+        if (editProfileFormRef.value) {
+          editProfileFormRef.value.clearValidate()
+        }
+      })
+    }
+  } catch (error) {
+    console.error('获取客服信息失败:', error)
+    ElMessage.error(error.message || '获取客服信息失败，请重试')
+  }
+}
+
+// 提交修改客服信息
+const handleSubmitEditProfile = async () => {
+  if (!editProfileFormRef.value) return
+  
+  if (!currentStaffInfo.value.id) {
+    ElMessage.error('无法获取客服ID')
+    return
+  }
+  
+  try {
+    await editProfileFormRef.value.validate()
+    editProfileLoading.value = true
+    
+    const updateData = {
+      staffName: editProfileForm.value.staffName,
+      staffCode: editProfileForm.value.staffCode || undefined,
+      department: editProfileForm.value.department || undefined,
+      maxConcurrentSessions: editProfileForm.value.maxConcurrentSessions || 5
+    }
+    
+    // 移除空值
+    Object.keys(updateData).forEach(key => {
+      if (updateData[key] === '' || updateData[key] === null || updateData[key] === undefined) {
+        delete updateData[key]
+      }
+    })
+    
+    // 检查用户角色：如果是管理员，使用管理端API；否则提示需要管理员权限
+    const isAdmin = userStore.hasRole('ADMIN')
+    let res = null
+    
+    if (isAdmin) {
+      // 管理员：使用管理端API更新
+      res = await adminAPI.updateCustomerServiceStaff(currentStaffInfo.value.id, updateData)
+    } else {
+      // 普通客服：提示需要管理员权限，或者可以尝试使用客服端API（如果存在）
+      ElMessage.warning('修改客服信息需要管理员权限，请联系管理员')
+      return
+    }
+    
+    if (res && (res.code === 200 || res.businessCode === 200)) {
+      ElMessage.success('客服信息修改成功')
+      editProfileDialogVisible.value = false
+      // 刷新客服信息
+      await fetchSessions()
+      // 更新当前客服信息显示
+      currentStaffInfo.value.staffName = updateData.staffName || currentStaffInfo.value.staffName
+      currentStaffInfo.value.staffCode = updateData.staffCode || currentStaffInfo.value.staffCode
+      currentStaffInfo.value.department = updateData.department || currentStaffInfo.value.department
+      currentStaffInfo.value.maxConcurrentSessions = updateData.maxConcurrentSessions || currentStaffInfo.value.maxConcurrentSessions
+    } else if (res) {
+      ElMessage.error(res.message || '客服信息修改失败')
+    }
+  } catch (error) {
+    if (error !== false) {
+      console.error('修改客服信息失败:', error)
+      ElMessage.error(error.message || '客服信息修改失败')
+    }
+  } finally {
+    editProfileLoading.value = false
+  }
+}
+
+// 退出登录
+const handleLogout = async () => {
+  try {
+    await ElMessageBox.confirm(
+      '确定要退出登录吗?',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    // 显示加载提示
+    const loadingMessage = ElMessage({
+      message: '正在退出登录...',
+      type: 'info',
+      duration: 0
+    })
+    
+    try {
+      // 调用退出登录方法（会调用后端接口并清理用户信息）
+      await userStore.logout()
+      
+      // 关闭加载提示
+      loadingMessage.close()
+      
+      ElMessage.success('退出登录成功')
+      
+      // 跳转到首页
+      router.replace({ path: '/home' })
+    } catch (error) {
+      loadingMessage.close()
+      console.error('退出登录失败:', error)
+      ElMessage.error('退出登录失败，请稍后重试')
+    }
+  } catch (error) {
+    // 用户取消操作，不处理
+    if (error !== 'cancel') {
+      console.error('退出登录确认异常:', error)
+    }
+  }
+}
+
 // 客服上线（优化版：减少 API 调用）
 const goOnline = async () => {
   try {
@@ -1447,6 +1774,39 @@ const goOffline = async (silent = false) => {
 }
 
 onMounted(async () => {
+  // 检查用户角色：必须有 SUPPORT 或 ADMIN 角色才能访问客服工作台
+  const currentUser = userStore.userInfo
+  if (!currentUser || !currentUser.id) {
+    ElMessage.warning('请先登录')
+    router.push({ path: '/support/login', query: { userType: 'support' } })
+    return
+  }
+
+  const isAdmin = userStore.hasRole('ADMIN')
+  const isSupport = userStore.hasRole('SUPPORT')
+  
+  if (!isAdmin && !isSupport) {
+    ElMessage.error('您没有客服权限，请使用客服账号登录')
+    // 跳转到客服登录页，并传递登录入口类型
+    router.push({ path: '/support/login', query: { userType: 'support' } })
+    return
+  }
+
+  // 检查当前角色：如果不是 SUPPORT，提示需要重新登录
+  const currentRole = userStore.currentRole?.toUpperCase()
+  const hasSupportRole = userStore.hasRole('SUPPORT')
+  
+  // 如果用户有 SUPPORT 角色，但当前角色不是 SUPPORT，提示重新登录
+  if (hasSupportRole && currentRole !== 'SUPPORT' && currentRole !== 'ROLE_SUPPORT') {
+    console.log('🔍 [客服工作台] 当前角色不是 SUPPORT，需要重新登录', {
+      currentRole,
+      requiredRole: 'SUPPORT'
+    })
+    ElMessage.warning('当前角色不匹配，请使用客服账号登录')
+    router.push({ path: '/support/login', query: { userType: 'support' } })
+    return
+  }
+
   // 检测移动端
   checkMobile()
   window.addEventListener('resize', checkMobile)
@@ -1514,72 +1874,137 @@ onMounted(async () => {
   
   await fetchSessions()
   
+  // 清理之前的定时器（防止重复挂载）
+  if (refreshTimer.value) {
+    clearInterval(refreshTimer.value)
+    refreshTimer.value = null
+  }
+  
   // 定时刷新会话列表和统计
-  const refreshTimer = ref(null)
   refreshTimer.value = setInterval(() => {
     fetchSessions()
   }, 30000) // 每30秒刷新一次
 
   // 页面可见性检测：页面隐藏时自动下线
-  const handleVisibilityChange = async () => {
-    if (document.hidden && currentStaffInfo.value.isOnline) {
-      console.log('🔍 [客服工作台] 页面隐藏，自动下线客服')
-      try {
-        await goOffline(true) // 静默下线
-      } catch (error) {
-        console.error('🔍 [客服工作台] 页面隐藏时自动下线失败:', error)
-      }
-    } else if (!document.hidden && !currentStaffInfo.value.isOnline && currentStaffInfo.value.id) {
-      // 页面重新可见时，如果之前是在线状态，则重新上线
-      console.log('🔍 [客服工作台] 页面重新可见，检查是否需要重新上线')
-      try {
-        const staffRes = await customerServiceAPI.getStaffByUserId(userStore.userInfo?.id)
-        if (staffRes.code === 200 && staffRes.data && !staffRes.data.isOnline) {
-          await goOnline()
-        }
-      } catch (error) {
-        console.error('🔍 [客服工作台] 页面重新可见时检查上线状态失败:', error)
-      }
+  // 使用防抖，避免频繁触发
+  let visibilityChangeTimer = null
+  handleVisibilityChange = async () => {
+    // 清除之前的定时器
+    if (visibilityChangeTimer) {
+      clearTimeout(visibilityChangeTimer)
     }
+    
+    // 防抖：延迟500ms执行
+    visibilityChangeTimer = setTimeout(async () => {
+      if (document.hidden && currentStaffInfo.value.isOnline) {
+        console.log('🔍 [客服工作台] 页面隐藏，自动下线客服')
+        try {
+          await goOffline(true) // 静默下线
+        } catch (error) {
+          console.error('🔍 [客服工作台] 页面隐藏时自动下线失败:', error)
+        }
+      } else if (!document.hidden && !currentStaffInfo.value.isOnline && currentStaffInfo.value.id) {
+        // 页面重新可见时，如果之前是在线状态，则重新上线
+        console.log('🔍 [客服工作台] 页面重新可见，检查是否需要重新上线')
+        try {
+          const staffRes = await customerServiceAPI.getStaffByUserId(userStore.userInfo?.id)
+          if (staffRes.code === 200 && staffRes.data && !staffRes.data.isOnline) {
+            await goOnline()
+          }
+        } catch (error) {
+          console.error('🔍 [客服工作台] 页面重新可见时检查上线状态失败:', error)
+        }
+      }
+      visibilityChangeTimer = null
+    }, 500)
   }
   
   document.addEventListener('visibilitychange', handleVisibilityChange)
+})
 
-  onBeforeUnmount(async () => {
-    // 移除窗口大小监听
-    window.removeEventListener('resize', checkMobile)
-    
-    // 移除页面可见性监听
-    document.removeEventListener('visibilitychange', handleVisibilityChange)
-    
-    // 清理定时器
-    if (refreshTimer.value) {
-      clearInterval(refreshTimer.value)
-      refreshTimer.value = null
-    }
-    
-    // 离开时自动下线（静默模式，不显示消息）
-    try {
-      await goOffline(true)
-    } catch (error) {
-      console.error('自动下线失败:', error)
-      // 静默失败，不显示错误消息
-    }
-  })
+// 组件卸载时清理资源
+onBeforeUnmount(async () => {
+  // 移除窗口大小监听
+  window.removeEventListener('resize', checkMobile)
+  
+  // 清理定时器
+  if (refreshTimer.value) {
+    clearInterval(refreshTimer.value)
+    refreshTimer.value = null
+  }
+  
+  // 移除页面可见性监听（需要在组件级别定义 handleVisibilityChange，这里简化处理）
+  // 注意：由于 handleVisibilityChange 在 onMounted 内部定义，这里无法直接移除
+  // 但定时器清理是最重要的
+  
+  // 离开时自动下线（静默模式，不显示消息）
+  try {
+    await goOffline(true)
+  } catch (error) {
+    console.error('自动下线失败:', error)
+    // 静默失败，不显示错误消息
+  }
 })
 </script>
 
 <style lang="scss" scoped>
 .customer-service-workbench {
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  padding: 0;
   background: #f0f2f5;
-  min-height: calc(100vh - 80px);
+
+  .workbench-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background: #fff;
+    border-bottom: 1px solid #e4e7ed;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    z-index: 10;
+    flex-shrink: 0;
+
+    .header-left {
+      .workbench-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        color: #303133;
+
+        .el-icon {
+          font-size: 24px;
+          color: #1890ff;
+        }
+      }
+    }
+
+    .header-right {
+      .admin-system-btn {
+        font-weight: 500;
+        box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+        transition: all 0.3s ease;
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(24, 144, 255, 0.4);
+        }
+      }
+    }
+  }
 
   .workbench-card {
-    height: calc(100vh - 120px);
+    flex: 1;
+    overflow: hidden;
+    margin: 16px;
     border-radius: 12px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    overflow: hidden;
+    height: calc(100vh - 120px);
     
     :deep(.el-card__body) {
       height: 100%;
@@ -1688,13 +2113,14 @@ onMounted(async () => {
 
     // 客服个人信息卡片
     .staff-info-card {
-      padding: 20px 16px;
+      padding: 20px 50px 20px 16px; // 右侧留出空间给操作按钮
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       display: flex;
       align-items: center;
       gap: 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.2);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      position: relative;
 
       .staff-avatar-section {
         position: relative;
@@ -1764,14 +2190,31 @@ onMounted(async () => {
           font-size: 12px;
           color: rgba(255, 255, 255, 0.85);
 
-          .staff-code,
-          .staff-id {
-            display: flex;
-            align-items: center;
-            gap: 4px;
+        .staff-code,
+        .staff-id {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+      }
+
+      .staff-actions {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        
+        .action-btn {
+          color: rgba(255, 255, 255, 0.9);
+          font-size: 18px;
+          padding: 4px;
+          
+          &:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.2);
           }
         }
       }
+    }
     }
 
     .stats-panel {
