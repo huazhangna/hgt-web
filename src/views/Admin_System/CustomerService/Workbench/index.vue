@@ -1,9 +1,14 @@
 <template>
   <div class="customer-service-workbench">
     <el-card class="workbench-card">
-      <div class="workbench-layout">
+      <!-- 移动端返回按钮 -->
+      <div v-if="isMobile && currentSession" class="mobile-back-btn" @click="handleMobileBack">
+        <el-icon><ArrowLeft /></el-icon>
+        <span>返回会话列表</span>
+      </div>
+      <div class="workbench-layout" :class="{ 'mobile-layout': isMobile, 'show-chat': isMobile && currentSession, 'show-list': isMobile && !currentSession }">
         <!-- 左侧：会话列表 -->
-        <div class="session-list-panel">
+        <div class="session-list-panel" :class="{ 'mobile-hidden': isMobile && currentSession }">
           <!-- 客服个人信息卡片 -->
           <div class="staff-info-card">
             <div class="staff-avatar-section">
@@ -81,7 +86,12 @@
                   @click="selectSession(session)"
                 >
                   <div class="session-avatar" @click.stop="showUserDetail(session.userId)">
-                    <el-avatar :size="48" :src="getUserAvatar(session.userId)" style="cursor: pointer;">
+                    <el-avatar 
+                      :size="48" 
+                      :src="getUserAvatar(session.userId) || undefined" 
+                      style="cursor: pointer;"
+                      @error="handleAvatarError"
+                    >
                       {{ getUserName(session.userId)?.charAt(0) || 'U' }}
                     </el-avatar>
                     <el-badge
@@ -129,7 +139,11 @@
                   @click="handleAssignSession(session)"
                 >
                   <div class="session-avatar">
-                    <el-avatar :size="48" :src="getUserAvatar(session.userId)">
+                    <el-avatar 
+                      :size="48" 
+                      :src="getUserAvatar(session.userId) || undefined"
+                      @error="handleAvatarError"
+                    >
                       {{ getUserName(session.userId)?.charAt(0) || 'U' }}
                     </el-avatar>
                   </div>
@@ -171,7 +185,12 @@
                   @click="selectSession(session)"
                 >
                   <div class="session-avatar" @click.stop="showUserDetail(session.userId)">
-                    <el-avatar :size="48" :src="getUserAvatar(session.userId)" style="cursor: pointer;">
+                    <el-avatar 
+                      :size="48" 
+                      :src="getUserAvatar(session.userId) || undefined" 
+                      style="cursor: pointer;"
+                      @error="handleAvatarError"
+                    >
                       {{ getUserName(session.userId)?.charAt(0) || 'U' }}
                     </el-avatar>
                     <div class="offline-indicator"></div>
@@ -201,7 +220,7 @@
         </div>
 
         <!-- 右侧：聊天窗口 - 使用 UserChat 组件 -->
-        <div class="chat-panel">
+        <div class="chat-panel" :class="{ 'mobile-hidden': isMobile && !currentSession }">
           <div v-if="!currentSession" class="no-session-selected">
             <el-empty description="请选择一个会话开始服务" />
           </div>
@@ -210,7 +229,11 @@
             <!-- 客服专用工具栏 -->
             <div class="support-toolbar">
               <div class="user-info" @click="showUserDetail(currentSession.userId)" style="cursor: pointer;">
-                <el-avatar :size="40" :src="getUserAvatar(currentSession.userId)">
+                <el-avatar 
+                  :size="40" 
+                  :src="getUserAvatar(currentSession.userId) || undefined"
+                  @error="handleAvatarError"
+                >
                   {{ getUserName(currentSession.userId)?.charAt(0) || 'U' }}
                 </el-avatar>
                 <div class="user-details">
@@ -257,7 +280,11 @@
       </div>
       <div v-else-if="userDetail" class="user-detail-content">
         <div class="user-basic-info">
-          <el-avatar :size="80" :src="userDetail.avatar">
+          <el-avatar 
+            :size="80" 
+            :src="userDetail.avatar && userDetail.avatar.trim() !== '' ? userDetail.avatar : undefined"
+            @error="handleAvatarError"
+          >
             {{ userDetail.nickname?.charAt(0) || 'U' }}
           </el-avatar>
           <div class="user-name-section">
@@ -379,7 +406,7 @@ import { chatAPI } from '@/apis/chat'
 import { adminAPI } from '@/apis/admin'
 import { GetUserInfoByUserIdAPI } from '@/apis/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Refresh, Switch, Close, Setting, Plus } from '@element-plus/icons-vue'
+import { Refresh, Switch, Close, Setting, Plus, ArrowLeft } from '@element-plus/icons-vue'
 import stompClient from '@/utils/stompClient'
 import { useUserStore } from '@/stores/user'
 import SupportChat from './SupportChat.vue'
@@ -397,6 +424,17 @@ const historySessions = ref([])
 const currentSession = ref(null)
 const searchKeyword = ref('')
 // 消息相关状态已移至 SupportChat 组件
+
+// 移动端检测
+const isMobile = ref(false)
+const checkMobile = () => {
+  isMobile.value = window.innerWidth <= 768
+}
+
+// 移动端返回处理
+const handleMobileBack = () => {
+  currentSession.value = null
+}
 
 // 当前客服信息
 const currentStaffInfo = ref({
@@ -901,17 +939,52 @@ const refreshSessions = () => {
 
 // 工具函数
 const getUserName = (userId) => {
-  const user = userInfoCache.value.get(userId?.toString())
-  return user?.nickname || user?.username || `用户${userId}`
+  try {
+    if (!userId) return '未知用户'
+    const user = userInfoCache.value.get(userId?.toString())
+    return user?.nickname || user?.username || `用户${userId}`
+  } catch (error) {
+    console.error('获取用户名失败:', error)
+    return `用户${userId || '未知'}`
+  }
 }
 
 const getUserAvatar = (userId) => {
-  const user = userInfoCache.value.get(userId?.toString())
-  return user?.avatar || ''
+  try {
+    if (!userId) return ''
+    const user = userInfoCache.value.get(userId?.toString())
+    // 确保返回的是有效的 URL 字符串，避免 undefined 或 null
+    const avatar = user?.avatar
+    if (avatar && typeof avatar === 'string' && avatar.trim() !== '') {
+      return avatar
+    }
+    return ''
+  } catch (error) {
+    console.error('获取用户头像失败:', error)
+    return ''
+  }
 }
 
 const getCurrentUserAvatar = () => {
-  return userStore.userInfo?.avatar || ''
+  try {
+    const avatar = userStore.userInfo?.avatar
+    if (avatar && typeof avatar === 'string' && avatar.trim() !== '') {
+      return avatar
+    }
+    return ''
+  } catch (error) {
+    console.error('获取当前用户头像失败:', error)
+    return ''
+  }
+}
+
+// 头像加载错误处理
+const handleAvatarError = (event) => {
+  // 当头像加载失败时，Element Plus 会自动显示默认占位符（首字母）
+  // 这里只需要防止错误传播
+  if (event && event.target) {
+    event.target.style.display = 'none'
+  }
 }
 
 const getUnreadCount = (conversationId) => {
@@ -1374,6 +1447,10 @@ const goOffline = async (silent = false) => {
 }
 
 onMounted(async () => {
+  // 检测移动端
+  checkMobile()
+  window.addEventListener('resize', checkMobile)
+  
   // 加载快捷回复
   loadQuickRepliesFromLocal()
   
@@ -1469,6 +1546,9 @@ onMounted(async () => {
   document.addEventListener('visibilitychange', handleVisibilityChange)
 
   onBeforeUnmount(async () => {
+    // 移除窗口大小监听
+    window.removeEventListener('resize', checkMobile)
+    
     // 移除页面可见性监听
     document.removeEventListener('visibilitychange', handleVisibilityChange)
     
@@ -2191,6 +2271,272 @@ onMounted(async () => {
 .quick-reply-manager {
   .el-table {
     margin-top: 16px;
+  }
+}
+
+// 移动端适配
+@media (max-width: 768px) {
+  .customer-service-workbench {
+    padding: 8px;
+    min-height: calc(100vh - 60px);
+
+    .workbench-card {
+      height: calc(100vh - 80px);
+      border-radius: 8px;
+      
+      :deep(.el-card__body) {
+        padding: 0;
+      }
+    }
+
+    .mobile-back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      transition: background 0.3s;
+
+      &:active {
+        background: linear-gradient(135deg, #5568d3 0%, #6a3d8f 100%);
+      }
+
+      .el-icon {
+        font-size: 18px;
+      }
+    }
+
+    .workbench-layout {
+      position: relative;
+      height: 100%;
+
+      &.mobile-layout {
+        .session-list-panel {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          z-index: 10;
+          transition: transform 0.3s ease;
+          border-right: none;
+
+          &.mobile-hidden {
+            transform: translateX(-100%);
+          }
+        }
+
+        .chat-panel {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          z-index: 20;
+          transition: transform 0.3s ease;
+
+          &.mobile-hidden {
+            transform: translateX(100%);
+          }
+        }
+      }
+    }
+
+    .session-list-panel {
+      .staff-info-card {
+        padding: 16px 12px;
+        gap: 12px;
+
+        .staff-avatar-section {
+          :deep(.el-avatar) {
+            width: 48px !important;
+            height: 48px !important;
+          }
+        }
+
+        .staff-details {
+          .staff-name {
+            font-size: 16px;
+          }
+
+          .staff-meta {
+            font-size: 11px;
+          }
+        }
+      }
+
+      .stats-panel {
+        padding: 12px 8px;
+
+        .stat-item {
+          padding: 6px 4px;
+          margin: 0 2px;
+
+          .stat-value {
+            font-size: 20px;
+          }
+
+          .stat-label {
+            font-size: 11px;
+          }
+        }
+      }
+
+      .panel-header {
+        padding: 12px;
+
+        h3 {
+          font-size: 14px;
+        }
+
+        .el-button {
+          padding: 6px 12px;
+          font-size: 12px;
+        }
+      }
+
+      .search-box {
+        padding: 10px 12px;
+      }
+
+      .session-tabs {
+        :deep(.el-tabs__header) {
+          padding: 0 12px;
+        }
+
+        :deep(.el-tabs__item) {
+          padding: 10px 12px;
+          font-size: 13px;
+        }
+      }
+
+      .session-list {
+        padding: 6px;
+
+        .session-item {
+          padding: 12px;
+          margin-bottom: 6px;
+
+          .session-avatar {
+            margin-right: 10px;
+
+            :deep(.el-avatar) {
+              width: 40px !important;
+              height: 40px !important;
+            }
+          }
+
+          .session-info {
+            .session-header {
+              .session-name {
+                font-size: 14px;
+              }
+
+              .session-time,
+              .waiting-time {
+                font-size: 11px;
+              }
+            }
+
+            .session-preview {
+              font-size: 12px;
+            }
+
+            .session-meta {
+              font-size: 11px;
+              flex-wrap: wrap;
+              gap: 4px;
+            }
+          }
+        }
+      }
+    }
+
+    .chat-panel {
+      .support-toolbar {
+        padding: 12px 16px;
+
+        .user-info {
+          gap: 10px;
+
+          :deep(.el-avatar) {
+            width: 36px !important;
+            height: 36px !important;
+          }
+
+          .user-details {
+            .user-name {
+              font-size: 14px;
+            }
+
+            .session-status {
+              font-size: 12px;
+            }
+          }
+        }
+
+        .chat-actions {
+          .el-button {
+            padding: 6px 12px;
+            font-size: 12px;
+          }
+        }
+      }
+    }
+  }
+}
+
+// 超小屏幕适配（小于 480px）
+@media (max-width: 480px) {
+  .customer-service-workbench {
+    padding: 4px;
+
+    .workbench-card {
+      height: calc(100vh - 60px);
+      border-radius: 4px;
+    }
+
+    .session-list-panel {
+      .staff-info-card {
+        padding: 12px 10px;
+
+        .staff-details {
+          .staff-name {
+            font-size: 14px;
+          }
+        }
+      }
+
+      .stats-panel {
+        .stat-item {
+          .stat-value {
+            font-size: 18px;
+          }
+
+          .stat-label {
+            font-size: 10px;
+          }
+        }
+      }
+
+      .session-list {
+        .session-item {
+          padding: 10px;
+
+          .session-avatar {
+            :deep(.el-avatar) {
+              width: 36px !important;
+              height: 36px !important;
+            }
+          }
+        }
+      }
+    }
   }
 }
 </style>

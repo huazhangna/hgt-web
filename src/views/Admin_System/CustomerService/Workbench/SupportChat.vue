@@ -817,5 +817,112 @@ onUnmounted(() => {
     margin-top: 16px;
   }
 }
+
+// 移动端适配
+@media (max-width: 768px) {
+  .support-chat-container {
+    .messages-container {
+      padding: 12px;
+
+      .messages-list {
+        .message-item {
+          margin-bottom: 12px;
+
+          .message-wrapper {
+            gap: 8px;
+
+            .message-avatar {
+              :deep(.el-avatar) {
+                width: 36px !important;
+                height: 36px !important;
+              }
+            }
+
+            .message-content {
+              max-width: 75%;
+              padding: 10px 12px;
+              border-radius: 12px;
+              font-size: 13px;
+
+              .message-username {
+                font-size: 11px;
+                margin-bottom: 3px;
+              }
+
+              .message-text {
+                font-size: 13px;
+                line-height: 1.4;
+              }
+
+              .message-time {
+                font-size: 10px;
+                margin-top: 4px;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .input-area {
+      padding: 12px 16px;
+
+      .quick-reply-bar {
+        gap: 6px;
+        margin-bottom: 10px;
+        padding: 6px;
+
+        .el-button {
+          font-size: 11px;
+          padding: 4px 8px;
+        }
+      }
+
+      .input-wrapper {
+        .message-input {
+          margin-bottom: 6px;
+        }
+
+        .input-actions {
+          .input-hint {
+            font-size: 11px;
+          }
+        }
+      }
+    }
+  }
+}
+
+// 超小屏幕适配（小于 480px）
+@media (max-width: 480px) {
+  .support-chat-container {
+    .messages-container {
+      padding: 10px;
+
+      .messages-list {
+        .message-item {
+          .message-wrapper {
+            .message-content {
+              max-width: 80%;
+              padding: 8px 10px;
+              font-size: 12px;
+            }
+          }
+        }
+      }
+    }
+
+    .input-area {
+      padding: 10px 12px;
+
+      .quick-reply-bar {
+        .el-button {
+          font-size: 10px;
+          padding: 3px 6px;
+        }
+      }
+    }
+  }
+}
 </style>
 
