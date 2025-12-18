@@ -3,26 +3,28 @@
         <div class="title">
             <div class="left">
                 <h3>附件简历</h3>
-                <span>({{form.length}}/3)</span>
+                <span>({{form && form.length ? form.length : 0}}/3)</span>
             
             </div>
             <img src="@/assets/images/添加 icon@2x.png" alt="" class="add" @click="openNewModal1">
         </div>
    
-        <div class="content" v-if="form.length>0">
-            <div class="item" v-for="(item, index) in form" :key="index">
-                <div class="info-box">
-                    <img src="@/assets/images/jpg  icon@2x.png" alt="" class="app">
+        <div class="content" v-if="form && form.length>0">
+            <div class="item" v-for="(item, index) in form" :key="item.id || index">
+                <div class="info-box" @click="handlePreview(item)" style="cursor: pointer; flex: 1;">
+                    <img :src="getFileIcon(item.fileName)" alt="" class="app">
                     <div class="info">
-                        <h3>{{item.fileName}}</h3>
-                        <span class="time">更新于{{item.createTime}}</span>
+                        <h3>{{item.fileName || '未命名文件'}}</h3>
+                        <span class="time">更新于{{item.createTime || item.uploadTime || '未知时间'}}</span>
                     </div>
                 </div>
-                <el-dropdown trigger="click" placement="bottom">
+                <el-dropdown trigger="click" placement="bottom" @click.stop>
                     <img src="@/assets/images/更多_icon@2x.png" alt="" class="more" />
                     <template #dropdown>
                         <el-dropdown-menu>
-                            <el-dropdown-item @click="delItem(item)">删除</el-dropdown-item>
+                            <el-dropdown-item @click="handlePreview(item)">预览</el-dropdown-item>
+                            <el-dropdown-item @click="handleDownload(item)">下载</el-dropdown-item>
+                            <el-dropdown-item @click="delItem(item)" divided>删除</el-dropdown-item>
                         </el-dropdown-menu>
                     </template>
                 </el-dropdown>
@@ -57,7 +59,7 @@
                 <div class="delbox">
                     <span class="msg">删除简历后不可恢复，确认删除吗？</span>
                     <div class="btnBox">
-                        <div class="btn goldenBorder close" @click="opePrompt = false">
+                        <div class="btn goldenBorder close" @click="openPrompt = false">
                             <span>取消</span>
                         </div>
                         <div class="btn suss" @click="confirm">
@@ -71,34 +73,113 @@
 </template>
 
 <script setup>
-import { ref, inject } from 'vue';
+import { ref, inject, computed } from 'vue';
 import PromptModel from '@/components/PromptModel_white.vue';
 import { DelResumeById } from '@/apis/user'
+import { ElMessage } from 'element-plus'
 
 const form = defineModel()
 const openPrompt = ref(false)
-const openNewModal = inject("openNewModal")
+const openNewModal = inject("openNewModal", null)
 const attachmentId = ref(0)
 const emit = defineEmits(['delResume'])
+
 // 点击按钮时，向数组中添加新项，触发弹框渲染
 const openNewModal1 = async() => {
-    await openNewModal()
+    if (openNewModal) {
+        await openNewModal()
+    } else {
+        ElMessage.warning('上传功能未初始化，请刷新页面重试')
+        console.error('openNewModal 未找到，请检查父组件是否正确 provide')
+    }
 };
+
+// 预览文件
+const handlePreview = (item) => {
+    if (!item.fileUrl && !item.filePath) {
+        ElMessage.warning('文件URL不存在，无法预览')
+        return
+    }
+    
+    const fileUrl = item.fileUrl || item.filePath
+    const fileName = item.fileName || '附件'
+    const fileExtension = fileName.split('.').pop()?.toLowerCase() || ''
+    
+    // 根据文件类型选择预览方式
+    if (fileExtension === 'pdf') {
+        // PDF预览 - 在新窗口中打开
+        window.open(fileUrl, '_blank')
+    } else if (['jpg', 'jpeg', 'png', 'gif', 'bmp'].includes(fileExtension)) {
+        // 图片预览 - 在新窗口中打开
+        window.open(fileUrl, '_blank')
+    } else if (['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx'].includes(fileExtension)) {
+        // Office文档 - 提示下载
+        ElMessage.info('Office文档需要下载后使用相应软件打开')
+        handleDownload(item)
+    } else {
+        // 其他文件类型 - 直接下载
+        handleDownload(item)
+    }
+}
+
+// 下载文件
+const handleDownload = (item) => {
+    if (!item.fileUrl && !item.filePath) {
+        ElMessage.warning('文件URL不存在，无法下载')
+        return
+    }
+    
+    const fileUrl = item.fileUrl || item.filePath
+    const fileName = item.fileName || '附件'
+    
+    // 创建下载链接
+    const link = document.createElement('a')
+    link.href = fileUrl
+    link.download = fileName
+    link.target = '_blank'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+}
+
+// 获取文件图标
+const getFileIcon = (fileName) => {
+    if (!fileName) return '@/assets/images/jpg  icon@2x.png'
+    const extension = fileName.split('.').pop()?.toLowerCase() || ''
+    const iconMap = {
+        'pdf': '@/assets/images/word  icon@2x.png',
+        'doc': '@/assets/images/word  icon@2x.png',
+        'docx': '@/assets/images/word  icon@2x.png',
+        'ppt': '@/assets/images/ppt  icon@2x.png',
+        'pptx': '@/assets/images/ppt  icon@2x.png',
+        'jpg': '@/assets/images/jpg  icon@2x.png',
+        'jpeg': '@/assets/images/jpg  icon@2x.png',
+        'png': '@/assets/images/jpg  icon@2x.png'
+    }
+    return iconMap[extension] || '@/assets/images/jpg  icon@2x.png'
+}
 
 //删除简历
 const delItem = (item) => {
     attachmentId.value = item.id
-    console.log('删除历', item)
+    console.log('删除附件', item)
     openPrompt.value = true
 }
+
 const confirm = async() => {
-   const res = await DelResumeById(attachmentId.value)
-   ElMessage({
-                message: res.message,
-                type: 'success',
-            })
-    openPrompt.value = false
-    emit('delResume')
+    try {
+        const res = await DelResumeById(attachmentId.value)
+        if (res.code === 200 || res.businessCode === 200) {
+            ElMessage.success(res.message || '删除成功')
+            openPrompt.value = false
+            emit('delResume')
+        } else {
+            ElMessage.error(res.message || '删除失败')
+        }
+    } catch (error) {
+        console.error('删除附件失败:', error)
+        ElMessage.error('删除失败，请重试')
+    }
 }
 
 </script>

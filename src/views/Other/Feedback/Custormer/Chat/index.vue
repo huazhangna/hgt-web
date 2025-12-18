@@ -587,6 +587,10 @@ const initWebSocket = async () => {
     }, 5000)
 }
 
+// 消息处理标志，防止重复处理
+let isProcessingMessage = false
+const messageProcessingSet = new Set() // 用于跟踪正在处理的消息ID
+
 // 设置消息回调（避免被其他组件覆盖）
 const setupMessageCallback = () => {
     console.log('🔍 [客服消息] 设置消息回调')
@@ -594,9 +598,50 @@ const setupMessageCallback = () => {
     // 直接设置回调函数，不调用原始回调，避免重复处理
     // 注意：如果其他组件也需要处理消息，应该在组件卸载时清理回调
     stompClient.setOnMessageCallback((message) => {
+        // 防止重复处理：如果正在处理消息，跳过
+        if (isProcessingMessage) {
+            console.log('🔍 [客服消息] 正在处理消息，跳过本次回调')
+            return
+        }
+        
+        // 生成消息唯一标识（用于去重）
+        let messageKey = null
+        try {
+            const messageData = typeof message === 'string' ? JSON.parse(message) : message
+            // 使用消息ID + 内容 + 时间戳作为唯一标识
+            messageKey = `${messageData.id || 'no-id'}_${messageData.content?.substring(0, 50) || 'no-content'}_${messageData.timestamp || Date.now()}`
+        } catch (e) {
+            messageKey = `unknown_${Date.now()}_${Math.random()}`
+        }
+        
+        // 如果该消息正在处理中，跳过
+        if (messageProcessingSet.has(messageKey)) {
+            console.log('🔍 [客服消息] 消息正在处理中，跳过重复处理', {
+                messageKey: messageKey.substring(0, 50)
+            })
+            return
+        }
+        
+        // 标记消息正在处理
+        isProcessingMessage = true
+        messageProcessingSet.add(messageKey)
+        
+        try {
         // 只处理人工客服模式的消息
         // handleCustomerServiceMessage 内部会检查模式
         handleCustomerServiceMessage(message)
+        } finally {
+            // 处理完成后，延迟清除标记（避免快速重复消息）
+            setTimeout(() => {
+                isProcessingMessage = false
+                messageProcessingSet.delete(messageKey)
+                // 限制Set大小，避免内存泄漏
+                if (messageProcessingSet.size > 100) {
+                    const firstKey = messageProcessingSet.values().next().value
+                    messageProcessingSet.delete(firstKey)
+                }
+            }, 1000) // 1秒后清除标记
+        }
     })
     console.log('🔍 [客服消息] 消息回调已设置')
 }
@@ -748,25 +793,57 @@ const handleCustomerServiceMessage = (message) => {
             return
         }
 
-        // 检查消息是否已存在（去重）- 优先基于消息ID
+        // 检查消息是否已存在（去重）- 优先基于消息ID和内容
         const existingMessage = messages.value.find(msg => {
-            // 优先基于消息ID去重（最可靠）
+            // 1. 优先基于消息ID去重（最可靠）
             if (messageData.id && msg.id === messageData.id) {
                 return true
             }
-            // 如果消息没有ID，基于内容、发送者、会话ID和时间戳去重（5秒内认为是重复）
-            if (!messageData.id && msg.content === messageData.content &&
-                String(msg._sendId || msg.sendId || '') === String(messageData.sendId) &&
-                (msg.conversationId === messageData.conversationId || 
-                 (msg.type === 'bot' && messageData.conversationId === conversationId.value))) {
+            
+            // 2. 基于数据库ID去重（如果消息有_dbId字段）
+            if (messageData.id && msg._dbId === messageData.id) {
+                return true
+            }
+            if (msg.id && messageData.id && String(msg.id) === String(messageData.id)) {
+                return true
+            }
+            
+            // 3. 基于内容、发送者、会话ID和时间戳去重（10秒内认为是重复）
+            // 对于客服回复消息（type === 'bot'），使用更严格的去重
+            if (msg.type === 'bot' && messageData.content &&
+                msg.content === messageData.content &&
+                String(msg._sendId || msg.sendId || '') === String(messageData.sendId)) {
                 const timeDiff = Math.abs(
                     new Date(msg.timestamp).getTime() - 
                     new Date(messageData.timestamp || messageData.createTime || 0).getTime()
                 )
-                if (timeDiff < 5000) { // 增加到5秒，避免网络延迟导致的重复
+                // 增加到10秒，避免网络延迟导致的重复
+                if (timeDiff < 10000) {
+                    console.log('🔍 [客服消息] 通过内容+时间戳匹配到重复消息', {
+                        timeDiff,
+                        content: messageData.content?.substring(0, 30)
+                    })
                     return true
                 }
             }
+            
+            // 4. 额外检查：如果消息内容完全相同，且时间戳非常接近（3秒内），也认为是重复
+            if (msg.content === messageData.content &&
+                msg.type === 'bot' &&
+                String(msg._sendId || msg.sendId || '') === String(messageData.sendId)) {
+                const timeDiff = Math.abs(
+                    new Date(msg.timestamp).getTime() - 
+                    new Date(messageData.timestamp || messageData.createTime || 0).getTime()
+                )
+                if (timeDiff < 3000) {
+                    console.log('🔍 [客服消息] 通过严格内容匹配到重复消息', {
+                        timeDiff,
+                        content: messageData.content?.substring(0, 30)
+                    })
+                    return true
+                }
+            }
+            
             return false
         })
         
@@ -774,7 +851,9 @@ const handleCustomerServiceMessage = (message) => {
             console.log('🔍 [客服消息] 消息已存在，跳过（去重）', {
                 messageId: messageData.id,
                 existingId: existingMessage.id,
-                content: messageData.content?.substring(0, 30)
+                existingDbId: existingMessage._dbId,
+                content: messageData.content?.substring(0, 30),
+                existingContent: existingMessage.content?.substring(0, 30)
             })
             return
         }
@@ -845,10 +924,12 @@ const sendToCustomerService = async (message) => {
         }
 
         // 构建消息数据
-        // 即使没有客服，也发送消息（消息会保存到数据库，客服上线后可以看到）
+        // 注意：不设置 recvId 的fallback值，让后端从 conversationId 中解析
+        // 这样可以确保 recvId 和 recvRole 正确设置（从会话ID格式：userId1_userId2_clientType1_clientType2）
         const messageData = {
             content: message,
-            recvId: recvId || customerServiceSession.value?.userId || currentUserId, // 如果没有客服，暂时发送给自己（等待分配）
+            // 如果前端能获取到客服ID，则提供；否则不设置recvId，让后端从conversationId中解析
+            ...(recvId && { recvId: recvId }), // 只有当recvId存在时才设置
             contentType: 'text',
             conversationId: conversationId.value
         }
@@ -856,8 +937,9 @@ const sendToCustomerService = async (message) => {
         console.log('🔍 [客服消息] 准备发送消息:', {
             conversationId: conversationId.value,
             currentUserId: currentUserId,
-            recvId: messageData.recvId,
-            session: customerServiceSession.value
+            recvId: messageData.recvId || '(未设置，将由后端从conversationId解析)',
+            session: customerServiceSession.value,
+            messageData: messageData
         })
 
         // 先显示用户消息（使用临时ID，后续会被WebSocket返回的真实ID替换）

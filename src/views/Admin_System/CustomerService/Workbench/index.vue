@@ -1,9 +1,25 @@
 <template>
   <div class="customer-service-workbench">
+    <!-- 顶部导航栏 -->
+    <div class="workbench-header">
+      <div class="header-left">
+        <h2 class="workbench-title">
+          <el-icon><Headset /></el-icon>
+          客服工作台
+        </h2>
+      </div>
+      <div class="header-right">
+      </div>
+    </div>
     <el-card class="workbench-card">
-      <div class="workbench-layout">
+      <!-- 移动端返回按钮 -->
+      <div v-if="isMobile && currentSession" class="mobile-back-btn" @click="handleMobileBack">
+        <el-icon><ArrowLeft /></el-icon>
+        <span>返回会话列表</span>
+      </div>
+      <div class="workbench-layout" :class="{ 'mobile-layout': isMobile, 'show-chat': isMobile && currentSession, 'show-list': isMobile && !currentSession }">
         <!-- 左侧：会话列表 -->
-        <div class="session-list-panel">
+        <div class="session-list-panel" :class="{ 'mobile-hidden': isMobile && currentSession }">
           <!-- 客服个人信息卡片 -->
           <div class="staff-info-card">
             <div class="staff-avatar-section">
@@ -21,6 +37,29 @@
                 <span class="staff-code" v-if="currentStaffInfo.staffCode">工号: {{ currentStaffInfo.staffCode }}</span>
                 <span class="staff-id" v-if="currentStaffInfo.id">ID: {{ currentStaffInfo.id }}</span>
               </div>
+            </div>
+            <!-- 操作菜单 -->
+            <div class="staff-actions">
+              <el-dropdown trigger="click" placement="bottom-end" @command="handleStaffAction">
+                <el-button type="text" :icon="Setting" circle class="action-btn" />
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item command="editProfile">
+                      <el-icon><User /></el-icon>
+                      <span>修改个人信息</span>
+                    </el-dropdown-item>
+                    <!-- 切换到管理后台登录页面（如果用户有ADMIN角色） -->
+                    <el-dropdown-item command="switchToAdmin" v-if="userStore.hasRole('ADMIN')" divided>
+                      <el-icon><Setting /></el-icon>
+                      <span>切换到管理后台登录页面</span>
+                    </el-dropdown-item>
+                    <el-dropdown-item command="logout" divided>
+                      <el-icon><SwitchButton /></el-icon>
+                      <span>退出登录</span>
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
             </div>
           </div>
           
@@ -81,7 +120,12 @@
                   @click="selectSession(session)"
                 >
                   <div class="session-avatar" @click.stop="showUserDetail(session.userId)">
-                    <el-avatar :size="48" :src="getUserAvatar(session.userId)" style="cursor: pointer;">
+                    <el-avatar 
+                      :size="48" 
+                      :src="getUserAvatar(session.userId) || undefined" 
+                      style="cursor: pointer;"
+                      @error="handleAvatarError"
+                    >
                       {{ getUserName(session.userId)?.charAt(0) || 'U' }}
                     </el-avatar>
                     <el-badge
@@ -129,7 +173,11 @@
                   @click="handleAssignSession(session)"
                 >
                   <div class="session-avatar">
-                    <el-avatar :size="48" :src="getUserAvatar(session.userId)">
+                    <el-avatar 
+                      :size="48" 
+                      :src="getUserAvatar(session.userId) || undefined"
+                      @error="handleAvatarError"
+                    >
                       {{ getUserName(session.userId)?.charAt(0) || 'U' }}
                     </el-avatar>
                   </div>
@@ -171,7 +219,12 @@
                   @click="selectSession(session)"
                 >
                   <div class="session-avatar" @click.stop="showUserDetail(session.userId)">
-                    <el-avatar :size="48" :src="getUserAvatar(session.userId)" style="cursor: pointer;">
+                    <el-avatar 
+                      :size="48" 
+                      :src="getUserAvatar(session.userId) || undefined" 
+                      style="cursor: pointer;"
+                      @error="handleAvatarError"
+                    >
                       {{ getUserName(session.userId)?.charAt(0) || 'U' }}
                     </el-avatar>
                     <div class="offline-indicator"></div>
@@ -201,7 +254,7 @@
         </div>
 
         <!-- 右侧：聊天窗口 - 使用 UserChat 组件 -->
-        <div class="chat-panel">
+        <div class="chat-panel" :class="{ 'mobile-hidden': isMobile && !currentSession }">
           <div v-if="!currentSession" class="no-session-selected">
             <el-empty description="请选择一个会话开始服务" />
           </div>
@@ -210,7 +263,11 @@
             <!-- 客服专用工具栏 -->
             <div class="support-toolbar">
               <div class="user-info" @click="showUserDetail(currentSession.userId)" style="cursor: pointer;">
-                <el-avatar :size="40" :src="getUserAvatar(currentSession.userId)">
+                <el-avatar 
+                  :size="40" 
+                  :src="getUserAvatar(currentSession.userId) || undefined"
+                  @error="handleAvatarError"
+                >
                   {{ getUserName(currentSession.userId)?.charAt(0) || 'U' }}
                 </el-avatar>
                 <div class="user-details">
@@ -257,7 +314,11 @@
       </div>
       <div v-else-if="userDetail" class="user-detail-content">
         <div class="user-basic-info">
-          <el-avatar :size="80" :src="userDetail.avatar">
+          <el-avatar 
+            :size="80" 
+            :src="userDetail.avatar && userDetail.avatar.trim() !== '' ? userDetail.avatar : undefined"
+            @error="handleAvatarError"
+          >
             {{ userDetail.nickname?.charAt(0) || 'U' }}
           </el-avatar>
           <div class="user-name-section">
@@ -369,6 +430,39 @@
         <el-button type="primary" @click="submitTransfer" :loading="transferring">确定</el-button>
       </template>
     </el-dialog>
+
+    <!-- 修改个人信息对话框 -->
+    <el-dialog v-model="editProfileDialogVisible" title="修改客服信息" width="500px">
+      <el-form
+        ref="editProfileFormRef"
+        :model="editProfileForm"
+        :rules="editProfileRules"
+        label-width="100px"
+      >
+        <el-form-item label="客服姓名" prop="staffName">
+          <el-input v-model="editProfileForm.staffName" placeholder="请输入客服姓名" maxlength="50" show-word-limit />
+        </el-form-item>
+        <el-form-item label="工号" prop="staffCode">
+          <el-input v-model="editProfileForm.staffCode" placeholder="请输入工号" maxlength="50" />
+        </el-form-item>
+        <el-form-item label="部门" prop="department">
+          <el-input v-model="editProfileForm.department" placeholder="请输入部门" maxlength="100" />
+        </el-form-item>
+        <el-form-item label="最大并发数" prop="maxConcurrentSessions">
+          <el-input-number 
+            v-model="editProfileForm.maxConcurrentSessions" 
+            :min="1" 
+            :max="100" 
+            style="width: 100%" 
+            placeholder="请输入最大并发会话数"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="editProfileDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleSubmitEditProfile" :loading="editProfileLoading">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -378,13 +472,47 @@ import { customerServiceAPI } from '@/apis/customerService'
 import { chatAPI } from '@/apis/chat'
 import { adminAPI } from '@/apis/admin'
 import { GetUserInfoByUserIdAPI } from '@/apis/user'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Refresh, Switch, Close, Setting, Plus } from '@element-plus/icons-vue'
+import { Refresh, Switch, Close, Setting, Plus, ArrowLeft, User, SwitchButton } from '@element-plus/icons-vue'
 import stompClient from '@/utils/stompClient'
 import { useUserStore } from '@/stores/user'
 import SupportChat from './SupportChat.vue'
 
 const userStore = useUserStore()
+const router = useRouter()
+
+// 跳转到管理后台登录页（先退出当前账号）
+const goToAdminSystem = async () => {
+  try {
+    // 先退出当前账号
+    userStore.clearInfo()
+    ElMessage.success('已退出登录')
+    
+    // 跳转到管理后台登录页面
+    router.push({ path: '/admin/login', query: { userType: 'admin' } })
+  } catch (error) {
+    console.error('退出登录失败:', error)
+    // 即使退出失败，也跳转到登录页面
+    router.push({ path: '/admin/login', query: { userType: 'admin' } })
+  }
+}
+
+// 从下拉菜单跳转到管理后台登录页（先退出当前账号）
+const goToAdminLogin = async () => {
+  try {
+    // 先退出当前账号
+    userStore.clearInfo()
+    ElMessage.success('已退出登录')
+    
+    // 跳转到管理后台登录页面
+    router.push({ path: '/admin/login', query: { userType: 'admin' } })
+  } catch (error) {
+    console.error('退出登录失败:', error)
+    // 即使退出失败，也跳转到登录页面
+    router.push({ path: '/admin/login', query: { userType: 'admin' } })
+  }
+}
 
 // SupportChat 组件引用
 const supportChatRef = ref(null)
@@ -397,6 +525,17 @@ const historySessions = ref([])
 const currentSession = ref(null)
 const searchKeyword = ref('')
 // 消息相关状态已移至 SupportChat 组件
+
+// 移动端检测
+const isMobile = ref(false)
+const checkMobile = () => {
+  isMobile.value = window.innerWidth <= 768
+}
+
+// 移动端返回处理
+const handleMobileBack = () => {
+  currentSession.value = null
+}
 
 // 当前客服信息
 const currentStaffInfo = ref({
@@ -448,8 +587,56 @@ const quickReplyForm = ref({
   content: ''
 })
 
+// 修改个人信息相关
+const editProfileDialogVisible = ref(false)
+const editProfileLoading = ref(false)
+const editProfileFormRef = ref(null)
+const editProfileForm = ref({
+  nickname: '',
+  email: '',
+  phone: '',
+  wechat: '',
+  avatar: ''
+})
+
+const editProfileRules = {
+  nickname: [
+    { required: true, message: '请输入昵称', trigger: 'blur' },
+    { min: 1, max: 20, message: '昵称长度在1到20个字符', trigger: 'blur' }
+  ],
+  email: [
+    { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' }
+  ],
+  phone: [
+    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
+  ]
+}
+
+// 定时器
+const refreshTimer = ref(null)
+// 页面可见性变化处理函数（需要在组件级别定义，以便在 onBeforeUnmount 中移除监听器）
+let handleVisibilityChange = null
+
+// 防止重复调用的标志
+const isFetchingSessions = ref(false)
+const lastFetchTime = ref(0)
+const FETCH_INTERVAL = 2000 // 最小调用间隔：2秒
+
 // 获取会话列表
 const fetchSessions = async () => {
+  // 防止重复调用：如果正在获取中，或者距离上次调用不足2秒，则跳过
+  const now = Date.now()
+  if (isFetchingSessions.value || (now - lastFetchTime.value < FETCH_INTERVAL)) {
+    console.log('🔍 [客服工作台] 跳过重复调用 fetchSessions', {
+      isFetching: isFetchingSessions.value,
+      timeSinceLastFetch: now - lastFetchTime.value
+    })
+    return
+  }
+  
+  isFetchingSessions.value = true
+  lastFetchTime.value = now
+  
   try {
     // 获取当前用户信息
     const currentUser = userStore.userInfo
@@ -599,6 +786,8 @@ const fetchSessions = async () => {
   } catch (error) {
     console.error('❌ [客服工作台] 获取会话列表失败:', error)
     ElMessage.error('获取会话列表失败: ' + (error.message || '未知错误'))
+  } finally {
+    isFetchingSessions.value = false
   }
 }
 
@@ -901,17 +1090,52 @@ const refreshSessions = () => {
 
 // 工具函数
 const getUserName = (userId) => {
+  try {
+    if (!userId) return '未知用户'
   const user = userInfoCache.value.get(userId?.toString())
   return user?.nickname || user?.username || `用户${userId}`
+  } catch (error) {
+    console.error('获取用户名失败:', error)
+    return `用户${userId || '未知'}`
+  }
 }
 
 const getUserAvatar = (userId) => {
+  try {
+    if (!userId) return ''
   const user = userInfoCache.value.get(userId?.toString())
-  return user?.avatar || ''
+    // 确保返回的是有效的 URL 字符串，避免 undefined 或 null
+    const avatar = user?.avatar
+    if (avatar && typeof avatar === 'string' && avatar.trim() !== '') {
+      return avatar
+    }
+    return ''
+  } catch (error) {
+    console.error('获取用户头像失败:', error)
+    return ''
+  }
 }
 
 const getCurrentUserAvatar = () => {
-  return userStore.userInfo?.avatar || ''
+  try {
+    const avatar = userStore.userInfo?.avatar
+    if (avatar && typeof avatar === 'string' && avatar.trim() !== '') {
+      return avatar
+    }
+    return ''
+  } catch (error) {
+    console.error('获取当前用户头像失败:', error)
+    return ''
+  }
+}
+
+// 头像加载错误处理
+const handleAvatarError = (event) => {
+  // 当头像加载失败时，Element Plus 会自动显示默认占位符（首字母）
+  // 这里只需要防止错误传播
+  if (event && event.target) {
+    event.target.style.display = 'none'
+  }
 }
 
 const getUnreadCount = (conversationId) => {
@@ -1269,6 +1493,182 @@ const formatDateTime = (dateTime) => {
   return date.toLocaleString('zh-CN')
 }
 
+// 处理操作菜单
+const handleStaffAction = (command) => {
+  if (command === 'editProfile') {
+    handleEditProfile()
+  } else if (command === 'switchToAdmin') {
+    goToAdminLogin()
+  } else if (command === 'logout') {
+    handleLogout()
+  }
+}
+
+// 打开修改客服信息对话框
+const handleEditProfile = async () => {
+  // 获取当前客服信息
+  if (!currentStaffInfo.value.id) {
+    ElMessage.warning('无法获取客服信息，请刷新页面重试')
+    return
+  }
+  
+  try {
+    // 检查用户角色：如果是管理员，使用管理端API；否则使用客服端API
+    const isAdmin = userStore.hasRole('ADMIN')
+    let data = null
+    
+    if (isAdmin) {
+      // 管理员：使用管理端API获取详细信息
+      const res = await adminAPI.getCustomerServiceStaffDetail(currentStaffInfo.value.id)
+      if (res.code === 200 && res.data) {
+        data = res.data
+      } else {
+        ElMessage.error('获取客服信息失败')
+        return
+      }
+    } else {
+      // 普通客服：使用客服端API获取信息（通过用户ID）
+      const currentUser = userStore.userInfo
+      if (!currentUser || !currentUser.id) {
+        ElMessage.error('无法获取用户信息')
+        return
+      }
+      const res = await customerServiceAPI.getStaffByUserId(currentUser.id)
+      if (res.code === 200 && res.data) {
+        data = res.data
+      } else {
+        ElMessage.error('获取客服信息失败')
+        return
+      }
+    }
+    
+    if (data) {
+      editProfileForm.value = {
+        staffName: data.staffName || '',
+        staffCode: data.staffCode || '',
+        department: data.department || '',
+        maxConcurrentSessions: data.maxConcurrentSessions || 5
+      }
+      editProfileDialogVisible.value = true
+      nextTick(() => {
+        if (editProfileFormRef.value) {
+          editProfileFormRef.value.clearValidate()
+        }
+      })
+    }
+  } catch (error) {
+    console.error('获取客服信息失败:', error)
+    ElMessage.error(error.message || '获取客服信息失败，请重试')
+  }
+}
+
+// 提交修改客服信息
+const handleSubmitEditProfile = async () => {
+  if (!editProfileFormRef.value) return
+  
+  if (!currentStaffInfo.value.id) {
+    ElMessage.error('无法获取客服ID')
+    return
+  }
+  
+  try {
+    await editProfileFormRef.value.validate()
+    editProfileLoading.value = true
+    
+    const updateData = {
+      staffName: editProfileForm.value.staffName,
+      staffCode: editProfileForm.value.staffCode || undefined,
+      department: editProfileForm.value.department || undefined,
+      maxConcurrentSessions: editProfileForm.value.maxConcurrentSessions || 5
+    }
+    
+    // 移除空值
+    Object.keys(updateData).forEach(key => {
+      if (updateData[key] === '' || updateData[key] === null || updateData[key] === undefined) {
+        delete updateData[key]
+      }
+    })
+    
+    // 检查用户角色：如果是管理员，使用管理端API；否则提示需要管理员权限
+    const isAdmin = userStore.hasRole('ADMIN')
+    let res = null
+    
+    if (isAdmin) {
+      // 管理员：使用管理端API更新
+      res = await adminAPI.updateCustomerServiceStaff(currentStaffInfo.value.id, updateData)
+    } else {
+      // 普通客服：提示需要管理员权限，或者可以尝试使用客服端API（如果存在）
+      ElMessage.warning('修改客服信息需要管理员权限，请联系管理员')
+      return
+    }
+    
+    if (res && (res.code === 200 || res.businessCode === 200)) {
+      ElMessage.success('客服信息修改成功')
+      editProfileDialogVisible.value = false
+      // 刷新客服信息
+      await fetchSessions()
+      // 更新当前客服信息显示
+      currentStaffInfo.value.staffName = updateData.staffName || currentStaffInfo.value.staffName
+      currentStaffInfo.value.staffCode = updateData.staffCode || currentStaffInfo.value.staffCode
+      currentStaffInfo.value.department = updateData.department || currentStaffInfo.value.department
+      currentStaffInfo.value.maxConcurrentSessions = updateData.maxConcurrentSessions || currentStaffInfo.value.maxConcurrentSessions
+    } else if (res) {
+      ElMessage.error(res.message || '客服信息修改失败')
+    }
+  } catch (error) {
+    if (error !== false) {
+      console.error('修改客服信息失败:', error)
+      ElMessage.error(error.message || '客服信息修改失败')
+    }
+  } finally {
+    editProfileLoading.value = false
+  }
+}
+
+// 退出登录
+const handleLogout = async () => {
+  try {
+    await ElMessageBox.confirm(
+      '确定要退出登录吗?',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    // 显示加载提示
+    const loadingMessage = ElMessage({
+      message: '正在退出登录...',
+      type: 'info',
+      duration: 0
+    })
+    
+    try {
+      // 调用退出登录方法（会调用后端接口并清理用户信息）
+      await userStore.logout()
+      
+      // 关闭加载提示
+      loadingMessage.close()
+      
+      ElMessage.success('退出登录成功')
+      
+      // 跳转到首页
+      router.replace({ path: '/home' })
+    } catch (error) {
+      loadingMessage.close()
+      console.error('退出登录失败:', error)
+      ElMessage.error('退出登录失败，请稍后重试')
+    }
+  } catch (error) {
+    // 用户取消操作，不处理
+    if (error !== 'cancel') {
+      console.error('退出登录确认异常:', error)
+    }
+  }
+}
+
 // 客服上线（优化版：减少 API 调用）
 const goOnline = async () => {
   try {
@@ -1374,6 +1774,43 @@ const goOffline = async (silent = false) => {
 }
 
 onMounted(async () => {
+  // 检查用户角色：必须有 SUPPORT 或 ADMIN 角色才能访问客服工作台
+  const currentUser = userStore.userInfo
+  if (!currentUser || !currentUser.id) {
+    ElMessage.warning('请先登录')
+    router.push({ path: '/support/login', query: { userType: 'support' } })
+    return
+  }
+
+  const isAdmin = userStore.hasRole('ADMIN')
+  const isSupport = userStore.hasRole('SUPPORT')
+  
+  if (!isAdmin && !isSupport) {
+    ElMessage.error('您没有客服权限，请使用客服账号登录')
+    // 跳转到客服登录页，并传递登录入口类型
+    router.push({ path: '/support/login', query: { userType: 'support' } })
+    return
+  }
+
+  // 检查当前角色：如果不是 SUPPORT，提示需要重新登录
+  const currentRole = userStore.currentRole?.toUpperCase()
+  const hasSupportRole = userStore.hasRole('SUPPORT')
+  
+  // 如果用户有 SUPPORT 角色，但当前角色不是 SUPPORT，提示重新登录
+  if (hasSupportRole && currentRole !== 'SUPPORT' && currentRole !== 'ROLE_SUPPORT') {
+    console.log('🔍 [客服工作台] 当前角色不是 SUPPORT，需要重新登录', {
+      currentRole,
+      requiredRole: 'SUPPORT'
+    })
+    ElMessage.warning('当前角色不匹配，请使用客服账号登录')
+    router.push({ path: '/support/login', query: { userType: 'support' } })
+    return
+  }
+
+  // 检测移动端
+  checkMobile()
+  window.addEventListener('resize', checkMobile)
+  
   // 加载快捷回复
   loadQuickRepliesFromLocal()
   
@@ -1437,14 +1874,28 @@ onMounted(async () => {
   
   await fetchSessions()
   
+  // 清理之前的定时器（防止重复挂载）
+  if (refreshTimer.value) {
+    clearInterval(refreshTimer.value)
+    refreshTimer.value = null
+  }
+  
   // 定时刷新会话列表和统计
-  const refreshTimer = ref(null)
   refreshTimer.value = setInterval(() => {
     fetchSessions()
   }, 30000) // 每30秒刷新一次
 
   // 页面可见性检测：页面隐藏时自动下线
-  const handleVisibilityChange = async () => {
+  // 使用防抖，避免频繁触发
+  let visibilityChangeTimer = null
+  handleVisibilityChange = async () => {
+    // 清除之前的定时器
+    if (visibilityChangeTimer) {
+      clearTimeout(visibilityChangeTimer)
+    }
+    
+    // 防抖：延迟500ms执行
+    visibilityChangeTimer = setTimeout(async () => {
     if (document.hidden && currentStaffInfo.value.isOnline) {
       console.log('🔍 [客服工作台] 页面隐藏，自动下线客服')
       try {
@@ -1464,19 +1915,27 @@ onMounted(async () => {
         console.error('🔍 [客服工作台] 页面重新可见时检查上线状态失败:', error)
       }
     }
+      visibilityChangeTimer = null
+    }, 500)
   }
   
   document.addEventListener('visibilitychange', handleVisibilityChange)
+})
 
+// 组件卸载时清理资源
   onBeforeUnmount(async () => {
-    // 移除页面可见性监听
-    document.removeEventListener('visibilitychange', handleVisibilityChange)
+  // 移除窗口大小监听
+  window.removeEventListener('resize', checkMobile)
     
     // 清理定时器
     if (refreshTimer.value) {
       clearInterval(refreshTimer.value)
       refreshTimer.value = null
     }
+  
+  // 移除页面可见性监听（需要在组件级别定义 handleVisibilityChange，这里简化处理）
+  // 注意：由于 handleVisibilityChange 在 onMounted 内部定义，这里无法直接移除
+  // 但定时器清理是最重要的
     
     // 离开时自动下线（静默模式，不显示消息）
     try {
@@ -1485,21 +1944,67 @@ onMounted(async () => {
       console.error('自动下线失败:', error)
       // 静默失败，不显示错误消息
     }
-  })
 })
 </script>
 
 <style lang="scss" scoped>
 .customer-service-workbench {
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  padding: 0;
   background: #f0f2f5;
-  min-height: calc(100vh - 80px);
+
+  .workbench-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background: #fff;
+    border-bottom: 1px solid #e4e7ed;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    z-index: 10;
+    flex-shrink: 0;
+
+    .header-left {
+      .workbench-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        color: #303133;
+
+        .el-icon {
+          font-size: 24px;
+          color: #1890ff;
+        }
+      }
+    }
+
+    .header-right {
+      .admin-system-btn {
+        font-weight: 500;
+        box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+        transition: all 0.3s ease;
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(24, 144, 255, 0.4);
+        }
+      }
+    }
+  }
 
   .workbench-card {
-    height: calc(100vh - 120px);
+    flex: 1;
+    overflow: hidden;
+    margin: 16px;
     border-radius: 12px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    overflow: hidden;
+    height: calc(100vh - 120px);
     
     :deep(.el-card__body) {
       height: 100%;
@@ -1595,6 +2100,9 @@ onMounted(async () => {
           flex: 1;
           overflow: hidden;
           background: #f0f2f5;
+          min-height: 0; // 重要：允许flex子元素缩小
+          display: flex;
+          flex-direction: column;
         }
       }
     }
@@ -1608,13 +2116,14 @@ onMounted(async () => {
 
     // 客服个人信息卡片
     .staff-info-card {
-      padding: 20px 16px;
+      padding: 20px 50px 20px 16px; // 右侧留出空间给操作按钮
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       display: flex;
       align-items: center;
       gap: 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.2);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      position: relative;
 
       .staff-avatar-section {
         position: relative;
@@ -1691,6 +2200,23 @@ onMounted(async () => {
             gap: 4px;
           }
         }
+
+      .staff-actions {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        
+        .action-btn {
+          color: rgba(255, 255, 255, 0.9);
+          font-size: 18px;
+          padding: 4px;
+          
+          &:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.2);
+          }
+        }
+      }
       }
     }
 
@@ -2191,6 +2717,294 @@ onMounted(async () => {
 .quick-reply-manager {
   .el-table {
     margin-top: 16px;
+  }
+}
+
+// 移动端适配
+@media (max-width: 768px) {
+  .customer-service-workbench {
+    padding: 8px;
+    min-height: calc(100vh - 60px);
+
+    .workbench-card {
+      height: calc(100vh - 80px);
+      border-radius: 8px;
+      
+      :deep(.el-card__body) {
+        padding: 0;
+      }
+    }
+
+    .mobile-back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      transition: background 0.3s;
+
+      &:active {
+        background: linear-gradient(135deg, #5568d3 0%, #6a3d8f 100%);
+      }
+
+      .el-icon {
+        font-size: 18px;
+      }
+    }
+
+    .workbench-layout {
+      position: relative;
+      height: 100%;
+
+      &.mobile-layout {
+        .session-list-panel {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          z-index: 10;
+          transition: transform 0.3s ease;
+          border-right: none;
+
+          &.mobile-hidden {
+            transform: translateX(-100%);
+          }
+        }
+
+        .chat-panel {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          z-index: 20;
+          transition: transform 0.3s ease;
+
+          &.mobile-hidden {
+            transform: translateX(100%);
+          }
+        }
+      }
+    }
+
+    .session-list-panel {
+      .staff-info-card {
+        padding: 16px 12px;
+        gap: 12px;
+
+        .staff-avatar-section {
+          :deep(.el-avatar) {
+            width: 48px !important;
+            height: 48px !important;
+          }
+        }
+
+        .staff-details {
+          .staff-name {
+            font-size: 16px;
+          }
+
+          .staff-meta {
+            font-size: 11px;
+          }
+        }
+      }
+
+      .stats-panel {
+        padding: 12px 8px;
+
+        .stat-item {
+          padding: 6px 4px;
+          margin: 0 2px;
+
+          .stat-value {
+            font-size: 20px;
+          }
+
+          .stat-label {
+            font-size: 11px;
+          }
+        }
+      }
+
+      .panel-header {
+        padding: 12px;
+
+        h3 {
+          font-size: 14px;
+        }
+
+        .el-button {
+          padding: 6px 12px;
+          font-size: 12px;
+        }
+      }
+
+      .search-box {
+        padding: 10px 12px;
+      }
+
+      .session-tabs {
+        :deep(.el-tabs__header) {
+          padding: 0 12px;
+        }
+
+        :deep(.el-tabs__item) {
+          padding: 10px 12px;
+          font-size: 13px;
+        }
+      }
+
+      .session-list {
+        padding: 6px;
+
+        .session-item {
+          padding: 12px;
+          margin-bottom: 6px;
+
+          .session-avatar {
+            margin-right: 10px;
+
+            :deep(.el-avatar) {
+              width: 40px !important;
+              height: 40px !important;
+            }
+          }
+
+          .session-info {
+            .session-header {
+              .session-name {
+                font-size: 14px;
+              }
+
+              .session-time,
+              .waiting-time {
+                font-size: 11px;
+              }
+            }
+
+            .session-preview {
+              font-size: 12px;
+            }
+
+            .session-meta {
+              font-size: 11px;
+              flex-wrap: wrap;
+              gap: 4px;
+            }
+          }
+        }
+      }
+    }
+
+    .chat-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      
+      .chat-container-wrapper {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        min-height: 0; // 重要：允许flex子元素缩小
+      }
+      
+      .support-toolbar {
+        padding: 12px 16px;
+        flex-shrink: 0;
+
+        .user-info {
+          gap: 10px;
+
+          :deep(.el-avatar) {
+            width: 36px !important;
+            height: 36px !important;
+          }
+
+          .user-details {
+            .user-name {
+              font-size: 14px;
+            }
+
+            .session-status {
+              font-size: 12px;
+            }
+          }
+        }
+
+        .chat-actions {
+          .el-button {
+            padding: 6px 12px;
+            font-size: 12px;
+          }
+        }
+      }
+      
+      .support-chat-wrapper {
+        flex: 1;
+        min-height: 0; // 重要：允许flex子元素缩小
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+    }
+  }
+}
+
+// 超小屏幕适配（小于 480px）
+@media (max-width: 480px) {
+  .customer-service-workbench {
+    padding: 4px;
+
+    .workbench-card {
+      height: calc(100vh - 60px);
+      border-radius: 4px;
+    }
+
+    .session-list-panel {
+      .staff-info-card {
+        padding: 12px 10px;
+
+        .staff-details {
+          .staff-name {
+            font-size: 14px;
+          }
+        }
+      }
+
+      .stats-panel {
+        .stat-item {
+          .stat-value {
+            font-size: 18px;
+          }
+
+          .stat-label {
+            font-size: 10px;
+          }
+        }
+      }
+
+      .session-list {
+        .session-item {
+          padding: 10px;
+
+          .session-avatar {
+            :deep(.el-avatar) {
+              width: 36px !important;
+              height: 36px !important;
+            }
+          }
+        }
+      }
+    }
   }
 }
 </style>

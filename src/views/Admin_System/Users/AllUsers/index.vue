@@ -85,8 +85,22 @@
             </el-tag>
           </template>
         </el-table-column>
+        <el-table-column label="客服信息" width="150">
+          <template #default="{ row }">
+            <div v-if="row.isCustomerService" class="customer-service-info">
+              <el-tag type="success" size="small" style="margin-bottom: 4px;">
+                <el-icon><User /></el-icon>
+                客服
+              </el-tag>
+              <div v-if="row.staffCode" class="staff-code" style="font-size: 12px; color: #909399;">
+                工号: {{ row.staffCode }}
+              </div>
+            </div>
+            <span v-else style="color: #c0c4cc;">-</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="createTime" label="注册时间" width="180" />
-        <el-table-column label="操作" width="250" fixed="right">
+        <el-table-column label="操作" width="320" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" link @click="handleView(row)">查看</el-button>
             <el-button 
@@ -97,6 +111,22 @@
               {{ row.status === 1 ? '禁用' : '启用' }}
             </el-button>
             <el-button type="danger" link @click="handleResetPassword(row)">重置密码</el-button>
+            <el-button 
+              v-if="!row.isCustomerService"
+              type="success" 
+              link 
+              @click="handleSetAsCustomerService(row)"
+            >
+              设为客服
+            </el-button>
+            <el-button 
+              v-else
+              type="warning" 
+              link 
+              @click="handleRemoveCustomerService(row)"
+            >
+              取消客服
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -144,7 +174,9 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { adminAPI } from '@/apis/admin'
+import { customerServiceAPI } from '@/apis/customerService'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { User } from '@element-plus/icons-vue'
 import { handleApiError, showSuccess } from '@/utils/errorHandler'
 
 const loading = ref(false)
@@ -218,7 +250,12 @@ const fetchList = async () => {
     })
     const res = await adminAPI.getUserList(params)
     if (res.code === 200 && res.data) {
-      tableData.value = res.data.items || res.data.records || []
+      const users = res.data.items || res.data.records || []
+      // 为每个用户获取客服信息
+      for (const user of users) {
+        await enrichUserWithCustomerServiceInfo(user)
+      }
+      tableData.value = users
       pagination.value.total = res.data.total || 0
     }
   } catch (error) {
@@ -288,6 +325,107 @@ const handleClearSelection = () => {
 // 获取用户ID（兼容 userId 和 id）
 const getUserId = (row) => {
   return row.userId || row.id
+}
+
+// 为用户添加客服信息
+const enrichUserWithCustomerServiceInfo = async (user) => {
+  try {
+    const userId = getUserId(user)
+    if (!userId) return
+    
+    // 根据用户ID获取客服信息
+    const staffRes = await customerServiceAPI.getStaffByUserId(userId)
+    if (staffRes.code === 200 && staffRes.data) {
+      const staff = staffRes.data
+      user.isCustomerService = true
+      user.staffId = staff.id || staff.staffId
+      user.staffCode = staff.staffCode
+      user.staffName = staff.staffName
+      user.staffStatus = staff.status
+    } else {
+      user.isCustomerService = false
+    }
+  } catch (error) {
+    // 静默失败，不影响用户列表显示
+    console.warn('获取用户客服信息失败:', error)
+    user.isCustomerService = false
+  }
+}
+
+// 设为客服
+const handleSetAsCustomerService = async (row) => {
+  try {
+    const userId = getUserId(row)
+    if (!userId) {
+      ElMessage.error('用户ID不存在')
+      return
+    }
+    
+    await ElMessageBox.prompt('请输入客服姓名和工号（工号留空将自动生成）', '设为客服', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      inputPlaceholder: '客服姓名',
+      inputValidator: (value) => {
+        if (!value || value.trim() === '') {
+          return '请输入客服姓名'
+        }
+        return true
+      }
+    }).then(async ({ value: staffName }) => {
+      // 创建客服人员
+      const createData = {
+        userId: userId,
+        staffName: staffName.trim(),
+        staffCode: '', // 留空让后端自动生成
+        status: 'ACTIVE'
+      }
+      
+      const res = await adminAPI.createCustomerServiceStaff(createData)
+      if (res.code === 200) {
+        showSuccess('设为客服成功')
+        // 刷新列表
+        await fetchList()
+      }
+    }).catch(() => {
+      // 用户取消
+    })
+  } catch (error) {
+    if (error !== 'cancel') {
+      handleApiError(error, { defaultMessage: '设为客服失败' })
+    }
+  }
+}
+
+// 取消客服
+const handleRemoveCustomerService = async (row) => {
+  try {
+    const staffId = row.staffId
+    if (!staffId) {
+      ElMessage.error('客服ID不存在')
+      return
+    }
+    
+    await ElMessageBox.confirm(
+      `确定要取消用户"${row.nickname || row.username}"的客服身份吗？`,
+      '取消客服',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    const res = await adminAPI.deleteCustomerServiceStaff(staffId)
+    if (res.code === 200) {
+      showSuccess('取消客服成功')
+      // 刷新列表
+      await fetchList()
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      handleApiError(error, { defaultMessage: '取消客服失败' })
+    }
+  }
 }
 
 // 查看详情

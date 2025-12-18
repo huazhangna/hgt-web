@@ -158,6 +158,8 @@ import { ElMessage } from 'element-plus';
 import { GetUserDetailAPI } from '@/apis/user';
 import { switchUserTypeAndRedirect } from '@/utils/userTypeSwitch';
 import { notifyAPI } from '@/apis/notify';
+// 导入默认头像图片
+import defaultAvatar from '@/assets/images/头像7_1@2x.png';
 
 const modelRef = ref(false) // 登录
 const chatRef = ref(false) // 聊天
@@ -292,18 +294,25 @@ const gotoUser = () => {
 
 // 获取用户头像
 const getUserAvatar = () => {
-    const avatar = userStore.userInfo?.avatar || userStore.userInfo?.user?.avatar
-    if (avatar) {
-        return avatar
+    try {
+        const avatar = userStore.userInfo?.avatar || userStore.userInfo?.user?.avatar
+        if (avatar && typeof avatar === 'string' && avatar.trim() !== '') {
+            return avatar
+        }
+        // 返回默认头像路径
+        return defaultAvatar
+    } catch (error) {
+        console.error('获取用户头像失败:', error)
+        return defaultAvatar
     }
-    // 返回默认头像路径
-    return require('@/assets/images/头像7_1@2x.png')
 }
 
 // 头像加载失败时的处理
 const handleAvatarError = (event) => {
     // 如果头像加载失败，使用默认头像
-    event.target.src = require('@/assets/images/头像7_1@2x.png')
+    if (event && event.target) {
+        event.target.src = defaultAvatar
+    }
 }
 
 // 实现子页面开启登录窗口

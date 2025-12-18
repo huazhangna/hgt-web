@@ -386,19 +386,33 @@ export const useUserStore = defineStore('userInfo', () => {
             
             if (response && response.code === 200) {
                 // 更新当前角色
+                if (response.data && response.data.currentRole) {
+                    currentRole.value = response.data.currentRole
+                } else {
                 currentRole.value = targetRole
+                }
+                
+                // 如果响应中包含新的 token，更新 token
+                if (response.data && response.data.accessToken) {
+                    setTokens(response.data.accessToken, response.data.refreshToken || refreshToken.value)
+                    if (import.meta.env.DEV) {
+                        console.log('switchRole: Token已更新')
+                    }
+                }
                 
                 // 如果响应中包含用户信息，更新用户信息
                 if (response.data && response.data.user) {
                     setInfo(response.data)
-                } else if (response.data && response.data.currentRole) {
-                    currentRole.value = response.data.currentRole
+                } else if (response.data && response.data.availableRoles) {
+                    // 更新可用角色列表
+                    roles.value = response.data.availableRoles || []
                 }
                 
                 if (import.meta.env.DEV) {
                     console.log('switchRole: 角色切换成功', {
                         targetRole,
-                        currentRole: currentRole.value
+                        currentRole: currentRole.value,
+                        availableRoles: roles.value
                     })
                 }
                 return true

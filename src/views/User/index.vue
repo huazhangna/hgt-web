@@ -87,17 +87,20 @@
             <button @click="createRsume" class="createResume">发布在线简历</button>
         </div>
          -->
+        </div>
+        
+        <!-- 上传弹框 - 移到外面，确保在所有情况下都能显示 -->
         <ResumeUploadModal 
-        @fileChange = "fileChange"
         v-for="(item, index) in modalList" 
-        :key="index"
+            :key="item.id || index"
+            @fileChange="fileChange"
         @close="handleClose(index)"
         v-model="fileList"
       />
+        
         <el-drawer class="roundedDrawer" size="50%" v-model="openDrawer">
             <UserResume></UserResume>
         </el-drawer>
-        </div>
         <FooterView></FooterView>
         <!-- 简历完整度提醒已移除 -->
     </div>
@@ -145,7 +148,7 @@ const attachList = ref([])
 const userWantJob = ref({})
 const openDrawer = ref(false)
 // 存储所有弹框的实例（数组长度即为弹框数量）
-const modalList = ref({});
+const modalList = ref([]);
 // if(userStore){
 //     userInfo.value = userStore.userInfo
 //         console.log("存在", userStore, userStore.userInfo)
@@ -200,15 +203,24 @@ const createRsume = () => {
 }
 
 //打开弹框
-const openNewModal = () =>{
-    console.log("打开")
-    modalList.value={ id: Date.now() }; // 用时间戳做唯一标识
-
-    console.log("modalList", modalList)
+const openNewModal = () => {
+    console.log("打开上传弹框")
+    // 检查是否已有弹框打开，避免重复打开
+    if (modalList.value.length === 0) {
+        modalList.value = [{ id: Date.now() }]; // 用时间戳做唯一标识
+        console.log("modalList", modalList.value)
+    }
 }
 provide("openNewModal", openNewModal)
 const handleClose = (index) => {
-  modalList.value={};
+  // 关闭指定索引的弹窗，或关闭所有弹窗
+  if (typeof index === 'number') {
+    modalList.value.splice(index, 1)
+  } else {
+    modalList.value = []
+  }
+  // 关闭弹窗时清空文件列表
+  fileList.value = [];
 };
 // 实现目标跳转（优化：添加DOM元素存在性检查和错误处理，防止组件卸载后执行）
 const jumpTo = (id) => {
@@ -658,12 +670,32 @@ const fileChange = async(e) => {
         })
         
         const results = await Promise.all(uploadPromises)
-        const successCount = results.filter(r => r && r.message).length
+        console.log('上传结果:', results)
+        
+        // 检查上传结果，成功条件：code === 200 或 businessCode === 200
+        const successResults = results.filter(r => {
+            if (!r) return false
+            // 检查多种成功条件
+            const isSuccess = r.code === 200 || r.businessCode === 200 || (r.data && (r.code === 200 || r.businessCode === 200))
+            console.log('文件上传结果检查:', { code: r.code, businessCode: r.businessCode, hasData: !!r.data, isSuccess })
+            return isSuccess
+        })
+        
+        const successCount = successResults.length
+        const failCount = validFiles.length - successCount
         
         if (successCount > 0) {
             ElMessage.success(`成功上传${successCount}个文件`)
             // 只刷新附件列表，不刷新全部数据
             await getAttachList(resumeId)
+            // 清空文件列表，因为文件已经上传成功
+            fileList.value = []
+            // 关闭上传弹框
+            modalList.value = []
+        }
+        
+        if (failCount > 0) {
+            ElMessage.warning(`${failCount}个文件上传失败，请重试`)
         }
     } catch (err) {
         console.error('文件上传失败:', err)

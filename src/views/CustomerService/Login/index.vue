@@ -583,23 +583,240 @@ onUnmounted(() => {
   }
 }
 
-// 响应式设计
+// 响应式设计 - 移动端适配
 @media (max-width: 768px) {
   .support-login {
+    padding: 10px;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #4facfe 100%);
+    
+    // 隐藏装饰圆圈（移动端性能优化）
+    &::before,
+    &::after {
+      display: none;
+    }
+    
     .login-container {
+      width: 100%;
+      max-width: 100%;
+      
       .login-box {
-        padding: 40px 30px;
+        padding: 30px 20px;
+        border-radius: 16px;
+        margin: 0;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        
+        &:hover {
+          transform: none; // 移动端禁用hover效果
+        }
         
         .login-header {
-          margin-bottom: 30px;
+          margin-bottom: 25px;
           
           .logo {
-            width: 70px;
-            height: 70px;
+            width: 60px;
+            height: 60px;
+            margin-bottom: 16px;
           }
           
           h2 {
-            font-size: 24px;
+            font-size: 22px;
+            margin-bottom: 8px;
+          }
+          
+          p {
+            font-size: 13px;
+          }
+        }
+        
+        .login-tabs {
+          margin-bottom: 25px;
+          
+          :deep(.el-radio-group) {
+            padding: 3px;
+          }
+          
+          :deep(.el-radio-button__inner) {
+            font-size: 13px;
+            padding: 8px 12px;
+          }
+        }
+        
+        .error-alert {
+          margin-bottom: 18px;
+          font-size: 13px;
+          
+          :deep(.el-alert__content) {
+            font-size: 13px;
+          }
+        }
+        
+        .login-form {
+          :deep(.el-form-item) {
+            margin-bottom: 20px;
+          }
+          
+          :deep(.el-input) {
+            .el-input__wrapper {
+              height: 44px;
+              padding: 4px 12px;
+              border-radius: 10px;
+            }
+            
+            .el-input__inner {
+              font-size: 16px; // 防止iOS自动缩放
+            }
+            
+            .el-input__prefix {
+              .el-icon {
+                font-size: 18px;
+              }
+            }
+          }
+          
+          .code-input-wrapper {
+            flex-direction: column;
+            gap: 12px;
+            
+            :deep(.el-input) {
+              width: 100%;
+              
+              .el-input__wrapper {
+                width: 100%;
+                height: 44px;
+              }
+            }
+            
+            .send-code-btn {
+              width: 100%;
+              min-width: 100%;
+              max-width: 100%;
+              height: 44px;
+              font-size: 14px;
+              border-radius: 10px;
+            }
+          }
+          
+          .login-button {
+            width: 100%;
+            height: 44px;
+            font-size: 16px;
+            border-radius: 10px;
+            margin-top: 8px;
+          }
+        }
+        
+        .login-footer {
+          margin-top: 25px;
+          padding-top: 20px;
+          
+          :deep(.el-link) {
+            font-size: 13px;
+          }
+        }
+      }
+    }
+  }
+}
+
+// 超小屏幕适配（iPhone SE等）
+@media (max-width: 375px) {
+  .support-login {
+    padding: 8px;
+    
+    .login-container {
+      .login-box {
+        padding: 25px 16px;
+        
+        .login-header {
+          .logo {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 12px;
+          }
+          
+          h2 {
+            font-size: 20px;
+          }
+          
+          p {
+            font-size: 12px;
+          }
+        }
+        
+        .login-tabs {
+          :deep(.el-radio-button__inner) {
+            font-size: 12px;
+            padding: 6px 10px;
+          }
+        }
+        
+        .login-form {
+          :deep(.el-input) {
+            .el-input__wrapper {
+              height: 42px;
+            }
+            
+            .el-input__inner {
+              font-size: 16px;
+            }
+          }
+          
+          .code-input-wrapper {
+            .send-code-btn {
+              height: 42px;
+              font-size: 13px;
+            }
+          }
+          
+          .login-button {
+            height: 42px;
+            font-size: 15px;
+          }
+        }
+      }
+    }
+  }
+}
+
+// 横屏适配
+@media (max-width: 768px) and (orientation: landscape) {
+  .support-login {
+    padding: 10px;
+    align-items: flex-start;
+    overflow-y: auto;
+    
+    .login-container {
+      .login-box {
+        padding: 25px 30px;
+        margin-top: 20px;
+        margin-bottom: 20px;
+        
+        .login-header {
+          margin-bottom: 20px;
+          
+          .logo {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 10px;
+          }
+          
+          h2 {
+            font-size: 20px;
+            margin-bottom: 5px;
+          }
+          
+          p {
+            font-size: 12px;
+          }
+        }
+        
+        .login-tabs {
+          margin-bottom: 20px;
+        }
+        
+        .login-form {
+          :deep(.el-form-item) {
+            margin-bottom: 16px;
           }
         }
       }

@@ -35,6 +35,27 @@
       <!-- 数据表格 -->
       <el-table v-loading="loading" :data="tableData" border style="width: 100%">
         <el-table-column prop="staffId" label="ID" width="80" />
+        <el-table-column label="用户信息" width="200">
+          <template #default="{ row }">
+            <div class="user-info-cell">
+              <div class="user-name" v-if="row.userInfo">
+                <el-link 
+                  type="primary" 
+                  :underline="false" 
+                  @click="handleViewUser(row.userId)"
+                  style="font-weight: 500;"
+                >
+                  {{ row.userInfo.nickname || row.userInfo.username || `用户${row.userId}` }}
+                </el-link>
+              </div>
+              <div class="user-meta" v-if="row.userInfo" style="font-size: 12px; color: #909399; margin-top: 4px;">
+                <span v-if="row.userInfo.phone">手机: {{ row.userInfo.phone }}</span>
+                <span v-if="row.userInfo.email" style="margin-left: 8px;">邮箱: {{ row.userInfo.email }}</span>
+              </div>
+              <span v-else style="color: #c0c4cc;">用户ID: {{ row.userId }}</span>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column prop="staffName" label="客服姓名" width="120" />
         <el-table-column prop="staffCode" label="工号" width="120" />
         <el-table-column prop="department" label="部门" width="120" />
@@ -65,9 +86,12 @@
             {{ row.satisfactionScore ? row.satisfactionScore.toFixed(2) : '-' }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="300" fixed="right">
+        <el-table-column label="操作" width="350" fixed="right">
           <template #default="{ row }">
-            <el-button type="primary" link @click="handleView(row)">查看</el-button>
+            <el-button type="info" link @click="handleViewUser(row.userId)" v-if="row.userId">
+              查看用户
+            </el-button>
+            <el-button type="primary" link @click="handleView(row)">查看详情</el-button>
             <el-button type="warning" link @click="handleEdit(row)">编辑</el-button>
             <el-button 
               :type="row.status === 'ACTIVE' ? 'danger' : 'success'" 
@@ -118,8 +142,42 @@
     <!-- 编辑对话框 -->
     <el-dialog v-model="formDialogVisible" :title="formData.id ? '编辑客服' : '新增客服'" width="600px">
       <el-form :model="formData" :rules="formRules" ref="formRef" label-width="100px">
-        <el-form-item label="用户ID" prop="userId">
-          <el-input-number v-model="formData.userId" :min="1" style="width: 100%" :disabled="!!formData.id" />
+        <el-form-item label="选择用户" prop="userId" v-if="!formData.id">
+          <el-autocomplete
+            v-model="userSearchKeyword"
+            :fetch-suggestions="searchUsers"
+            :loading="userSearchLoading"
+            placeholder="请输入用户名、昵称、手机号或邮箱搜索用户（至少1个字符）"
+            value-key="displayText"
+            style="width: 100%"
+            @select="handleUserSelect"
+            @clear="handleClearUserSearch"
+            clearable
+            :trigger-on-focus="false"
+          >
+            <template #default="{ item }">
+              <div class="user-option">
+                <div class="user-option-main">
+                  <span class="user-name">{{ item.nickname || item.username || `用户${item.id}` }}</span>
+                  <span class="user-id">ID: {{ item.id || item.userId }}</span>
+                </div>
+                <div class="user-option-meta">
+                  <span v-if="item.phone" class="user-phone">手机: {{ item.phone }}</span>
+                  <span v-if="item.email" class="user-email">邮箱: {{ item.email }}</span>
+                </div>
+              </div>
+            </template>
+          </el-autocomplete>
+          <div v-if="selectedUser" class="selected-user-info" style="margin-top: 8px; padding: 8px; background: #f5f7fa; border-radius: 4px;">
+            <div style="font-size: 12px; color: #909399;">已选择用户：</div>
+            <div style="font-weight: 500; margin-top: 4px;">
+              {{ selectedUser.nickname || selectedUser.username || `用户${selectedUser.id}` }}
+              <span style="color: #909399; margin-left: 8px;">(ID: {{ selectedUser.id || selectedUser.userId }})</span>
+            </div>
+          </div>
+        </el-form-item>
+        <el-form-item label="用户ID" prop="userId" v-else>
+          <el-input-number v-model="formData.userId" :min="1" style="width: 100%" disabled />
         </el-form-item>
         <el-form-item label="客服姓名" prop="staffName">
           <el-input v-model="formData.staffName" placeholder="请输入客服姓名" />
@@ -152,9 +210,13 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { adminAPI } from '@/apis/admin'
+import { customerServiceAPI } from '@/apis/customerService'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
+import { useRouter } from 'vue-router'
 import { handleApiError, showSuccess } from '@/utils/errorHandler'
+
+const router = useRouter()
 
 const loading = ref(false)
 const tableData = ref([])
@@ -180,10 +242,27 @@ const formData = ref({
   status: 'ACTIVE'
 })
 
+// 用户搜索相关
+const userSearchKeyword = ref('')
+const userSearchLoading = ref(false)
+const selectedUser = ref(null)
+
 const formRules = {
   userId: [
-    { required: true, message: '请输入用户ID', trigger: 'blur' },
-    { type: 'number', min: 1, message: '用户ID必须大于0', trigger: 'blur' }
+    { 
+      required: true, 
+      message: '请选择用户', 
+      trigger: 'change',
+      validator: (rule, value, callback) => {
+        if (!value || value === null || value === undefined) {
+          callback(new Error('请选择用户'))
+        } else if (typeof value === 'number' && value < 1) {
+          callback(new Error('用户ID必须大于0'))
+        } else {
+          callback()
+        }
+      }
+    }
   ],
   staffName: [
     { required: true, message: '请输入客服姓名', trigger: 'blur' },
@@ -226,7 +305,12 @@ const fetchList = async () => {
     })
     const res = await adminAPI.getCustomerServiceStaffList(params)
     if (res.code === 200) {
-      tableData.value = res.data?.items || res.data?.records || []
+      const staffList = res.data?.items || res.data?.records || []
+      // 为每个客服获取用户信息
+      for (const staff of staffList) {
+        await enrichStaffWithUserInfo(staff)
+      }
+      tableData.value = staffList
       pagination.value.total = res.data?.total || 0
     } else {
       handleApiError(new Error(res.message || '获取数据失败'))
@@ -298,6 +382,92 @@ const handleView = async (row) => {
   }
 }
 
+// 搜索用户（用于自动完成）
+// 注意：el-autocomplete 的 fetch-suggestions 会在输入时自动调用
+// 参数：queryString - 当前输入的值，cb - 回调函数，用于返回搜索结果
+const searchUsers = async (queryString, cb) => {
+  console.log('🔍 [用户搜索] 搜索关键词:', queryString)
+  
+  // 如果输入为空，返回空数组
+  if (!queryString || queryString.trim() === '') {
+    cb([])
+    return
+  }
+  
+  // 至少输入1个字符才开始搜索
+  if (queryString.trim().length < 1) {
+    cb([])
+    return
+  }
+  
+  try {
+    userSearchLoading.value = true
+    console.log('🔍 [用户搜索] 开始搜索，关键词:', queryString.trim())
+    
+    const res = await adminAPI.getUserList({
+      keyword: queryString.trim(),
+      page: 1,
+      size: 20
+    })
+    
+    console.log('🔍 [用户搜索] 搜索结果:', res)
+    
+    if (res.code === 200 && res.data) {
+      const users = res.data.items || res.data.records || []
+      console.log('🔍 [用户搜索] 找到用户数:', users.length)
+      
+      // 检查每个用户是否已经是客服，并过滤掉（异步检查，但为了性能，先不过滤，让后端处理）
+      // 如果后端不支持，可以在这里添加过滤逻辑
+      const filteredUsers = users
+      
+      // 格式化用户数据，添加显示文本
+      const formattedUsers = filteredUsers.map(user => {
+        const userId = user.userId || user.id
+        const displayName = user.nickname || user.username || `用户${userId}`
+        const meta = []
+        if (user.phone) meta.push(`手机: ${user.phone}`)
+        if (user.email) meta.push(`邮箱: ${user.email}`)
+        
+        return {
+          ...user,
+          id: userId,
+          userId: userId,
+          displayText: `${displayName} (ID: ${userId})${meta.length > 0 ? ' - ' + meta.join(', ') : ''}`
+        }
+      })
+      
+      console.log('🔍 [用户搜索] 格式化后的用户数:', formattedUsers.length)
+      cb(formattedUsers)
+    } else {
+      console.warn('🔍 [用户搜索] 搜索失败:', res.message)
+      cb([])
+    }
+  } catch (error) {
+    console.error('🔍 [用户搜索] 搜索异常:', error)
+    cb([])
+  } finally {
+    userSearchLoading.value = false
+  }
+}
+
+// 选择用户
+const handleUserSelect = (user) => {
+  selectedUser.value = user
+  formData.value.userId = user.id || user.userId
+  // 自动填充客服姓名（使用用户昵称或用户名）
+  if (!formData.value.staffName) {
+    formData.value.staffName = user.nickname || user.username || ''
+  }
+  userSearchKeyword.value = user.nickname || user.username || `用户${user.id}`
+}
+
+// 清空用户搜索
+const handleClearUserSearch = () => {
+  selectedUser.value = null
+  formData.value.userId = null
+  formData.value.staffName = ''
+}
+
 // 新增
 const handleAdd = () => {
   formData.value = {
@@ -309,6 +479,8 @@ const handleAdd = () => {
     maxConcurrentSessions: 5,
     status: 'ACTIVE'
   }
+  userSearchKeyword.value = ''
+  selectedUser.value = null
   formDialogVisible.value = true
 }
 
@@ -333,6 +505,18 @@ const handleEdit = async (row) => {
         department: data.department || '',
         maxConcurrentSessions: data.maxConcurrentSessions || 5,
         status: data.status || 'ACTIVE'
+      }
+      // 编辑模式下，尝试获取用户信息
+      if (data.userId) {
+        try {
+          const userRes = await adminAPI.getUserDetail(data.userId)
+          if (userRes.code === 200 && userRes.data) {
+            selectedUser.value = userRes.data
+            userSearchKeyword.value = userRes.data.nickname || userRes.data.username || `用户${data.userId}`
+          }
+        } catch (error) {
+          console.warn('获取用户信息失败:', error)
+        }
       }
       formDialogVisible.value = true
     }
@@ -397,6 +581,12 @@ const handleDelete = async (row) => {
 const submitForm = async () => {
   if (!formRef.value) return
   
+  // 新增时，检查是否已选择用户
+  if (!formData.value.id && !formData.value.userId) {
+    ElMessage.warning('请先选择用户')
+    return
+  }
+  
   await formRef.value.validate(async (valid) => {
     if (valid) {
       try {
@@ -439,6 +629,9 @@ const submitForm = async () => {
           if (res.code === 200) {
             showSuccess('创建成功')
             formDialogVisible.value = false
+            // 清空表单和搜索状态
+            userSearchKeyword.value = ''
+            selectedUser.value = null
             fetchList()
           }
         }
@@ -463,6 +656,34 @@ const handlePageChange = (page) => {
   fetchList()
 }
 
+// 为客服添加用户信息
+const enrichStaffWithUserInfo = async (staff) => {
+  try {
+    if (!staff.userId) return
+    
+    const res = await adminAPI.getUserDetail(staff.userId)
+    if (res.code === 200 && res.data) {
+      staff.userInfo = res.data
+    }
+  } catch (error) {
+    // 静默失败，不影响客服列表显示
+    console.warn('获取客服用户信息失败:', error)
+  }
+}
+
+// 查看用户
+const handleViewUser = (userId) => {
+  if (!userId) {
+    ElMessage.warning('用户ID不存在')
+    return
+  }
+  // 跳转到用户管理页面并显示该用户详情
+  router.push({
+    path: '/admin/users/all',
+    query: { userId, view: 'detail' }
+  })
+}
+
 onMounted(() => {
   fetchList()
 })
@@ -484,6 +705,55 @@ onMounted(() => {
     margin-top: 20px;
     display: flex;
     justify-content: flex-end;
+  }
+
+  .user-info-cell {
+    .user-name {
+      margin-bottom: 4px;
+    }
+    
+    .user-meta {
+      line-height: 1.5;
+    }
+  }
+
+  // 用户选择器样式
+  .user-option {
+    padding: 8px 0;
+    
+    .user-option-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      
+      .user-name {
+        font-weight: 500;
+        color: #303133;
+      }
+      
+      .user-id {
+        font-size: 12px;
+        color: #909399;
+      }
+    }
+    
+    .user-option-meta {
+      font-size: 12px;
+      color: #909399;
+      display: flex;
+      gap: 12px;
+      
+      .user-phone,
+      .user-email {
+        display: inline-block;
+      }
+    }
+  }
+
+  .selected-user-info {
+    font-size: 13px;
+    line-height: 1.5;
   }
 }
 </style>
