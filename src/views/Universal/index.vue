@@ -325,6 +325,27 @@ const handleUnreadCountUpdate = (event) => {
     totalUnreadCount.value = event.detail.count || 0;
 };
 
+// 将角色类型映射到客户端类型（必须在所有使用之前定义）
+const mapRoleToClientType = (roleType) => {
+    if (!roleType) return null;
+    const role = roleType.toUpperCase();
+    // JOBSEEKER -> JOBSEEKER
+    if (role === 'JOBSEEKER' || role === 'ROLE_JOBSEEKER') {
+        return 'JOBSEEKER';
+    }
+    // RECRUITER -> RECRUITER
+    if (role === 'RECRUITER' || role === 'ROLE_RECRUITER') {
+        return 'RECRUITER';
+    }
+    // ADMIN, CONSULTANT, SUPPORT -> ADMIN
+    if (role === 'ADMIN' || role === 'ROLE_ADMIN' ||
+        role === 'CONSULTANT' || role === 'ROLE_CONSULTANT' ||
+        role === 'SUPPORT' || role === 'ROLE_SUPPORT') {
+        return 'ADMIN';
+    }
+    return null;
+};
+
 // 获取通知未读数量
 const fetchNotifyUnreadCount = async () => {
     if (!userStore.userInfo) return;

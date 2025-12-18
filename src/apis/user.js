@@ -22,9 +22,29 @@ export const getQrcodeAPI = () => {
     return http.get('/auth/get-qrcode')
 }
 
+
+
 //轮询检查扫码状态
 export const getCheckScanAPI = (sceneId) => {
     return http.get('/auth/check-scan?sceneId='+sceneId)
+}
+
+//获取扫码绑定手机登录验证码
+export const GetBindCodeAPI = ({ phone = '', }) => {
+    return http.post('/auth/sms-code', { phone, type: "login" }
+    )
+}
+
+//获取扫码绑定手机登录验证码
+export const GetBindAPI = ({ phone = '', code = '', sceneId='', userType = '' }) => {
+    return http.post('/auth/bind-phone', { phone, code, sceneId, userType }
+    )
+}
+
+//扫码登录
+export const GetScanLoginAPI = ({  sceneId='' }) => {
+    return http.post('/auth/scan-login', {  sceneId}
+    )
 }
 
 /** 获取用户信息 */
