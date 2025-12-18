@@ -352,7 +352,6 @@ const subLogin1 = () =>{
 // 开始轮询检查扫码状态
 const startPolling = () => {
     pollingTimer.value = setInterval(async()=>{
-<<<<<<< HEAD
        // const ress = await getCheckScanAPI(sceneId.value)
        try {
         console.log('open', open, pollingTimer)
@@ -368,9 +367,6 @@ const startPolling = () => {
         sceneId1.value = ress.sceneId
       }
         console.log('询',ress)
-=======
-        const ress = await getCheckScanAPI(sceneId.value)
->>>>>>> 80e65da7b7e5fcc4b8cf4096f4b487d1be073d50
               // 根据后端返回的状态处理
       if (ress.status === 'EXPIRED') {
         // 二维码过期，重新获取
@@ -754,11 +750,8 @@ const userStore = useUserStore()
 const router = useRouter()
 const route = useRoute()
 const subLogin = () => {
-<<<<<<< HEAD
   stopPolling()
   console.log("st", props.status)
-=======
->>>>>>> 80e65da7b7e5fcc4b8cf4096f4b487d1be073d50
   if (usePassword.value) {
     if (!phone.value || !password.value) return
   } else {
