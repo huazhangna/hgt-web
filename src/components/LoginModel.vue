@@ -12,24 +12,24 @@
             <div class="left">
               <div class="modelFooter">
                 <div class="item">
-                  <img src="@/assets/images/精准匹配@2x.png" alt="">
+                  <img style="width:36px; height:36px" src="@/assets/images/精准匹配@2x.png" alt="">
                   <div class="text">
                     <div class="title">精确匹配</div>
                     <span>为35+人群提供优质机会</span>
                   </div>
                 </div>
                 <div class="item">
-                  <img src="@/assets/images/极致灵活@2x.png" alt="">
+                  <img style="width:31px; height:36px" src="@/assets/images/极致灵活@2x.png" alt="">
                   <div class="text">
                     <div class="title">极致灵活</div>
                     <span>全职到碎片化的工作机会</span>
                   </div>
                 </div>
                 <div class="item">
-                  <img src="@/assets/images/生态社区@2x.png" alt="">
+                  <img style="width:36px; height:36px" src="@/assets/images/专属顾问 icon.png" alt="">
                   <div class="text">
-                    <div class="title">生态社区</div>
-                    <span>个体找到一起前进的力量</span>
+                    <div class="title">专属顾问</div>
+                    <span>免费咨询顾问快速找工作</span>
                   </div>
                 </div>
               </div>
@@ -38,49 +38,70 @@
               <span>首次验证通过即注册职畅35+账号</span> -->
             </div>
             <div class="right">
-              <div class="icon" @click="toggelLoginType">
-                <img src="@/assets/images/手机号登录 icon.png" />
-              </div>
-              <div class="qr" v-if="open==false && phoneCode == false">
-                <h3>微信扫码登录</h3>
-                <img style="width:214px; height:214px" :src="qrcode" alt="微信二维码" />
-                <p>首次验证通过即注册职畅35+账号</p>
-              </div>
-              <div  v-if="open==false && phoneCode == true">
-                <div class="bind">
-                  <img src="@/assets/images/返回 icon.png" />
-                 <h3>绑定手机号</h3> 
-                </div>
-                
-                <div class="loginType">
-                  <div class="slider" :style="sliderStyle"></div>
-                  <div :class="{ active: activeTab === 'jobseeker' }" @click="activeTab = 'jobseeker'">求职者登录</div>
-                  <div :class="{ active: activeTab === 'recruiter' }" @click="activeTab = 'recruiter'">企业登录</div>
-                </div>
-                <div class="phone">
-                  <input v-model="phone" type="text" placeholder="请输入手机号">
-                  <svg v-if="phone" @click="phone = ''" class="clear-icon" viewBox="0 0 24 24" fill="none"
-                    xmlns="http://www.w3.org/2000/svg">
-                    <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                  </svg>
-                </div>
-                <div class="code" v-show="!usePassword">
-                  <input v-model="code" type="text" placeholder="请输入验证码">
-                  <button class="get-code" @click="getCode1" :disabled="!canGetCode">{{ codeText }}</button>
-                </div>
-                <div class="readme">
-                  <input type="checkbox" v-model="agreed" id="agreeCheck">
-                  <label for="agreeCheck">已阅读并同意
-                    <router-link to="/home/privacy" target="_blank"> 《隐私政策》</router-link>
-                  <router-link to="/home/service" target="_blank">《服务协议》</router-link> 
-                  </label>
 
+              <div class="qr" v-if="open==false && phoneCode == false">
+                <div class="icon" @click="toggelLoginType">
+                  <img src="@/assets/images/手机号登录 icon.png" />
+                  <p class="small-title">手机号登录</p>
                 </div>
-                <button class="login-btn" @click="subLogin1" :disabled="!canLogin">登录</button>   
+                <div  class="content">
+                    <h3>微信扫码登录</h3>
+                    <div style="width:402px; margin-left:88px">
+                    <img style="width:214px; height:214px" :src="qrcode" alt="微信二维码" />
+                    <p>首次验证通过即注册职畅35+账号</p>  
+                    </div>
+                
+                </div>
+
+              </div>
+              <div class="qr" v-if="open==false && phoneCode == true">
+
+                <div class="icon" @click="toggelLoginType">
+                  <img src="@/assets/images/手机号登录 icon.png" />
+                  <p class="small-title">手机号登录</p>
+                </div>
+                <div class="content1">
+                
+                  <div class="bind">
+                    <img src="@/assets/images/返回 icon.png" @click="goback" />
+                  <h3>绑定手机号</h3> 
+                  </div>
+                  
+                  <div class="loginType">
+                    <div class="slider" :style="sliderStyle"></div>
+                    <div :class="{ active: activeTab === 'jobseeker' }" @click="activeTab = 'jobseeker'">求职者登录</div>
+                    <div :class="{ active: activeTab === 'recruiter' }" @click="activeTab = 'recruiter'">企业登录</div>
+                  </div>
+                  <div class="phone">
+                    <input v-model="phone" type="text" placeholder="请输入手机号">
+                    <svg v-if="phone" @click="phone = ''" class="clear-icon" viewBox="0 0 24 24" fill="none"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                  <div class="code" v-show="!usePassword">
+                    <input v-model="code" type="text" placeholder="请输入验证码">
+                    <button class="get-code" @click="getCode1" :disabled="!canGetCode">{{ codeText }}</button>
+                  </div>
+                  <div class="readme">
+                    <input type="checkbox" v-model="agreed" id="agreeCheck">
+                    <label for="agreeCheck">已阅读并同意
+                      <router-link to="/home/privacy" target="_blank"> 《隐私政策》</router-link>
+                    <router-link to="/home/service" target="_blank">《服务协议》</router-link> 
+                    </label>
+
+                  </div>
+                  <button class="login-btn" @click="subLogin1" :disabled="!canLogin">登录</button> 
+                </div>  
               </div>
  
-              <div v-if="open==true">
-                <h3>验证码登录</h3>
+              <div class="qr" v-if="open==true">
+                <div class="icon" @click="toggelLoginType">
+                  <img src="@/assets/images/二维码登录 icon.png" />
+                  <p class="small-title">微信扫码登录</p>
+                </div>
+                <div class="content1">
+                <h3>验证码登录/注册</h3>
                 <div class="loginType">
                   <div class="slider" :style="sliderStyle"></div>
                   <div :class="{ active: activeTab === 'jobseeker' }" @click="activeTab = 'jobseeker'">求职者登录</div>
@@ -111,7 +132,8 @@
                   <span class="uselink" v-show="usePassword" @click="usePassword = false"
                     style="font-size: 10px;margin-left: 2px;">切换为手机号登录</span>
                 </div>
-                <button class="login-btn" @click="subLogin" :disabled="!canLogin">登录</button>                
+                <button class="login-btn" @click="subLogin" :disabled="!canLogin">登录/注册</button> 
+                </div>          
               </div>
 
             </div>
@@ -162,6 +184,12 @@ onUnmounted(() => {
     console.log('组件销毁，定时器已清除')
   }
 })
+
+//绑定手机号返回 
+const goback = () => {
+  phoneCode.value = false
+  open.value = false
+}
 //获取二维码
 const getQrcode = async() => {
   const res = await getQrcodeAPI()
@@ -584,6 +612,7 @@ const stopPolling = () => {
 // 处理需要绑定手机号
 const handleNeedBind = (data) => {
   phoneCode.value = true
+  open.value = false
   // 这里可以显示绑定手机号的界面
   // 暂时先停止轮询，显示提示
   stopPolling()
@@ -1209,20 +1238,7 @@ a:hover{
 .loginBox {
   width: 100%;
 }
-.bind{
-  display:flex;
-  justify-content: flex-start;
-  align-items: center;
-  margin-bottom: 20px;
 
-  img{
-    width:28px;
-    height:28px;
-  }
-  h3{
-    margin-bottom: 0 !important;
-  }
-}
 .top {
   display: flex;
   gap: 40px;
@@ -1241,18 +1257,55 @@ a:hover{
         height:76px;
         position:absolute;
         top:8px;
-        left:-32px
+        left:-31px
       }    
     }
 
 }
 .qr{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  position: relative;
+  .content{
+    position:absolute;
+    top:78px;
+    left:0px;
+  }
+  .content1{
+    width:382px;
+    position:absolute;
+    top:78px;
+    left:0px;
+
+    .bind{
+      display:flex;
+      justify-content: flex-start;
+      align-items: center;
+      margin-bottom: 20px;
+    
+      img{
+        width:28px;
+        height:28px;
+      }
+      h3{
+        margin-bottom: 0 !important;
+      }
+    }
+  }
   p{
     font-size:14px;
     margin-top:24px;
+  }
+  p.small-title{
+    position:absolute;
+    top:0px;
+    left:20px;
+    width:103px;
+    height:28px;
+    font-size: 14px;
+    color:#666666;
+    text-align: center;
+    line-height: 28px;
+    background-size: cover;
+    background-image: url('@/assets/images/气泡框2.png');
   }
 }
 .left {
@@ -1274,11 +1327,6 @@ a:hover{
   margin-bottom: 40px;
 }
 
-.left img {
-  /*width: 200px;
-  height: 200px;*/
-  margin-bottom: 20px;
-}
 
 .left span {
   font-size: 14px;
@@ -1286,14 +1334,14 @@ a:hover{
 }
 
 .right {
-  padding: 70px;
+  
   height:520px;
 }
 
 .right h3 {
-  font-size: 22px;
+  font-size: 32px;
   color: #333;
-  text-align: center;
+ 
   font-weight: 800;
   margin-bottom: 20px;
 }
@@ -1349,8 +1397,8 @@ div.slider {
 
 .phone input,
 .code input {
-  width: 88%;
-  max-width: 310px;
+  width: 100%;
+  max-width: 352px;
   padding: 12px 17px;
   border: none;
   border-radius: 4px;
@@ -1465,6 +1513,7 @@ div.slider {
   display: flex;
   width:228px;
   height: 79px;
+  align-items:center;
   gap: 8px;
   color: #666666;
 }
@@ -1501,10 +1550,12 @@ div.slider {
 }
 
 .modelFooter .item .text .title {
-  font-size: 16px;
+  font-size: 18px;
+  font-weight:bold;
 }
 
 .modelFooter .item .text span {
-  font-size: 12px;
+  font-size: 14px;
+  color:#363636;
 }
 </style>
