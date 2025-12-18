@@ -8,12 +8,12 @@ export const SetPhoneCodeAPI = ({ phone = '', }) => {
 }
 
 /** 登录模块 - 使用密码登录 */
-export const LoginByPasswordCodeAPI = ({ phone = '', password = '', userType = 'jobseeker' }) => {
+export const LoginByPasswordCodeAPI = ({ phone = '', password = '', userType = '' }) => {
     return http.post('/system/auth/login', { username: phone, password, userType })
 }
 
 /** 登录模块 - 手机验证码登录 */
-export const LoginByPhoneCodeAPI = ({ phone = '', code = '', userType = 'jobseeker' }) => {
+export const LoginByPhoneCodeAPI = ({ phone = '', code = '', userType = '' }) => {
     return http.post('/system/auth/login-by-sms', { phone, code, userType })
 }
 

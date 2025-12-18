@@ -1073,7 +1073,7 @@ const subLogin = () => {
 
           }
           //跳转企业端
-        //  if(activeTab.value == 'recruiter'){
+          if(activeTab.value == 'recruiter'){
             // 刷新路由
           
           // 基于后端返回的 currentRole 和用户选择的登录入口类型进行跳转
@@ -1169,7 +1169,7 @@ const subLogin = () => {
               });
             }
           }
-
+        }
         })        
       }
 

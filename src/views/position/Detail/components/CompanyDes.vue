@@ -28,9 +28,9 @@
                 <span>其他生活服务</span>
             </div>
         </div>
-        <div class="moreJob-btn goldenBorder" @click='gotoComp'>
+        <!-- <div class="moreJob-btn goldenBorder" @click='gotoComp'>
             <span>查看更多职业</span>
-        </div>
+        </div> -->
     </div>
 </template>
 

@@ -8,7 +8,7 @@
                     <span>{{ positionItem.name.length > 8 ? positionItem.name.substring(0, 8) : positionItem.name}}</span> 
                     <span>{{ positionItem.name.length > 8 ? '…' : ''}}</span>
                 </h3>
-                <h3 class="salary">{{ salaryFormat(positionItem.salaryDown) }}-{{ salaryFormat(positionItem.salaryUp) }}k
+                <h3 class="salary">{{ salaryFormat(positionItem.salaryDown) }}-{{ salaryFormat(positionItem.salaryUp) }}
                 </h3>
             </div>
             <div class="tagbox" v-if="positionItem.workExperience">

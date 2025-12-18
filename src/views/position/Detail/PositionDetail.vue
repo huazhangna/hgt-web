@@ -13,10 +13,13 @@
                         <span class="tag" @click="gotoComp">··· </span>
                     </div>
                 </div>
-                <div class="bottom" v-if="detail.cityArr">
-                    <div class="address">
+                <div class="bottom" >
+                    <div class="address" v-if="detail.cityArr">
                         {{detail.cityArr[1]}}·{{detail.cityArr[2]}}·{{detail.cityArr[3]}}
                     </div>
+                    <div class="address" v-else>
+                      未选择城市
+                  </div>
                     <div class="jobTime">
                         <span v-if="detail.workExperience =='LT_1_YEAR'" class="tag">1年以下</span>
                         <span v-if="detail.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
@@ -24,6 +27,7 @@
                         <span v-if="detail.workExperience =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
                         <span v-if="detail.workExperience =='EIGHT_TO_TEN'" class="tag">8~10年</span>
                         <span v-if="detail.workExperience =='GT_TEN'" class="tag">10年以上</span>
+                        <span v-else class="tag">暂无工作经验要求</span>
                     </div>
                     <div class="academic">
                        <span v-if="detail.education=='HIGH_SCHOOL'">高中以下</span>  
@@ -31,6 +35,7 @@
                        <span v-if="detail.education=='BACHELOR'">本科</span>  
                        <span v-if="detail.education=='MASTER'">硕士</span>  
                        <span v-if="detail.education=='DOCTOR'">博士</span> 
+                       <span v-else>暂无学历要求</span>
                     </div>
                     <div class="createTime">
                        {{ isToday(detail.releaseDate) ? '今日发布' : detail.releaseDate }} 
