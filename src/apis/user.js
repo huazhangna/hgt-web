@@ -18,8 +18,8 @@ export const LoginByPhoneCodeAPI = ({ phone = '', code = '', userType = '' }) =>
 }
 
 //获取登录二维码
-export const getQrcodeAPI = () => {
-    return http.get('/auth/get-qrcode')
+export const getQrcodeAPI = (userType = 'jobseeker') => {
+    return http.get('/auth/get-qrcode', { userType })
 }
 
 

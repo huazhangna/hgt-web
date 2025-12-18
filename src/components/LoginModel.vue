@@ -43,22 +43,30 @@
               </div>
               <div class="qr" v-if="open==false && phoneCode == false">
                 <h3>微信扫码登录</h3>
-                <div style="position: relative; display: inline-block;">
-                  <img style="width:214px; height:214px" :src="qrcode" alt="微信二维码" />
-                  <button 
-                    @click="handleRefreshQrcode" 
-                    class="refresh-qrcode-btn"
-                    :disabled="isRefreshingQrcode"
-                    title="刷新二维码"
-                  >
-                    <svg v-if="!isRefreshingQrcode" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M1 4V10H7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                      <path d="M23 20V14H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                      <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10M23 14L18.36 18.36A9 9 0 0 1 3.51 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span v-else class="loading-spinner"></span>
-                  </button>
+                <!-- 登录类型选择 -->
+                <div class="loginType" style="margin-bottom: 20px;">
+                  <div class="slider" :style="sliderStyle"></div>
+                  <div :class="{ active: activeTab === 'jobseeker' }" @click="handleLoginTypeChange('jobseeker')">求职者登录</div>
+                  <div :class="{ active: activeTab === 'recruiter' }" @click="handleLoginTypeChange('recruiter')">企业登录</div>
                 </div>
+                <div class="qrcode-container">
+                  <img style="width:214px; height:214px" :src="qrcode" alt="微信二维码" />
+                </div>
+                <!-- 刷新按钮放在图片下方 -->
+                <button 
+                  @click="handleRefreshQrcode" 
+                  class="refresh-qrcode-btn-bottom"
+                  :disabled="isRefreshingQrcode"
+                  title="刷新二维码"
+                >
+                  <svg v-if="!isRefreshingQrcode" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 4V10H7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M23 20V14H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10M23 14L18.36 18.36A9 9 0 0 1 3.51 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span v-else class="loading-spinner"></span>
+                  <span style="margin-left: 6px;">刷新二维码</span>
+                </button>
                 <p>首次验证通过即注册职畅35+账号</p>
               </div>
               <div  v-if="open==false && phoneCode == true">
@@ -170,7 +178,7 @@ const props = defineProps({
 onMounted(async()=>{
   // 组件挂载时获取二维码
   try {
-    await getQrcode()
+  await getQrcode()
   } catch (error) {
     console.error('初始化二维码失败:', error)
     // 初始化失败时，可以显示错误提示，但不阻止组件渲染
@@ -194,7 +202,8 @@ const getQrcode = async(showSuccessMessage = true) => {
       stopPolling()
     }
     
-    const res = await getQrcodeAPI()
+    // 传递当前选择的登录类型
+    const res = await getQrcodeAPI(activeTab.value)
     
     // 适配 UnifyResponseVO 响应结构：{ code: 200, success: true, data: { sceneId, qrImgUrl, expireSeconds } }
     const qrData = res.data || res // 兼容旧格式，优先使用 data
@@ -223,8 +232,8 @@ const getQrcode = async(showSuccessMessage = true) => {
       console.log('已重置绑定状态（二维码已刷新）')
     }
     
-    // 开始轮询
-    startPolling()
+     // 开始轮询
+     startPolling()
     
     if (showSuccessMessage) {
       ElMessage.success({ message: '二维码已刷新，请重新扫码', duration: 2000 })
@@ -254,6 +263,24 @@ const handleRefreshQrcode = async() => {
   }
 }
 
+// 处理登录类型切换（二维码登录）
+const handleLoginTypeChange = async(newType) => {
+  if (activeTab.value === newType) {
+    return // 如果类型没有变化，不处理
+  }
+  
+  activeTab.value = newType
+  console.log('登录类型已切换:', newType)
+  
+  // 切换登录类型时重新生成二维码，确保二维码关联正确的 userType
+  try {
+    await getQrcode(false) // 不显示成功提示，避免干扰用户体验
+  } catch (error) {
+    console.error('切换登录类型后生成二维码失败:', error)
+    ElMessage.error({ message: '二维码生成失败，请稍后重试', duration: 2000 })
+  }
+}
+
 const subLogin1 = () =>{
   // 确保使用正确的 sceneId：优先使用 sceneId1（扫码后更新的），如果为空则使用当前的 sceneId
   // 这样可以确保刷新二维码后，新的 sceneId 能正确传递到绑定接口
@@ -272,18 +299,25 @@ const subLogin1 = () =>{
       sceneId: bindSceneId, 
       userType: activeTab.value  // 传递用户选择的登录入口类型
     }).then(async (res) => {
-      // 检查是否成功
-      if (!res.success) {
+      console.log('绑定手机号响应:', res)
+      
+      // ✅ 检查是否成功：响应拦截器返回的是 UnifyResponseVO 格式 { code: 200, message: "...", data: {...} }
+      // 如果 code 不是 200，说明有错误
+      if (res.code !== undefined && res.code !== 200) {
         // 处理业务错误码
-        if (res.code === 'QR_EXPIRED') {
+        const errorData = res.data || {}
+        const errorCode = errorData.code || res.code
+        const errorMessage = res.message || errorData.message || '绑定失败，请重试'
+        
+        if (errorCode === 'QR_EXPIRED') {
           // 二维码过期，重新生成
-          ElMessage.warning({ message: res.message || '二维码已过期，正在重新生成...', duration: 2000 })
+          ElMessage.warning({ message: errorMessage || '二维码已过期，正在重新生成...', duration: 2000 })
           await getQrcode()
           phoneCode.value = false // 关闭绑定界面，等待用户重新扫码
           return
-        } else if (res.code === 'NOT_SCANNED') {
+        } else if (errorCode === 'NOT_SCANNED') {
           // 用户尚未扫码
-          ElMessage.warning({ message: res.message || '请先扫描二维码完成扫码操作', duration: 3000 })
+          ElMessage.warning({ message: errorMessage || '请先扫描二维码完成扫码操作', duration: 3000 })
           // 不关闭绑定界面，继续轮询等待扫码完成
           if (!pollingTimer.value) {
             startPolling()
@@ -291,17 +325,18 @@ const subLogin1 = () =>{
           return
         } else {
           // 其他错误
-          ElMessage.error({ message: res.message || '绑定失败，请重试', duration: 3000 })
+          ElMessage.error({ message: errorMessage, duration: 3000 })
           return
         }
       }
       
-      ElMessage.success({ message: res.message })
+      ElMessage.success({ message: res.message || '登录成功' })
       
-      // 注意：bind-phone 接口返回的结构是 { success: true, token: "...", userInfo: {...} }
-      // 不是 { success: true, data: { access_token: "...", user: {...} } }
-      const token = res.token || res.data?.token || res.data?.access_token
-      console.log('绑定成功 - 保存token:', { token, res, hasUserInfo: !!res.userInfo })
+      // ✅ 从 data 中获取 token（响应拦截器返回的是 UnifyResponseVO 格式）
+      // 数据结构: { code: 200, message: "...", data: { access_token: "...", refresh_token: "...", userInfo: {...}, token: "..." } }
+      const responseData = res.data || res
+      const token = responseData.access_token || responseData.token || res.token
+      console.log('绑定成功 - 保存token:', { token, responseData, res, hasUserInfo: !!responseData.userInfo })
       
       if (!token) {
         console.error('绑定成功但未获取到token:', res)
@@ -312,46 +347,53 @@ const subLogin1 = () =>{
       // 先设置 token，这样后续的 GetUserDetailAPI 请求才能带上认证信息
       userStore.setInfo({ 
         token: token,
-        refresh_token: res.refresh_token || res.data?.refresh_token // refresh_token 可能不存在
+        refresh_token: responseData.refresh_token || res.refresh_token // refresh_token 可能不存在
       })
       
-      // 如果后端返回了 userInfo，先设置用户信息（这样即使 GetUserDetailAPI 失败，用户也能登录）
-      if (res.userInfo) {
-        console.log('绑定成功 - 设置用户信息:', res.userInfo)
+      // ✅ 如果后端返回了 userInfo，先设置用户信息（这样即使 GetUserDetailAPI 失败，用户也能登录）
+      // userInfo 在 data.userInfo.user 中
+      if (responseData.userInfo?.user) {
+        console.log('绑定成功 - 设置用户信息:', responseData.userInfo.user)
         const currentUserInfo = userStore.userInfo || {}
         userStore.setInfo({
           ...currentUserInfo,
-          ...res.userInfo,
+          ...responseData.userInfo.user,
           token: token // 确保 token 被保留
         })
+        
+        // ✅ 如果 userInfo 中有 currentRole，设置当前角色
+        if (responseData.userInfo.user.currentRole) {
+          userStore.setCurrentRole(responseData.userInfo.user.currentRole)
+        }
       }
       
       // 获取用户信息详情（需要token，所以先设置token）
       // 注意：即使 res.userInfo 存在，也尝试获取完整信息（包含 roles 和 permissions）
       GetUserDetailAPI().then(async (detailRes) => {
         console.log('LoginModel - 获取用户信息:', detailRes);
-        // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
+        // 后端返回的数据结构: { data: { user: {...}, roles: [...], permissions: [...] } }
         // 需要正确合并数据，保留 roles 和 permissions
-        if (detailRes.data) {
+        const detailData = detailRes.data || detailRes // 兼容不同的响应格式
+        if (detailData) {
           // 确保 userInfo 是一个对象，如果为 null 则初始化为空对象
           const currentUserInfo = userStore.userInfo || {}
           
           // 合并用户信息，确保 token 被保留
           userStore.setInfo({ 
             ...currentUserInfo,
-            ...detailRes.data.user,
-            token: currentUserInfo.token || detailRes.data.token || token, // 保留 token
-            roles: detailRes.data.roles || [],
-            permissions: detailRes.data.permissions || []
+            ...(detailData.user || {}),
+            token: currentUserInfo.token || detailData.token || token, // 保留 token
+            roles: detailData.roles || [],
+            permissions: detailData.permissions || []
           })
           
           // 如果currentRole为空，尝试从用户信息中获取或设置默认值
           if (!userStore.currentRole && userStore.roles && userStore.roles.length > 0) {
             // 优先使用用户信息中的currentRole
-            if (detailRes.data.user?.currentRole) {
-              userStore.setCurrentRole(detailRes.data.user.currentRole)
-            } else if (detailRes.data.currentRole) {
-              userStore.setCurrentRole(detailRes.data.currentRole)
+            if (detailData.user?.currentRole) {
+              userStore.setCurrentRole(detailData.user.currentRole)
+            } else if (detailData.currentRole) {
+              userStore.setCurrentRole(detailData.currentRole)
             } else {
               // 如果没有，根据登录类型设置默认角色
               const defaultRole = activeTab.value === 'jobseeker' ? 'JOBSEEKER' : 'RECRUITER'
@@ -375,10 +417,10 @@ const subLogin1 = () =>{
           if (!userStore.userInfo || Object.keys(userStore.userInfo).length === 0) {
             console.warn('LoginModel - 用户信息设置失败，尝试重新设置')
             userStore.setInfo({
-              ...(detailRes.data?.user || {}),
+              ...(detailData?.user || {}),
               token: currentUserInfo.token || token,
-              roles: detailRes.data?.roles || [],
-              permissions: detailRes.data?.permissions || []
+              roles: detailData?.roles || [],
+              permissions: detailData?.permissions || []
             })
           }
           
@@ -391,6 +433,7 @@ const subLogin1 = () =>{
           })
         }
         
+        // ✅ 无论 detailData 是否存在，都要执行跳转逻辑
         // 清理表单和关闭弹窗
         phone.value = ''
         code.value = ''
@@ -400,21 +443,56 @@ const subLogin1 = () =>{
         await nextTick()
         
         // 基于后端返回的 currentRole 和用户选择的登录入口类型进行跳转
-        const currentRole = userStore.currentRole?.toUpperCase() || ''
+        // ✅ 优先使用 userStore 中的 currentRole，如果没有则从 responseData.userInfo.user.currentRole 获取
+        let currentRole = userStore.currentRole?.toUpperCase() || ''
+        if (!currentRole && responseData.userInfo?.user?.currentRole) {
+          currentRole = responseData.userInfo.user.currentRole.toUpperCase()
+          userStore.setCurrentRole(responseData.userInfo.user.currentRole)
+        }
+        
+        // ✅ 如果 currentRole 为空，根据 userType 和 activeTab 设置默认角色
+        if (!currentRole) {
+          if (responseData.userInfo?.user?.userType === 'recruiter' || activeTab.value === 'recruiter') {
+            // 如果用户类型是 recruiter 或用户选择了企业登录，尝试设置为 RECRUITER
+            if (userStore.roles && userStore.roles.includes('RECRUITER')) {
+              currentRole = 'RECRUITER'
+              userStore.setCurrentRole('RECRUITER')
+            }
+          } else {
+            // 否则设置为 JOBSEEKER
+            if (userStore.roles && userStore.roles.includes('JOBSEEKER')) {
+              currentRole = 'JOBSEEKER'
+              userStore.setCurrentRole('JOBSEEKER')
+            }
+          }
+        }
+        
         const isRecruiter = currentRole === 'RECRUITER' || currentRole === 'ROLE_RECRUITER'
         const isJobseeker = currentRole === 'JOBSEEKER' || currentRole === 'ROLE_JOBSEEKER'
         const isUser = currentRole === 'USER' || currentRole === 'ROLE_USER'
         
-        console.log('LoginModel - 登录后跳转:', {
+        // ✅ 获取用户选择的登录类型（优先使用后端返回的 userType，否则使用 activeTab）
+        const userType = responseData.userInfo?.user?.userType || activeTab.value
+        
+        console.log('LoginModel - 绑定手机号登录后跳转:', {
           activeTab: activeTab.value,
+          userType: userType,
           currentRole: currentRole,
+          userStoreCurrentRole: userStore.currentRole,
           isRecruiter,
           isJobseeker,
-          isUser
+          isUser,
+          status: props.status,
+          userInfo: userStore.userInfo,
+          roles: userStore.roles
         })
         
-        // 企业端跳转（招聘者角色，或USER角色但用户选择了"我要招人"）
-        if (isRecruiter || (isUser && activeTab.value === 'recruiter')) {
+        // ✅ 企业端跳转：优先考虑用户选择的登录类型（userType 或 activeTab）
+        // 如果用户选择了企业登录（userType === 'recruiter' 或 activeTab === 'recruiter'），跳转到企业端
+        const shouldGoToRecruiter = userType === 'recruiter' || activeTab.value === 'recruiter' || isRecruiter || (isUser && activeTab.value === 'recruiter')
+        
+        if (shouldGoToRecruiter) {
+          console.log('✅ 跳转到企业端:', { userType, activeTab: activeTab.value, isRecruiter, currentRole })
           router.push({
             path: '/compsystem/home',
             query: {
@@ -432,8 +510,9 @@ const subLogin1 = () =>{
             emit("getInfo", userStore)
           });
         } 
-        // 用户端跳转（求职者角色，或USER角色但用户选择了"我要找工作"，或其他角色）
-        else if (isJobseeker || (isUser && activeTab.value === 'jobseeker') || (!isRecruiter && !isUser)) {
+        // ✅ 用户端跳转：如果用户选择了求职者登录，或角色是求职者
+        else {
+          console.log('✅ 跳转到用户端:', { userType, activeTab: activeTab.value, isJobseeker, currentRole })
           stopPolling()
           // 根据 status prop 决定跳转到哪个页面
           if (props.status == 0) {
@@ -484,11 +563,28 @@ const subLogin1 = () =>{
               }
               emit("getInfo", userStore)
             });
+          } else {
+            // ✅ 添加默认跳转逻辑（如果 status 不是 0、2、3，默认跳转到职位列表页）
+            router.push({
+              path: '/position',
+              query: {
+                ...route.query,
+                refresh: Math.random().toString(36).substring(7)
+              }
+            }).then(() => {
+              if (route.query.refresh) {
+                const query = { ...route.query };
+                delete query.refresh;
+                closeModal()
+                router.replace({ ...route, query });
+              }
+              emit("getInfo", userStore)
+            });
           }
         }
       }).catch((error) => {
         console.error('获取用户信息失败:', error)
-        // 如果获取用户信息失败，但已经有 userInfo（从绑定接口返回），仍然可以继续登录流程
+        // ✅ 如果获取用户信息失败，但已经有 userInfo（从绑定接口返回），仍然可以继续登录流程
         if (userStore.userInfo && userStore.token) {
           console.warn('GetUserDetailAPI 失败，但已有用户信息，继续登录流程')
           
@@ -499,24 +595,44 @@ const subLogin1 = () =>{
           
           // 等待用户信息更新完成
           nextTick().then(() => {
-            // 基于后端返回的 currentRole 和用户选择的登录入口类型进行跳转
-            const currentRole = userStore.currentRole?.toUpperCase() || ''
+            // ✅ 优先使用 responseData.userInfo.user 中的信息
+            const userType = responseData.userInfo?.user?.userType || activeTab.value
+            let currentRole = userStore.currentRole?.toUpperCase() || ''
+            
+            // 如果 currentRole 为空，从 responseData.userInfo.user.currentRole 获取
+            if (!currentRole && responseData.userInfo?.user?.currentRole) {
+              currentRole = responseData.userInfo.user.currentRole.toUpperCase()
+              userStore.setCurrentRole(responseData.userInfo.user.currentRole)
+            }
+            
             const isRecruiter = currentRole === 'RECRUITER' || currentRole === 'ROLE_RECRUITER'
             const isJobseeker = currentRole === 'JOBSEEKER' || currentRole === 'ROLE_JOBSEEKER'
             const isUser = currentRole === 'USER' || currentRole === 'ROLE_USER'
             
-            // 如果没有角色信息，根据登录类型设置默认跳转
-            if (!isRecruiter && !isJobseeker && !isUser) {
-              // 根据 activeTab 决定跳转
-              if (activeTab.value === 'recruiter') {
-                router.push({ path: '/compsystem/home' })
-              } else {
-                router.push({ path: '/position' })
-              }
+            console.log('GetUserDetailAPI 失败后的跳转判断:', {
+              userType,
+              activeTab: activeTab.value,
+              currentRole,
+              isRecruiter,
+              isJobseeker,
+              isUser
+            })
+            
+            // ✅ 优先考虑用户选择的登录类型（userType 或 activeTab）
+            const shouldGoToRecruiter = userType === 'recruiter' || activeTab.value === 'recruiter' || isRecruiter || (isUser && activeTab.value === 'recruiter')
+            
+            if (shouldGoToRecruiter) {
+              console.log('✅ GetUserDetailAPI 失败后跳转到企业端')
+              router.push({ path: '/compsystem/home' })
             } else {
-              // 有角色信息，按正常流程跳转
-              if (isRecruiter || (isUser && activeTab.value === 'recruiter')) {
-                router.push({ path: '/compsystem/home' })
+              console.log('✅ GetUserDetailAPI 失败后跳转到用户端')
+              // 根据 status prop 决定跳转到哪个页面
+              if (props.status == 0) {
+                router.push({ path: '/position' })
+              } else if (props.status == 2) {
+                router.push({ path: '/together' })
+              } else if (props.status == 3) {
+                router.push({ path: '/square' })
               } else {
                 router.push({ path: '/position' })
               }
@@ -573,8 +689,8 @@ const subLogin1 = () =>{
         // 其他错误
         ElMessage.error({ message: errorMessage, duration: 3000 })
       }
-    })
-  }
+ })
+}
 
 // 开始轮询检查扫码状态
 const startPolling = () => {
@@ -638,7 +754,7 @@ const startPolling = () => {
         sceneId1: sceneId1.value,
         message: scanData.message || ress.message
       })
-        // 根据后端返回的状态处理
+              // 根据后端返回的状态处理
       if (scanData.status === 'EXPIRED') {
         // 二维码过期，重新获取
         ElMessage.warning({ message: '二维码已过期，正在重新生成...', duration: 2000 })
@@ -646,7 +762,7 @@ const startPolling = () => {
         // 延迟一下再重新获取，避免频繁请求
         await new Promise(resolve => setTimeout(resolve, 500))
         try {
-          await getQrcode()
+        await getQrcode()
           // getQrcode 内部会重新启动轮询
         } catch (error) {
           console.error('重新生成二维码失败:', error)
@@ -674,276 +790,27 @@ const startPolling = () => {
         // 注意：checkScan 已经通过 processLoginSuccess 生成了JWT token，记录了日志，激活了角色
         // 这里直接使用返回的 token，不需要再调用 GetScanLoginAPI（避免重复请求）
         console.log('微信扫码登录成功（老用户）:', scanData)
-        stopPolling() // 停止轮询，准备登录
         
-        // 从 checkScan 响应中获取 token
-        // 注意：checkScan 已经通过 processLoginSuccess 生成了JWT token，这里直接使用
-        const token = scanData.token
-        console.log('扫码登录成功 - 保存token:', { token, hasToken: !!token })
+        // ✅ 立即停止轮询，避免继续调用接口
+        stopPolling()
         
-        if (!token) {
-          console.error('扫码登录成功但未获取到token:', scanData)
-          ElMessage.error({ message: '登录失败：未获取到token', duration: 3000 })
-          // 如果 token 不存在，尝试调用 scanLogin 接口作为备用方案
-          // 注意：正常情况下 checkScan 应该总是返回 token，这种情况不应该发生
-          GetScanLoginAPI({ 
-            sceneId: sceneId.value, 
-            userType: activeTab.value
-          }).then(async (res) => {
-            const fallbackToken = res.token || res.data?.token || res.data?.access_token
-            if (fallbackToken) {
-              // 使用备用方案获取的 token，继续执行登录流程
-              userStore.setInfo({ token: fallbackToken })
-              // 如果后端返回了 userInfo，先设置用户信息
-              if (res.userInfo) {
-                const currentUserInfo = userStore.userInfo || {}
-                userStore.setInfo({
-                  ...currentUserInfo,
-                  ...res.userInfo,
-                  token: fallbackToken
-                })
-              }
-              // 获取用户信息详情（复用正常流程的逻辑）
-              GetUserDetailAPI().then(async (detailRes) => {
-                if (detailRes.data) {
-                  const currentUserInfo = userStore.userInfo || {}
-                  userStore.setInfo({ 
-                    ...currentUserInfo,
-                    ...detailRes.data.user,
-                    token: fallbackToken,
-                    roles: detailRes.data.roles || [],
-                    permissions: detailRes.data.permissions || []
-                  })
-                }
-                // 清理表单和关闭弹窗
-                phone.value = ''
-                code.value = ''
-                emit('update:modelValue', false)
-                await nextTick()
-                // 跳转逻辑会在下面统一处理（代码继续执行）
-              }).catch(async (error) => {
-                console.error('获取用户信息失败:', error)
-                if (userStore.token) {
-                  phone.value = ''
-                  code.value = ''
-                  emit('update:modelValue', false)
-                  await nextTick()
-                  // 跳转逻辑会在下面统一处理（代码继续执行）
-                }
-              })
-            } else {
-              ElMessage.error({ message: '登录失败：无法获取token', duration: 3000 })
-            }
-          }).catch((error) => {
-            console.error('备用登录方案失败:', error)
-            ElMessage.error({ message: '登录失败，请重试', duration: 3000 })
-          })
-          return
-        }
-        
-        // 先设置 token，这样后续的 GetUserDetailAPI 请求才能带上认证信息
-        userStore.setInfo({ 
-          token: token
-        })
-        
-        // 获取用户信息详情（checkScan 不返回 userInfo，需要通过 GetUserDetailAPI 获取）
-        // 注意：这里复用其他登录方式的逻辑
-        GetUserDetailAPI().then(async (detailRes) => {
-        console.log('LoginModel - 获取用户信息:', detailRes);
-        // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
-        // 需要正确合并数据，保留 roles 和 permissions
-        if (detailRes.data) {
-          // 确保 userInfo 是一个对象，如果为 null 则初始化为空对象
-          const currentUserInfo = userStore.userInfo || {}
-          
-          // 合并用户信息，确保 token 被保留
-          userStore.setInfo({ 
-            ...currentUserInfo,
-            ...detailRes.data.user,
-            token: currentUserInfo.token || detailRes.data.token || token, // 保留 token
-            roles: detailRes.data.roles || [],
-            permissions: detailRes.data.permissions || []
-          })
-          
-          // 如果currentRole为空，尝试从用户信息中获取或设置默认值
-          if (!userStore.currentRole && userStore.roles && userStore.roles.length > 0) {
-            // 优先使用用户信息中的currentRole
-            if (detailRes.data.user?.currentRole) {
-              userStore.setCurrentRole(detailRes.data.user.currentRole)
-            } else if (detailRes.data.currentRole) {
-              userStore.setCurrentRole(detailRes.data.currentRole)
-            } else {
-              // 如果没有，根据登录类型设置默认角色
-              const defaultRole = activeTab.value === 'jobseeker' ? 'JOBSEEKER' : 'RECRUITER'
-              if (userStore.roles.includes(defaultRole)) {
-                userStore.setCurrentRole(defaultRole)
-              } else {
-                // 如果默认角色不在可用角色列表中，使用第一个可用角色
-                userStore.setCurrentRole(userStore.roles[0])
-              }
-            }
-          }
-          
-          console.log('LoginModel - 用户信息已更新:', {
-            userInfo: userStore.userInfo,
-            roles: userStore.roles,
-            currentRole: userStore.currentRole,
-            permissions: userStore.permissions
-          })
-          
-          // 确保 userInfo 不为 null（双重保险）
-          if (!userStore.userInfo || Object.keys(userStore.userInfo).length === 0) {
-            console.warn('LoginModel - 用户信息设置失败，尝试重新设置')
-            userStore.setInfo({
-              ...(detailRes.data?.user || {}),
-              token: currentUserInfo.token || token,
-              roles: detailRes.data?.roles || [],
-              permissions: detailRes.data?.permissions || []
-            })
-          }
-          
-          // 验证登录状态
-          console.log('LoginModel - 登录状态验证:', {
-            userInfo: userStore.userInfo,
-            hasUserInfo: !!userStore.userInfo,
-            userInfoKeys: userStore.userInfo ? Object.keys(userStore.userInfo) : [],
-            isLoggedIn: !!userStore.userInfo && Object.keys(userStore.userInfo).length > 0
-          })
-        }
-        
-        // 清理表单和关闭弹窗
-        phone.value = ''
-        code.value = ''
-        emit('update:modelValue', false)
-        
-        // 等待用户信息更新完成
-        await nextTick()
-        
-        // 基于后端返回的 currentRole 和用户选择的登录入口类型进行跳转
-        const currentRole = userStore.currentRole?.toUpperCase() || ''
-        const isRecruiter = currentRole === 'RECRUITER' || currentRole === 'ROLE_RECRUITER'
-        const isJobseeker = currentRole === 'JOBSEEKER' || currentRole === 'ROLE_JOBSEEKER'
-        const isUser = currentRole === 'USER' || currentRole === 'ROLE_USER'
-        
-        console.log('LoginModel - 登录后跳转:', {
-          activeTab: activeTab.value,
-          currentRole: currentRole,
-          isRecruiter,
-          isJobseeker,
-          isUser
-        })
-        
-        // 企业端跳转（招聘者角色，或USER角色但用户选择了"我要招人"）
-        if (isRecruiter || (isUser && activeTab.value === 'recruiter')) {
-          router.push({
-            path: '/compsystem/home',
-            query: {
-              ...route.query,
-              refresh: Math.random().toString(36).substring(7)
-            }
-          }).then(() => {
-            stopPolling()
-            if (route.query.refresh) {
-              const query = { ...route.query };
-              delete query.refresh;
-              closeModal()
-              router.replace({ ...route, query });
-            }
-            emit("getInfo", userStore)
-          });
-        } 
-        // 用户端跳转（求职者角色，或USER角色但用户选择了"我要找工作"，或其他角色）
-        else if (isJobseeker || (isUser && activeTab.value === 'jobseeker') || (!isRecruiter && !isUser)) {
-          stopPolling()
-          // 根据 status prop 决定跳转到哪个页面
-          if (props.status == 0) {
-            router.push({
-              path: '/position',
-              query: {
-                ...route.query,
-                refresh: Math.random().toString(36).substring(7)
-              }
-            }).then(() => {
-              if (route.query.refresh) {
-                const query = { ...route.query };
-                delete query.refresh;
-                closeModal()
-                router.replace({ ...route, query });
-              }
-              emit("getInfo", userStore)
-            });
-          } else if (props.status == 2) {
-            router.push({
-              path: '/together',
-              query: {
-                ...route.query,
-                refresh: Math.random().toString(36).substring(7)
-              }
-            }).then(() => {
-              if (route.query.refresh) {
-                const query = { ...route.query };
-                delete query.refresh;
-                closeModal()
-                router.replace({ ...route, query });
-              }
-              emit("getInfo", userStore)
-            });
-          } else if (props.status == 3) {
-            router.push({
-              path: '/square',
-              query: {
-                ...route.query,
-                refresh: Math.random().toString(36).substring(7)
-              }
-            }).then(() => {
-              if (route.query.refresh) {
-                const query = { ...route.query };
-                delete query.refresh;
-                closeModal()
-                router.replace({ ...route, query });
-              }
-              emit("getInfo", userStore)
-            });
-          }
-        }
-      }).catch(async (error) => {
-        console.error('LoginModel - 获取用户信息失败:', error)
-        // 如果 token 已经设置，允许登录继续（使用已设置的基本信息）
-        if (userStore.token) {
-          console.warn('LoginModel - token已设置，允许登录继续')
-          // 清理表单和关闭弹窗
-          phone.value = ''
-          code.value = ''
-          emit('update:modelValue', false)
-          // 跳转逻辑（使用已有的 userInfo，如果有的话）
-          await nextTick()
-          const currentRole = userStore.currentRole?.toUpperCase() || ''
-          const isRecruiter = currentRole === 'RECRUITER' || currentRole === 'ROLE_RECRUITER'
-          const isJobseeker = currentRole === 'JOBSEEKER' || currentRole === 'ROLE_JOBSEEKER'
-          const isUser = currentRole === 'USER' || currentRole === 'ROLE_USER'
-          if (isRecruiter || (isUser && activeTab.value === 'recruiter')) {
-            router.push({ path: '/compsystem/home' })
-          } else if (isJobseeker || (isUser && activeTab.value === 'jobseeker') || (!isRecruiter && !isUser)) {
-            if (props.status == 0) router.push({ path: '/position' })
-            else if (props.status == 2) router.push({ path: '/together' })
-            else if (props.status == 3) router.push({ path: '/square' })
-          }
-          emit("getInfo", userStore)
-        } else {
-          ElMessage.error({ message: '获取用户信息失败，请重试', duration: 3000 })
-        }
-      })
-      } else if (ress.status === 'NEED_BIND') {
+        // ✅ 立即返回，避免继续执行轮询循环中的后续代码
+        // 将登录处理逻辑移到异步执行，确保轮询已完全停止
+        setTimeout(() => {
+          handleScanLoginSuccess(scanData)
+        }, 0)
+        return // ✅ 立即返回，停止当前轮询循环，避免继续调用 check-scan 接口
+      } else if (scanData.status === 'NEED_BIND') {
         // 需要绑定手机号
-        console.log('新用户需要绑定手机号，响应数据:', ress)
+        console.log('新用户需要绑定手机号，响应数据:', scanData)
         console.log('当前 sceneId 状态 - sceneId:', sceneId.value, 'sceneId1:', sceneId1.value)
         
         // 先停止轮询，避免重复处理
         stopPolling()
         
         // 确保 sceneId1 已更新（在调用 handleNeedBind 之前更新）
-        if(ress.sceneId && ress.sceneId!=''){
-          sceneId1.value = ress.sceneId
+        if(scanData.sceneId && scanData.sceneId!=''){
+          sceneId1.value = scanData.sceneId
           console.log('NEED_BIND - 更新 sceneId1 为:', sceneId1.value)
         } else if (sceneId.value) {
           sceneId1.value = sceneId.value
@@ -951,7 +818,7 @@ const startPolling = () => {
         }
         
         // 调用处理函数（handleNeedBind 内部也会停止轮询，但这里已经停止了，所以是安全的）
-        handleNeedBind(ress)
+        handleNeedBind(scanData)
       }
     }catch (error) {
       console.error('轮询出错', error)
@@ -970,7 +837,282 @@ const stopPolling = () => {
   if (pollingTimer.value) {
     clearInterval(pollingTimer.value)
     pollingTimer.value = null
-    console.log('stop')
+    console.log('✅ 轮询已停止')
+  }
+}
+
+// 处理扫码登录成功（老用户）
+const handleScanLoginSuccess = async (scanData) => {
+  try {
+    // 从 checkScan 响应中获取 token
+    // 注意：checkScan 已经通过 processLoginSuccess 生成了JWT token，这里直接使用
+    const token = scanData.token
+    console.log('扫码登录成功 - 保存token:', { token, hasToken: !!token })
+    
+    if (!token) {
+      console.error('扫码登录成功但未获取到token:', scanData)
+      ElMessage.error({ message: '登录失败：未获取到token', duration: 3000 })
+      // 如果 token 不存在，尝试调用 scanLogin 接口作为备用方案
+      // 注意：正常情况下 checkScan 应该总是返回 token，这种情况不应该发生
+      GetScanLoginAPI({ 
+        sceneId: sceneId.value, 
+        userType: activeTab.value
+      }).then(async (res) => {
+        const fallbackToken = res.token || res.data?.token || res.data?.access_token
+        if (fallbackToken) {
+          // 使用备用方案获取的 token，继续执行登录流程
+          userStore.setInfo({ token: fallbackToken })
+          // 如果后端返回了 userInfo，先设置用户信息
+          if (res.userInfo) {
+            const currentUserInfo = userStore.userInfo || {}
+            userStore.setInfo({ 
+              ...currentUserInfo,
+              ...res.userInfo,
+              token: fallbackToken
+            })
+          }
+          // 获取用户信息详情（复用正常流程的逻辑）
+          GetUserDetailAPI().then(async (detailRes) => {
+            if (detailRes.data) {
+              const currentUserInfo = userStore.userInfo || {}
+              userStore.setInfo({ 
+                ...currentUserInfo,
+                ...detailRes.data.user,
+                token: fallbackToken,
+                roles: detailRes.data.roles || [],
+                permissions: detailRes.data.permissions || []
+              })
+            }
+            // 清理表单和关闭弹窗
+            phone.value = ''
+            code.value = ''
+            emit('update:modelValue', false)
+            await nextTick()
+            // 跳转逻辑会在下面统一处理（代码继续执行）
+          }).catch(async (error) => {
+            console.error('获取用户信息失败:', error)
+            if (userStore.token) {
+              phone.value = ''
+              code.value = ''
+              emit('update:modelValue', false)
+              await nextTick()
+              // 跳转逻辑会在下面统一处理（代码继续执行）
+            }
+          })
+        } else {
+          ElMessage.error({ message: '登录失败：无法获取token', duration: 3000 })
+        }
+      }).catch((error) => {
+        console.error('备用登录方案失败:', error)
+        ElMessage.error({ message: '登录失败，请重试', duration: 3000 })
+      })
+      return
+    }
+    
+    // 先设置 token，这样后续的 GetUserDetailAPI 请求才能带上认证信息
+    userStore.setInfo({ 
+      token: token
+    })
+    
+    // 获取用户信息详情（checkScan 不返回 userInfo，需要通过 GetUserDetailAPI 获取）
+    // 注意：这里复用其他登录方式的逻辑
+    GetUserDetailAPI().then(async (detailRes) => {
+      console.log('LoginModel - 获取用户信息:', detailRes);
+      // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
+      // 需要正确合并数据，保留 roles 和 permissions
+      if (detailRes.data) {
+        // 确保 userInfo 是一个对象，如果为 null 则初始化为空对象
+        const currentUserInfo = userStore.userInfo || {}
+        
+        // 合并用户信息，确保 token 被保留
+        userStore.setInfo({ 
+          ...currentUserInfo,
+          ...detailRes.data.user,
+          token: currentUserInfo.token || detailRes.data.token || token, // 保留 token
+          roles: detailRes.data.roles || [],
+          permissions: detailRes.data.permissions || []
+        })
+        
+        // 如果currentRole为空，尝试从用户信息中获取或设置默认值
+        if (!userStore.currentRole && userStore.roles && userStore.roles.length > 0) {
+          // 优先使用用户信息中的currentRole
+          if (detailRes.data.user?.currentRole) {
+            userStore.setCurrentRole(detailRes.data.user.currentRole)
+          } else if (detailRes.data.currentRole) {
+            userStore.setCurrentRole(detailRes.data.currentRole)
+          } else {
+            // 如果没有，根据登录类型设置默认角色
+            const defaultRole = activeTab.value === 'jobseeker' ? 'JOBSEEKER' : 'RECRUITER'
+            if (userStore.roles.includes(defaultRole)) {
+              userStore.setCurrentRole(defaultRole)
+            } else {
+              // 如果默认角色不在可用角色列表中，使用第一个可用角色
+              userStore.setCurrentRole(userStore.roles[0])
+            }
+          }
+        }
+        
+        console.log('LoginModel - 用户信息已更新:', {
+          userInfo: userStore.userInfo,
+          roles: userStore.roles,
+          currentRole: userStore.currentRole,
+          permissions: userStore.permissions
+        })
+        
+        // 确保 userInfo 不为 null（双重保险）
+        if (!userStore.userInfo || Object.keys(userStore.userInfo).length === 0) {
+          console.warn('LoginModel - 用户信息设置失败，尝试重新设置')
+          userStore.setInfo({
+            ...(detailRes.data?.user || {}),
+            token: currentUserInfo.token || token,
+            roles: detailRes.data?.roles || [],
+            permissions: detailRes.data?.permissions || []
+          })
+        }
+        
+        // 验证登录状态
+        console.log('LoginModel - 登录状态验证:', {
+          userInfo: userStore.userInfo,
+          hasUserInfo: !!userStore.userInfo,
+          userInfoKeys: userStore.userInfo ? Object.keys(userStore.userInfo) : [],
+          isLoggedIn: !!userStore.userInfo && Object.keys(userStore.userInfo).length > 0
+        })
+      }
+
+      // 清理表单和关闭弹窗
+      phone.value = ''
+      code.value = ''
+      emit('update:modelValue', false)
+      
+      // 等待用户信息更新完成
+      await nextTick()
+      
+      // 基于后端返回的 currentRole 和用户选择的登录入口类型进行跳转
+      const currentRole = userStore.currentRole?.toUpperCase() || ''
+      const isRecruiter = currentRole === 'RECRUITER' || currentRole === 'ROLE_RECRUITER'
+      const isJobseeker = currentRole === 'JOBSEEKER' || currentRole === 'ROLE_JOBSEEKER'
+      const isUser = currentRole === 'USER' || currentRole === 'ROLE_USER'
+      
+      console.log('LoginModel - 登录后跳转:', {
+        activeTab: activeTab.value,
+        currentRole: currentRole,
+        isRecruiter,
+        isJobseeker,
+        isUser
+      })
+      
+      // 企业端跳转（招聘者角色，或USER角色但用户选择了"我要招人"）
+      if (isRecruiter || (isUser && activeTab.value === 'recruiter')) {
+        router.push({
+          path: '/compsystem/home',
+          query: {
+            ...route.query,
+            refresh: Math.random().toString(36).substring(7)
+          }
+        }).then(() => {
+          stopPolling()
+          if (route.query.refresh) {
+            const query = { ...route.query };
+            delete query.refresh;
+            closeModal()
+            router.replace({ ...route, query });
+          }
+          emit("getInfo", userStore)
+        });
+      } 
+      // 用户端跳转（求职者角色，或USER角色但用户选择了"我要找工作"，或其他角色）
+      else if (isJobseeker || (isUser && activeTab.value === 'jobseeker') || (!isRecruiter && !isUser)) {
+        stopPolling()
+        // 根据 status prop 决定跳转到哪个页面
+        if (props.status == 0) {
+          router.push({
+            path: '/position',
+            query: {
+              ...route.query,
+              refresh: Math.random().toString(36).substring(7)
+            }
+          }).then(() => {
+            if (route.query.refresh) {
+              const query = { ...route.query };
+              delete query.refresh;
+              closeModal()
+              router.replace({ ...route, query });
+            }
+            emit("getInfo", userStore)
+          });
+        } else if (props.status == 2) {
+          router.push({
+            path: '/together',
+            query: {
+              ...route.query,
+              refresh: Math.random().toString(36).substring(7)
+            }
+          }).then(() => {
+            if (route.query.refresh) {
+              const query = { ...route.query };
+              delete query.refresh;
+              closeModal()
+              router.replace({ ...route, query });
+            }
+            emit("getInfo", userStore)
+          });
+        } else if (props.status == 3) {
+          router.push({
+            path: '/square',
+            query: {
+              ...route.query,
+              refresh: Math.random().toString(36).substring(7)
+            }
+          }).then(() => {
+            if (route.query.refresh) {
+              const query = { ...route.query };
+              delete query.refresh;
+              closeModal()
+              router.replace({ ...route, query });
+            }
+            emit("getInfo", userStore)
+          });
+        } else {
+          // 默认跳转到职位列表页
+          router.push({
+            path: '/position',
+            query: {
+              ...route.query,
+              refresh: Math.random().toString(36).substring(7)
+            }
+          }).then(() => {
+            if (route.query.refresh) {
+              const query = { ...route.query };
+              delete query.refresh;
+              closeModal()
+              router.replace({ ...route, query });
+            }
+            emit("getInfo", userStore)
+          });
+        }
+      }
+    }).catch(async (error) => {
+      console.error('获取用户信息失败:', error)
+      // 即使获取用户信息失败，如果 token 存在，也尝试跳转
+      if (userStore.token) {
+        phone.value = ''
+        code.value = ''
+        emit('update:modelValue', false)
+        await nextTick()
+        
+        // 根据登录类型跳转
+        if (activeTab.value === 'recruiter') {
+          router.push({ path: '/compsystem/home' })
+        } else {
+          router.push({ path: '/position' })
+        }
+      } else {
+        ElMessage.error({ message: '登录失败：无法获取用户信息', duration: 3000 })
+      }
+    })
+  } catch (error) {
+    console.error('处理扫码登录成功时发生错误:', error)
+    ElMessage.error({ message: '登录处理失败，请重试', duration: 3000 })
   }
 }
 
@@ -1297,8 +1439,8 @@ const subLogin = () => {
             emit("getInfo", userStore)
           });
         } 
-        // 用户端跳转（求职者角色，或USER角色但用户选择了"我要找工作"，或其他角色）
-        else if (isJobseeker || (isUser && activeTab.value === 'jobseeker') || (!isRecruiter && !isUser)) {
+        // ✅ 用户端跳转：如果用户选择了求职者登录，或角色是求职者
+        else {
           stopPolling()
           // 根据 status prop 决定跳转到哪个页面
           if (props.status == 0) {
@@ -1380,7 +1522,7 @@ const subLogin = () => {
     }).catch((error) => {
       console.error('LoginModel - 手机验证码登录失败:', error)
       ElMessage.error({ message: error.message || '登录失败，请重试', duration: 3000 })
-    })
+ }) 
   } else {
     // 密码登录（传递登录入口类型）
     LoginByPasswordCodeAPI({ 
@@ -1406,43 +1548,43 @@ const subLogin = () => {
         token: token,
         refresh_token: res.data?.refresh_token || res.refresh_token
       })
-      
+
       // 获取用户信息详情（需要token，所以先设置token）
       // 注意：总是调用 GetUserDetailAPI，不判断 userStore.userInfo（因为刚设置token时userInfo可能还是空的）
       GetUserDetailAPI().then(async (detailRes) => {
-        // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
-        // 需要正确合并数据，保留 roles 和 permissions
+          // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
+          // 需要正确合并数据，保留 roles 和 permissions
         if (detailRes.data) {
-          // 确保 userInfo 是一个对象，如果为 null 则初始化为空对象
-          const currentUserInfo = userStore.userInfo || {}
-          
-          // 合并用户信息，确保 token 被保留
-          userStore.setInfo({ 
-            ...currentUserInfo,
+            // 确保 userInfo 是一个对象，如果为 null 则初始化为空对象
+            const currentUserInfo = userStore.userInfo || {}
+            
+            // 合并用户信息，确保 token 被保留
+            userStore.setInfo({ 
+              ...currentUserInfo,
             ...detailRes.data.user,
             token: currentUserInfo.token || detailRes.data.token || token, // 保留 token
             roles: detailRes.data.roles || [],
             permissions: detailRes.data.permissions || []
-          })
-          
-          // 如果currentRole为空，尝试从用户信息中获取或设置默认值
-          if (!userStore.currentRole && userStore.roles && userStore.roles.length > 0) {
-            // 优先使用用户信息中的currentRole
+            })
+            
+            // 如果currentRole为空，尝试从用户信息中获取或设置默认值
+            if (!userStore.currentRole && userStore.roles && userStore.roles.length > 0) {
+              // 优先使用用户信息中的currentRole
             if (detailRes.data.user?.currentRole) {
               userStore.setCurrentRole(detailRes.data.user.currentRole)
             } else if (detailRes.data.currentRole) {
               userStore.setCurrentRole(detailRes.data.currentRole)
-            } else {
-              // 如果没有，根据登录类型设置默认角色
-              const defaultRole = activeTab.value === 'jobseeker' ? 'JOBSEEKER' : 'RECRUITER'
-              if (userStore.roles.includes(defaultRole)) {
-                userStore.setCurrentRole(defaultRole)
               } else {
-                // 如果默认角色不在可用角色列表中，使用第一个可用角色
-                userStore.setCurrentRole(userStore.roles[0])
+                // 如果没有，根据登录类型设置默认角色
+                const defaultRole = activeTab.value === 'jobseeker' ? 'JOBSEEKER' : 'RECRUITER'
+                if (userStore.roles.includes(defaultRole)) {
+                  userStore.setCurrentRole(defaultRole)
+                } else {
+                  // 如果默认角色不在可用角色列表中，使用第一个可用角色
+                  userStore.setCurrentRole(userStore.roles[0])
+                }
               }
             }
-          }
           
           console.log('LoginModel - 用户信息已更新:', {
             userInfo: userStore.userInfo,
@@ -1450,19 +1592,19 @@ const subLogin = () => {
             currentRole: userStore.currentRole,
             permissions: userStore.permissions
           })
-          
-          // 确保 userInfo 不为 null（双重保险）
-          if (!userStore.userInfo || Object.keys(userStore.userInfo).length === 0) {
-            console.warn('LoginModel - 用户信息设置失败，尝试重新设置')
-            userStore.setInfo({
+            
+            // 确保 userInfo 不为 null（双重保险）
+            if (!userStore.userInfo || Object.keys(userStore.userInfo).length === 0) {
+              console.warn('LoginModel - 用户信息设置失败，尝试重新设置')
+              userStore.setInfo({
               ...(detailRes.data?.user || {}),
               token: currentUserInfo.token || token,
               roles: detailRes.data?.roles || [],
               permissions: detailRes.data?.permissions || []
-            })
-          }
-          
-          // 验证登录状态
+              })
+            }
+            
+            // 验证登录状态
           console.log('LoginModel - 登录状态验证:', {
             userInfo: userStore.userInfo,
             hasUserInfo: !!userStore.userInfo,
@@ -1472,75 +1614,75 @@ const subLogin = () => {
         }
         
         // 清理表单和关闭弹窗
-        phone.value = ''
-        password.value = ''
-        emit('update:modelValue', false)
+          phone.value = ''
+          password.value = ''
+          emit('update:modelValue', false)
         
-        // 等待用户信息更新完成
-        await nextTick()
-        
-        // 基于后端返回的 currentRole 和用户选择的登录入口类型进行跳转
-        const currentRole = userStore.currentRole?.toUpperCase() || ''
-        const isRecruiter = currentRole === 'RECRUITER' || currentRole === 'ROLE_RECRUITER'
-        const isJobseeker = currentRole === 'JOBSEEKER' || currentRole === 'ROLE_JOBSEEKER'
-        const isUser = currentRole === 'USER' || currentRole === 'ROLE_USER'
-        
-        // 企业端跳转（招聘者角色，或USER角色但用户选择了"我要招人"）
-        if (isRecruiter || (isUser && activeTab.value === 'recruiter')) {
-          router.push({
-            path: '/compsystem/home',
-            query: {
-              ...route.query,
-              refresh: Math.random().toString(36).substring(7)
-            }
-          }).then(() => {
-            stopPolling()
-            if (route.query.refresh) {
-              const query = { ...route.query };
-              delete query.refresh;
-              closeModal()
-              router.replace({ ...route, query });
-            }
-            emit("getInfo", userStore)
-          });
-        } 
-        // 用户端跳转（求职者角色，或USER角色但用户选择了"我要找工作"，或其他角色）
-        else if (isJobseeker || (isUser && activeTab.value === 'jobseeker') || (!isRecruiter && !isUser)) {
+          // 等待用户信息更新完成
+          await nextTick()
+          
+          // 基于后端返回的 currentRole 和用户选择的登录入口类型进行跳转
+          const currentRole = userStore.currentRole?.toUpperCase() || ''
+          const isRecruiter = currentRole === 'RECRUITER' || currentRole === 'ROLE_RECRUITER'
+          const isJobseeker = currentRole === 'JOBSEEKER' || currentRole === 'ROLE_JOBSEEKER'
+          const isUser = currentRole === 'USER' || currentRole === 'ROLE_USER'
+          
+          // 企业端跳转（招聘者角色，或USER角色但用户选择了"我要招人"）
+          if (isRecruiter || (isUser && activeTab.value === 'recruiter')) {
+            router.push({
+              path: '/compsystem/home',
+              query: {
+                ...route.query,
+                refresh: Math.random().toString(36).substring(7)
+              }
+            }).then(() => {
+              stopPolling()
+              if (route.query.refresh) {
+                const query = { ...route.query };
+                delete query.refresh;
+                closeModal()
+                router.replace({ ...route, query });
+              }
+              emit("getInfo", userStore)
+            });
+          } 
+          // 用户端跳转（求职者角色，或USER角色但用户选择了"我要找工作"，或其他角色）
+          else if (isJobseeker || (isUser && activeTab.value === 'jobseeker') || (!isRecruiter && !isUser)) {
           stopPolling()
-          // 根据 status prop 决定跳转到哪个页面
-          if (props.status == 0) {
-            router.push({
-              path: '/position',
-              query: {
-                ...route.query,
-                refresh: Math.random().toString(36).substring(7)
-              }
-            }).then(() => {
-              if (route.query.refresh) {
-                const query = { ...route.query };
-                delete query.refresh;
-                closeModal()
-                router.replace({ ...route, query });
-              }
-              emit("getInfo", userStore)
-            });
-          } else if (props.status == 2) {
-            router.push({
+            // 根据 status prop 决定跳转到哪个页面
+            if (props.status == 0) {
+              router.push({
+                path: '/position',
+                query: {
+                  ...route.query,
+                  refresh: Math.random().toString(36).substring(7)
+                }
+              }).then(() => {
+                if (route.query.refresh) {
+                  const query = { ...route.query };
+                  delete query.refresh;
+                  closeModal()
+                  router.replace({ ...route, query });
+                }
+                emit("getInfo", userStore)
+              });
+            } else if (props.status == 2) {
+              router.push({
               path: '/user',
-              query: {
-                ...route.query,
-                refresh: Math.random().toString(36).substring(7)
-              }
-            }).then(() => {
-              if (route.query.refresh) {
-                const query = { ...route.query };
-                delete query.refresh;
-                closeModal()
-                router.replace({ ...route, query });
-              }
-              emit("getInfo", userStore)
-            });
-          } else if (props.status == 3) {
+                query: {
+                  ...route.query,
+                  refresh: Math.random().toString(36).substring(7)
+                }
+              }).then(() => {
+                if (route.query.refresh) {
+                  const query = { ...route.query };
+                  delete query.refresh;
+                  closeModal()
+                  router.replace({ ...route, query });
+                }
+                emit("getInfo", userStore)
+              });
+            } else if (props.status == 3) {
               router.push({
                 path: '/square',
                 query: {
@@ -1555,9 +1697,9 @@ const subLogin = () => {
                   router.replace({ ...route, query });
                 }
                 emit("getInfo", userStore)
-              });            
+              });
+            }
           }
-        }
       }).catch((error) => {
         console.error('LoginModel - 获取用户信息失败:', error)
         // 如果 token 已经设置，允许登录继续（使用已设置的基本信息）
@@ -1750,6 +1892,9 @@ a:hover{
   margin-bottom: 15px;
   border-radius: 5px;
   border-bottom: 1px solid #eee;
+  width: 100%;
+  max-width: 300px; /* 确保有足够宽度显示两个选项 */
+  min-width: 240px; /* 最小宽度，防止文字被压缩 */
 }
 
 .loginType div {
@@ -1953,48 +2098,57 @@ div.slider {
   font-size: 12px;
 }
 
-/* 二维码刷新按钮样式 */
-.refresh-qrcode-btn {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.9);
-  border: 1px solid #e0e0e0;
-  display: flex;
+/* 二维码容器 */
+.qrcode-container {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+/* 二维码刷新按钮样式（图片下方） */
+.refresh-qrcode-btn-bottom {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background-color: #f5f5f5;
+  border: 1px solid #e0e0e0;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  z-index: 10;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 8px;
 }
 
-.refresh-qrcode-btn:hover {
+.refresh-qrcode-btn-bottom:hover {
   background-color: #fff;
   border-color: #409eff;
-  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.3);
+  color: #409eff;
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.2);
+}
+
+.refresh-qrcode-btn-bottom:hover svg {
   transform: rotate(90deg);
+  color: #409eff;
 }
 
-.refresh-qrcode-btn:active {
-  transform: rotate(180deg) scale(0.95);
+.refresh-qrcode-btn-bottom:active {
+  transform: scale(0.95);
 }
 
-.refresh-qrcode-btn:disabled {
+.refresh-qrcode-btn-bottom:disabled {
   cursor: not-allowed;
   opacity: 0.6;
   transform: none;
 }
 
-.refresh-qrcode-btn svg {
+.refresh-qrcode-btn-bottom svg {
   color: #666;
-  transition: color 0.3s ease;
+  transition: all 0.3s ease;
 }
 
-.refresh-qrcode-btn:hover svg {
+.refresh-qrcode-btn-bottom:hover svg {
   color: #409eff;
 }
 
@@ -2024,5 +2178,11 @@ div.slider {
 
 .qr > div {
   position: relative;
+}
+
+.qr .qrcode-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 </style>
