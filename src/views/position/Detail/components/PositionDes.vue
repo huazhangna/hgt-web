@@ -6,10 +6,10 @@
                <AdvantageTags class="tags" :tags="form.positionTagsArr"></AdvantageTags>
             </div>
             
-            <div class="codeBox">
+            <!-- <div class="codeBox">
                 <img class="code" src="@/assets/images/企业微信二维码.png">
                 <p>免费咨询顾问<br>获取更多信息</p>
-            </div>
+            </div> -->
         </div>
         
         <div class="description">

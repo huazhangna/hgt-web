@@ -2,10 +2,10 @@
     <div class="box-card" v-if="form">
         <div class="title">
             <h3>公司介绍</h3>
-            <div class="moreBox" @click='gotoComp'>
+            <!-- <div class="moreBox" @click='gotoComp'>
                 <span>查看更多</span>
                 <img class="more" src="@/assets/images/更多 icon_1@2x.png">
-            </div>
+            </div> -->
         </div>
         <div class="imgListBox" v-if="form.companyAlbumArr">
             <ImgListView class="imgCtx" :img-list="form.companyAlbumArr"></ImgListView>
