@@ -1,6 +1,6 @@
 <template>
  <div>
-    <div v-if="userStore.userInfo">
+    <div>
         <div class="banner">
             <div class="titleBar">
                 <div class="w">
@@ -162,7 +162,7 @@
 
         <FooterView></FooterView>
     </div>
-    <div v-else>
+    <div  v-if="!userStore.userInfo">
         <ReLogin v-model="promptModel"></ReLogin>
     </div>
 </div>
