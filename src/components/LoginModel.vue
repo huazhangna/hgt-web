@@ -12,24 +12,24 @@
             <div class="left">
               <div class="modelFooter">
                 <div class="item">
-                  <img src="@/assets/images/精准匹配@2x.png" alt="">
+                  <img style="width:36px; height:36px" src="@/assets/images/精准匹配@2x.png" alt="">
                   <div class="text">
                     <div class="title">精确匹配</div>
                     <span>为35+人群提供优质机会</span>
                   </div>
                 </div>
                 <div class="item">
-                  <img src="@/assets/images/极致灵活@2x.png" alt="">
+                  <img style="width:31px; height:36px" src="@/assets/images/极致灵活@2x.png" alt="">
                   <div class="text">
                     <div class="title">极致灵活</div>
                     <span>全职到碎片化的工作机会</span>
                   </div>
                 </div>
                 <div class="item">
-                  <img src="@/assets/images/生态社区@2x.png" alt="">
+                  <img style="width:36px; height:36px" src="@/assets/images/专属顾问 icon.png" alt="">
                   <div class="text">
-                    <div class="title">生态社区</div>
-                    <span>个体找到一起前进的力量</span>
+                    <div class="title">专属顾问</div>
+                    <span>免费咨询顾问快速找工作</span>
                   </div>
                 </div>
               </div>
@@ -38,17 +38,22 @@
               <span>首次验证通过即注册职畅35+账号</span> -->
             </div>
             <div class="right">
-              <div class="icon" @click="toggelLoginType">
-                <img src="@/assets/images/手机号登录 icon.png" />
-              </div>
+
               <div class="qr" v-if="open==false && phoneCode == false">
+                <div class="icon" @click="toggelLoginType">
+                  <img src="@/assets/images/手机号登录 icon.png" />
+                  <p class="small-title">手机号登录</p>
+                </div>
+                <div  class="content">
                 <h3>微信扫码登录</h3>
+                
                 <!-- 登录类型选择 -->
-                <div class="loginType" style="margin-bottom: 20px;">
+                <div class="loginType" style="margin-left: 50px; width:302px;">
                   <div class="slider" :style="sliderStyle"></div>
                   <div :class="{ active: activeTab === 'jobseeker' }" @click="handleLoginTypeChange('jobseeker')">求职者登录</div>
                   <div :class="{ active: activeTab === 'recruiter' }" @click="handleLoginTypeChange('recruiter')">企业登录</div>
                 </div>
+                <div style="width:402px; margin-left:88px">
                 <div class="qrcode-container">
                   <img style="width:214px; height:214px" :src="qrcode" alt="微信二维码" />
                 </div>
@@ -68,12 +73,20 @@
                   <span style="margin-left: 6px;">刷新二维码</span>
                 </button>
                 <p>首次验证通过即注册职畅35+账号</p>
-              </div>
-              <div  v-if="open==false && phoneCode == true">
-                <div class="bind">
-                  <img src="@/assets/images/返回 icon.png" />
-                 <h3>绑定手机号</h3> 
                 </div>
+              </div>
+              </div>
+              <div class="qr" v-if="open==false && phoneCode == true">
+                <div class="icon" @click="toggelLoginType">
+                  <img src="@/assets/images/手机号登录 icon.png" />
+                  <p class="small-title">手机号登录</p>
+                </div>
+                <div class="content1">
+                
+                  <div class="bind">
+                    <img src="@/assets/images/返回 icon.png" @click="goback" />
+                  <h3>绑定手机号</h3> 
+                  </div>
                 
                 <div class="loginType">
                   <div class="slider" :style="sliderStyle"></div>
@@ -99,10 +112,16 @@
                   </label>
 
                 </div>
-                <button class="login-btn" @click="subLogin1" :disabled="!canLogin">登录</button>   
+                <button class="login-btn" @click="subLogin1" :disabled="!canLogin">登录</button> 
+                </div>  
               </div>
  
-              <div v-if="open==true">
+              <div class="qr" v-if="open==true">
+                <div class="icon" @click="toggelLoginType">
+                  <img src="@/assets/images/二维码登录 icon.png" />
+                  <p class="small-title">微信扫码登录</p>
+                </div>
+                <div class="content1">
                 <h3>验证码登录</h3>
                 <div class="loginType">
                   <div class="slider" :style="sliderStyle"></div>
@@ -136,7 +155,7 @@
                 </div>
                 <button class="login-btn" @click="subLogin" :disabled="!canLogin">登录</button>                
               </div>
-
+            </div>
             </div>
           </div>
         </div>
@@ -690,6 +709,12 @@ const subLogin1 = () =>{
         ElMessage.error({ message: errorMessage, duration: 3000 })
       }
  })
+}
+
+//绑定手机号返回 
+const goback = () => {
+  phoneCode.value = false
+  open.value = false
 }
 
 // 开始轮询检查扫码状态
@@ -1737,452 +1762,400 @@ const subLogin = () => {
 </script>
 
 <style lang="scss" scoped>
-/* 遮罩层样式 */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-a{
-  color:#333;
-}
-a:hover{
-  display: inline-block;
-  border-bottom: 2px solid #333;
-  padding-bottom: 1px;    
-  line-height: 1;       
-}
-/* 模态框容器 */
-.modal-container {
-  position: relative;
-  background-color: white;
-  border-radius: 16px;
-  width: 840px;
-  height:520px;
-  max-width: 90%;
-  /* max-height: 90vh; */
-  overflow-y: auto;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-}
-
-/* 关闭按钮 */
-.close-btn {
-  position: absolute;
-  top: 24px;
-  right: 24px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #999;
-  transition: color 0.2s;
-}
-
-.close-btn:hover {
-  color: #333;
-}
-
-/* 内容区域 */
-/*.model-content {
-  padding: 50px;
-}*/
-
-.loginBox {
-  width: 100%;
-}
-.bind{
-  display:flex;
-  justify-content: flex-start;
-  align-items: center;
-  margin-bottom: 20px;
-
-  img{
-    width:28px;
-    height:28px;
+  /* 遮罩层样式 */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
   }
-  h3{
-    margin-bottom: 0 !important;
+  a{
+    color:#333;
   }
-}
-.top {
-  display: flex;
-  gap: 40px;
-}
-
-.left {
-  flex: 0.5;
-}
-
-.right {
-  flex: 1;
-  position:relative;
-    .icon{
-      img{
-        width:76px;
-        height:76px;
-        position:absolute;
-        top:8px;
-        left:-32px
-      }    
+  a:hover{
+    display: inline-block;
+    border-bottom: 2px solid #333;
+    padding-bottom: 1px;    
+    line-height: 1;       
+  }
+  /* 模态框容器 */
+  .modal-container {
+    position: relative;
+    background-color: white;
+    border-radius: 16px;
+    width: 840px;
+    height:520px;
+    max-width: 90%;
+    /* max-height: 90vh; */
+    overflow-y: auto;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  }
+  
+  /* 关闭按钮 */
+  .close-btn {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #999;
+    transition: color 0.2s;
+  }
+  
+  .close-btn:hover {
+    color: #333;
+  }
+  
+  /* 内容区域 */
+  /*.model-content {
+    padding: 50px;
+  }*/
+  
+  .loginBox {
+    width: 100%;
+  }
+  
+  .top {
+    display: flex;
+    gap: 40px;
+  }
+  
+  .left {
+    flex: 0.5;
+  }
+  
+  .right {
+    flex: 1;
+    position:relative;
+      .icon{
+        img{
+          width:76px;
+          height:76px;
+          position:absolute;
+          top:8px;
+          left:-31px
+        }    
+      }
+  
+  }
+  .qr{
+    position: relative;
+    .content{
+      position:absolute;
+      top:78px;
+      left:0px;
     }
-
-}
-.qr{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  p{
-    font-size:14px;
-    margin-top:24px;
+    .content1{
+      width:382px;
+      position:absolute;
+      top:78px;
+      left:0px;
+  
+      .bind{
+        display:flex;
+        justify-content: flex-start;
+        align-items: center;
+        margin-bottom: 20px;
+      
+        img{
+          width:28px;
+          height:28px;
+        }
+        h3{
+          margin-bottom: 0 !important;
+        }
+      }
+    }
+    p{
+      font-size:14px;
+      margin-top:24px;
+    }
+    p.small-title{
+      position:absolute;
+      top:0px;
+      left:20px;
+      width:103px;
+      height:28px;
+      font-size: 14px;
+      color:#666666;
+      text-align: center;
+      line-height: 28px;
+      background-size: cover;
+      background-image: url('@/assets/images/气泡框2.png');
+    }
   }
-}
-.left {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: start;
- /* text-align: center;*/
-  padding: 70px;
-  border-right: 1px solid #f2f2f2;
-  background-color: #f8f6f1;
-  height:520px;
-}
 
-.left h3 {
-  font-size: 22px;
-  color: #333;
-  font-weight: 800;
-  margin-bottom: 40px;
+  .refresh-qrcode-btn-bottom {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.41667vw 0.83333vw;
+    border-radius: 0.3125vw;
+    background-color: #f5f5f5;
+    border: 1px solid #e0e0e0;
+    cursor: pointer;
+    transition: all .3s ease;
+    font-size: .72917vw;
+    color: #666;
+    margin-left:44px;
+    margin-bottom: 0.41667vw;
 }
 
-.left img {
-  /*width: 200px;
-  height: 200px;*/
-  margin-bottom: 20px;
-}
-
-.left span {
-  font-size: 14px;
-  color: #999;
-}
-
-.right {
-  padding: 70px;
-  height:520px;
-}
-
-.right h3 {
-  font-size: 22px;
-  color: #333;
-  text-align: center;
-  font-weight: 800;
-  margin-bottom: 20px;
-}
-
-.loginType {
-  display: flex;
-  background-color: #f2f2f2;
-  position: relative;
-  margin-bottom: 15px;
-  border-radius: 5px;
-  border-bottom: 1px solid #eee;
-  width: 100%;
-  max-width: 300px; /* 确保有足够宽度显示两个选项 */
-  min-width: 240px; /* 最小宽度，防止文字被压缩 */
-}
-
-.loginType div {
-  flex: 1;
-  text-align: center;
-  padding: 10px 0;
-  cursor: pointer;
-  color: #252525;
-  transition: all 0.3s;
-  position: relative;
-}
-
-.loginType .slider~div {
-  font-weight: 800;
-}
-
-.loginType div.active {
-  background: var(--background-golden);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-weight: bold;
-}
-
-div.slider {
-  position: absolute;
-  bottom: 3px;
-  left: 5px;
-  width: 48%;
-  height: 35px;
-  z-index: 0;
-  border-radius: 5px;
-  background-color: #fff;
-  transition: transform 0.3s;
-}
-
-.phone,
-.code {
-  position: relative;
-  margin-bottom: 15px;
-}
-
-.phone input,
-.code input {
-  width: 88%;
-  max-width: 310px;
-  padding: 12px 17px;
-  border: none;
-  border-radius: 4px;
-  background-color: #f2f2f2;
-  font-size: 16px;
-  outline: none;
-  transition: border-color 0.3s;
-}
-
-.phone input:focus,
-.code input:focus {
-  border-color: #1890ff;
-}
-
-.clear-icon {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-  color: #ccc;
-}
-
-.clear-icon:hover {
-  color: #999;
-}
-
-.code {
-  display: flex;
-  gap: 10px;
-}
-
-.code input {
-  flex: 1;
-}
-
-.get-code {
-  position: absolute;
-  right: 0;
-  top: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 130px;
-  font-size: 16px;
-  height: 100%;
-  background: #f2f2f2;
-  border: none;
-  border-radius: 4px;
-  color: #000000;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.get-code:disabled {
-  background: #f5f5f5;
-  color: #ccc;
-  cursor: not-allowed;
-}
-
-.readme {
-  display: flex;
-  align-items: center;
-  margin: 20px 0;
-  font-size: 12px;
-  color: #666;
-}
-
-.readme input {
-  margin-right: 8px;
-}
-
-.readme label {
-  cursor: pointer;
-}
-
-.login-btn {
-  width: 100%;
-  padding: 12px;
-  background: var(--background-golden);
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.login-btn:hover {
-  opacity: .9;
-}
-
-.login-btn:disabled {
-  background: #666666;
-  cursor: not-allowed;
-}
-
-.modelFooter {
-  user-select: none;
-  display: flex;
-  flex-direction: column;
-  gap:40px;
-}
-
-.modelFooter * {
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-.modelFooter .item {
-  display: flex;
-  width:228px;
-  height: 79px;
-  gap: 8px;
-  color: #666666;
-}
-
-.readme input[type="checkbox"] {
-  appearance: none;
-  /* 隐藏默认样式 */
-  -webkit-appearance: none;
-  background-position: center center;
-  width: 16px;
-  height: 16px;
-  border: 2px solid #ccc;
-  /* border-radius: 4px; */
-  cursor: pointer;
-  transition: all 0.2s;
-
-}
-
-.readme input[type="checkbox"]:checked {
-  border-color: transparent;
-  background-image: url(@/assets/images/单选-选择@2x.png);
-  background-position: center center;
-  background-size: 150% 150%;
-  background-repeat: no-repeat;
-}
-
-.readme input[type="checkbox"]:checked::after {
-  content: "✓";
-  color: white;
-  position: absolute;
-  left: 4px;
-  top: 0;
-  font-size: 14px;
-}
-
-.modelFooter .item .text .title {
-  font-size: 16px;
-}
-
-.modelFooter .item .text span {
-  font-size: 12px;
-}
-
-/* 二维码容器 */
-.qrcode-container {
-  position: relative;
-  display: inline-block;
-  margin-bottom: 12px;
-}
-
-/* 二维码刷新按钮样式（图片下方） */
-.refresh-qrcode-btn-bottom {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 16px;
-  border-radius: 6px;
-  background-color: #f5f5f5;
-  border: 1px solid #e0e0e0;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 8px;
-}
-
-.refresh-qrcode-btn-bottom:hover {
-  background-color: #fff;
-  border-color: #409eff;
-  color: #409eff;
-  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.2);
-}
-
-.refresh-qrcode-btn-bottom:hover svg {
-  transform: rotate(90deg);
-  color: #409eff;
-}
-
-.refresh-qrcode-btn-bottom:active {
-  transform: scale(0.95);
-}
-
-.refresh-qrcode-btn-bottom:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-  transform: none;
-}
-
-.refresh-qrcode-btn-bottom svg {
-  color: #666;
-  transition: all 0.3s ease;
-}
-
-.refresh-qrcode-btn-bottom:hover svg {
-  color: #409eff;
-}
-
-/* 加载动画 */
-.loading-spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid #e0e0e0;
-  border-top-color: #409eff;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+  .left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: start;
+   /* text-align: center;*/
+    padding: 70px;
+    border-right: 1px solid #f2f2f2;
+    background-color: #f8f6f1;
+    height:520px;
   }
-}
-
-.qr {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.qr > div {
-  position: relative;
-}
-
-.qr .qrcode-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-</style>
+  
+  .left h3 {
+    font-size: 22px;
+    color: #333;
+    font-weight: 800;
+    margin-bottom: 40px;
+  }
+  
+  
+  .left span {
+    font-size: 14px;
+    color: #999;
+  }
+  
+  .right {
+    
+    height:520px;
+  }
+  
+  .right h3 {
+    font-size: 32px;
+    color: #333;
+   
+    font-weight: 800;
+    margin-bottom: 20px;
+  }
+  
+  .loginType {
+    display: flex;
+    background-color: #f2f2f2;
+    position: relative;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    border-bottom: 1px solid #eee;
+  }
+  
+  .loginType div {
+    flex: 1;
+    text-align: center;
+    padding: 10px 0;
+    cursor: pointer;
+    color: #252525;
+    transition: all 0.3s;
+    position: relative;
+  }
+  
+  .loginType .slider~div {
+    font-weight: 800;
+  }
+  
+  .loginType div.active {
+    background: var(--background-golden);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: bold;
+  }
+  
+  div.slider {
+    position: absolute;
+    bottom: 3px;
+    left: 5px;
+    width: 48%;
+    height: 35px;
+    z-index: 0;
+    border-radius: 5px;
+    background-color: #fff;
+    transition: transform 0.3s;
+  }
+  
+  .phone,
+  .code {
+    position: relative;
+    margin-bottom: 15px;
+  }
+  
+  .phone input,
+  .code input {
+    width: 100%;
+    max-width: 352px;
+    padding: 12px 17px;
+    border: none;
+    border-radius: 4px;
+    background-color: #f2f2f2;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  
+  .phone input:focus,
+  .code input:focus {
+    border-color: #1890ff;
+  }
+  
+  .clear-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    color: #ccc;
+  }
+  
+  .clear-icon:hover {
+    color: #999;
+  }
+  
+  .code {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .code input {
+    flex: 1;
+  }
+  
+  .get-code {
+    position: absolute;
+    right: 0;
+    top: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 130px;
+    font-size: 16px;
+    height: 100%;
+    background: #f2f2f2;
+    border: none;
+    border-radius: 4px;
+    color: #000000;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  
+  .get-code:disabled {
+    background: #f5f5f5;
+    color: #ccc;
+    cursor: not-allowed;
+  }
+  
+  .readme {
+    display: flex;
+    align-items: center;
+    margin: 20px 0;
+    font-size: 12px;
+    color: #666;
+  }
+  
+  .readme input {
+    margin-right: 8px;
+  }
+  
+  .readme label {
+    cursor: pointer;
+  }
+  
+  .login-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--background-golden);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  
+  .login-btn:hover {
+    opacity: .9;
+  }
+  
+  .login-btn:disabled {
+    background: #666666;
+    cursor: not-allowed;
+  }
+  
+  .modelFooter {
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    gap:40px;
+  }
+  
+  .modelFooter * {
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  
+  .modelFooter .item {
+    display: flex;
+    width:228px;
+    height: 79px;
+    align-items:center;
+    gap: 8px;
+    color: #666666;
+  }
+  
+  .readme input[type="checkbox"] {
+    appearance: none;
+    /* 隐藏默认样式 */
+    -webkit-appearance: none;
+    background-position: center center;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #ccc;
+    /* border-radius: 4px; */
+    cursor: pointer;
+    transition: all 0.2s;
+  
+  }
+  
+  .readme input[type="checkbox"]:checked {
+    border-color: transparent;
+    background-image: url(@/assets/images/单选-选择@2x.png);
+    background-position: center center;
+    background-size: 150% 150%;
+    background-repeat: no-repeat;
+  }
+  
+  .readme input[type="checkbox"]:checked::after {
+    content: "✓";
+    color: white;
+    position: absolute;
+    left: 4px;
+    top: 0;
+    font-size: 14px;
+  }
+  
+  .modelFooter .item .text .title {
+    font-size: 18px;
+    font-weight:bold;
+  }
+  
+  .modelFooter .item .text span {
+    font-size: 14px;
+    color:#363636;
+  }
+  </style>
