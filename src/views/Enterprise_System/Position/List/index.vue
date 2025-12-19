@@ -120,7 +120,7 @@ const query = ref({
     industry: '',
     page: 1,
     count: 0,
-    size: 1
+    size: 10
 })
 
 

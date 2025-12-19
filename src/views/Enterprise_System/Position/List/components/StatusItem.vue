@@ -1,7 +1,7 @@
 <template>
     <div class="item">
         <div class="info">
-            <h3>{{ positionItem.title }}</h3>
+            <h3>{{ positionItem.name }}</h3>
             <div class="sub">
                 {{ positionItem.sub }}
             </div>
