@@ -31,12 +31,12 @@
                             {{ totalNotifyUnreadCount > 99 ? '99+' : totalNotifyUnreadCount }}
                         </a>
                     </span>
-                    <span class="msg" @click="openChat" style="cursor: pointer;">
+                    <!-- <span class="msg" @click="openChat" style="cursor: pointer;">
                         消息
                         <a href="JavaScript:;" class="num" v-if="totalUnreadCount > 0">
                             {{ totalUnreadCount > 99 ? '99+' : totalUnreadCount }}
                         </a>
-                    </span>
+                    </span> -->
                     <div class="user" @click.stop="userControl = !userControl">
                     
                         <span v-if="userStore.userInfo">{{ userStore.userInfo.nickname || userStore.userInfo.user?.nickname || '用户' }}</span>

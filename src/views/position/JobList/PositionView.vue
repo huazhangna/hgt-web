@@ -348,7 +348,7 @@ const getPositionListData = () => {
             
         }
         select_index.value = positionList.value[0]?.id || -1
-    
+        console.log('positionList', positionList)
     })
 }
 

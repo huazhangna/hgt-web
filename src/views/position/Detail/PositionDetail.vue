@@ -5,12 +5,12 @@
                 <div class="top">
                     <div class="jobName">
                         <h3>{{detail.name}}</h3>
-                        <h3 class="salary">{{detail.salaryDown}}k-{{detail.salaryUp}}k</h3>
+                        <h3 class="salary">{{detail.salaryDown}}-{{detail.salaryUp}}k</h3>
                     </div>
                     <div class="tags">
                         <span class="tag" v-for="(item, index) in detail.benefitsArr" :key="index">{{item}}</span>
 
-                        <span class="tag" @click="gotoComp">··· </span>
+                        <!-- <span class="tag" @click="gotoComp">··· </span> -->
                     </div>
                 </div>
                 <div class="bottom" >
@@ -22,19 +22,19 @@
                   </div>
                     <div class="jobTime">
                         <span v-if="detail.workExperience =='LT_1_YEAR'" class="tag">1年以下</span>
-                        <span v-if="detail.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
-                        <span v-if="detail.workExperience =='THREE_TO_FIVE'" class="tag">3~5年</span>
-                        <span v-if="detail.workExperience =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
-                        <span v-if="detail.workExperience =='EIGHT_TO_TEN'" class="tag">8~10年</span>
-                        <span v-if="detail.workExperience =='GT_TEN'" class="tag">10年以上</span>
+                        <span v-else-if="detail.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
+                        <span v-else-if="detail.workExperience =='THREE_TO_FIVE'" class="tag">3~5年</span>
+                        <span v-else-if="detail.workExperience =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
+                        <span v-else-if="detail.workExperience =='EIGHT_TO_TEN'" class="tag">8~10年</span>
+                        <span v-else-if="detail.workExperience =='GT_TEN'" class="tag">10年以上</span>
                         <span v-else class="tag">暂无工作经验要求</span>
                     </div>
                     <div class="academic">
                        <span v-if="detail.education=='HIGH_SCHOOL'">高中以下</span>  
-                       <span v-if="detail.education=='JUNIOR_COLLEGE'">大专</span>  
-                       <span v-if="detail.education=='BACHELOR'">本科</span>  
-                       <span v-if="detail.education=='MASTER'">硕士</span>  
-                       <span v-if="detail.education=='DOCTOR'">博士</span> 
+                       <span v-else-if="detail.education=='JUNIOR_COLLEGE'">大专</span>  
+                       <span v-else-if="detail.education=='BACHELOR'">本科</span>  
+                       <span v-else-if="detail.education=='MASTER'">硕士</span>  
+                       <span v-else-if="detail.education=='DOCTOR'">博士</span> 
                        <span v-else>暂无学历要求</span>
                     </div>
                     <div class="createTime">
@@ -51,7 +51,8 @@
                             收藏
                         </span>
                     </div> -->
-                    <div @click="chat" class="communication">立即沟通</div>
+                    <div @click="chat" class="communication">立即申请</div>
+                    <ReaumeDrawer @success="success" v-model="openReaume"></ReaumeDrawer>
                 </div>
             </div>
         </div>
@@ -94,6 +95,7 @@ import FooterView from '@/components/FooterView.vue';
 import { ref, onMounted, toRaw, watch, inject } from 'vue';
 import { getPositionItemAPI } from '@/apis/position'
 import { getCompanyInfo } from '@/apis/company'
+import ReaumeDrawer from '@/views/Other/Resume/ReaumeDrawer.vue';
 import JobInfo from './components/JobInfo.vue';
 import JobRecommend from './components/JobRecommend.vue';
 import PositionDes from './components/PositionDes.vue';
@@ -107,11 +109,15 @@ import { useUserStore } from '@/stores/user';
 
 const route = useRoute()
 const userStore = useUserStore();
+const openReaume = ref(false)
 //公司信息
 const compInfo = ref({})
 // 初始化目标日期（空值，后续动态赋值）
 const targetDate = ref('');
 
+const success = (e) => {
+    userStore.userInfo.hasResume = 1;
+}
 
 
 // 随机生成一个日期（示例逻辑）
@@ -278,10 +284,15 @@ const chat = async () => {
                     }
                 } catch (chatError) {
                     console.error('💬 [JobDetail-立即沟通] 打开聊天失败:', chatError);
-                    ElMessage.error('打开聊天失败，请稍后重试');
+                  //  ElMessage.error('打开聊天失败，请稍后重试');
                 }
             } else {
-                ElMessage.error(errorMsg);
+              console.log('简')
+              if(userStore.userInfo && userStore.userInfo.hasResume==0){
+                console.log("历")
+                    openReaume.value = true
+                }
+             //   ElMessage.error(errorMsg);
             }
         } else if (error.response?.status === 401) {
             ElMessage.error('请先登录');

@@ -6,7 +6,7 @@
                     
                     <h3>{{ positionItem.name || '工作名称暂无' }}</h3>
                     <h3 class="salary" v-if="positionItem.salaryDown && positionItem.salaryUp">{{ salaryFormat(positionItem.salaryDown) }}-{{
-                        salaryFormat(positionItem.salaryUp)}}</h3>
+                        salaryFormat(positionItem.salaryUp)}}k</h3>
                         <h3 v-else class="salary">薪资范围暂无</h3>
                 </div>
                 <div class="right">
@@ -20,6 +20,7 @@
                         </span>
                     </div>-->
                     <div @click="chat" class="communication">立即申请</div>
+                    <ReaumeDrawer @success="success" v-model="openReaume"></ReaumeDrawer>
                 </div> 
             </div>
             <div class="bottom">
@@ -131,6 +132,7 @@ import { useRouter } from 'vue-router';
 import { ref, onMounted, inject } from 'vue';
 import JobInfo from '@/views/position/Detail/components/JobInfo.vue'
 import { ElMessage } from 'element-plus';
+import ReaumeDrawer from '@/views/Other/Resume/ReaumeDrawer.vue';
 import { applyPositionAPI } from '@/apis/application';
 import { getDefaultResumeAPI } from '@/apis/user';
 import { getCompanyBusinessInfo } from '@/apis/company'
@@ -143,6 +145,7 @@ const props = defineProps({
 })
 positions.value = props.positionItem
 console.log('职详', positions)
+const openReaume = ref(false)
 // onMounted(()=>{
 //     getCompanyBusinessInfos()
 // })
@@ -152,6 +155,10 @@ console.log('职详', positions)
 //    business.value = await getCompanyBusinessInfo(props.positionItem.companyId)
 //   console.log('工商', business)
 // }
+
+const success = (e) => {
+    userStore.userInfo.hasResume = 1;
+}
 
 // 注入聊天功能
 const globalChat = inject('chat');
@@ -212,6 +219,9 @@ const chat = async () => {
         const applyRes = await applyPositionAPI(applyData);
         console.log('💬 [JobDetail-立即沟通] 申请职位成功:', applyRes);
     //    ElMessage.success('申请成功，正在为您打开聊天窗口...');
+        // if(userStore.userInfo && userStore.userInfo.hasResume==0){
+        //     openReaume.value = true
+        // }
         ElMessage.success('申请已送达，可联系顾问跟踪最新进展！');
         
         // 第三步：发起聊天
@@ -246,7 +256,10 @@ const chat = async () => {
                     ElMessage.error('打开聊天失败，请稍后重试');
                 }
             } else {
-                ElMessage.error(errorMsg);
+                if(userStore.userInfo && userStore.userInfo.hasResume==0){
+                    openReaume.value = true
+                }
+             //   ElMessage.error(errorMsg);
             }
         } else if (error.response?.status === 401) {
             ElMessage.error('请先登录');

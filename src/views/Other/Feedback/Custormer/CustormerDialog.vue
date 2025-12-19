@@ -1,5 +1,5 @@
 <template>
-    <el-dialog size="66%" :close-on-click-modal="false" :show-close="false" class="roundedDrawer" v-model="openDrawer">
+    <el-dialog size="66%" class="roundedDrawer" @close="closeFn" v-model="openDrawer">
         <template #header>
             <h3 style="padding-left: 20px;">我的客服</h3>
         </template>
@@ -20,6 +20,8 @@
 import { ref } from 'vue';
 import BotHelp from './BotHelp/index.vue'
 import Chat from './Chat/index.vue'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 const openDrawer = ref(true)
 const chatRef = ref(null)
@@ -32,6 +34,7 @@ const handleQuestionSelected = (question) => {
 }
 
 const closeFn = function () {
+    router.back()
     console.log('关闭客服抽屉');
 }
 </script>
