@@ -477,21 +477,17 @@ const handleResetPassword = (row) => {
     return
   }
   ElMessageBox.confirm(
-    `确定要重置用户"${row.username || row.nickname}"的密码吗？\n重置后默认密码为：<strong style="color: #409eff;">123456</strong>`,
+    `确定要重置用户"${row.username || row.nickname}"的密码吗？\n重置后将生成随机密码，请妥善保存。`,
     '重置密码',
     {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
-      type: 'warning',
-      dangerouslyUseHTMLString: true
+      type: 'warning'
     }
   ).then(async () => {
     try {
-      await adminAPI.resetUserPassword(userId)
-      ElMessage.success({
-        message: '重置密码成功，默认密码为：123456',
-        duration: 5000
-      })
+      const { data } = await adminAPI.resetUserPassword(userId)
+      ElMessage.success(data || '重置密码成功')
     } catch (error) {
       handleApiError(error, { defaultMessage: '重置密码失败' })
     }
