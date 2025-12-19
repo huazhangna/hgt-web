@@ -7,14 +7,24 @@
             
                 <h3  class="tip">选择职位名称</h3>
                 <div class="search-ctx">
-                    <input type="text"  @keydown.enter="handleEnter" v-model="keyword" placeholder="请输入职位名称，如销售">
+                    <el-select class="search" @input="handleInput" @focus="onFocus" 
+                    filterable 
+                    remote 
+                    @change="handleSelectChange" 
+                    :dropdown-open="isDropdownOpen"  v-model="keyword" placeholder="请输入职位名称，如销售">
+                    
+                                <el-option  v-for="(item, index) in flatPositionList" :key="index" :value="item.name">{{item.name}}</el-option> 
+                
+                        
+                    </el-select>
+                    <!-- <input type="text"  @keydown.enter="handleEnter" v-model="keyword" placeholder="请输入职位名称，如销售"> -->
                     <img src="@/assets/images/搜索 icon@2x.png" alt="" class="search-icon">
                 </div>
             </div>
         </template> 
         <template #default>
             <div class="showMakebox">
-               <div class="searchBar-box">
+               <!-- <div class="searchBar-box">
                     <span class="get">已选择</span>
                     <div class="tags" v-drag-scroll>
                         <div class="tag" v-if="tags.length>0">
@@ -26,7 +36,7 @@
                         <div class="btn useBtn" @click="reSelect">重选</div>
                         <div class="btn golden useBtn" @click="confirm">确认</div>
                     </div>
-                </div> 
+                </div>  -->
                 <div class="search-content">
                     <div class="nav-bar-box">
                         <div class="menu-box">
@@ -73,8 +83,9 @@
 
 <script setup>
 import PromptModel from '@/components/PromptModel.vue';
-import { ref, onMounted, inject } from 'vue';
+import { ref, onMounted, computed, nextTick, inject } from 'vue';
 const showPositionModel = defineModel('open')
+
 const tags = defineModel({ default: [] })
 const getPositionTags = inject("getPositionTags")
 const emit = defineEmits(['success', "confirm", "keyword"])
@@ -82,6 +93,8 @@ const keyword = ref("")
 const current1 = ref(1210000)
 const flag1 = ref(false)
 const selectedTags = ref([]);
+const isDropdownOpen = ref(false); 
+const isFocused = ref(false); 
 const delTagItem = (tag) => {
     tags.value = tags.value.filter((item) => item !== tag)
 }
@@ -93,8 +106,42 @@ const props = defineProps({
 
     console.log("searchPositionList",props)
 
+const handleInput = () => {
+    handleEnter()
+}
+
+//  扁平化三级列表（优化渲染，避免多层v-for）
+let flatPositionList = computed(() => {
+  let flatList = [];
+  props.positionList.forEach(item => {
+    if (item.children && item.children.length) {
+      item.children.forEach(ittem => {
+        if (ittem.children && ittem.children.length) {
+          flatList = flatList.concat(ittem.children);
+        }
+      });
+    }
+  });
+  return flatList;
+});
+//鼠标聚焦搜索栕
+const onFocus = (e) => {
+  // 阻止 el-select 内置的聚焦展开逻辑（必加！）
+  e.preventDefault();
+  e.stopPropagation();
+  
+  // 标记聚焦状态，触发计算属性返回空数组
+  isFocused.value = true;
+  
+  // 强制关闭下拉框
+  nextTick(() => {
+    isDropdownOpen.value = false;
+  });
+    
+}
 // 切换标签选中状态
 const toggleTag = (itm) => {
+    console.log('itm', itm)
     selectedTags.value = itm
     showPositionModel.value = false
   // 查找当前标签是否已选中（用 id 判断更可靠，若无 id 可用 name）
@@ -108,6 +155,13 @@ const toggleTag = (itm) => {
   getPositionTags(selectedTags.value)
 
 };
+
+//搜索选择职位
+const handleSelectChange = (e) => {
+    selectedTags.value = e
+    showPositionModel.value = false
+    getPositionTags(e)
+}
 
 const reSelect = () =>{
     selectedTags.value = null
@@ -151,14 +205,15 @@ const handleEnter =() =>{
     .search-ctx {
         position: relative;
 
-        input[type="text"] {
+        .search {
             box-sizing: border-box;
-            border: 1px solid #e0e0e0;
+         /*   border: 1px solid #e0e0e0;*/
+            background-color: #e0e0e0;
             border-radius: 8px;
             font-size: 14px;
             width: 194px;
-            padding: 16px 10px;
-            padding-right: 30px;
+           /* padding: 12px 10px;
+            padding-right: 30px;*/
             outline: none;
         }
 

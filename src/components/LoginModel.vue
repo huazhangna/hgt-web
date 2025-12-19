@@ -122,7 +122,7 @@
                   <p class="small-title">微信扫码登录</p>
                 </div>
                 <div class="content1">
-                <h3>验证码登录</h3>
+                <h3>验证码登录/注册</h3>
                 <div class="loginType">
                   <div class="slider" :style="sliderStyle"></div>
                   <div :class="{ active: activeTab === 'jobseeker' }" @click="activeTab = 'jobseeker'">求职者登录</div>
@@ -153,7 +153,7 @@
                   <span class="uselink" v-show="usePassword" @click="usePassword = false"
                     style="font-size: 10px;margin-left: 2px;">切换为手机号登录</span>
                 </div>
-                <button class="login-btn" @click="subLogin" :disabled="!canLogin">登录</button>                
+                <button class="login-btn" @click="subLogin" :disabled="!canLogin">登录/注册</button>                
               </div>
             </div>
             </div>
@@ -1789,7 +1789,7 @@ const subLogin = () => {
     position: relative;
     background-color: white;
     border-radius: 16px;
-    width: 840px;
+    width: 920px;
     height:520px;
     max-width: 90%;
     /* max-height: 90vh; */
