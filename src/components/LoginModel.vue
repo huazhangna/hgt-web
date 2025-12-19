@@ -255,7 +255,7 @@ const getQrcode = async(showSuccessMessage = true) => {
      startPolling()
     
     if (showSuccessMessage) {
-      ElMessage.success({ message: '二维码已刷新，请重新扫码', duration: 2000 })
+   //   ElMessage.success({ message: '二维码已刷新，请重新扫码', duration: 2000 })
     }
   } catch (error) {
     console.error('获取二维码失败:', error)
