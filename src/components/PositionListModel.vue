@@ -8,14 +8,16 @@
                 <h3  class="tip">选择职位名称</h3>
                 <div class="search-ctx">
                     <el-select class="search" @input="handleInput" @focus="onFocus" 
+                    
                     filterable 
                     remote 
+                    :remote-method="handleRemoteSearch"
                     @change="handleSelectChange" 
-                    :dropdown-open="isDropdownOpen"  v-model="keyword" placeholder="请输入职位名称，如销售">
-                    
-                                <el-option  v-for="(item, index) in flatPositionList" :key="index" :value="item.name">{{item.name}}</el-option> 
-                
-                        
+                  
+                    :show-no-data="false"  
+                    v-model="selectedItem"  
+                    placeholder="请输入职位名称，如销售">              
+                       <el-option  v-for="(item, index) in  filteredOptions" :key="index"  :label="item.name" :value="item">{{item.name}}</el-option> 
                     </el-select>
                     <!-- <input type="text"  @keydown.enter="handleEnter" v-model="keyword" placeholder="请输入职位名称，如销售"> -->
                     <img src="@/assets/images/搜索 icon@2x.png" alt="" class="search-icon">
@@ -89,10 +91,11 @@ const showPositionModel = defineModel('open')
 const tags = defineModel({ default: [] })
 const getPositionTags = inject("getPositionTags")
 const emit = defineEmits(['success', "confirm", "keyword"])
-const keyword = ref("")
+
 const current1 = ref(1210000)
 const flag1 = ref(false)
 const selectedTags = ref([]);
+const filteredOptions = ref([]);
 const isDropdownOpen = ref(false); 
 const isFocused = ref(false); 
 const delTagItem = (tag) => {
@@ -106,10 +109,31 @@ const props = defineProps({
 
     console.log("searchPositionList",props)
 
-const handleInput = () => {
+const handleInput = (value) => {
+      // 当用户开始输入内容时，开启下拉框显示搜索结果
+  if (value) {
+    isDropdownOpen.value = true;
+  } else {
+    // 如果清空了输入内容，可以根据需求决定是否隐藏
+    isDropdownOpen.value = false;
+  }
     handleEnter()
 }
 
+
+const selectedItem = ref(null)  // 存储选中的对象
+const keyword = computed({
+    get() {
+        return selectedItem.value ? selectedItem.value.name : ''
+    },
+    set(value) {
+        // 如果用户手动输入，可以在这里查找对应的对象
+        const item = flatPositionList.value.find(item => item.name === value)
+        if (item) {
+            selectedItem.value = item
+        }
+    }
+})
 //  扁平化三级列表（优化渲染，避免多层v-for）
 let flatPositionList = computed(() => {
   let flatList = [];
@@ -124,20 +148,23 @@ let flatPositionList = computed(() => {
   });
   return flatList;
 });
+
+// 修改搜索逻辑
+const handleRemoteSearch = (query) => {
+    if (query) {
+        // 从你的计算属性 flatPositionList 中过滤出匹配项
+        filteredOptions.value = flatPositionList.value.filter(item => {
+            return item.name.toLowerCase().includes(query.toLowerCase());
+        });
+    } else {
+        // 如果没有输入，清空列表，下拉框会自动隐藏
+        filteredOptions.value = [];
+    }
+};
+
 //鼠标聚焦搜索栕
 const onFocus = (e) => {
-  // 阻止 el-select 内置的聚焦展开逻辑（必加！）
-  e.preventDefault();
-  e.stopPropagation();
-  
-  // 标记聚焦状态，触发计算属性返回空数组
-  isFocused.value = true;
-  
-  // 强制关闭下拉框
-  nextTick(() => {
-    isDropdownOpen.value = false;
-  });
-    
+    filteredOptions.value = [] 
 }
 // 切换标签选中状态
 const toggleTag = (itm) => {
@@ -158,9 +185,12 @@ const toggleTag = (itm) => {
 
 //搜索选择职位
 const handleSelectChange = (e) => {
-    selectedTags.value = e
-    showPositionModel.value = false
-    getPositionTags(e)
+    if(e){
+        selectedTags.value = e
+        showPositionModel.value = false
+        getPositionTags(e)        
+    }
+
 }
 
 const reSelect = () =>{
@@ -201,6 +231,12 @@ const handleEnter =() =>{
         padding-right: 0;
         font-size: 24px;
     }
+    :deep(.el-select .el-tooltip__trigger ) {
+        height: 40px;
+        padding: 0 12px;
+        border-radius: 12px;
+      }
+      
 
     .search-ctx {
         position: relative;

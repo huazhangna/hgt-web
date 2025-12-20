@@ -179,6 +179,7 @@ const pollingTimer = ref(null)
 const flag = ref(false)
 const open = ref(false)
 const phoneCode = ref(false)
+const pollingActive = ref(false)
 const qrcode = ref('')
 const sceneId = ref('')
 const sceneId1 = ref('')
@@ -718,149 +719,218 @@ const goback = () => {
 }
 
 // 开始轮询检查扫码状态
-const startPolling = () => {
-    // 如果已经有轮询在运行，先停止它
-    if (pollingTimer.value) {
-      stopPolling()
-    }
+const startPolling = async () => {
+  // 先停止旧的，防止多重开启
+  stopPolling()
+  pollingActive.value = true
+  
+  // 定义递归执行函数
+  const pollLoop = async () => {
+    // 每次执行前检查开关，如果已被关闭（比如用户切换了登录方式或已登录），直接退出
+    if (!pollingActive.value || !open.value) return
     
-    pollingTimer.value = setInterval(async()=>{
-       try {
-        // 检查轮询是否应该继续（在请求前检查，避免不必要的请求）
-        if (open.value === true || !pollingTimer.value) {
-          stopPolling()
-          return
-        }
-        
-        // 检查sceneId是否存在
-        if (!sceneId.value) {
-          console.warn('轮询停止: sceneId为空')
-          stopPolling()
-          return
-        }
-        
-      const currentSceneId = sceneId.value
-      console.log('轮询检查 - 当前 sceneId:', currentSceneId)
+    try {
+      // 发起请求
+      const ress = await getCheckScanAPI(sceneId.value)
       
-      const ress = await getCheckScanAPI(currentSceneId)
-      
-      // 适配 UnifyResponseVO 响应结构：{ code: 200, success: true, data: { status, sceneId, token } }
-      // 兼容旧格式，优先使用 data，如果不存在则使用整个响应对象
-      const scanData = ress.data || ress
-      
-      // 再次检查轮询是否应该继续（请求后检查，避免处理已停止的轮询结果）
-      if (!pollingTimer.value || open.value === true) {
-        console.log('轮询已停止或open为true，跳过处理')
-        return
+      // 请求回来后，再次检查开关！这步至关重要，防止请求期间用户已登录或离开
+      if (!pollingActive.value || !open.value) return
+
+      if (ress.sceneId && ress.sceneId != '') {
+        sceneId1.value = ress.sceneId
       }
-      
-      // 检查sceneId是否在轮询过程中发生了变化（可能用户刷新了二维码）
-      if (sceneId.value !== currentSceneId) {
-        console.warn('轮询过程中 sceneId 已变化，停止当前轮询 - 旧:', currentSceneId, '新:', sceneId.value)
+
+      // 状态判断
+      if (ress.status === 'EXPIRED') {
+        // 过期逻辑：停止当前轮询，获取新码
+        stopPolling() 
+        await getQrcode() // getQrcode 里面会重新触发 startPolling
+        return // 退出当前循环
+      } else if (ress.status === 'SCANNED') {
+        console.log('用户已扫码')
+        // 扫码后继续轮询等待确认，安排下一次
+        pollingTimer.value = setTimeout(pollLoop, 1500)
+      } else if (ress.status === 'LOGIN_SUCCESS') {
+        // --- 登录成功逻辑 ---
+        console.log('扫码成功，停止轮询')
+        stopPolling() // 立即停止，不再安排下一次
+        
+        // 执行登录API
+        GetScanLoginAPI({
+          sceneId: sceneId.value,
+        }).then(async (res) => {
+             // ... (这里保留你原本的登录成功处理代码，不需要变动) ...
+             // 注意：原本代码里的 stopPolling() 可以删掉，因为上面已经停了，但留着也没事
+        }).catch(err => {
+             // 如果登录接口报错，可能需要恢复轮询或者提示用户
+             console.error(err)
+             ElMessage.error('登录失败，请重新扫码')
+             //以此处业务逻辑为准，是否需要重启轮询
+        })
+      } else if (ress.status === 'NEED_BIND') {
         stopPolling()
-        return
+        handleNeedBind(ress)
+      } else {
+        // 其他状态（如等待中），继续轮询
+        pollingTimer.value = setTimeout(pollLoop, 1500)
       }
-      
-      // 更新 sceneId1：确保刷新二维码后，新的 sceneId 能正确传递到绑定接口
-      // 策略：优先使用后端返回的 sceneId，如果没有则使用当前轮询的 sceneId
-      // 这样可以确保无论后端返回什么状态，sceneId1 都能正确更新
-      if(scanData.sceneId && scanData.sceneId!=''){
-        sceneId1.value = scanData.sceneId
-      } else if (sceneId.value) {
-        // 如果后端没有返回 sceneId，使用当前轮询的 sceneId
-        // 这样可以确保刷新二维码后，即使后端还没返回扫码状态，sceneId1 也能正确更新
-        sceneId1.value = sceneId.value
-      }
-      
-      console.log('轮询响应:', {
-        status: scanData.status,
-        sceneId: scanData.sceneId,
-        currentSceneId: currentSceneId,
-        sceneId1: sceneId1.value,
-        message: scanData.message || ress.message
-      })
-              // 根据后端返回的状态处理
-      if (scanData.status === 'EXPIRED') {
-        // 二维码过期，重新获取
-        ElMessage.warning({ message: '二维码已过期，正在重新生成...', duration: 2000 })
-        stopPolling()
-        // 延迟一下再重新获取，避免频繁请求
-        await new Promise(resolve => setTimeout(resolve, 500))
-        try {
-        await getQrcode()
-          // getQrcode 内部会重新启动轮询
-        } catch (error) {
-          console.error('重新生成二维码失败:', error)
-          // 如果重新生成失败，等待一段时间后继续轮询（使用旧的sceneId）
-          // 这样如果二维码还没真正过期，可以继续使用
-          await new Promise(resolve => setTimeout(resolve, 2000))
-          if (!pollingTimer.value) {
-            startPolling()
-          }
-        }
-      } else if (scanData.status === 'SCANNED') {
-        // 用户已扫码
-        console.log('用户已扫码，openId:', scanData.openId)
-        // 这里可以显示"已扫码，请确认登录"的提示
-        ElMessage.success({ message: '扫码成功，正在登录...' })
-        // 确保 sceneId1 已更新
-        if(scanData.sceneId && scanData.sceneId!=''){
-          sceneId1.value = scanData.sceneId
-        } else if (sceneId.value && sceneId.value !== sceneId1.value) {
-          sceneId1.value = sceneId.value
-        }
-        // 继续轮询等待最终结果
-      } else if (scanData.status === 'LOGIN_SUCCESS') {
-        // 扫码登录成功（老用户直接登录）
-        // 注意：checkScan 已经通过 processLoginSuccess 生成了JWT token，记录了日志，激活了角色
-        // 这里直接使用返回的 token，不需要再调用 GetScanLoginAPI（避免重复请求）
-        console.log('微信扫码登录成功（老用户）:', scanData)
-        
-        // ✅ 立即停止轮询，避免继续调用接口
-        stopPolling()
-        
-        // ✅ 立即返回，避免继续执行轮询循环中的后续代码
-        // 将登录处理逻辑移到异步执行，确保轮询已完全停止
-        setTimeout(() => {
-          handleScanLoginSuccess(scanData)
-        }, 0)
-        return // ✅ 立即返回，停止当前轮询循环，避免继续调用 check-scan 接口
-      } else if (scanData.status === 'NEED_BIND') {
-        // 需要绑定手机号
-        console.log('新用户需要绑定手机号，响应数据:', scanData)
-        console.log('当前 sceneId 状态 - sceneId:', sceneId.value, 'sceneId1:', sceneId1.value)
-        
-        // 先停止轮询，避免重复处理
-        stopPolling()
-        
-        // 确保 sceneId1 已更新（在调用 handleNeedBind 之前更新）
-        if(scanData.sceneId && scanData.sceneId!=''){
-          sceneId1.value = scanData.sceneId
-          console.log('NEED_BIND - 更新 sceneId1 为:', sceneId1.value)
-        } else if (sceneId.value) {
-          sceneId1.value = sceneId.value
-          console.log('NEED_BIND - 使用当前 sceneId 更新 sceneId1 为:', sceneId1.value)
-        }
-        
-        // 调用处理函数（handleNeedBind 内部也会停止轮询，但这里已经停止了，所以是安全的）
-        handleNeedBind(scanData)
-      }
-    }catch (error) {
+    } catch (error) {
       console.error('轮询出错', error)
-      // 如果是网络错误或服务器错误，继续轮询
-      // 如果是其他错误，可以选择停止轮询或继续
-      // 这里选择继续轮询，避免因临时网络问题导致轮询停止
-      if (error?.code === 'ECONNABORTED' || error?.message?.includes('timeout')) {
-        console.warn('轮询请求超时，继续轮询...')
+      // 出错后通常继续轮询（网络抖动），或者你可以选择停止
+      if (pollingActive.value) {
+        pollingTimer.value = setTimeout(pollLoop, 1500)
       }
     }
-      }, 1500)
+  }
+
+  // 启动第一次执行
+  pollLoop()
 }
+
+// const startPolling = () => {
+//     // 如果已经有轮询在运行，先停止它
+//     if (pollingTimer.value) {
+//       stopPolling()
+//     }
+    
+//     pollingTimer.value = setInterval(async()=>{
+//        try {
+//         // 检查轮询是否应该继续（在请求前检查，避免不必要的请求）
+//         if (open.value === true || !pollingTimer.value) {
+//           stopPolling()
+//           return
+//         }
+        
+//         // 检查sceneId是否存在
+//         if (!sceneId.value) {
+//           console.warn('轮询停止: sceneId为空')
+//           stopPolling()
+//           return
+//         }
+        
+//       const currentSceneId = sceneId.value
+//       console.log('轮询检查 - 当前 sceneId:', currentSceneId)
+      
+//       const ress = await getCheckScanAPI(currentSceneId)
+      
+//       // 适配 UnifyResponseVO 响应结构：{ code: 200, success: true, data: { status, sceneId, token } }
+//       // 兼容旧格式，优先使用 data，如果不存在则使用整个响应对象
+//       const scanData = ress.data || ress
+      
+//       // 再次检查轮询是否应该继续（请求后检查，避免处理已停止的轮询结果）
+//       if (!pollingTimer.value || open.value === true) {
+//         console.log('轮询已停止或open为true，跳过处理')
+//         return
+//       }
+      
+//       // 检查sceneId是否在轮询过程中发生了变化（可能用户刷新了二维码）
+//       if (sceneId.value !== currentSceneId) {
+//         console.warn('轮询过程中 sceneId 已变化，停止当前轮询 - 旧:', currentSceneId, '新:', sceneId.value)
+//         stopPolling()
+//         return
+//       }
+      
+//       // 更新 sceneId1：确保刷新二维码后，新的 sceneId 能正确传递到绑定接口
+//       // 策略：优先使用后端返回的 sceneId，如果没有则使用当前轮询的 sceneId
+//       // 这样可以确保无论后端返回什么状态，sceneId1 都能正确更新
+//       if(scanData.sceneId && scanData.sceneId!=''){
+//         sceneId1.value = scanData.sceneId
+//       } else if (sceneId.value) {
+//         // 如果后端没有返回 sceneId，使用当前轮询的 sceneId
+//         // 这样可以确保刷新二维码后，即使后端还没返回扫码状态，sceneId1 也能正确更新
+//         sceneId1.value = sceneId.value
+//       }
+      
+//       console.log('轮询响应:', {
+//         status: scanData.status,
+//         sceneId: scanData.sceneId,
+//         currentSceneId: currentSceneId,
+//         sceneId1: sceneId1.value,
+//         message: scanData.message || ress.message
+//       })
+//               // 根据后端返回的状态处理
+//       if (scanData.status === 'EXPIRED') {
+//         // 二维码过期，重新获取
+//         ElMessage.warning({ message: '二维码已过期，正在重新生成...', duration: 2000 })
+//         stopPolling()
+//         // 延迟一下再重新获取，避免频繁请求
+//         await new Promise(resolve => setTimeout(resolve, 500))
+//         try {
+//         await getQrcode()
+//           // getQrcode 内部会重新启动轮询
+//         } catch (error) {
+//           console.error('重新生成二维码失败:', error)
+//           // 如果重新生成失败，等待一段时间后继续轮询（使用旧的sceneId）
+//           // 这样如果二维码还没真正过期，可以继续使用
+//           await new Promise(resolve => setTimeout(resolve, 2000))
+//           if (!pollingTimer.value) {
+//             startPolling()
+//           }
+//         }
+//       } else if (scanData.status === 'SCANNED') {
+//         // 用户已扫码
+//         console.log('用户已扫码，openId:', scanData.openId)
+//         // 这里可以显示"已扫码，请确认登录"的提示
+//         ElMessage.success({ message: '扫码成功，正在登录...' })
+//         // 确保 sceneId1 已更新
+//         if(scanData.sceneId && scanData.sceneId!=''){
+//           sceneId1.value = scanData.sceneId
+//         } else if (sceneId.value && sceneId.value !== sceneId1.value) {
+//           sceneId1.value = sceneId.value
+//         }
+//         // 继续轮询等待最终结果
+//       } else if (scanData.status === 'LOGIN_SUCCESS') {
+//         // 扫码登录成功（老用户直接登录）
+//         // 注意：checkScan 已经通过 processLoginSuccess 生成了JWT token，记录了日志，激活了角色
+//         // 这里直接使用返回的 token，不需要再调用 GetScanLoginAPI（避免重复请求）
+//         console.log('微信扫码登录成功（老用户）:', scanData)
+        
+//         // ✅ 立即停止轮询，避免继续调用接口
+//         stopPolling()
+        
+//         // ✅ 立即返回，避免继续执行轮询循环中的后续代码
+//         // 将登录处理逻辑移到异步执行，确保轮询已完全停止
+//         setTimeout(() => {
+//           handleScanLoginSuccess(scanData)
+//         }, 0)
+//         return // ✅ 立即返回，停止当前轮询循环，避免继续调用 check-scan 接口
+//       } else if (scanData.status === 'NEED_BIND') {
+//         // 需要绑定手机号
+//         console.log('新用户需要绑定手机号，响应数据:', scanData)
+//         console.log('当前 sceneId 状态 - sceneId:', sceneId.value, 'sceneId1:', sceneId1.value)
+        
+//         // 先停止轮询，避免重复处理
+//         stopPolling()
+        
+//         // 确保 sceneId1 已更新（在调用 handleNeedBind 之前更新）
+//         if(scanData.sceneId && scanData.sceneId!=''){
+//           sceneId1.value = scanData.sceneId
+//           console.log('NEED_BIND - 更新 sceneId1 为:', sceneId1.value)
+//         } else if (sceneId.value) {
+//           sceneId1.value = sceneId.value
+//           console.log('NEED_BIND - 使用当前 sceneId 更新 sceneId1 为:', sceneId1.value)
+//         }
+        
+//         // 调用处理函数（handleNeedBind 内部也会停止轮询，但这里已经停止了，所以是安全的）
+//         handleNeedBind(scanData)
+//       }
+//     }catch (error) {
+//       console.error('轮询出错', error)
+//       // 如果是网络错误或服务器错误，继续轮询
+//       // 如果是其他错误，可以选择停止轮询或继续
+//       // 这里选择继续轮询，避免因临时网络问题导致轮询停止
+//       if (error?.code === 'ECONNABORTED' || error?.message?.includes('timeout')) {
+//         console.warn('轮询请求超时，继续轮询...')
+//       }
+//     }
+//       }, 1500)
+// }
 
   // 停止轮询
 const stopPolling = () => {
+  pollingActive.value = false
   if (pollingTimer.value) {
-    clearInterval(pollingTimer.value)
+    clearTimeout(pollingTimer.value)
     pollingTimer.value = null
     console.log('✅ 轮询已停止')
   }
