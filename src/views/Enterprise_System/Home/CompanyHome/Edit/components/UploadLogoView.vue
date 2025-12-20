@@ -17,7 +17,7 @@
                 <div class="edit-item">
                     <div class="item one">
                         <el-form-item prop="logo">
-                            <UploadLogo @change="logo" v-model="form.logo" />
+                            <UploadLogo @change="updLogo" v-model="form.logo" />
                         </el-form-item>
                     </div>
                 </div>
@@ -44,8 +44,8 @@ const rules = reactive({
 })
 const formRef = ref(null)
 
-const logo = (e) => {
-    form.value.logo = e.file
+const updLogo = (e) => {
+ //   form.value.logo = e.file
     console.log("上传logo", e, form)
 }
 

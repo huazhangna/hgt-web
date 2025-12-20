@@ -9,7 +9,8 @@
             <span class="tip">注意事项</span>
         </div>
         <div class="preview-box" v-else @click="triggerFileInput">
-            <div class="preview-item" :style="{ backgroundImage: `url(${currentImage.path})` }">
+    
+            <div class="preview-item" :style="{ backgroundImage: currentImage?.path ? `url('${currentImage.path}')` : 'none' }">
                 <div class="preview-content">
                     <span class="replace-text">点击更换图片</span>
                 </div>
@@ -22,7 +23,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, reactive, watch } from 'vue'
 
 // 接收图片模型，只接收单个图片对象
 const imgModel = defineModel({ default: null })
@@ -64,13 +65,23 @@ const handleFileChange = (event) => {
         return
     }
 
-    // 创建本地URL预览
-    const reader = new FileReader()
-    reader.onload = (e) => {
-        const imgLocalUrl = e.target.result
+    
+    // 释放之前的旧内存地址（优化性能）
+    if (currentImage.value?.path?.startsWith('blob:')) {
+        URL.revokeObjectURL(currentImage.value.path)
+    }
 
-        // 创建新的图片对象
-        const newImage = {
+    // 直接同步生成预览地址，不需要 onload 回调
+    const imgLocalUrl = URL.createObjectURL(file)
+    // // 创建本地URL预览
+    // const reader = new FileReader()
+    // reader.onload = (e) => {
+    //     console.log('eee', e)
+    //     //const imgLocalUrl = e.currentTarget.result
+    //     const imgLocalUrl = e.target.result || reader.result 
+    //     console.log('检查生成的 Base64 是否存在:', imgLocalUrl) // 如果这里打印出 undefined，说明文件读取失败
+    //     // 创建新的图片对象
+        const newImage ={
             id: Date.now() + Math.random(), // 生成唯一ID
             path: imgLocalUrl,
             file: file, // 保留文件对象用于后续上传
@@ -82,15 +93,16 @@ const handleFileChange = (event) => {
         // 更新当前图片
         currentImage.value = newImage
         imgModel.value = newImage
-
+        console.log('curr', currentImage)
         // 触发变化事件
         emit('change', newImage)
+        // 清空input，允许重复选择相同文件
+        event.target.value = ''
     }
-    reader.readAsDataURL(file)
+    // reader.readAsDataURL(file)
 
-    // 清空input，允许重复选择相同文件
-    event.target.value = ''
-}
+
+
 
 // 清除图片
 const clearImage = () => {

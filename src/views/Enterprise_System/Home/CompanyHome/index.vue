@@ -222,7 +222,7 @@ const getCompanyInfos = async() => {
         editDrawer.value = false
     }else{
         editDrawer.value = true
-    }
+   }
     companyInfo.value['talentDevelopmentArr'] = JSON.parse(companyInfo.value.talentDevelopment)
     companyInfo.value['talentDevelopmentArr1'] = [
         ...(companyInfo.value.talentDevelopmentArr.promotion || []), ...(companyInfo.value.talentDevelopmentArr.incentive || []),
