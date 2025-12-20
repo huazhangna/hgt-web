@@ -31,8 +31,8 @@
             <div class="for">
                 <img v-if="positionItem.companyLogo" :src="positionItem.companyLogo" alt="">
                 <img v-else src="@/assets/images/企业1.png" alt="企业1.png">
-                <span>{{positionItem.companyName.length>10 ? positionItem.companyName.substring(0,8):positionItem.companyName}}</span>
-                <span>{{positionItem.companyName.length>10 ? '…':''}}</span>
+                <span v-if="positionItem.companyName">{{positionItem.companyName.length>10 ? positionItem.companyName.substring(0,8):positionItem.companyName}}</span>
+                <span v-if="positionItem.companyName">{{positionItem.companyName.length>10 ? '…':''}}</span>
             </div>
             <div class="address" v-if="positionItem.cityArr && positionItem.cityArr.length>3">
                 {{positionItem.cityArr[1]}} {{positionItem.cityArr[2]}} {{positionItem.cityArr[3]}}

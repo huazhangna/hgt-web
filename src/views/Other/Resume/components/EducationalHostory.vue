@@ -79,7 +79,7 @@
 
 <script setup>
 import { ref, reactive, watch, onMounted } from 'vue'
-import { searchUniversities } from '@/apis/university'
+import { searchUniversities, getUniwersities } from '@/apis/university'
 
 const form = defineModel()
 const universityList = ref([])
