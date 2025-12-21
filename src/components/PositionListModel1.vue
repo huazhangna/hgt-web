@@ -26,7 +26,7 @@
         </template>
         <template #default>
             <div class="showMakebox">
-                <div class="searchBar-box">
+                <!-- <div class="searchBar-box">
                     <span class="get">已选择</span>
                     <div class="tags" v-drag-scroll>
                         <div class="tag" v-if="tags.length>0">
@@ -38,7 +38,7 @@
                         <div class="btn useBtn" @click="reSelect">重选</div>
                         <div class="btn golden useBtn" @click="confirm">确认</div>
                     </div>
-                </div>
+                </div> -->
                 <div class="search-content">
                     <div class="nav-bar-box">
                         <div class="menu-box">

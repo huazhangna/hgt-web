@@ -98,18 +98,22 @@
                     <div class="menuText" >
                         任职要求
                     </div>
-                    <div class="textBox" v-loading='loading1'>
-                        <div class="tip">
-                            <div class="len">
-                                <span>{{form.requirement != null ? form.requirement.length : 0}}</span><span class="max">{{ maxLen }}</span>
+                    
+                    <div v-loading='loading1'>
+   
+                        <div class="textBox">
+                            <div class="tip" style="position:absolute; width:100%; height:30px; left:82%; bottom:10px; z-index: 99;" >
+                                <div class="len">
+                                    <span>{{form.requirement != null ? form.requirement.length : 0}}</span><span class="max">{{ maxLen }}</span>
+                                </div>
+                                <div class="useAi uselink" @click="getRequirement">Ai帮填</div>
                             </div>
-                            <div class="useAi uselink" @click="getRequirement">Ai帮填</div>
-                        </div>
-                        <el-form-item prop="requirement">
-                        <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
+                        <el-form-item style="position:relative; height:200px" prop="requirement">    
+                        <textarea   placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
                             v-model="form.requirement" class="textCtx"></textarea>
-                            </el-form-item>
+                        </el-form-item>     
                     </div>
+                </div>
                 </div>
             </div>
         </div>
@@ -691,6 +695,10 @@ const subb = () => {
     font-size: 20px;
     border-radius: 10px;
 }
+::deep .drawer-content .job-box .ctxBox .el-form-item__content {
+    display: block !important;
+    width:100%
+}
 .drawer-content {
     padding: 0 32px;
     padding-bottom: 48px;
@@ -790,6 +798,7 @@ const subb = () => {
             }
 
             .useAi {
+                position: relative;
                 font-size: 14px;
                 color: #fff;
                 padding: 4px 16px;
