@@ -469,3 +469,44 @@ input[type="checkbox"].golden {
   width: 480px !important;
   border-radius: 20px !important;
 }
+
+/* 1. 统一处理 input 和 textarea 的占位符 (兼容主流浏览器) */
+input::placeholder,
+textarea::placeholder {
+    color: #999999;
+    opacity: 1;
+}
+
+input::-webkit-input-placeholder,
+textarea::-webkit-input-placeholder {
+    color: #999999;
+}
+
+/* 2. 统一处理 Vue 中的 select 占位符类名 */
+select.is-placeholder {
+    color: #999999;
+}
+
+/* 2. Firefox (需要显式设置 opacity: 1) */
+input::-moz-placeholder,
+textarea::-moz-placeholder {
+  color: #999999;
+  opacity: 1; 
+}
+
+/* 3. IE 10+ / 旧版 Edge */
+input:-ms-input-placeholder,
+textarea:-ms-input-placeholder {
+  color: #999999;
+}
+
+/* 4. 标准语法 */
+input::placeholder,
+textarea::placeholder {
+  color: #999999;
+}
+
+/* 5. 针对 Vue 中模拟 select 占位符的类名 */
+select.is-placeholder {
+  color: #999999;
+}
