@@ -11,7 +11,7 @@ export const useUserStore = defineStore('userInfo', () => {
     const refreshToken = ref('') // refresh_token 用于刷新 access_token
     const loginEntryType = ref('') // 登录入口类型（recruiter/jobseeker/admin/support），作为fallback
     const isSwitching = ref(false) // 角色切换状态标记，用于防止重复请求
-    
+  
     const setInfo = (data) => {
         if (!data) {
             if (import.meta.env.DEV) {

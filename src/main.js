@@ -1,6 +1,6 @@
 import './assets/main.scss'
 import 'element-plus/dist/index.css'
-
+import ElementPlus from 'element-plus'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import persist from 'pinia-plugin-persistedstate'
@@ -22,6 +22,15 @@ app.directive('click-outside', clickOutside)
 const pinia = createPinia().use(persist)
 app.use(pinia)
 app.use(router)
+
+// 全局配置 Element Plus，设置 ElMessage 的 z-index
+app.use(ElementPlus, {
+  // 配置 ElMessage 的默认属性
+  message: {
+    zIndex: 9999, // 设置为足够大的数值（如 9999/10000）
+  },
+})
+
 
 // 开发环境：将 Pinia store 暴露到全局，方便调试
 if (import.meta.env.DEV) {

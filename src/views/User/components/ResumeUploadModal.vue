@@ -54,6 +54,7 @@
   
   <script setup>
   import { ref, defineEmits, watch } from 'vue';
+  import { getDefaultResumeAPI } from '@/apis/user'
   import WordPic from '@/assets/images/word  icon@2x.png'
 import PPTPic from '@/assets/images/ppt  icon@2x.png'
 import IMGPic from '@/assets/images/jpg  icon@2x.png'
@@ -110,12 +111,20 @@ const formatFileSize = (bytes) => {
   
 
   // 处理文件选择后的变化
-  const handleFileChange = (e) => {
+  const handleFileChange = async(e) => {
     const files = Array.from(e.target.files || []);
+    const res = await getDefaultResumeAPI()
+    const resumeId = res.data.resumeId
+    e.target['resumeId'] = resumeId
     if (files.length === 0) {
       // 清空输入框，允许重复选择同一文件
       e.target.value = '';
       return;
+    }
+
+    if (!resumeId) {
+        ElMessage.error('简历ID不存在，无法上传附件')
+        return
     }
 
     // 为每个文件生成唯一ID并添加到文件列表
@@ -135,7 +144,7 @@ const formatFileSize = (bytes) => {
       fileList.value = [];
     }
     fileList.value = [...fileList.value, ...newFiles];
-    
+
     // 触发更新事件
     emit('update:modelValue', fileList.value);
     
@@ -169,6 +178,7 @@ const removeFile = (fileId) => {
 
   .modal-overlay {
     position: absolute;
+    z-index:-1;
     top: 0;
     left: 0;
     right: 0;

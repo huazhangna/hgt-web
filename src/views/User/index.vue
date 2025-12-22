@@ -625,12 +625,12 @@ const fileChange = async(e) => {
 
     const maxSize = 20 * 1024 * 1024 // 20M限制
     const maxTotal = 3 // 最多3个文件
-    const resumeId = userInfo.value?.resumeId
+    // const resumeId = userInfo.value?.resumeId
     
-    if (!resumeId) {
-        ElMessage.error('简历ID不存在，无法上传附件')
-        return
-    }
+    // if (!resumeId) {
+    //     ElMessage.error('简历ID不存在，无法上传附件')
+    //     return
+    // }
     
     // 检查文件数量限制
     if (attachList.value.length + files.length > maxTotal) {
@@ -655,14 +655,14 @@ const fileChange = async(e) => {
     }
     
     uploading.value = true
-    
+    console.log('e上传', e)
     try {
         // 并发上传所有文件
         const uploadPromises = validFiles.map(async (file) => {
             const form = {
                 value: {
                     file: file,
-                    resumeId: resumeId,
+                    resumeId: e.target.resumeId,
                     attachmentType: "RESUME"
                 }
             }
@@ -687,7 +687,7 @@ const fileChange = async(e) => {
         if (successCount > 0) {
             ElMessage.success(`成功上传${successCount}个文件`)
             // 只刷新附件列表，不刷新全部数据
-            await getAttachList(resumeId)
+            await getAttachList( e.target.resumeId)
             // 清空文件列表，因为文件已经上传成功
             fileList.value = []
             // 关闭上传弹框

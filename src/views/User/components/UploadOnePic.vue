@@ -22,6 +22,7 @@
 
 <script setup>
 import { ref, watch } from 'vue'
+import { getDefaultResumeAPI } from 'apis'
 
 // 接收图片模型，只接收单个图片对象
 const imgModel = defineModel({ default: null })

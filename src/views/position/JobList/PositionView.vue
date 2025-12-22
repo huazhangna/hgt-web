@@ -142,7 +142,7 @@ import ResumeCatalog from './components/ResumeCatalog.vue';
 import ReaumeDrawer from '@/views/Other/Resume/ReaumeDrawer.vue';
 import MakeResMsgModel from '@/components/MakeResMsgModel.vue';
 import { getPositionListAPI, choosePosition } from '@/apis/position';
-import { GetExpectedPosition } from '@/apis/user';
+import { GetExpectedPosition, GetResumeAPI } from '@/apis/user';
 import JobTagItemTemplate from '@/components/JobTagItemTemplate.vue';
 import RealnameDrawer from '@/views/Other/Realname/RealnameDrawer.vue';
 import { searchPosition } from '@/apis/position';
@@ -240,6 +240,7 @@ const chat = async (e) => {
 
 onMounted(() => {
     query.value.keyword = route.query.keyword || ''
+    
 })
 
 
@@ -270,7 +271,13 @@ const checkOpenRealnameDrawerFn = () => {
 onMounted(() => {
     checkOpenRealnameDrawerFn()
     checkOpenResumePromptFn()
+    getResume()
 })
+//获取简历
+const getResume = async() => {
+   const res = await GetResumeAPI(userStore.userInfo.id)
+   console.log('获取简历111', res)
+}
 
 // 抽屉导航展示的组件标识
 const drawerCtx = ref('')

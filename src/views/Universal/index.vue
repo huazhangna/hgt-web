@@ -147,7 +147,8 @@
 
         </template>
     </GeneralModel>
-    <LoginModel @getInfo="getInfo" :status="status" v-model="modelRef"></LoginModel>
+    
+    <LoginModel v-if="modelRef==true" @getInfo="getInfo" :status="status" v-model="modelRef"></LoginModel>
     <ChatDrawer v-model="chatRef"></ChatDrawer>
     <NotifyDrawer v-model="notifyRef" @unreadCountChange="handleNotifyUnreadCountChange"></NotifyDrawer>
 

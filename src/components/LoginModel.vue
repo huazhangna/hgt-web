@@ -196,6 +196,7 @@ const props = defineProps({
 })
 
 onMounted(async()=>{
+
   // 组件挂载时获取二维码
   try {
   await getQrcode()

@@ -62,8 +62,8 @@
                 </div>
                 <div class="column-item">
                     <div class="title">常用邮箱</div>
-                    <div class="option-item">
-                        <el-form-item class="item" >
+                    <div class="option-item" >
+                        <el-form-item class="item" prop="email">
                             <el-input class="dark" v-model="form.email" type="email" placeholder="请输入邮箱地址"></el-input>
                         </el-form-item>
                     </div>
