@@ -1,12 +1,18 @@
 <template>
     <div class="nav-title" :class="{ 'nav-theme-black': $route.meta.theme === 'black' }">
+      
         <div class="nav-bar w">
             <div class="left-nav">
                 <div class="logo-container">
                     <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/home')" alt="职畅35+" class="logo">
                 </div>
+                    <div  v-if="timer==true">
+                        <ReLogin v-model="promptModel"></ReLogin>
+                    </div> 
                 <div class="nav-links">
                     <RouterLink to="/home">首页</RouterLink>
+                  
+ 
                     <RouterLink to="/position">职位</RouterLink>
                     <!-- <RouterLink to="/talent">人才</RouterLink> -->
                     <!-- <a v-if="!userStore.userInfo" @click="together">共创</a>
@@ -19,6 +25,7 @@
                      <RouterLink v-else to="/square">客服</RouterLink>
                 </div>
             </div>
+
             <div class="right-actions">
                 <template v-if="!userStore.userInfo" >
                     <span @click="goToEnterpriseLogin">我要招聘</span>
@@ -137,6 +144,7 @@
                 <button @click="gotoEnterprise" style="height: 30px;width: 100px;">前往企业端</button>
                 <button @click="gotoUser" style="height: 30px;width: 100px;">前往个人信息</button>
             </div>
+
         </template>
     </GeneralModel>
     <LoginModel @getInfo="getInfo" :status="status" v-model="modelRef"></LoginModel>
@@ -153,6 +161,7 @@ import GeneralModel from '@/components/GeneralModel.vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import ChatDrawer from '../Other/Chat/ChatDrawer.vue';
 import NotifyDrawer from '../Other/Notify/NotifyDrawer.vue';
+import ReLogin from '@/components/ReLogin.vue'
 import { ElMessage } from 'element-plus';
 // chatAPI 已移除，未读消息数量通过WebSocket推送更新
 import { GetUserDetailAPI } from '@/apis/user';
@@ -162,6 +171,7 @@ import { notifyAPI } from '@/apis/notify';
 import defaultAvatar from '@/assets/images/头像7_1@2x.png';
 
 const modelRef = ref(false) // 登录
+const promptModel = ref(false)
 const chatRef = ref(false) // 聊天
 const notifyRef = ref(false) // 通知
 const totalUnreadCount = ref(0) // 总未读消息数量
@@ -176,6 +186,31 @@ const userStore = useUserStore()
 
 const router = useRouter()
 const route = useRoute()
+const timer = ref(false)
+timer.value = localStorage.getItem('timer') 
+if(timer.value==true){
+    router.push({ path: '/home' })
+}
+console.log(localStorage.getItem('timer'))
+// const timers = setTimeout(()=>{
+//     userStore.userInfo=null;
+//     localStorage.setItem('timer', false)
+//     router.push({ path: '/home' })
+//     timer.value =  false
+    
+//   //  location.reload()
+//     if(timer.value == false){
+//         clearTimeout(timers)
+//     }    
+// }, 120000)
+
+if(userStore.userInfo==null){
+   
+    promptModel.value = true
+}else{
+   
+    promptModel.value = false
+}
 
 //登录
 const login = () => {

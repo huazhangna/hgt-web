@@ -289,6 +289,7 @@ httpInstance.interceptors.response.use(
             // 检查是否已经尝试过刷新（通过_retry标志）
             if (!originalRequest?._retry) {
                 userStore.clearInfo()
+                localStorage.setItem('timer', true)
             }
         }
         
@@ -298,6 +299,8 @@ httpInstance.interceptors.response.use(
             ElMessage.error(errorMessage || '没有权限访问该资源')
         } else if (error.response?.status === 401) {
             ElMessage.error(errorMessage || '登录已过期，请重新登录')
+            
+            
         } else {
             // 确保所有错误都能显示，包括业务码错误（如400）
             // errorMessage 已经包含了从 data.message 提取的错误信息

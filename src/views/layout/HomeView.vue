@@ -162,9 +162,7 @@
 
         <FooterView></FooterView>
     </div>
-    <div  v-if="!userStore.userInfo">
-        <ReLogin v-model="promptModel"></ReLogin>
-    </div>
+
 </div>
 </template>
 
@@ -172,7 +170,7 @@
 import { nextTick, ref, onMounted, onUnmounted, inject } from 'vue'
 import userpic from '@/assets/images/人物1@2x.png'
 import FooterView from '@/components/FooterView.vue'
-import ReLogin from '@/components/ReLogin.vue'
+
 import { useRouter } from 'vue-router'
 import { getFunAdvantageAPI, getProductByEnterpriseAPI, getProductByUserAPI } from '@/apis/home'
 
@@ -180,7 +178,7 @@ const funAdvantList = ref([])
 const enterpriseAdvantages = ref([])
 const jobseekerAdvantages = ref([])
 const userWitnessList = ref([])
-const promptModel = ref(false)
+
 import { useUserStore } from '@/stores/user';
 const userStore = useUserStore()
 const flag = ref(true)
@@ -192,10 +190,10 @@ const emit = defineEmits(['status'])
 console.log("userStore", userStore.userInfo)
 if(userStore.userInfo==null){
     flag.value=true
-    promptModel.value = true
+   
 }else{
     flag.value=false
-    promptModel.value = false
+
 }
 
 
