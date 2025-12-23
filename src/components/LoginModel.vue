@@ -35,7 +35,7 @@
               </div>
               <!-- <h3>关注服务号 获取更多职位</h3>
               <img :src="qrcode" alt="微信二维码" />
-              <span>首次验证通过即注册职畅35+账号</span> -->
+              <span>首次验证通过即注册和光通账号</span> -->
             </div>
             <div class="right">
 
@@ -72,7 +72,7 @@
                   <span v-else class="loading-spinner"></span>
                   <span style="margin-left: 6px;">刷新二维码</span>
                 </button>
-                <p>首次验证通过即注册职畅35+账号</p>
+                <p>首次验证通过即注册和光通账号</p>
                 </div>
               </div>
               </div>
@@ -1982,6 +1982,7 @@ const subLogin = () => {
     p{
       font-size:14px;
       margin-top:24px;
+      margin-left: 20px;
     }
     p.small-title{
       position:absolute;

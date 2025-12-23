@@ -247,7 +247,7 @@ const handleEnter =() =>{
             background-color: #e0e0e0;
             border-radius: 8px;
             font-size: 14px;
-            width: 194px;
+            width: 294px;
            /* padding: 12px 10px;
             padding-right: 30px;*/
             outline: none;

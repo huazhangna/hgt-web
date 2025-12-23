@@ -97,7 +97,7 @@
                             <span>企业认证</span>
                         </div>
                         <div class="bottom">
-                            <span class="uselink" @click="gotoComp">{{ positionItem.companyName }}</span> · CEO
+                            <span class="uselink">{{ positionItem.companyName }}</span> · CEO
                         </div>
                     </div>
                 </div>

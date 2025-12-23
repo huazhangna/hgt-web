@@ -4,7 +4,7 @@
         <div class="nav-bar w">
             <div class="left-nav">
                 <div class="logo-container">
-                    <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/home')" alt="职畅35+" class="logo">
+                    <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/home')" alt="和光通" class="logo">
                 </div>
                     <div  v-if="timer==true">
                         <ReLogin v-model="promptModel"></ReLogin>

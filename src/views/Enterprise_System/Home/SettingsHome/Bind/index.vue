@@ -6,7 +6,7 @@
                 <div class="left">
                     <div class="top">
                         <span>绑定手机号</span>
-                        <span class="sub">修改手机号后，可以使用新手机登录职畅35+；聊天时“交换电话”功能的手机会一同修改</span>
+                        <span class="sub">修改手机号后，可以使用新手机登录和光通；聊天时“交换电话”功能的手机会一同修改</span>
                     </div>
                     <div class="bottom">
                         <span class="sub">手机号</span>
@@ -23,7 +23,7 @@
                 <div class="left">
                     <div class="top">
                         <span>绑定微信号</span>
-                        <span class="sub">绑定微信后，可以使用微信账号或者职畅35+账号2种方式登录；微信号交换请前往个人信息-微信号修改</span>
+                        <span class="sub">绑定微信后，可以使用微信账号或者和光通账号2种方式登录；微信号交换请前往个人信息-微信号修改</span>
                     </div>
                     <div class="bottom">
                         <span class="sub">微信号</span>
@@ -40,7 +40,7 @@
                 <div class="left">
                     <div class="top">
                         <span>绑定手机号</span>
-                        <span class="sub">修改手机号后，可以使用新手机登录职畅35+；聊天时“交换电话”功能的手机会一同修改</span>
+                        <span class="sub">修改手机号后，可以使用新手机登录和光通；聊天时“交换电话”功能的手机会一同修改</span>
                     </div>
                     <div class="bottom">
                         <span class="sub">手机号</span>

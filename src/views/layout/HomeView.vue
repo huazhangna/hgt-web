@@ -71,7 +71,7 @@
         </div>
         <div class="ask-why">
             <div class="introduce">
-                <h3>为什么选择职畅35+？</h3>
+                <h3>为什么选择和光通？</h3>
                 <span v-show="flag">
                     即刻使用
                     <img src="@/assets/images/进入 icon@2x.png">
@@ -90,7 +90,7 @@
         <div class="w dis">
             <div class="navText">
                 <div class="introduce">
-                    <h3>因为职畅35+ 他们变得更好</h3>
+                    <h3>因为和光通 他们变得更好</h3>
                     <span>
                         <div class="advance">
                             <div :class="{ up: true, over: selectItem == 0 }" @click="preOne">

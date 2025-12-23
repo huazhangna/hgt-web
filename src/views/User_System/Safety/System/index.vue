@@ -17,7 +17,7 @@
                         <span>{{hidePhoneNumber(userInfo.user?.phone || '')}}</span>
                     </div>
                     <!-- <div class="bottom">
-                        <span class="sub">修改手机号后，聊天时“交换电话”的手机号码将变为新号码，同时可以使用新号码登录职畅35+</span>
+                        <span class="sub">修改手机号后，聊天时“交换电话”的手机号码将变为新号码，同时可以使用新号码登录和光通</span>
                     </div> -->
                 </div>
                 <div class="right" @click="openPhoneUpdate">
@@ -26,22 +26,22 @@
                     </div>
                 </div>
             </div>
-            <div class="item">
+           <!-- <div class="item">
                 <div class="left">
-                    <div class="top">
+                     <div class="top">
                         <span class="sub">微信号</span>
                         <span>189******77</span>
                     </div>
-                    <!-- <div class="bottom">
+                    <div class="bottom">
                         <span class="sub">用于聊天时“交换微信”功能；若需要修改微信登陆，请前往账号与绑定-绑定微信号</span>
-                    </div> -->
+                    </div>
                 </div>
                 <div class="right" @click="openWxUpdate">
                     <div class="btn golden">
                         <span>修改</span>
                     </div>
                 </div>
-            </div>
+            </div> -->
             <div class="item">
                 <div class="left">
                     <div class="top">

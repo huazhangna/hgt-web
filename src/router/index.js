@@ -108,10 +108,10 @@ import EnterprisePosition_record from '@/views/Enterprise_System/Position/Record
 import UserHome from '@/views/User/index.vue'
 
 // 共创界面
-import CooperationView from '@/views/Together/Cooperation/index.vue'
-import ExcellentView from '@/views/Together/Excellent/index.vue'
-import LearnMore from '@/views/Together/LearnMore/index.vue'
-import BusinessView from '@/views/Together/Business/index.vue'
+// import CooperationView from '@/views/Together/Cooperation/index.vue'
+// import ExcellentView from '@/views/Together/Excellent/index.vue'
+// import LearnMore from '@/views/Together/LearnMore/index.vue'
+// import BusinessView from '@/views/Together/Business/index.vue'
 
 // 企业 共创界面
 import Enterprise_CooperationView from '@/views/Enterprise_System/Together/Cooperation/index.vue'
@@ -166,12 +166,12 @@ const router = createRouter({
                   meta: { theme: 'white', title: '服务协议' },
                   component: Privacy
                 },
-                {
-                  path: 'more',
-                  name: 'learnMore',
-                  meta: { theme: 'while', title: '了解更多' },
-                  component: LearnMore
-                },
+                // {
+                //   path: 'more',
+                //   name: 'learnMore',
+                //   meta: { theme: 'while', title: '了解更多' },
+                //   component: LearnMore
+                // },
                 {
                   path: 'my',
                   meta: { 
@@ -421,46 +421,46 @@ const router = createRouter({
               component: TalentView,
               meta: { theme: 'black' }
             },
-            {
-              path: 'together',
-              name: 'together',
-              component: TogetherView,
-              meta: { 
-                theme: 'black',
-                requiresCurrentRole: 'JOBSEEKER',
-                availableRoles: ['JOBSEEKER', 'RECRUITER']
-              },
-              children: [
-                {
-                  path: '',
-                  name: 'general-together-cooperation',
-                  meta: { 
-                    theme: 'black', 
-                    title: '项目合作',
-                    requiresCurrentRole: 'JOBSEEKER',
-                    availableRoles: ['JOBSEEKER', 'RECRUITER']
-                  },
-                  component: CooperationView
-                },
-                // {
-                //   path: 'excellent',
-                //   name: 'together-excellent',
-                //   meta: { theme: 'black', title: '优秀企业' },
-                //   component: ExcellentView
-                // },
-                {
-                  path: 'business',
-                  name: 'general-together-business',
-                  meta: { 
-                    theme: 'black', 
-                    title: '创业项目',
-                    requiresCurrentRole: 'JOBSEEKER',
-                    availableRoles: ['JOBSEEKER', 'RECRUITER']
-                  },
-                  component: BusinessView
-                }
-              ]
-            },
+            // {
+            //   path: 'together',
+            //   name: 'together',
+            //   component: TogetherView,
+            //   meta: { 
+            //     theme: 'black',
+            //     requiresCurrentRole: 'JOBSEEKER',
+            //     availableRoles: ['JOBSEEKER', 'RECRUITER']
+            //   },
+            //   children: [
+            //     {
+            //       path: '',
+            //       name: 'general-together-cooperation',
+            //       meta: { 
+            //         theme: 'black', 
+            //         title: '项目合作',
+            //         requiresCurrentRole: 'JOBSEEKER',
+            //         availableRoles: ['JOBSEEKER', 'RECRUITER']
+            //       },
+            //       component: CooperationView
+            //     },
+            //     // {
+            //     //   path: 'excellent',
+            //     //   name: 'together-excellent',
+            //     //   meta: { theme: 'black', title: '优秀企业' },
+            //     //   component: ExcellentView
+            //     // },
+            //     {
+            //       path: 'business',
+            //       name: 'general-together-business',
+            //       meta: { 
+            //         theme: 'black', 
+            //         title: '创业项目',
+            //         requiresCurrentRole: 'JOBSEEKER',
+            //         availableRoles: ['JOBSEEKER', 'RECRUITER']
+            //       },
+            //       component: BusinessView
+            //     }
+            //   ]
+            // },
             {
               path: 'square',
               name: 'square',

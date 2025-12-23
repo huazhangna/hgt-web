@@ -69,7 +69,7 @@
                         <span>{{hidePhoneNumber(userInfos.phone)}}</span>
                     </div>
                     <div class="bottom">
-                        <span class="sub">修改手机号后，聊天时“交换电话”的手机号码将变为新号码，同时可以使用新号码登录职畅35+</span>
+                        <span class="sub">修改手机号后，聊天时“交换电话”的手机号码将变为新号码，同时可以使用新号码登录和光通</span>
                     </div>
                 </div>
                 <div class="right" @click="openPhoneUpdate">
