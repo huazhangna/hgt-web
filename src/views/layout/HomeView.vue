@@ -238,10 +238,11 @@ const getProductByUserData = () => {
 }
 
 onMounted(() => {
+    getProductByUserData() 
     if(userStore.userInfo){
         getFunAdvantageData()
         getProductByEnterpriseData()
-        getProductByUserData()        
+             
     }
 
 })

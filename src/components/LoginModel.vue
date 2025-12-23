@@ -93,26 +93,28 @@
                   <div :class="{ active: activeTab === 'jobseeker' }" @click="activeTab = 'jobseeker'">求职者登录</div>
                   <div :class="{ active: activeTab === 'recruiter' }" @click="activeTab = 'recruiter'">企业登录</div>
                 </div>
-                <div class="phone">
-                  <input v-model="phone" type="text" placeholder="请输入手机号">
-                  <svg v-if="phone" @click="phone = ''" class="clear-icon" viewBox="0 0 24 24" fill="none"
+                <el-form :model="form" :rules="rules" ref="formRef"> 
+                <el-form-item class="phone" prop="phone">
+                  <input v-model="form.phone" type="text" placeholder="请输入手机号">
+                  <svg v-if="form.phone" @click="form.phone = ''" class="clear-icon" viewBox="0 0 24 24" fill="none"
                     xmlns="http://www.w3.org/2000/svg">
                     <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
                   </svg>
-                </div>
-                <div class="code" v-show="!usePassword">
-                  <input v-model="code" type="text" placeholder="请输入验证码">
+                </el-form-item>
+                <el-form-item class="code" v-show="!usePassword" prop="code">
+                  <input v-model="form.code" type="text" placeholder="请输入验证码">
                   <button class="get-code" @click="getCode1" :disabled="!canGetCode">{{ codeText }}</button>
-                </div>
+                </el-form-item>
+                </el-form>
                 <div class="readme">
-                  <input type="checkbox" v-model="agreed" id="agreeCheck">
+                  <input type="checkbox" v-model="agreed" id="agreeCheck" @change="changeBox">
                   <label for="agreeCheck">已阅读并同意
                     <router-link to="/home/privacy" target="_blank"> 《隐私政策》</router-link>
                   <router-link to="/home/service" target="_blank">《服务协议》</router-link> 
                   </label>
 
                 </div>
-                <button class="login-btn" @click="subLogin1" :disabled="!canLogin">登录</button> 
+                <button class="login-btn" @click="subLogin1">登录</button> 
                 </div>  
               </div>
  
@@ -128,22 +130,24 @@
                   <div :class="{ active: activeTab === 'jobseeker' }" @click="activeTab = 'jobseeker'">求职者登录</div>
                   <div :class="{ active: activeTab === 'recruiter' }" @click="activeTab = 'recruiter'">企业登录</div>
                 </div>
-                <div class="phone">
-                  <input v-model="phone" type="text" placeholder="请输入手机号">
+              <el-form :model="form" :rules="rules" ref="formRef">             
+                <el-form-item class="phone" prop="phone">
+                  <input v-model="form.phone" type="text" placeholder="请输入手机号">
                   <svg v-if="phone" @click="phone = ''" class="clear-icon" viewBox="0 0 24 24" fill="none"
                     xmlns="http://www.w3.org/2000/svg">
                     <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
                   </svg>
-                </div>
-                <div class="code" v-show="!usePassword">
-                  <input v-model="code" type="text" placeholder="请输入验证码">
+                </el-form-item>
+                <el-form-item class="code" v-show="!usePassword" prop="code">
+                  <input v-model="form.code" type="text" placeholder="请输入验证码">
                   <button class="get-code" @click="getCode" :disabled="!canGetCode">{{ codeText }}</button>
-                </div>
+                </el-form-item>
                 <div class="phone" v-show="usePassword">
                   <input v-model="password" type="password" placeholder="请输入密码">
                 </div>
+                </el-form>
                 <div class="readme">
-                  <input type="checkbox" v-model="agreed" id="agreeCheck">
+                  <input type="checkbox" v-model="agreed" id="agreeCheck" @change="changeBox">
                   <label for="agreeCheck">已阅读并同意
                     <router-link to="/home/privacy" target="_blank"> 《隐私政策》</router-link>
                   <router-link to="/home/service" target="_blank">《服务协议》</router-link> 
@@ -153,7 +157,8 @@
                   <span class="uselink" v-show="usePassword" @click="usePassword = false"
                     style="font-size: 10px;margin-left: 2px;">切换为手机号登录</span>
                 </div>
-                <button class="login-btn" @click="subLogin" :disabled="!canLogin">登录/注册</button>                
+              
+                <button class="login-btn" @click="subLogin">登录/注册</button>                
               </div>
             </div>
             </div>
@@ -162,6 +167,26 @@
       </div>
 
     </div>
+    <PromptModel v-model="openModel" @close="close">
+
+    <template #title>
+        <div class="delbox">
+            <div class="phone">
+              请阅读并同意和光通<router-link to="/home/service" target="_blank">《用户协议》</router-link> 
+              <router-link to="/home/privacy" target="_blank"> 《隐私政策》</router-link>，<br>允许和光通统一管理本人账号信息
+            </div>
+
+            <div class="btnBox">
+                <div class="btn goldenBorder close" @click="openModel = false">
+                    <span>拒绝</span>
+                </div>
+                <div class="btn suss" @click="submit">
+                    <span>同意</span>
+                </div>
+            </div>
+        </div>
+    </template>
+    </PromptModel>
   </div>
 
 </template>
@@ -170,16 +195,18 @@
 import { GetUserDetailAPI, LoginByPasswordCodeAPI, LoginByPhoneCodeAPI,
    SetPhoneCodeAPI,getQrcodeAPI, getCheckScanAPI, GetBindCodeAPI, GetBindAPI, GetScanLoginAPI } from '@/apis/user'
 import { useUserStore } from '@/stores/user'
-import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 let isGettingCode = false 
-
+import PromptModel from '@/components/PromptModel_white1.vue'
 const isScanSuccess = ref(false)
 const pollingTimer = ref(null) 
 const flag = ref(false)
 const open = ref(false)
+const openModel = ref(false)
 const phoneCode = ref(false)
 const pollingActive = ref(false)
+const formRef = ref()
 const qrcode = ref('')
 const sceneId = ref('')
 const sceneId1 = ref('')
@@ -194,6 +221,47 @@ const props = defineProps({
     default:0
   }
 })
+
+const form = reactive({
+  phone:'',
+  code:''
+})
+
+// 表单校验
+const rules = reactive({
+    phone: [
+        { required: true, message: '请输入手机号', trigger: 'blur' },
+        {
+            pattern: /^(13[0-9]|14[014-9]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/,
+            message: '请输入正确的11位手机号',
+            trigger: 'blur'
+        }
+    ],
+    code:[
+      { required: true, message: '请输入验证码', trigger: 'blur' },
+    ]
+      })
+
+const validateForm = () => {
+    return new Promise((resolve, reject) => {
+        if (!formRef.value) {
+            reject(new Error('表单引用未找到'))
+            return
+        }
+
+        formRef.value.validate((valid) => {
+            if (valid) {
+                resolve(true)
+            } else {
+                reject(new Error('请完善表单信息'))
+            }
+        })
+    })
+}
+
+const changeBox = (e) => {
+    console.log("多选", e, agreed)
+}
 
 onMounted(async()=>{
 
@@ -302,7 +370,12 @@ const handleLoginTypeChange = async(newType) => {
   }
 }
 
-const subLogin1 = () =>{
+const subLogin1 = async() => {
+  await validateForm()
+  if(agreed.value==false){
+    openModel.value = true
+    return
+  }
   // 确保使用正确的 sceneId：优先使用 sceneId1（扫码后更新的），如果为空则使用当前的 sceneId
   // 这样可以确保刷新二维码后，新的 sceneId 能正确传递到绑定接口
   const bindSceneId = sceneId1.value || sceneId.value
@@ -315,8 +388,8 @@ const subLogin1 = () =>{
   console.log('绑定手机号 - 当前状态 - phoneCode:', phoneCode.value, 'open:', open.value)
   
   GetBindAPI({ 
-      phone: phone.value, 
-      code: code.value, 
+      phone: form.phone, 
+      code: form.code, 
       sceneId: bindSceneId, 
       userType: activeTab.value  // 传递用户选择的登录入口类型
     }).then(async (res) => {
@@ -1287,6 +1360,8 @@ const emit = defineEmits(['update:modelValue', "getInfo"])
 
 
 const toggelLoginType = async() => {
+  form.phone=''
+  form.code=''
   open.value=!open.value
   if(open.value==true){
   await stopPolling()
@@ -1344,9 +1419,9 @@ const canLogin = computed(() => {
 
 // 获取验证码
 const getCode = () => {
-
-  if (!phone.value || !canGetCode.value) return
-  if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phone.value)) {
+  console.log('formm', form)
+  if (!form.phone || !canGetCode.value) return
+  if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(form.phone)) {
     ElMessage.error({ message: '手机号格式有误' })
     return
   }
@@ -1355,7 +1430,7 @@ const getCode = () => {
   canGetCode.value = false
   codeText.value = '发送中...'
  
-  SetPhoneCodeAPI({ phone: phone.value }).then(res => {
+  SetPhoneCodeAPI({ phone: form.phone }).then(res => {
     ElMessage.success({ message: res.message })
     canGetCode.value = false
     let countdown = res.data?.countdown || 30
@@ -1387,9 +1462,9 @@ const getCode = () => {
 
 // 获取绑定手机登录验证码
 const getCode1 = () => {
-
-if (!phone.value || !canGetCode.value) return
-if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phone.value)) {
+console.log('formm', form)
+if (!form.phone || !canGetCode.value) return
+if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(form.phone)) {
   ElMessage.error({ message: '手机号格式有误' })
   return
 }
@@ -1398,7 +1473,7 @@ if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phone.va
 canGetCode.value = false
 codeText.value = '发送中...'
 
-GetBindCodeAPI({ phone: phone.value }).then(res => {
+GetBindCodeAPI({ phone: form.phone }).then(res => {
   ElMessage.success({ message: res.message })
   canGetCode.value = false
   let countdown = res.data?.countdown || 30
@@ -1428,30 +1503,49 @@ GetBindCodeAPI({ phone: phone.value }).then(res => {
 
 }
 
+//关闭用户服务提示窗
+const close = () => {
+  openModel.value = false;
+  
+}
+
+//同意后关闭用户服务提示窗
+const submit = () => {
+  openModel.value = false;
+  agreed.value=true
+}
+
 const userStore = useUserStore()
 
 const router = useRouter()
 const route = useRoute()
-const subLogin = () => {
+const subLogin = async() => {
+  await validateForm()
   stopPolling()
   console.log("st", props.status)
-  if (usePassword.value) {
-    if (!phone.value || !password.value) return
-  } else {
-    if (!phone.value || !code.value) return
+  if(agreed.value==false){
+    openModel.value = true
+    return
   }
 
-  if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phone.value)) {
+  if (usePassword.value) {
+    if (!form.phone || !password.value) return
+  } else {
+    if (!form.phone || !form.code) return
+  }
+
+  if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(form.phone)) {
     ElMessage.error({ message: '手机号格式有误' })
     return
   }
 
-
+  console.log('987')
   if (!usePassword.value) {
+    console.log('98887')
     // 手机验证码登录用户（传递登录入口类型）
     LoginByPhoneCodeAPI({ 
-      phone: phone.value, 
-      code: code.value, 
+      phone: form.phone, 
+      code: form.code, 
       userType: activeTab.value  // 传递用户选择的登录入口类型
     }).then(async (res) => {
       ElMessage.success({ message: res.message })
@@ -1654,9 +1748,10 @@ const subLogin = () => {
       ElMessage.error({ message: error.message || '登录失败，请重试', duration: 3000 })
  }) 
   } else {
+    form.code = '123456'
     // 密码登录（传递登录入口类型）
     LoginByPasswordCodeAPI({ 
-      phone: phone.value, 
+      phone: form.phone, 
       password: password.value, 
       userType: activeTab.value  // 传递用户选择的登录入口类型
     }).then(async (res) => {
@@ -1867,6 +1962,70 @@ const subLogin = () => {
 </script>
 
 <style lang="scss" scoped>
+  .tip {
+    font-size: 24px;
+}
+
+.delbox {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 24px;
+    width:410px;
+    .phone{
+        font-size: 16px;
+        line-height:24px;
+        width: 400px;
+        a{
+          color:#dfbd81;
+          font-weight:bold;
+          text-decoration: none !important;
+          border:none;
+          cursor:pointer !important
+          
+        }
+        a:hover {
+          cursor: pointer;
+          text-decoration: none; /* 鼠标悬停时显示下划线 */
+          border:none;
+        }
+    }
+
+
+    .btnBox {
+        margin-top: 32px;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        gap: 16px;
+
+        .btn {
+            font-weight: 800;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            width: 112px;
+            height: 46px;
+
+            &.close {
+                background-color: #fff;
+
+                span {
+                    color: transparent;
+                    background-clip: text;
+                    -webkit-background-clip: text;
+                    background-image: var(--background-golden);
+                }
+            }
+
+            &.suss {
+                background-image: var(--background-golden);
+                color: #fff;
+            }
+        }
+    }
+}
   /* 遮罩层样式 */
   .modal-overlay {
     position: fixed;
@@ -1882,10 +2041,11 @@ const subLogin = () => {
   }
   a{
     color:#333;
+    cursor:pointer !important;
   }
   a:hover{
-    display: inline-block;
-    border-bottom: 2px solid #333;
+   
+    text-decoration: underline;
     padding-bottom: 1px;    
     line-height: 1;       
   }
@@ -1987,7 +2147,7 @@ const subLogin = () => {
     p.small-title{
       position:absolute;
       top:0px;
-      left:20px;
+      left:0;
       width:103px;
       height:28px;
       font-size: 14px;
