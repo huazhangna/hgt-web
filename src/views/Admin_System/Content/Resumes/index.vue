@@ -62,29 +62,42 @@
             </el-tag>
           </template>
         </el-table-column>
+        <el-table-column prop="auditTime" label="审核时间" width="180">
+          <template #default="{ row }">
+            {{ row.auditTime ? formatDate(row.auditTime, 'YYYY-MM-DD HH:mm') : '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="auditorName" label="审核人" width="120">
+          <template #default="{ row }">
+            {{ row.auditorName || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="auditRemark" label="审核备注" min-width="200" show-overflow-tooltip>
+          <template #default="{ row }">
+            {{ row.auditRemark || '-' }}
+          </template>
+        </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="180">
           <template #default="{ row }">
             {{ formatDate(row.createTime, 'YYYY-MM-DD HH:mm') }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column label="操作" width="250" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" link @click="handleView(row)">查看</el-button>
             <el-button 
-              v-if="row.status === 'PENDING'"
               type="success" 
               link 
               @click="handleAudit(row, 'APPROVED')"
             >
-              通过
+              {{ row.status === 'APPROVED' ? '重新通过' : '通过' }}
             </el-button>
             <el-button 
-              v-if="row.status === 'PENDING'"
               type="danger" 
               link 
               @click="handleAudit(row, 'REJECTED')"
             >
-              拒绝
+              {{ row.status === 'REJECTED' ? '重新拒绝' : '拒绝' }}
             </el-button>
           </template>
         </el-table-column>
@@ -107,10 +120,15 @@
     <!-- 审核对话框 -->
     <el-dialog
       v-model="auditDialogVisible"
-      :title="auditForm.status === 'APPROVED' ? '审核通过' : '审核拒绝'"
+      :title="getAuditDialogTitle()"
       width="500px"
     >
       <el-form :model="auditForm" label-width="80px">
+        <el-form-item label="当前状态" v-if="auditForm.currentStatus">
+          <el-tag :type="getStatusTag(auditForm.currentStatus)">
+            {{ getStatusText(auditForm.currentStatus) }}
+          </el-tag>
+        </el-form-item>
         <el-form-item label="审核结果">
           <el-tag :type="auditForm.status === 'APPROVED' ? 'success' : 'danger'">
             {{ auditForm.status === 'APPROVED' ? '通过' : '拒绝' }}
@@ -121,13 +139,15 @@
             v-model="auditForm.remark"
             type="textarea"
             :rows="4"
-            placeholder="请输入审核备注（可选）"
+            :placeholder="auditForm.currentStatus ? '请输入审核备注（可选，将覆盖之前的审核备注）' : '请输入审核备注（可选）'"
           />
         </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="auditDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleConfirmAudit">确定</el-button>
+        <el-button type="primary" @click="handleConfirmAudit">
+          {{ auditForm.currentStatus ? '确认修改' : '确定' }}
+        </el-button>
       </template>
     </el-dialog>
 
@@ -163,6 +183,15 @@
         <el-descriptions-item label="教育经历" :span="2" v-if="currentRow.education">
           <div class="content-preview">{{ currentRow.education }}</div>
         </el-descriptions-item>
+        <el-descriptions-item label="审核时间" v-if="currentRow.auditTime">
+          {{ formatDate(currentRow.auditTime) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="审核人" v-if="currentRow.auditorName">
+          {{ currentRow.auditorName }}
+        </el-descriptions-item>
+        <el-descriptions-item label="审核备注" :span="2" v-if="currentRow.auditRemark">
+          <div class="content-preview">{{ currentRow.auditRemark }}</div>
+        </el-descriptions-item>
       </el-descriptions>
     </el-dialog>
   </div>
@@ -195,7 +224,8 @@ const viewDialogVisible = ref(false)
 const auditForm = reactive({
   resumeId: null,
   status: '',
-  remark: ''
+  remark: '',
+  currentStatus: '' // 当前审核状态
 })
 const currentRow = ref(null)
 
@@ -271,8 +301,17 @@ const handleView = (row) => {
 const handleAudit = (row, status) => {
   auditForm.resumeId = row.id
   auditForm.status = status
-  auditForm.remark = ''
+  auditForm.currentStatus = row.status // 记录当前状态
+  auditForm.remark = row.auditRemark || '' // 如果有之前的审核备注，显示出来
   auditDialogVisible.value = true
+}
+
+// 获取审核对话框标题
+const getAuditDialogTitle = () => {
+  if (auditForm.currentStatus && auditForm.currentStatus !== 'PENDING') {
+    return auditForm.status === 'APPROVED' ? '重新审核通过' : '重新审核拒绝'
+  }
+  return auditForm.status === 'APPROVED' ? '审核通过' : '审核拒绝'
 }
 
 // 确认审核
@@ -326,14 +365,13 @@ const handleBatchApprove = async () => {
 
 // 批量拒绝
 const handleBatchReject = async () => {
-  const pendingItems = selectedRows.value.filter(row => row.status === 'PENDING')
-  if (pendingItems.length === 0) {
-    ElMessage.warning('请选择待审核的简历')
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning('请选择要审核的简历')
     return
   }
   
   ElMessageBox.prompt(
-    `确定要批量拒绝 ${pendingItems.length} 份简历吗？请输入拒绝原因：`,
+    `确定要批量拒绝 ${selectedRows.value.length} 份简历吗？请输入拒绝原因：`,
     '批量审核确认',
     {
       confirmButtonText: '确定',
@@ -345,11 +383,11 @@ const handleBatchReject = async () => {
   ).then(async ({ value }) => {
     try {
       batchLoading.value = true
-      const promises = pendingItems.map(item => 
+      const promises = selectedRows.value.map(item => 
         adminAPI.auditResume(item.id, { auditResult: 'REJECTED', remark: value || '批量审核拒绝' })
       )
       await Promise.all(promises)
-      showSuccess(`成功拒绝 ${pendingItems.length} 份简历`)
+      showSuccess(`成功拒绝 ${selectedRows.value.length} 份简历`)
       selectedRows.value = []
       fetchList()
     } catch (error) {

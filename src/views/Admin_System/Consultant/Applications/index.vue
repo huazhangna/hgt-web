@@ -107,8 +107,8 @@
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.size"
+          :current-page="pagination.page"
+          :page-size="pagination.size"
           :total="pagination.total"
           :page-sizes="[10, 20, 50, 100]"
           layout="total, sizes, prev, pager, next, jumper"
@@ -313,6 +313,37 @@
               </el-descriptions>
             </el-card>
             <el-empty v-else description="暂无公司信息" />
+          </el-tab-pane>
+
+          <!-- HR信息 -->
+          <el-tab-pane label="HR信息" name="hr">
+            <el-card shadow="never" v-if="currentDetail.hrInfo">
+              <el-descriptions :column="2" border>
+                <el-descriptions-item label="HR ID">{{ currentDetail.hrInfo.hrId }}</el-descriptions-item>
+                <el-descriptions-item label="用户ID">{{ currentDetail.hrInfo.userId || '未关联' }}</el-descriptions-item>
+                <el-descriptions-item label="HR姓名">{{ currentDetail.hrInfo.hrName || '未填写' }}</el-descriptions-item>
+                <el-descriptions-item label="职位头衔">{{ currentDetail.hrInfo.hrTitle || '未填写' }}</el-descriptions-item>
+                <el-descriptions-item label="所属部门">{{ currentDetail.hrInfo.department || '未填写' }}</el-descriptions-item>
+                <el-descriptions-item label="联系电话">{{ currentDetail.hrInfo.phone || '未填写' }}</el-descriptions-item>
+                <el-descriptions-item label="邮箱">{{ currentDetail.hrInfo.email || '未填写' }}</el-descriptions-item>
+                <el-descriptions-item label="状态">
+                  <el-tag :type="getHrStatusTagType(currentDetail.hrInfo.status)">
+                    {{ currentDetail.hrInfo.statusDesc || '未知' }}
+                  </el-tag>
+                </el-descriptions-item>
+                <el-descriptions-item label="是否主要联系人">
+                  <el-tag :type="currentDetail.hrInfo.isPrimary === 1 ? 'success' : 'info'">
+                    {{ currentDetail.hrInfo.isPrimary === 1 ? '是' : '否' }}
+                  </el-tag>
+                </el-descriptions-item>
+                <el-descriptions-item label="用户名">{{ currentDetail.hrInfo.userName || '未关联' }}</el-descriptions-item>
+                <el-descriptions-item label="用户邮箱">{{ currentDetail.hrInfo.userEmail || '未关联' }}</el-descriptions-item>
+                <el-descriptions-item label="头像" v-if="currentDetail.hrInfo.avatar">
+                  <el-avatar :src="currentDetail.hrInfo.avatar" :size="60" />
+                </el-descriptions-item>
+              </el-descriptions>
+            </el-card>
+            <el-empty v-else description="暂无HR信息" />
           </el-tab-pane>
 
           <!-- 申请信息 -->
@@ -553,6 +584,17 @@ const formatFileSize = (size) => {
   if (size < 1024) return size + 'B'
   if (size < 1024 * 1024) return (size / 1024).toFixed(2) + 'KB'
   return (size / (1024 * 1024)).toFixed(2) + 'MB'
+}
+
+// HR状态标签类型
+const getHrStatusTagType = (status) => {
+  if (status === null || status === undefined) return 'info'
+  const statusMap = {
+    0: 'danger',  // 禁用
+    1: 'success', // 启用
+    2: 'warning'  // 离职
+  }
+  return statusMap[status] || 'info'
 }
 
 onMounted(() => {
