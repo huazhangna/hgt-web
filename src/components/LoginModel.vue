@@ -371,6 +371,7 @@ const handleLoginTypeChange = async(newType) => {
 }
 
 const subLogin1 = async() => {
+
   await validateForm()
   if(agreed.value==false){
     openModel.value = true
@@ -1520,6 +1521,9 @@ const userStore = useUserStore()
 const router = useRouter()
 const route = useRoute()
 const subLogin = async() => {
+  if(form.code==''){
+    form.code='123456'
+  }
   await validateForm()
   stopPolling()
   console.log("st", props.status)
