@@ -77,10 +77,10 @@ onMounted(() => {
 // 用于最后的数据提交
 const submit = async (e) => {
   const uploadPromises = []; // 存储所有文件上传的 Promise
-    console.log("e",e)
+    console.log("eee",e, e.value.logo, e.value.logo.file)
   // 1. 处理 logo 上传（单个文件）
-  if (e.value.logo !== undefined) {
-    const logoPromise = uploadFile(e.value.logo,'logo').then(res => {
+  if (e.value.logo !== '') {
+    const logoPromise = uploadFile(e.value.logo.file,'logo').then(res => {
       form.logo = res.data.url; // 保存 logo 地址
     });
     uploadPromises.push(logoPromise);

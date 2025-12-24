@@ -60,10 +60,10 @@
                 <div class="companyInfo-box">
                     <div class="left">
                         <div class="company-pic">
-                            <div class="image" :style="{backgroundImage:`url(${companyInfo.companyLogo != null ? companyInfo.companyLogo : '@/assets/images/企业1@2x.png'})`}">
+                            <div class="image" :style="{backgroundImage:`url(${companyInfo.companyLogo != '' ? companyInfo.companyLogo : '@/assets/images/企业1@2x.png'})`}">
                                 <div class="updd" v-show="startEdit1">
                                     <input type="file" ref="fileInput" style="display: none;" accept="image/*" @change="handleFileChange">
-                                <img style="width:40px; height:40px; margin:0 auto" @click="triggerFileInput"  v-if="!currentImage" src="@/assets/images/upload.png" />  
+                                <img class="updLogo" style="width:40px; height:40px; margin:0 auto" @click="triggerFileInput"  v-if="!currentImage" src="@/assets/images/upload.png" />  
                                 <div class="preview-box" v-else @click="triggerFileInput">
                                     <div class="preview-item" :style="{ backgroundImage: `url(${currentImage.path})` }">
                                         <div class="preview-content">
@@ -76,13 +76,13 @@
                                 </div> 
                                 </div> 
                             </div>
-                            <!-- <img v-if="companyInfo.companyLogo" :src="companyInfo.companyLogo">
-                            <img v-else src="@/assets/images/企业1@2x.png"> -->
+                            <img class="companyLogo" v-if="companyInfo.companyLogo" :src="companyInfo.companyLogo">
+                            <img  class="companyLogo" v-else src="@/assets/images/企业1@2x.png">
                         </div>
-                        <div class="company-info" @click="startEdit1">
+                        <div class="company-info">
                             <div class="title">
                                 <h3>{{companyInfo.companyName}}</h3>
-                                <span class="tag">
+                                <span class="tag" @click="startEdit1=true">
                                     更换公司logo
                                 </span>
                             </div>
@@ -300,7 +300,7 @@ onMounted(() => {
 <style lang="scss" scoped>
     .updd{
         position: absolute;
-        top:95px;
+        
         display:flex;
         align-items: center;
         justify-content: center;
@@ -477,11 +477,13 @@ onMounted(() => {
                     .company-pic {
                         width: 97px;
                         height: 97px;
+                        position: relative;
 
                         img {
                             width: 100%;
                             height: 100%;
                         }
+
                     }
 
                     .company-info {

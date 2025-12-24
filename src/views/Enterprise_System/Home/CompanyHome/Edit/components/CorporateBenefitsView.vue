@@ -157,7 +157,7 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue';
+import { ref, onMounted, watch, reactive } from 'vue';
 
 // icon图标
 import _wxyj from '@/assets/images/五险一金icon@2x.png'
@@ -195,6 +195,23 @@ console.log("1234", form)
 //   form.value['companyBenefitsArr'] = form.value.companyBenefits.split(',')
 //   console.log("foo", form)  
 // }
+
+onMounted(()=>{
+    if (!form.value.companyBenefitsArr) {
+    form.value.companyBenefitsArr = []
+  }
+  // 如果是从后端获取的字符串，转换为数组
+  else if (typeof form.value.companyBenefitsArr === 'string') {
+    form.value.companyBenefitsArr = form.value.companyBenefitsArr.split(',')
+  } 
+})
+
+// 监听 form 的变化，确保 companyBenefitsArr 存在
+watch(() => form.value, (newVal) => {
+  if (newVal && !newVal.companyBenefitsArr) {
+    newVal.companyBenefitsArr = []
+  }
+}, { deep: true, immediate: true })
 
 //修改完成
 const subb = () => {
@@ -352,6 +369,7 @@ const customList = ref([
 
 // 更改入职待遇策略
 const changeTreatmentValue = (item) => {
+    console.log('待遇',form, item)
     if (!form.value.companyBenefitsArr) return
     if (form.value.companyBenefitsArr.includes(item)) {
         form.value.companyBenefitsArr = form.value.companyBenefitsArr.filter((i) => i !== item)
