@@ -61,7 +61,7 @@
                             {{ positionItem.eduBack || '学历要求暂无' }}
                         </span>
                         <span v-if="positionItem.type" class="tag">
-                            {{ positionItem.type == 'FULL_TIME' ? '全职' : '兼职' }}
+                            {{ positionItem.type }}
                         </span>
                     </div>                  
                 </div>
@@ -114,7 +114,14 @@
             <div class="address" style="margin-top: 16px;">
                 <img class="icon" src="@/assets/images/定位icon@2x.png">
              
-                <p v-if="positionItem.cityArr">{{positionItem.cityArr[1]}}·{{positionItem.cityArr[2]}}·{{positionItem.cityArr[3]}}</p>
+                <p v-if="positionItem.cityArr">
+                    <span v-if="positionItem.cityArr[1] !='市辖区'">
+                        {{positionItem.cityArr[1]}}·{{positionItem.cityArr[2]}}·{{positionItem.cityArr[3]}}·{{ positionItem.location }} 
+                    </span>
+                    <span v-if="positionItem.cityArr[1] =='市辖区'">
+                        {{positionItem.cityArr[0]}}·{{positionItem.cityArr[2]}}·{{positionItem.cityArr[3]}}·{{ positionItem.location }}
+                    </span>
+                </p>
             </div>
             <!-- <div class="mapCtx">
                 <div class="ctx"></div>

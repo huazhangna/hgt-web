@@ -50,7 +50,7 @@
             <div class="column">
                 <div class="item">
                     <div class="item-title">薪资范围</div>
-                    <div class="item-text salary">{{userInfo.salaryUp}}-{{userInfo.salaryDown}} 元/月</div>
+                    <div class="item-text salary">{{userInfo.salaryDown}}-{{userInfo.salaryUp}}k {{userInfo.salaryUnit}}</div>
                 </div>
             </div>
             <div class="column one">

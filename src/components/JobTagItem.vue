@@ -13,7 +13,7 @@
             </div>
             <div class="tagbox" v-if="positionItem.workExperience">
                 <span v-if="positionItem.type" class="tag" style="font-weight: bold;">
-                    {{ positionItem.type == 'FULL_TIME' ? '全职' : '兼职' }}
+                    {{ positionItem.type }}
                 </span>                
                 <span v-if="positionItem.workExperience =='LT_1_YEAR'" class="tag">1年以下</span>
                 <span v-if="positionItem.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
@@ -35,7 +35,12 @@
                 <span v-if="positionItem.companyName">{{positionItem.companyName.length>10 ? '…':''}}</span>
             </div>
             <div class="address" v-if="positionItem.cityArr && positionItem.cityArr.length>3">
-                {{positionItem.cityArr[1]}} {{positionItem.cityArr[2]}} {{positionItem.cityArr[3]}}
+                <span v-if="positionItem.cityArr[1] !='市辖区'">
+                   {{positionItem.cityArr[1]}} {{positionItem.cityArr[2]}} {{positionItem.cityArr[3]}} 
+                </span>
+                <span v-if="positionItem.cityArr[1] =='市辖区'">
+                    {{positionItem.cityArr[0]}} {{positionItem.cityArr[2]}} {{positionItem.cityArr[3]}} 
+                 </span>
             </div>
         </div>
     </div>
