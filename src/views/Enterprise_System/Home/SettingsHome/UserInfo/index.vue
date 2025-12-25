@@ -56,7 +56,7 @@
                     </div>
 
                     <div class="bbtn">
-                        <button class="cancel" @click="userInfoModel=false">取消</button>
+                        <button class="cancel" @click="handleCancelEdit">取消</button>
                         <button  class="confirm" @click="updateUsername">确定</button>
                     </div>
                 </div>
@@ -233,12 +233,14 @@
 
 <script setup>
 import { ref, reactive, watch, onMounted } from 'vue';
+import { ElMessage } from 'element-plus';
 import { SetPhoneCodeAPI, UpdateAvatar, updatePhone, updatePhoneCode, updateUserInfo, GetUserDetailAPI, updateRoleInfoAPI } from '@/apis/user'
 import { useUserStore } from '@/stores/user';
 import safetyConfirm from '@/components/PromptModel_white.vue'
 import { getUserInfo } from '@/apis/user'
 import { switchUserTypeAndRedirect } from '@/utils/userTypeSwitch'
 import { useRouter } from 'vue-router'
+import http from '@/utils/http'
 const userStore = useUserStore()
 const saving = ref(false)
 const router = useRouter()
@@ -266,6 +268,11 @@ const fileInput = ref(null)
 const currentImage = ref(null)
 const imgModel = ref(null)
 const userInfoModel = ref(false)
+// 备份原始数据，用于取消时恢复
+const originalData = ref({
+    nickname: '',
+    avatar: ''
+})
 console.log("userStore", userStore.userInfo?.user)
 const codeText = ref('获取验证码')
 const openPhoneUpdate = () =>{
@@ -306,69 +313,86 @@ const triggerFileInput = () => {
 
 
 // 处理文件选择
-const handleFileChange = (event) => {
+const handleFileChange = async (event) => {
     const files = event.target.files
     if (!files || files.length === 0) return
 
     const file = files[0] // 只取第一个文件
     console.log("file", file)
+    
     // 检查文件类型
     if (!file.type.startsWith('image/')) {
-        alert('请选择图片文件')
+        ElMessage.warning('请选择图片文件')
         return
     }
 
     // 检查文件大小（限制为5MB）
     if (file.size > 5 * 1024 * 1024) {
-        alert('图片大小不能超过5MB')
+        ElMessage.warning('图片大小不能超过5MB')
         return
     }
 
-    // 创建本地URL预览
-    const reader = new FileReader()
-    reader.onload = async(e) => {
-        const imgLocalUrl = e.target.result
+    try {
+        // 显示加载提示
+        const loadingMessage = ElMessage({
+            message: '正在上传头像...',
+            type: 'info',
+            duration: 0
+        })
 
-        // 创建新的图片对象
-        const newImage = {
-            id: Date.now() + Math.random(), // 生成唯一ID
-            path: imgLocalUrl,
-            file: file, // 保留文件对象用于后续上传
-            name: file.name,
-            size: file.size,
-            type: file.type
+        // 先上传头像文件到服务器
+        const res = await UpdateAvatar(file)
+        loadingMessage.close()
+
+        if (res.code !== 200) {
+            ElMessage.error(res.message || '上传失败，请稍后重试')
+            return
         }
 
-        // 更新当前图片
-        currentImage.value = newImage
-        imgModel.value = newImage
-     
-        // 触发变化事件
-        console.log('newImage', newImage)
-     const res = await UpdateAvatar(newImage.file)
-        console.log('头像上传', res)  
-        if(res.code == 200){
-            userInfos.avatar = res.data.url
-            // const rss = await getMySelfInfo()
-            // console.log('rss', rss)
-            // const formm = reactive({
-            //     avatar:res.data.url,
-            //     email:rss.email,
-            //     nickname:rss.nickname,
-            //     phone :rss.phone,
-            //     username:rss.username,
-            //     wechat:rss.wechat,
-            // })
-        //   const ress = await updateUserInfo(formm)
-          ElMessage({
-                message: res.message,
-                type: 'success',
-            })
-           console.log("更更", userInfos)
-        } 
+        // 获取上传后的文件URL（处理不同的响应格式）
+        let avatarUrl = null
+        if (Array.isArray(res.data) && res.data.length > 0) {
+            avatarUrl = res.data[0].url || res.data[0].fileUrl
+        } else if (res.data?.url) {
+            avatarUrl = res.data.url
+        } else if (typeof res.data === 'string') {
+            avatarUrl = res.data
+        }
 
+        if (!avatarUrl) {
+            ElMessage.error('上传成功但未获取到文件URL')
+            return
+        }
+
+        // 创建本地URL预览
+        const reader = new FileReader()
+        reader.onload = (e) => {
+            const imgLocalUrl = e.target.result
+
+            // 创建新的图片对象
+            const newImage = {
+                id: Date.now() + Math.random(), // 生成唯一ID
+                path: imgLocalUrl,
+                file: file, // 保留文件对象用于后续上传
+                name: file.name,
+                size: file.size,
+                type: file.type,
+                serverUrl: avatarUrl // 保存服务器URL
+            }
+
+            // 更新当前图片和头像URL
+            currentImage.value = newImage
+            imgModel.value = newImage
+            userInfos.avatar = avatarUrl // 更新头像URL，用于保存
+
+            ElMessage.success('头像上传成功，请点击确定保存')
+        }
+        reader.readAsDataURL(file)
+
+    } catch (error) {
+        console.error('上传头像失败:', error)
+        ElMessage.error('上传失败：' + (error.message || '未知错误'))
     }
-    reader.readAsDataURL(file)
 
     // 清空input，允许重复选择相同文件
     event.target.value = ''
@@ -378,7 +402,8 @@ const handleFileChange = (event) => {
 const clearImage = () => {
     currentImage.value = null
     imgModel.value = null
-   // emit('clear')
+    // 恢复原始头像
+    userInfos.avatar = originalData.value.avatar
 }
 
 
@@ -442,27 +467,53 @@ const getCode = async() => {
  // })
 }
 
-//修改用户名和头像（企业端使用角色信息接口，不同步到基础信息）
+//修改用户名和头像（使用 PUT /api/user 接口）
 const updateUsername = async() => {
     try {
-        // 企业端编辑的是角色信息（HR信息），使用角色信息接口
-        const roleInfoData = {
-            nickname: userInfos.nickname, // HR姓名
-            avatar: userInfos.avatar      // HR头像
+        // 验证姓名
+        if (!userInfos.nickname || userInfos.nickname.trim() === '') {
+            ElMessage.warning('请输入姓名')
+            return
         }
-        const res = await updateRoleInfoAPI(roleInfoData)
+        // UpdateInfoDTO 要求昵称长度在 2-10 字符之间
+        const trimmedNickname = userInfos.nickname.trim()
+        if (trimmedNickname.length < 2 || trimmedNickname.length > 10) {
+            ElMessage.warning('姓名长度必须在2-10字符之间')
+            return
+        }
+
+        // 使用 PUT /api/user 接口更新用户信息
+        // UpdateInfoDTO 参数格式：{ nickname(必填), avatar(可选), email(可选), phone(可选), wechat(可选), gender(可选) }
+        const updateData = {
+            nickname: trimmedNickname,  // 姓名（必填）
+            avatar: userInfos.avatar || undefined  // 头像（可选）
+        }
+        
+        // 直接调用 PUT /api/user 接口
+        const res = await http.put('/user', updateData)
+        
         if (res.code === 200) {
             ElMessage.success(res.message || '更新成功')
-            getUserInfos()
+            // 刷新本地数据
+            await getUserInfos()
+            // 刷新 userStore 中的用户信息，确保右上角头像同步更新
+            if (userStore.fetchUserInfo) {
+                await userStore.fetchUserInfo()
+            }
+            // 清除预览图片
+            currentImage.value = null
+            imgModel.value = null
+            // 关闭编辑模式
             userInfoModel.value = false
+            startEdit1.value = false
             userInfos.newWechat = ''
             userInfos.newEmail = ''
         } else {
             ElMessage.error(res.message || '更新失败')
         }
     } catch (error) {
-        console.error('更新企业信息失败:', error)
-        ElMessage.error('更新失败')
+        console.error('更新用户信息失败:', error)
+        ElMessage.error('更新失败：' + (error.message || '未知错误'))
     }
 }
 
@@ -506,8 +557,30 @@ const updateWx = async() => {
 
 //编辑用户名和头像
 const handleEditUsername = () => {
+    // 备份原始数据，用于取消时恢复
+    originalData.value = {
+        nickname: userInfos.nickname,
+        avatar: userInfos.avatar
+    }
+    // 清除之前的预览图片
+    currentImage.value = null
+    imgModel.value = null
+    // 打开编辑模式
     userInfoModel.value = true  
     startEdit1.value = true
+}
+
+// 取消编辑
+const handleCancelEdit = () => {
+    // 恢复原始数据
+    userInfos.nickname = originalData.value.nickname
+    userInfos.avatar = originalData.value.avatar
+    // 清除预览图片
+    currentImage.value = null
+    imgModel.value = null
+    // 关闭编辑模式
+    userInfoModel.value = false
+    startEdit1.value = false
 }
 
 // 切换到求职者身份

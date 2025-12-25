@@ -72,12 +72,20 @@
                     <div class="userBox" @click.stop="openUserFn = !openUserFn">
                         <span>{{userInfo?.nickname || userInfo?.username || '用户'}}</span>
                         <div class="pic">
-                            <img src="@/assets/images/头像7_1@2x.png" class="picImg">
+                            <img 
+                                :src="userInfo?.avatar || '@/assets/images/头像7_1@2x.png'" 
+                                class="picImg"
+                                @error="handleAvatarError"
+                            >
                         </div>
                         <div class="show-user-detail" v-show="openUserFn" @click.stop
                             v-click-outside="() => openUserFn = false">
                             <div class="show-top">
-                                <img src="@/assets/images/头像7_1@2x.png" class="show-pic">
+                                <img 
+                                    :src="userInfo?.avatar || '@/assets/images/头像7_1@2x.png'" 
+                                    class="show-pic"
+                                    @error="handleAvatarError"
+                                >
                                 <div class="show-user">
                                     <h3>{{userInfo.nickname}}</h3>
                                     <span>{{userInfo.hrTitle}}</span>
@@ -127,18 +135,21 @@
         </div>
         <CompanyProofDrawer v-model="proofDeawer"></CompanyProofDrawer>
         <CustormerDrawer v-model="customerServiceDrawer"></CustormerDrawer>
+        <NotifyDrawer v-model="notifyRef" @unreadCountChange="handleNotifyUnreadCountChange"></NotifyDrawer>
     </div>
 </template>
 
 <script setup>
-import { onMounted, ref, provide, inject, computed } from 'vue';
+import { onMounted, ref, provide, inject, computed, watch } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import CompanyProofDrawer from '../Other/CompanyProof/CompanyProofDrawer.vue';
 import CustormerDrawer from '../Other/Feedback/Custormer/CustormerDrawer.vue';
+import NotifyDrawer from '../Other/Notify/NotifyDrawer.vue';
 import FooterView from '@/components/FooterView.vue'
 import { getBasicInfoAPI, getCurrentRoleInfo } from '@/apis/user';
 import { useUserStore } from '@/stores/user';
+import { notifyAPI } from '@/apis/notify';
 const userInfo = ref({})
 const companyInfo = ref({})
 const userStore = useUserStore()
@@ -158,6 +169,8 @@ const routeName = ref('')
 const proofDeawer = ref(false)
 const openUserFn = ref(false)
 const customerServiceDrawer = ref(false)
+const notifyRef = ref(false) // 通知抽屉
+const totalNotifyUnreadCount = ref(0) // 总未读通知数量
 
 // 注入聊天功能
 const globalChat = inject('chat');
@@ -169,7 +182,56 @@ onMounted(() => {
     
     // 初始化当前角色（如果为空）
     initCurrentRole()
+    
+    // 初始化通知未读数量
+    initNotifyUnreadCount()
+    
+    // 监听 userStore 中的用户信息变化，同步更新本地 userInfo
+    watch(() => userStore.userInfo, (newUserInfo) => {
+        if (newUserInfo && newUserInfo.user) {
+            userInfo.value = newUserInfo.user
+        } else if (newUserInfo) {
+            userInfo.value = newUserInfo
+        }
+    }, { immediate: true, deep: true })
 })
+
+// 头像加载失败时的处理
+const handleAvatarError = (event) => {
+    event.target.src = '@/assets/images/头像7_1@2x.png'
+}
+
+// 初始化通知未读数量
+const initNotifyUnreadCount = async () => {
+    const userId = userStore.userInfo?.id || userStore.userInfo?.user?.id;
+    if (!userId) return;
+
+    try {
+        // 获取当前角色类型，映射到客户端类型
+        const roleType = userStore.currentRole || 
+                        userStore.userInfo?.currentRole || 
+                        userStore.userInfo?.user?.currentRole;
+        
+        // 将角色类型映射到客户端类型
+        const mapRoleToClientType = (roleType) => {
+            if (!roleType) return null;
+            const roleMap = {
+                'JOBSEEKER': 'JOBSEEKER',
+                'ENTERPRISE': 'ENTERPRISE',
+                'ADMIN': 'ADMIN'
+            };
+            return roleMap[roleType] || null;
+        };
+        
+        const clientType = mapRoleToClientType(roleType);
+        const res = await notifyAPI.getUnreadCount(userId, clientType);
+        if (res.code === 200) {
+            totalNotifyUnreadCount.value = res.data || 0;
+        }
+    } catch (error) {
+        console.error('获取通知未读数量失败:', error);
+    }
+};
 
 // 初始化当前角色
 const initCurrentRole = async () => {
@@ -302,6 +364,22 @@ const handleMessageClick = () => {
     }
     
     console.log('========================================');
+};
+
+// 打开通知抽屉
+const openNotify = () => {
+    console.log('点击通知按钮，打开通知抽屉', { notifyRef: notifyRef.value, userInfo: userStore.userInfo });
+    if (!userStore.userInfo) {
+        ElMessage.warning('请先登录');
+        return;
+    }
+    notifyRef.value = true;
+};
+
+// 处理通知未读数量变化
+const handleNotifyUnreadCountChange = (count) => {
+    console.log('通知未读数量变化:', count);
+    totalNotifyUnreadCount.value = count;
 };
 
 const logoutFn = async () => {

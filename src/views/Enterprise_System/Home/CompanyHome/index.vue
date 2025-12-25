@@ -114,14 +114,18 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted, provide, nextTick } from 'vue';
+import { ref, watch, onMounted, provide, nextTick, reactive } from 'vue';
 import { useRoute } from 'vue-router';
 import { useScroll } from '@vueuse/core';
+import { ElMessage } from 'element-plus';
 import EditDrawer from './Edit/EditDrawer.vue';
-import { getCompanyInfoAPI } from '@/apis/company'
+import { getCompanyInfoAPI, updateCompanyInfo } from '@/apis/company'
+import { uploadFile } from '@/apis/file'
 const startEdit1 = ref(false)
 const companyInfo = ref({})
 const currentImage = ref(null)
+const fileInput = ref(null) // 文件输入框引用
+const imgModel = ref(null) // 图片模型
 const route = useRoute()
 const editDrawer = ref(false) // 编辑抽屉状态
 const currentComponentRef = ref(null) // 当前路由组件
@@ -137,7 +141,7 @@ const triggerFileInput = () => {
 }
 
 // 处理文件选择
-const handleFileChange = (event) => {
+const handleFileChange = async (event) => {
     const files = event.target.files
     if (!files || files.length === 0) return
 
@@ -145,62 +149,112 @@ const handleFileChange = (event) => {
    
     // 检查文件类型
     if (!file.type.startsWith('image/')) {
-        alert('请选择图片文件')
+        ElMessage.warning('请选择图片文件')
         return
     }
 
-    // 检查文件大小（限制为5MB）
-    if (file.size > 5 * 1024 * 1024) {
-        alert('图片大小不能超过5MB')
+    // 检查文件大小（限制为10MB）
+    if (file.size > 10 * 1024 * 1024) {
+        ElMessage.warning('图片大小不能超过5MB')
         return
     }
 
-    // 创建本地URL预览
-    const reader = new FileReader()
-    reader.onload = async(e) => {
-        const imgLocalUrl = e.target.result
+    try {
+        // 显示加载提示
+        const loadingMessage = ElMessage({
+            message: '正在上传logo...',
+            type: 'info',
+            duration: 0
+        })
 
-        // 创建新的图片对象
-        const newImage = {
-            id: Date.now() + Math.random(), // 生成唯一ID
-            path: imgLocalUrl,
-            file: file, // 保留文件对象用于后续上传
-            name: file.name,
-            size: file.size,
-            type: file.type
+        // 1. 先上传logo文件到服务器
+        const uploadRes = await uploadFile(file, 'logo')
+        
+        if (uploadRes.code !== 200) {
+            loadingMessage.close()
+            ElMessage.error(uploadRes.message || '上传失败，请稍后重试')
+            return
         }
 
-        // 更新当前图片
-        currentImage.value = newImage
-        imgModel.value = newImage
-     
-        // 触发变化事件
-      
-     const res = await UpdateAvatar(newImage.file)
-        
-        if(res.code == 200){
-            const rss = await getMySelfInfo()
-        
-            const formm = reactive({
-                avatar:res.data.url,
-                email:rss.email,
-                newEmail:rss.email,
-                nickname:rss.nickname,
-                phone :rss.phone,
-                username:rss.username,
-                wechat:rss.wechat,
-                newWechat:rss.wechat
-            })
-          const ress = await updateUserInfo(formm)
-          ElMessage({
-                message: ress.message,
-                type: 'success',
-            })
+        // 获取上传后的文件URL（处理不同的响应格式）
+        let logoUrl = null
+        if (Array.isArray(uploadRes.data) && uploadRes.data.length > 0) {
+            logoUrl = uploadRes.data[0].url || uploadRes.data[0].fileUrl
+        } else if (uploadRes.data?.url) {
+            logoUrl = uploadRes.data.url
+        } else if (typeof uploadRes.data === 'string') {
+            logoUrl = uploadRes.data
+        }
 
-        } 
+        if (!logoUrl) {
+            loadingMessage.close()
+            ElMessage.error('上传成功但未获取到文件URL')
+            return
+        }
 
+        // 2. 更新公司信息，保存logo URL到公司表
+        if (!companyInfo.value || !companyInfo.value.id) {
+            loadingMessage.close()
+            ElMessage.error('公司信息不存在，请先完善公司信息')
+            return
+        }
+
+        // 准备更新数据（保留原有公司信息，只更新logo）
+        const updateData = reactive({
+            value: {
+                id: companyInfo.value.id,
+                companyName: companyInfo.value.companyName,
+                companyIntroduction: companyInfo.value.companyIntroduction,
+                workTimeStart: companyInfo.value.workTimeStart,
+                workTimeEnd: companyInfo.value.workTimeEnd,
+                overtimeType: companyInfo.value.overtimeType,
+                restType: companyInfo.value.restType,
+                companyBenefitsArr: companyInfo.value.companyBenefitsArr || [],
+                upSystem: companyInfo.value.upSystem || [],
+                incentive: companyInfo.value.incentive || [],
+                cultivate: companyInfo.value.cultivate || [],
+                moreInfo: companyInfo.value.moreInfo || '',
+                companyLogo: logoUrl // 更新logo URL
+            }
+        })
+
+        const updateRes = await updateCompanyInfo(updateData)
+
+        loadingMessage.close()
+
+        if (updateRes.code === 200 || updateRes.id) {
+            // 3. 更新本地状态，刷新界面显示
+            companyInfo.value.companyLogo = logoUrl
+            
+            // 创建本地预览图片对象
+            const reader = new FileReader()
+            reader.onload = (e) => {
+                const imgLocalUrl = e.target.result
+                const newImage = {
+                    id: Date.now() + Math.random(),
+                    path: imgLocalUrl,
+                    file: file,
+                    name: file.name,
+                    size: file.size,
+                    type: file.type,
+                    serverUrl: logoUrl // 保存服务器URL
+                }
+                currentImage.value = newImage
+                imgModel.value = newImage
+            }
+            reader.readAsDataURL(file)
+
+            ElMessage.success('公司logo更新成功')
+            
+            // 关闭编辑状态
+            startEdit1.value = false
+        } else {
+            ElMessage.error(updateRes.message || '更新公司信息失败，请稍后重试')
+        }
+    } catch (error) {
+        console.error('上传或更新logo失败:', error)
+        ElMessage.error('操作失败：' + (error.message || '未知错误'))
     }
-    reader.readAsDataURL(file)
 
     // 清空input，允许重复选择相同文件
     event.target.value = ''
