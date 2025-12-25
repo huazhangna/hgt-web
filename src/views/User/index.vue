@@ -224,7 +224,6 @@ const handleClose = (index) => {
 };
 // 实现目标跳转（优化：添加DOM元素存在性检查和错误处理，防止组件卸载后执行）
 const jumpTo = (id) => {
-    console.log('跳转调用，id:', id);
     
     // 清除之前的定时器
     if (timer) {
