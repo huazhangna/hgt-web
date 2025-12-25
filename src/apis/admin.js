@@ -1825,6 +1825,83 @@ export const adminAPI = {
    */
   getConsultantTalentIntentionStatistics: (params) => {
     return http.get('/admin/consultant/talent-intentions/statistics', params)
+  },
+  
+  // ========== 配置管理 ==========
+  
+  /**
+   * 获取配置列表
+   * @param {Object} params - 查询参数
+   * @param {string} params.group - 配置分组（可选）
+   * @param {number} params.enabled - 是否启用（可选，1启用，0禁用）
+   * @param {string} params.keyword - 关键词搜索（可选）
+   */
+  getConfigList: (params) => {
+    return http.get('/admin/config/list', params)
+  },
+  
+  /**
+   * 根据ID获取配置
+   * @param {number} id - 配置ID
+   */
+  getConfigById: (id) => {
+    return http.get(`/admin/config/${id}`)
+  },
+  
+  /**
+   * 根据键获取配置
+   * @param {string} key - 配置键
+   */
+  getConfigByKey: (key) => {
+    return http.get(`/admin/config/key/${key}`)
+  },
+  
+  /**
+   * 根据分组获取配置
+   * @param {string} group - 配置分组
+   */
+  getConfigsByGroup: (group) => {
+    return http.get(`/admin/config/group/${group}`)
+  },
+  
+  /**
+   * 创建配置
+   * @param {Object} data - 配置数据
+   */
+  createConfig: (data) => {
+    return http.post('/admin/config', data)
+  },
+  
+  /**
+   * 更新配置
+   * @param {number} id - 配置ID
+   * @param {Object} data - 配置数据
+   */
+  updateConfig: (id, data) => {
+    return http.put(`/admin/config/${id}`, data)
+  },
+  
+  /**
+   * 删除配置
+   * @param {number} id - 配置ID
+   */
+  deleteConfig: (id) => {
+    return http.delete(`/admin/config/${id}`)
+  },
+  
+  /**
+   * 刷新指定配置的缓存
+   * @param {string} key - 配置键
+   */
+  refreshConfigCache: (key) => {
+    return http.post(`/admin/config/cache/refresh/${key}`)
+  },
+  
+  /**
+   * 刷新所有配置缓存
+   */
+  refreshAllConfigCache: () => {
+    return http.post('/admin/config/cache/refresh-all')
   }
 }
 

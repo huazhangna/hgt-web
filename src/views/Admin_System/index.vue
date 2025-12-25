@@ -340,6 +340,10 @@
                             <el-icon><Setting /></el-icon>
                             <span>系统配置</span>
                         </el-menu-item>
+                        <el-menu-item index="/admin/config">
+                            <el-icon><Setting /></el-icon>
+                            <span>配置管理</span>
+                        </el-menu-item>
                         <el-menu-item index="/admin/sql">
                             <el-icon><Document /></el-icon>
                             <span>SQL执行</span>

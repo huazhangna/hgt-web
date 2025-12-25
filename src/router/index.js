@@ -1106,6 +1106,16 @@ const router = createRouter({
           }
         },
         {
+          path: 'config',
+          name: 'admin_config',
+          component: () => import('../views/Admin_System/Config/index.vue'),
+          meta: {
+            theme: 'black',
+            title: '配置管理',
+            permissions: ['ADMIN_CONFIG_VIEW', 'ADMIN_CONFIG_CREATE', 'ADMIN_CONFIG_UPDATE', 'ADMIN_CONFIG_DELETE']
+          }
+        },
+        {
           path: 'sql',
           name: 'admin_sql',
           component: () => import('../views/Admin_System/Sql/index.vue'),
