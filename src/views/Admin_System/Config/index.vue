@@ -91,6 +91,25 @@
           </template>
         </el-table-column>
         <el-table-column prop="sort" label="排序" width="80" sortable />
+        <el-table-column prop="effectiveTime" label="生效时间" width="180">
+          <template #default="{ row }">
+            <span v-if="row.effectiveTime">{{ row.effectiveTime }}</span>
+            <el-tag v-else type="info" size="small">立即生效</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="expireTime" label="过期时间" width="180">
+          <template #default="{ row }">
+            <span v-if="row.expireTime">
+              <el-tag 
+                :type="isExpired(row.expireTime) ? 'danger' : (isExpiring(row.expireTime) ? 'warning' : 'success')" 
+                size="small"
+              >
+                {{ row.expireTime }}
+              </el-tag>
+            </span>
+            <el-tag v-else type="info" size="small">永不过期</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip />
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
@@ -215,6 +234,32 @@
         <el-form-item label="排序">
           <el-input-number v-model="form.sort" :min="0" style="width: 100%" />
         </el-form-item>
+        <el-form-item label="生效时间">
+          <el-date-picker
+            v-model="form.effectiveTime"
+            type="datetime"
+            placeholder="选择生效时间（可选，留空表示立即生效）"
+            format="YYYY-MM-DD HH:mm:ss"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            style="width: 100%"
+            clearable
+            :disabled-date="(time) => form.expireTime && time && dayjs(time).isAfter(dayjs(form.expireTime))"
+          />
+          <div class="form-tip">留空表示立即生效，生效时间不能晚于过期时间</div>
+        </el-form-item>
+        <el-form-item label="过期时间">
+          <el-date-picker
+            v-model="form.expireTime"
+            type="datetime"
+            placeholder="选择过期时间（可选，留空表示永不过期）"
+            format="YYYY-MM-DD HH:mm:ss"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            style="width: 100%"
+            clearable
+            :disabled-date="(time) => form.effectiveTime && time && dayjs(time).isBefore(dayjs(form.effectiveTime))"
+          />
+          <div class="form-tip">留空表示永不过期，过期时间不能早于生效时间</div>
+        </el-form-item>
         <el-form-item label="状态" prop="enabled">
           <el-radio-group v-model="form.enabled">
             <el-radio :label="1">启用</el-radio>
@@ -237,6 +282,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { adminAPI } from '@/apis/admin'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import dayjs from 'dayjs'
 
 const loading = ref(false)
 const tableData = ref([])
@@ -263,7 +309,9 @@ const form = reactive({
   defaultValue: '',
   enabled: 1,
   sort: 0,
-  changeReason: ''
+  changeReason: '',
+  effectiveTime: null,
+  expireTime: null
 })
 
 const rules = {
@@ -327,7 +375,9 @@ const handleAdd = () => {
     defaultValue: '',
     enabled: 1,
     sort: 0,
-    changeReason: ''
+    changeReason: '',
+    effectiveTime: null,
+    expireTime: null
   })
   formVisible.value = true
 }
@@ -362,7 +412,9 @@ const handleEdit = (row) => {
     defaultValue: row.defaultValue || '',
     enabled: row.enabled,
     sort: row.sort || 0,
-    changeReason: ''
+    changeReason: '',
+    effectiveTime: row.effectiveTime || null,
+    expireTime: row.expireTime || null
   })
   formVisible.value = true
 }
@@ -461,8 +513,18 @@ const submitForm = async () => {
         }
       }
       
+      // 处理时间字段：确保 null 值被正确传递（el-date-picker 清空时返回 null）
+      // 如果时间字段为空字符串，转换为 null
+      const submitData = { ...form }
+      if (submitData.effectiveTime === '' || submitData.effectiveTime === undefined) {
+        submitData.effectiveTime = null
+      }
+      if (submitData.expireTime === '' || submitData.expireTime === undefined) {
+        submitData.expireTime = null
+      }
+      
       if (formMode.value === 'add') {
-        const res = await adminAPI.createConfig(form)
+        const res = await adminAPI.createConfig(submitData)
         if (res.code === 200) {
           ElMessage.success('创建成功')
           formVisible.value = false
@@ -477,7 +539,7 @@ const submitForm = async () => {
           return
         }
         
-        const updateData = { ...form }
+        const updateData = { ...submitData }
         delete updateData.configKey // 配置键不可修改
         
         const res = await adminAPI.updateConfig(currentEditId.value, updateData)
@@ -502,6 +564,21 @@ const submitForm = async () => {
 const handleFormClose = () => {
   formRef.value?.resetFields()
   currentEditId.value = null // 清空编辑ID
+}
+
+// 检查配置是否已过期
+const isExpired = (expireTime) => {
+  if (!expireTime) return false
+  return dayjs(expireTime).isBefore(dayjs())
+}
+
+// 检查配置是否即将过期（7天内）
+const isExpiring = (expireTime) => {
+  if (!expireTime) return false
+  const now = dayjs()
+  const expire = dayjs(expireTime)
+  const daysUntilExpire = expire.diff(now, 'day')
+  return daysUntilExpire >= 0 && daysUntilExpire <= 7
 }
 
 onMounted(() => {

@@ -36,7 +36,7 @@
                     <span v-if="positionItem.workExperience =='GT_TEN'" class="tag">10年以上</span>
                 </div>
                 <div class="academic">
-                    {{ positionItem.eduBack || '学历要求暂无' }}
+                    {{ positionItem.educationLabel || '学历要求暂无' }}
                 </div>
                 <div class="createTime">
                     {{ getDateDistanceInfoSimple(positionItem.releaseDate) || '发布日期暂无' }}
