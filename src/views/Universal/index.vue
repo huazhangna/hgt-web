@@ -74,7 +74,7 @@
                                     <img src="@/assets/images/arrow _ chevron_right@2x.png">
                                 </div>
                             </div>
-                            <div class="control-item" @click="$router.push({ path: '/home/my/settings/basic-info' })">
+                            <!-- <div class="control-item" @click="$router.push({ path: '/home/my/settings/basic-info' })">
                                 <div class="control-item-left">
                                     <img src="@/assets/images/账号与安全 icon@2x.png" class="control-icon dark" />
                                     <img src="@/assets/images/_账号与安全 icon@2x.png" class="control-icon golden" />
@@ -83,7 +83,7 @@
                                 <div class="control-item-right">
                                     <img src="@/assets/images/arrow _ chevron_right@2x.png">
                                 </div>
-                            </div>
+                            </div> -->
                             <div class="control-item" @click="$router.push({ path: '/home/safety' })">
                                 <div class="control-item-left">
                                     <img src="@/assets/images/账号与安全 icon@2x.png" class="control-icon dark" />
@@ -324,7 +324,7 @@ const gotoEnterprise = async () => {
 }
 
 const gotoUser = () => {
-    const _route = router.resolve({ path: '/home/my' })
+    const _route = router.resolve({ path: '/home/my/hunting' })
     window.open(_route.href, '_blank')
 }
 

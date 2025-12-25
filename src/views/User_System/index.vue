@@ -21,64 +21,64 @@
                                         </span>
                                     </div>
                                     <div class="sub">
-                                        <span v-if="form.workYears =='LT_1_YEAR'" class="tag">1年以下</span>
+                                        <!-- <span v-if="form.workYears =='LT_1_YEAR'" class="tag">1年以下</span>
                                         <span v-if="form.workYears =='ONE_TO_THREE'" class="tag">1~3年</span>
                                         <span v-if="form.workYears =='THREE_TO_FIVE'" class="tag">3~5年</span>
                                         <span v-if="form.workYears =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
                                         <span v-if="form.workYears =='EIGHT_TO_TEN'" class="tag">8~10年</span>
-                                        <span v-if="form.workYears =='GT_TEN'" class="tag">10年以上</span>
-                                        <span>工作经验 | {{ form.education }}</span>
+                                        <span v-if="form.workYears =='GT_TEN'" class="tag">10年以上</span> -->
+                                        <span>{{ form.education }}</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="router-user-menu">
+                  <!--  <div class="router-user-menu">
                         <RouterLink to="/home/my/dynamic">动态</RouterLink>
                         <RouterLink to="/home/my/hunting">我的求职</RouterLink>
                         <RouterLink to="/home/my/creation">共创项目</RouterLink>
-                        <!-- <RouterLink to="/home/my/collection">我的收藏</RouterLink> -->
+                         <RouterLink to="/home/my/collection">我的收藏</RouterLink> 
                         <RouterLink to="/home/my/follow">我的关注</RouterLink>
-                    </div>
+                    </div>-->
                 </div>
             </div>
             <div class="content-router-box">
-                <div class="w">
+                <div class="w">            
                     <div class="left">
+                     
                         <RouterView></RouterView>
                     </div>
                     <div class="right">
                         <div class="sub-btn-box">
-                            <div class="btn golden" @click="openPublishDialog">
+                            <!-- <div class="btn golden" @click="openPublishDialog">
                                 <span>发动态</span>
-                            </div>
+                            </div> -->
                             <div class="btn dark" @click="$router.push('/user')">
                                 <span>在线简历</span>
                             </div>
                         </div>
                         <div class="more-box">
                             <div class="who-top">
-                                <div class="item select">谁看过我</div>
-                                <div class="item">对我感兴趣的</div>
+                                <div class="item select">提供<span style="color:#DFBD81;">免费咨询服务</span><br>帮您了解岗位详情</div>                            
                             </div>
+                            <p>人工帮您一对一核实   省去海投的试错成本</p>
                             <div class="content-box">
-                                <div class="item" v-for="(item, index) in 4" :key="index">
-                                    <div class="top">
-                                        <h3>高级客服经理</h3>
-                                        <h3 class="salary">8-12K</h3>
-                                    </div>
-                                    <div class="bottom">
-                                        <div class="sub">
-                                            <img src="@/assets/images/公司logo6@2x.png">
-                                            爵冠口腔
-                                        </div>
-                                        <div class="address">西安</div>
-                                    </div>
-                                </div>
+                               <img src="@/assets/images/企业微信二维码.png" />
+                               <p>请扫码添加我的企业微信</p>
                             </div>
-                            <div class="btn">查看详情</div>
+                        </div>
+                        <div class="more-box">
+                            <div class="who-top">
+                                <div class="item select">不确定自己是否<span style="color:#DFBD81;">符合企业要求</span>？<br>想了解招聘急缓程度？</div>                            
+                            </div>
+                            <p>人工帮您一对一核实   省去海投的试错成本</p>
+                            <div class="content-box">
+                               <img src="@/assets/images/企业微信二维码.png" />
+                               <p>请扫码添加我的企业微信</p>
+                            </div>
                         </div>
                     </div>
+
                 </div>
             </div>
         </template>
@@ -314,6 +314,10 @@ const onPublishSuccess = () => {
             flex: 2;
             flex-shrink: 0;
             overflow: hidden;
+
+            h3{
+                margin-bottom: 24px;
+            }
         }
 
         .right {
@@ -365,17 +369,22 @@ const onPublishSuccess = () => {
             .more-box {
                 display: flex;
                 flex-direction: column;
-                gap: 24px;
+                gap: 8px;
                 flex-shrink: 0;
-                height: 731px;
-                padding: 32px;
-                background: #ffffff;
+                height: 524px;
+                padding: 48px 32px;
+                background-image: linear-gradient(139deg,#ffffff, #faf8f4);
                 border-radius: 30px;
+
+                p{
+                    color: #666666;
+                    font-size: 16px;
+                }
 
                 .who-top {
                     flex-shrink: 0;
                     display: flex;
-                    justify-content: center;
+                    /*justify-content: center;*/
                     font-size: 24px;
                     gap: 48px;
                     color: #666666;
@@ -393,9 +402,19 @@ const onPublishSuccess = () => {
                     flex: 1;
                     display: flex;
                     flex-direction: column;
-                    gap: 23px;
+                    margin-top: 60px;
+                    align-items: center;
+                    gap: 12px;
                     overflow: auto;
-
+                     
+                    img{
+                        width: 170px;
+                        height: 170px;
+                    }
+                    p{
+                        font-size: 16px;
+                        color:#000
+                    }
                     .item {
                         flex-shrink: 0;
                         display: flex;

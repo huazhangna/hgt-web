@@ -396,7 +396,7 @@ const loadUserBasicInfo = async () => {
 const goToBasicInfoSettings = () => {
     // 在路由导航前设置卸载标志，防止组件更新
     isMounted.value = false
-    router.push({ name: 'settings_basic_info' })
+    router.push('/home/safety/system')
     // 或者使用独立路由：router.push({ name: 'basic_info_settings' })
 }
 
@@ -1081,7 +1081,7 @@ function getYearsFromNow(dateStr) {
             pointer-events: auto;
             // 确保title工具提示可以显示在容器外
             overflow: visible;
-            z-index: 1;
+        /*    z-index: 1;*/
             border: 1px solid transparent;
             
             &:hover {

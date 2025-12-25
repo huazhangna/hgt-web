@@ -240,6 +240,7 @@ import { getUserInfo } from '@/apis/user'
 import { switchUserTypeAndRedirect } from '@/utils/userTypeSwitch'
 import { useRouter } from 'vue-router'
 const userStore = useUserStore()
+const saving = ref(false)
 const router = useRouter()
 const userInfo = ref({})
 const userInfos = reactive({

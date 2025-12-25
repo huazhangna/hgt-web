@@ -77,6 +77,12 @@ import { ref, inject, computed } from 'vue';
 import PromptModel from '@/components/PromptModel_white.vue';
 import { DelResumeById } from '@/apis/user'
 import { ElMessage } from 'element-plus'
+import jpgIcon  from '@/assets/images/jpg  icon@2x.png'
+import pdfIcon  from  '@/assets/images/ppt  icon@2x.png'
+import docIcon  from '@/assets/images/word  icon@2x.png'
+import docxIcon  from '@/assets/images/word  icon@2x.png'
+import pptIcon  from '@/assets/images/ppt  icon@2x.png'
+import pptxIcon  from '@/assets/images/ppt  icon@2x.png'
 
 const form = defineModel()
 const openPrompt = ref(false)
@@ -144,19 +150,19 @@ const handleDownload = (item) => {
 
 // 获取文件图标
 const getFileIcon = (fileName) => {
-    if (!fileName) return '@/assets/images/jpg  icon@2x.png'
+    if (!fileName) return jpgIcon
     const extension = fileName.split('.').pop()?.toLowerCase() || ''
     const iconMap = {
-        'pdf': '@/assets/images/word  icon@2x.png',
-        'doc': '@/assets/images/word  icon@2x.png',
-        'docx': '@/assets/images/word  icon@2x.png',
-        'ppt': '@/assets/images/ppt  icon@2x.png',
-        'pptx': '@/assets/images/ppt  icon@2x.png',
-        'jpg': '@/assets/images/jpg  icon@2x.png',
-        'jpeg': '@/assets/images/jpg  icon@2x.png',
-        'png': '@/assets/images/jpg  icon@2x.png'
+        'pdf': pdfIcon,
+        'doc': docIcon,
+        'docx': docxIcon,
+        'ppt': pptIcon,
+        'pptx':pptxIcon,
+        'jpg': jpgIcon,
+        'jpeg':jpgIcon,
+        'png': jpgIcon
     }
-    return iconMap[extension] || '@/assets/images/jpg  icon@2x.png'
+    return iconMap[extension] || jpgIcon
 }
 
 //删除简历

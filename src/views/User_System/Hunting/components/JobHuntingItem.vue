@@ -1,20 +1,24 @@
 <template>
     <div class="jobHunting-item-box" v-for="(item, index) in forms" :key="index">
+        <h3 style="line-height: 63px; padding:0 32px; border-bottom: 2px solid #f6f7fb;" v-if="index==0">我的申请</h3>
         <div class="top">
+            
             <div class="top-left">
+                
                 <h3>{{item.positionTitle}}</h3>
       
                 <div class="sub">
                     <h3 class="salary">{{ item.salaryRange }}</h3>
-                    <div class="tags-box">
+                    <!-- <div class="tags-box">
                         <div class="tag">本科</div>
                         <div class="tag">全职</div>
                         <div class="tag">五险一金</div>
-                    </div>
+                    </div> -->
                 </div>
             </div>
             <div class="top-right">
-                <img :src="item.companyLogo" class="logo">
+                <img v-if="item.companyLogo" :src="item.companyLogo" class="logo">
+                <img v-else src="@/assets/images/企业1.png" class="logo">
                 <div class="company-info">
                     <div class="company-name">{{item.companyName}}</div>
                     <!-- <div class="tags-box">
@@ -24,13 +28,13 @@
                 </div>
             </div>
         </div>
-        <div class="bottom">
+        <!-- <div class="bottom">
             <div class="hr-info">
                 <img src="@/assets/images/头像1@2x.png" class="avatar">
                 王女士
             </div>
             <span>人事</span>
-        </div>
+        </div> -->
     </div>
 </template>
 
