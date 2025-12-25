@@ -1117,7 +1117,7 @@ const maskEmail = (email) => {
             &.golden {
                 padding: 0;
                 color: #ffffff;
-               
+                
                 width: 132px;
                 height: 41px;
                 font-size:18px;
