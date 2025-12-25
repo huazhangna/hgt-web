@@ -10,8 +10,8 @@
                         <div class="user-info-top">
                             <h3>{{userInfo.nickname || '暂无姓名'}}</h3>
                             <div class="more-info">
-                                <span class="sub">{{userInfo.recruiterHrTitle || '暂无hr标题'}}</span>
-                                <img src="@/assets/images/认证icon@2x.png" class="rz">
+                                <!-- <span class="sub">{{userInfo.recruiterHrTitle || '暂无hr标题'}}</span> -->
+                                <!-- <img src="@/assets/images/认证icon@2x.png" class="rz"> -->
                             </div>
                         </div>
                         <!-- <div class="user-info-buttom">
