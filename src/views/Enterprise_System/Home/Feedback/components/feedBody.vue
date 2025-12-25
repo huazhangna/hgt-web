@@ -3,69 +3,82 @@
     <div>
         <h4>描述内容</h4>
         <div class="descriptionTabs">
-            <div class="tab" v-for="(item, index) in tabs" :key="index" :class="{'active':currentIndex==index}" @click="currentIndex=index">{{item.label}}</div>  
+            <div class="tab" v-for="(item, index) in tabs" :key="index" :class="{'active':currentIndex==item.val}" @click="choseTab(item.val)">{{item.label}}</div>  
         </div>
         <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
-            <TextareaBox style="height: 156px;background-color: #fff;" v-model="form.description"
-                :max-len="500"  placeholder="请描述遇到的问题，并写出您的诉求或需要什么帮助（必填）" :error="isDetailError" @blur="validateForm">
-            </TextareaBox>            
+            <el-form-item prop="feedbackContent">
+                    <TextareaBox style="height: 156px;background-color: #fff;" v-model="form.feedbackContent"
+                        :max-len="500"  placeholder="请描述遇到的问题，并写出您的诉求或需要什么帮助（必填）" :error="isDetailError" @blur="validateForm">
+                    </TextareaBox>                  
+            </el-form-item>
+          
         </el-form>     
     </div>
     <div class="part2">
         <div class="part2_title">
-          <h4>问题截图</h4>
+          <h4 style="margin-bottom: 12px;">问题截图</h4>
           <img class="help_icon" src="@/assets/images/意见反馈帮助 icon@2x.png" >
         </div>
-        <div class="par2_img">
-            <div class="upload_img">
+         <div class="par2_img">
+           <!-- <div class="upload_img">
               <el-upload>
                 <div>
                    <img src="@/assets/images/添加照片 icon.png" /> 
                 </div>
                 <div>上传图片</div>
             </el-upload>                
-            </div>
-          
+            </div> -->
+            <UploadPic v-model="form.imgUrl" />
         </div>
         <div class="footer">
             <button class="cancell">取消</button>
-            <button class="subb">确定</button>
+            <button class="subb" @click="submit">确定</button>
         </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, reactive } from 'vue'
 import TextareaBox from '@/components/TextareaBox.vue'
-const currentIndex = ref(0)
+import UploadPic from './UploadPic.vue';
+const emit = defineEmits(['form'])
+const form = defineModel()
+const currentIndex = ref('')
 const description = ref('')
 const formRef = ref()
-const form = ref({
-    description:""  
-})
+
 const tabs = ref([
     {
-        label:"#招聘效率慢",
-        value:"#招聘效率慢"
+        label:"#功能建议",
+        val:"function_suggestion"
     },
     {
-        label:"#使用体验差",
-        value:"#使用体验差"
+        label:"#反馈",
+        val:"bug_report-Bug"
     },
     {
-        label:"#平台BUG",
-        value:"#平台BUG"
+        label:"#体验优化",
+        val:"experience_optimization"
     },
     {
-        label:"#平台难用",
-        value:"#平台难用"
-    },
-    {
-        label:"#使用报错",
-        value:"#使用报错"
+        label:"#其他",
+        val:"other"
     }
 ])
+
+onMounted(()=>{
+    choseTab('function_suggestion')
+})
+
+const rules = {
+  feedbackContent: [
+    { required: true, message: '反馈内容不能为空', trigger: 'blur' }
+  ],
+  feedbackType: [
+    { required: true, message: '反馈类型不能为空', trigger: 'change' }
+  ]
+}
 
 const validateForm = () => {
     return new Promise((resolve, reject) => {
@@ -92,6 +105,18 @@ const next = async () => {
         ElMessage.error(error.message)
     }
 }
+
+const choseTab = (val) => {
+    currentIndex.value = val
+    form.value.feedbackType = val
+ 
+}
+const submit = () => {
+    console.log('意见', form)
+    emit('form', form)
+
+}
+
 </script>
 
 <style lang="scss" scoped>

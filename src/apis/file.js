@@ -32,7 +32,7 @@ export const uploadLogo = (file) => {
  * @param {String} uploadType - 上传类型：avatar, logo, product, public, private, default
  * @returns {Promise} 返回上传结果
  */
-export const uploadFile = (files, uploadType = 'default') => {
+export const uploadFile = (files, uploadType = '') => {
     const formData = new FormData();
     
     // 判断是单个文件还是多个文件

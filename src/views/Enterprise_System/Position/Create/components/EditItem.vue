@@ -10,8 +10,8 @@
                 招聘类型
             </div>
             <div class="btnBox">
-                <div :class="{ btn: true, select: form.type == '全职' }" @click="form.type = '全职'">社招全职</div>
-                <div :class="{ btn: true, select: form.type == '兼职' }" @click="form.type = '兼职'">兼职招聘</div>
+                <div :class="{ btn: true, select: form.type == '全职' }" @click="choseType">社招全职</div>
+                <div :class="{ btn: true, select: form.type == '兼职' }" @click="choseType1">兼职招聘</div>
             </div>
         </div>
         <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
@@ -311,6 +311,7 @@ const handleChange1 = (e) =>{
     console.log(e)
 }
 
+
 //职位详情ai帮填
 const getDescription = async() => {
         console.log('fm',form)
@@ -600,6 +601,46 @@ const form = ref({
     requirement:'',
     salarySettlement:''
 })
+
+//全职
+const choseType = () => {
+    form.value.type = '全职',
+    form.value.name = '',
+    form.value.city = '',
+    form.value.location = '',
+    form.value.description = '',
+    form.value.requirement = '',
+    form.value.salaryDown = '',
+    form.value.salaryUp = '',
+    form.value.salaryUnit = '',
+    form.value.education = '',
+    form.value.workExperience = '',
+    form.value.quantity = '',
+    form.value.salarySettlement = '',
+    form.value.positionTags = [],
+    form.value.benefits = []
+}
+
+//兼职
+const choseType1 = () => {
+    form.value.type = '兼职',
+    form.value.name = '',
+    form.value.city = '',
+    form.value.location = '',
+    form.value.description = '',
+    form.value.requirement = '',
+    form.value.salaryDown = '',
+    form.value.salaryUp = '',
+    form.value.salaryUnit = '',
+    form.value.education = '',
+    form.value.workExperience = '',
+    form.value.quantity = '',
+    form.value.salarySettlement = '',
+    form.value.positionTags = [],
+    form.value.benefits = []
+}
+
+
 
 if(route.query.type=='full'){
     form.value.type = '全职'

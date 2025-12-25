@@ -28,10 +28,10 @@ export const updEnterprisePositionItemAPI = (form) => {
         type:rawData.value.type,
         name:rawData.value.name,
         positionNameCode:rawData.value.code,
-        city:(rawData.value.cityArr).toString(),
+        city:rawData.value.cityArr ? (rawData.value.cityArr).toString() : '',
         location:rawData.value.location,
         title:rawData.value.title,
-        positionTags:(rawData.value.positionArr).toString(),
+        positionTags:rawData.value.positionArr ? (rawData.value.positionArr).toString():'',
         description:rawData.value.description,
         salaryDown:rawData.value.salaryDown,
         salaryUp:rawData.value.salaryUp,
@@ -40,7 +40,7 @@ export const updEnterprisePositionItemAPI = (form) => {
        // positionTags:(rawData.value.positionTags).toString(),
         education:rawData.value.education,
         workExperience:rawData.value.workExperience,
-        benefits:(rawData.value.benefitsArr).toString(),
+        benefits:rawData.value.benefitsArr ? (rawData.value.benefitsArr).toString() : '',
     }
     return http.put(`/enterprise/position/update/${formData.id}`, formData)
 }

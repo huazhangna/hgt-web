@@ -31,10 +31,10 @@
                         <span>正在沟通</span>
                     
                     </a> -->
-                    <a class="item together" @click="gotoTogether"
+                    <!-- <a class="item together" @click="gotoTogether"
                     :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('together') }">
                         <span>我的客服</span>
-                    </a>
+                    </a> -->
                     <!-- <a class="item square" @click="gotoSquare">
                         <span>经验广场</span>
                     </a> -->
