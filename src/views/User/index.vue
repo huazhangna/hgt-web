@@ -224,94 +224,130 @@ const handleClose = (index) => {
 };
 // 实现目标跳转（优化：添加DOM元素存在性检查和错误处理，防止组件卸载后执行）
 const jumpTo = (id) => {
-    if (!id) return
-    
-    // 检查组件是否已挂载
-    if (!isMounted.value) return
-    
-    // 检查 baseCtx 是否存在
-    if (!baseCtx.value) {
-        return
-    }
+    console.log('跳转调用，id:', id);
     
     // 清除之前的定时器
     if (timer) {
-        clearTimeout(timer)
-        timer = null
+        clearTimeout(timer);
+        timer = null;
     }
     
-    jumpIng.value = true
+    jumpIng.value = true;
+    selectItem.value = id;
     
-    try {
-        // 使用 nextTick 确保 DOM 已渲染
-        nextTick(() => {
-            try {
-                // 再次检查组件挂载状态
-                if (!isMounted.value) {
-                    jumpIng.value = false
-                    return
-                }
-                
-                // 再次检查 baseCtx（可能在 nextTick 期间被卸载）
-                if (!baseCtx.value) {
-                    jumpIng.value = false
-                    return
-                }
-                
-                // 检查组件是否还在挂载状态
-                if (!baseCtx.value.parentNode && baseCtx.value !== document.body) {
-                    jumpIng.value = false
-                    return
-                }
-                
-                const dom = document.querySelector(`#${id}`)
-                if (!dom) {
-                    // 静默处理，不输出警告（可能是路由跳转导致的正常情况）
-                    jumpIng.value = false
-                    return
-                }
-                
-                // 检查元素是否还在 DOM 中
-                if (!dom.parentNode) {
-                    jumpIng.value = false
-                    return
-                }
-                
-                // 再次检查组件挂载状态和 baseCtx 是否仍然有效
-                if (!isMounted.value || !baseCtx.value || typeof baseCtx.value.scrollTo !== 'function') {
-                    jumpIng.value = false
-                    return
-                }
-                
-                selectItem.value = id
-                
-                // 计算目标元素相对于滚动容器的位置
-                const containerRect = baseCtx.value.getBoundingClientRect()
-                const targetRect = dom.getBoundingClientRect()
-                const scrollTop = baseCtx.value.scrollTop
-                const targetTop = scrollTop + (targetRect.top - containerRect.top) - 10
-                
-                baseCtx.value.scrollTo({
-                    top: targetTop,
-                    behavior: 'smooth'
-                })
-                
-                timer = setTimeout(() => {
-                    if (isMounted.value && jumpIng.value) {
-                        jumpIng.value = false
-                    }
-                    timer = null
-                }, 800)
-            } catch (error) {
-                // 静默处理错误，避免在组件卸载时输出错误
-                jumpIng.value = false
+    // 使用setTimeout确保在下一个事件循环中执行
+    setTimeout(() => {
+        try {
+            const element = document.getElementById(id);
+            if (element) {
+                console.log('找到元素，执行滚动');
+                element.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            } else {
+                console.warn('未找到元素:', id);
             }
-        })
-    } catch (error) {
-        // 静默处理错误
-        jumpIng.value = false
-    }
-}
+        } catch (error) {
+            console.error('滚动错误:', error);
+        } finally {
+            // 延迟一点重置状态，避免快速连续点击
+            timer = setTimeout(() => {
+                jumpIng.value = false;
+                timer = null;
+            }, 300);
+        }
+    }, 10); // 10ms延迟确保DOM更新
+};
+// const jumpTo = (id) => {
+//     if (!id) return
+    
+//     // 检查组件是否已挂载
+//     if (!isMounted.value) return
+    
+//     // 检查 baseCtx 是否存在
+//     if (!baseCtx.value) {
+//         return
+//     }
+    
+//     // 清除之前的定时器
+//     if (timer) {
+//         clearTimeout(timer)
+//         timer = null
+//     }
+    
+//     jumpIng.value = true
+    
+//     try {
+//         // 使用 nextTick 确保 DOM 已渲染
+//         nextTick(() => {
+//             try {
+//                 // 再次检查组件挂载状态
+//                 if (!isMounted.value) {
+//                     jumpIng.value = false
+//                     return
+//                 }
+                
+//                 // 再次检查 baseCtx（可能在 nextTick 期间被卸载）
+//                 if (!baseCtx.value) {
+//                     jumpIng.value = false
+//                     return
+//                 }
+                
+//                 // 检查组件是否还在挂载状态
+//                 if (!baseCtx.value.parentNode && baseCtx.value !== document.body) {
+//                     jumpIng.value = false
+//                     return
+//                 }
+                
+//                 const dom = document.querySelector(`#${id}`)
+//                 if (!dom) {
+//                     // 静默处理，不输出警告（可能是路由跳转导致的正常情况）
+//                     jumpIng.value = false
+//                     return
+//                 }
+                
+//                 // 检查元素是否还在 DOM 中
+//                 if (!dom.parentNode) {
+//                     jumpIng.value = false
+//                     return
+//                 }
+                
+//                 // 再次检查组件挂载状态和 baseCtx 是否仍然有效
+//                 if (!isMounted.value || !baseCtx.value || typeof baseCtx.value.scrollTo !== 'function') {
+//                     jumpIng.value = false
+//                     return
+//                 }
+                
+//                 selectItem.value = id
+                
+//                 // 计算目标元素相对于滚动容器的位置
+//                 const containerRect = baseCtx.value.getBoundingClientRect()
+//                 const targetRect = dom.getBoundingClientRect()
+//                 const scrollTop = baseCtx.value.scrollTop
+//                 const targetTop = scrollTop + (targetRect.top - containerRect.top) - 10
+                
+//                 baseCtx.value.scrollTo({
+//                     top: targetTop,
+//                     behavior: 'smooth'
+//                 })
+                
+//                 timer = setTimeout(() => {
+//                     if (isMounted.value && jumpIng.value) {
+//                         jumpIng.value = false
+//                     }
+//                     timer = null
+//                 }, 800)
+//             } catch (error) {
+//                 // 静默处理错误，避免在组件卸载时输出错误
+//                 jumpIng.value = false
+//             }
+//         })
+//     } catch (error) {
+//         // 静默处理错误
+//         jumpIng.value = false
+//     }
+// }
 // 获取每个下标的位置区域（优化：添加DOM元素存在性检查和错误处理）
 const getDomScrollLocal = (val) => {
     // 检查组件是否已挂载
