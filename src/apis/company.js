@@ -63,6 +63,7 @@ export const updateCompanyInfo = (form) => {
             development:rawData.value.cultivate,
             more:[rawData.value.moreInfo]
         }),
+        companyLogo: rawData.value.companyLogo || undefined, // 支持更新公司logo
 
     }
     console.log("formData", formData)

@@ -1,6 +1,6 @@
 <template>
-
-        <div class="expert-item-box" :style="{ 'margin-bottom': flag ? '20px' : '' }"   v-for="(item, index) in searchPersonList" :key="index">
+    <div>
+        <div v-for="(item, index) in searchPersonList" :key="index" class="expert-item-box" :style="{ 'margin-bottom': flag ? '20px' : '' }">
             <div class="top">
                 <div class="content" >
                     <div class="avatar-box">
@@ -50,6 +50,7 @@
                 </div>
             </div>
         </div>
+    </div>
 </template>
 
 <script setup>
@@ -79,11 +80,28 @@ const handleRecordIntention = async (item) => {
     if (res.code === 200) {
       ElMessage.success('预约成功！顾问已收到您的需求，将尽快与您联系。')
     } else {
+      // 显示后端返回的具体错误信息
       ElMessage.error(res.message || '预约失败，请稍后重试')
     }
   } catch (error) {
     console.error('记录意向操作失败:', error)
-    ElMessage.error('预约失败，请稍后重试')
+    
+    // 提取错误信息，优先使用后端返回的具体错误信息
+    let errorMessage = '预约失败，请稍后重试'
+    
+    // 优先从错误响应中提取错误信息
+    if (error.response?.data?.message) {
+      // 后端返回的具体错误信息（如："一周内已预约过该人才，请勿重复预约"）
+      errorMessage = error.response.data.message
+    } else if (error.message && error.message !== 'Request failed with status code 400') {
+      // 如果错误对象本身有 message，且不是通用的 HTTP 错误信息，使用它
+      errorMessage = error.message
+    }
+    
+    // 显示错误信息
+    // 注意：错误拦截器可能会显示错误信息，但为了确保用户能看到具体的错误信息，
+    // 这里也显示一次。ElMessage 会在短时间内自动去重相同消息。
+    ElMessage.error(errorMessage)
   }
 }
 
