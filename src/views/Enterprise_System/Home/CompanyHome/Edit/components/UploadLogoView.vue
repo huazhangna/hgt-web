@@ -18,6 +18,9 @@
                     <div class="item one">
                         <el-form-item prop="logo">
                             <UploadLogo @change="updLogo" v-model="form.logo" />
+                            <div v-if="uploading" style="margin-top: 8px; color: #409eff; font-size: 12px;">
+                                正在上传logo...
+                            </div>
                         </el-form-item>
                     </div>
                 </div>
@@ -34,6 +37,9 @@
 <script setup>
 import { ref, reactive } from 'vue';
 import UploadLogo from './UploadLogo.vue';
+import { uploadFile } from '@/apis/file';
+import { ElMessage } from 'element-plus';
+
 const step = defineModel('step')
 const form = defineModel()
 
@@ -43,10 +49,64 @@ const rules = reactive({
     ]
 })
 const formRef = ref(null)
+const uploading = ref(false) // 上传状态
 
-const updLogo = (e) => {
- //   form.value.logo = e.file
-    console.log("上传logo", e, form)
+// 处理 logo 变化，自动上传并保存 URL
+const updLogo = async (imageObj) => {
+    console.log("上传logo", imageObj, form)
+    
+    // 如果 imageObj 有 file 属性，说明是新选择的文件，需要上传
+    // 但如果已经有 serverUrl，说明已经上传过了，不需要重复上传
+    if (imageObj && imageObj.file && !imageObj.serverUrl) {
+        try {
+            uploading.value = true;
+            
+            // 上传文件到 /api/file/upload
+            const res = await uploadFile(imageObj.file, 'logo');
+            
+            // 获取上传后的 URL
+            let logoUrl = null;
+            if (Array.isArray(res.data) && res.data.length > 0) {
+                logoUrl = res.data[0].url || res.data[0].fileUrl || res.data[0];
+            } else if (res.data?.url) {
+                logoUrl = res.data.url;
+            } else if (typeof res.data === 'string') {
+                logoUrl = res.data;
+            }
+            
+            if (logoUrl) {
+                // 更新 form.logo，添加 serverUrl 属性用于后续提交
+                // 保留原始对象用于预览，但添加 serverUrl 标记已上传
+                const updatedImageObj = {
+                    ...imageObj,
+                    serverUrl: logoUrl // 保存服务器 URL，标记已上传
+                };
+                form.value.logo = updatedImageObj;
+                console.log("Logo上传成功，URL:", logoUrl, "完整对象:", updatedImageObj);
+                ElMessage.success('Logo上传成功');
+            } else {
+                ElMessage.error('上传成功但未获取到文件URL');
+            }
+        } catch (error) {
+            console.error('Logo上传失败:', error);
+            ElMessage.error('Logo上传失败，请稍后重试');
+            // 上传失败时，保留 file 对象，让 EditDrawer 中的备用逻辑处理
+        } finally {
+            uploading.value = false;
+        }
+    } else if (imageObj && typeof imageObj === 'string') {
+        // 如果已经是 URL 字符串，直接保存
+        form.value.logo = imageObj;
+        console.log("Logo 是字符串，直接保存:", imageObj);
+    } else if (imageObj && imageObj.serverUrl) {
+        // 如果对象中已有 serverUrl，说明已经上传过了，直接使用
+        form.value.logo = imageObj;
+        console.log("Logo 已有 serverUrl，直接使用:", imageObj.serverUrl);
+    } else if (!imageObj) {
+        // 清空 logo
+        form.value.logo = '';
+        console.log("Logo 已清空");
+    }
 }
 
 // 表单校验函数

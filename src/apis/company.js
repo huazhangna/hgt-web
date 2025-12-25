@@ -6,6 +6,40 @@ let arr2 = []
 export const saveCompanyInfo = (form) => {
     const rawData = toRaw(form);
     console.log("rawData", rawData)
+    
+    // 获取 logo URL - 处理多种格式，优先使用 serverUrl
+    let logoUrl = '';
+    if (rawData.logo) {
+      // 优先使用 serverUrl（已在 UploadLogoView 中上传并保存）
+      if (rawData.logo.serverUrl && typeof rawData.logo.serverUrl === 'string') {
+        logoUrl = rawData.logo.serverUrl;
+      } 
+      // 如果是字符串，直接使用
+      else if (typeof rawData.logo === 'string') {
+        logoUrl = rawData.logo;
+      } 
+      // 如果对象中有 path 且是 HTTP URL，使用 path
+      else if (rawData.logo.path && typeof rawData.logo.path === 'string' && rawData.logo.path.startsWith('http')) {
+        logoUrl = rawData.logo.path;
+      } 
+      // 其他可能的 URL 属性
+      else if (rawData.logo.url && typeof rawData.logo.url === 'string') {
+        logoUrl = rawData.logo.url;
+      }
+    }
+    
+    console.log("提取的 logoUrl:", logoUrl);
+    
+    // 处理相册数组，确保不包含 logo URL
+    let albumArr = [];
+    if (rawData.albumArr && Array.isArray(rawData.albumArr)) {
+      albumArr = rawData.albumArr.filter(url => {
+        // 过滤掉 logo URL 和 logos 目录下的图片
+        if (!url || typeof url !== 'string') return false;
+        return url !== logoUrl && !url.includes('/logos/');
+      });
+    }
+    
     const formData = {
         workTimeStart:rawData.workTime[0],
         workTimeEnd:rawData.workTime[1],
@@ -26,11 +60,12 @@ export const saveCompanyInfo = (form) => {
         // promotionType:rawData.upSystem,
         // talentIncentive:rawData.incentives,
         // abilityDevelopment:rawData.cultivate,
-        companyLogo:rawData.logo,
+        companyLogo: logoUrl || undefined, // 单独存储 logo，如果为空则传 undefined
        // talentMoreInformation:rawData.moreInfo,  // 人才发展更多信息
-         companyAlbum:rawData.albumArr.toString()
+         companyAlbum: albumArr.length > 0 ? albumArr.toString() : '' // 相册不包含 logo
     }
     console.log("formData", formData)
+    console.log("formData.companyLogo:", formData.companyLogo)
     return http.post('/enterprise/companies/quick/create', formData)
 }
 

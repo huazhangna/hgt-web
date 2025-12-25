@@ -109,7 +109,7 @@
                 </RouterView>
             </div>
         </div>
-        <EditDrawer v-model="editDrawer"></EditDrawer>
+        <EditDrawer v-model="editDrawer" @success="getCompanyInfos"></EditDrawer>
     </div>
 </template>
 
