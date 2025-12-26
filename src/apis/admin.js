@@ -40,7 +40,7 @@ export const adminAPI = {
   /**
    * 获取趋势数据
    * @param {number} days - 统计天数，默认30天
-   * @param {string} type - 类型：jobseeker, recruiter, position, application
+   * @param {string} type - 类型：jobseeker, recruiter, position, application, talent_intention
    */
   getTrendData: (days = 30, type) => {
     const params = { days }
@@ -48,6 +48,29 @@ export const adminAPI = {
       params.type = type
     }
     return http.get('/admin/dashboard/trend', params)
+  },
+  
+  /**
+   * 获取求职申请统计
+   * @param {number} days - 统计天数，默认7天
+   */
+  getApplicationStats: (days = 7) => {
+    return http.get('/admin/dashboard/application/stats', { days })
+  },
+  
+  /**
+   * 获取企业人才预约统计
+   * @param {number} days - 统计天数，默认7天
+   */
+  getTalentIntentionStats: (days = 7) => {
+    return http.get('/admin/dashboard/talent-intention/stats', { days })
+  },
+  
+  /**
+   * 获取职位城市统计
+   */
+  getPositionCityStats: () => {
+    return http.get('/admin/dashboard/position/city/stats')
   },
   
   // ========== 求职者管理 ==========

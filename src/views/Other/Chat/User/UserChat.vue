@@ -453,21 +453,35 @@ try {
 }
 };
 
-// 获取未读消息数量
+// 获取未读消息数量（带防抖机制，确保至少间隔3分钟）
+let lastUnreadCountCallTime = 0; // 上次调用时间戳
+const MIN_CALL_INTERVAL = 3 * 60 * 1000 + 10000; // 最小调用间隔：3分10秒（大于3分钟）
+
 const getUnreadCount = async () => {
-try {
-  const response = await chatAPI.getUnreadCount();
-  unreadCount.value = response.data || 0;
+  // 检查距离上次调用的时间间隔
+  const now = Date.now();
+  const timeSinceLastCall = now - lastUnreadCountCallTime;
   
-  // 发送全局事件通知Universal组件更新未读消息数量
-  const event = new CustomEvent('unreadCountUpdate', {
-    detail: { count: unreadCount.value }
-  });
-  window.dispatchEvent(event);
-  logger.debug('聊天', '发送全局未读数量事件', unreadCount.value);
-} catch (error) {
-  logger.error('聊天', '获取未读消息数量失败', error);
-}
+  if (timeSinceLastCall < MIN_CALL_INTERVAL) {
+    const remainingTime = Math.ceil((MIN_CALL_INTERVAL - timeSinceLastCall) / 1000);
+    logger.debug('聊天', `未读消息数量调用过于频繁，距离上次调用仅 ${Math.ceil(timeSinceLastCall / 1000)} 秒，还需等待 ${remainingTime} 秒`);
+    return;
+  }
+
+  try {
+    lastUnreadCountCallTime = now;
+    const response = await chatAPI.getUnreadCount();
+    unreadCount.value = response.data || 0;
+    
+    // 发送全局事件通知Universal组件更新未读消息数量
+    const event = new CustomEvent('unreadCountUpdate', {
+      detail: { count: unreadCount.value }
+    });
+    window.dispatchEvent(event);
+    logger.debug('聊天', '发送全局未读数量事件', unreadCount.value);
+  } catch (error) {
+    logger.error('聊天', '获取未读消息数量失败', error);
+  }
 };
 
 // 发送消息

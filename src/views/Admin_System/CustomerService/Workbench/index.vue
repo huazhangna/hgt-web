@@ -1265,9 +1265,23 @@ const handleWebSocketMessage = (message) => {
   }
 }
 
-// 更新未读数量
+// 更新未读数量（带防抖机制，确保至少间隔3分钟）
+let lastUnreadCountCallTime = 0; // 上次调用时间戳
+const MIN_CALL_INTERVAL = 3 * 60 * 1000 + 10000; // 最小调用间隔：3分10秒（大于3分钟）
+
 const updateUnreadCount = async (conversationId) => {
+  // 检查距离上次调用的时间间隔
+  const now = Date.now();
+  const timeSinceLastCall = now - lastUnreadCountCallTime;
+  
+  if (timeSinceLastCall < MIN_CALL_INTERVAL) {
+    const remainingTime = Math.ceil((MIN_CALL_INTERVAL - timeSinceLastCall) / 1000);
+    console.log(`未读数量调用过于频繁，距离上次调用仅 ${Math.ceil(timeSinceLastCall / 1000)} 秒，还需等待 ${remainingTime} 秒`);
+    return;
+  }
+
   try {
+    lastUnreadCountCallTime = now;
     const res = await chatAPI.getUnreadCount()
     if (res.code === 200) {
       // 这里需要根据实际情况更新对应会话的未读数量
