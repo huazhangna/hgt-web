@@ -269,46 +269,47 @@ const chat = async () => {
         // 第三步：发起聊天
         console.log('💬 [JobDetail-立即沟通] 步骤3：发起与HR的聊天');
         
-        if (chatWithHr) {
-            await chatWithHr(hrUserId);
-            console.log('💬 [JobDetail-立即沟通] 聊天窗口已打开');
-        } else {
-            // 兼容旧方式，触发 emit
-            emit("chat", detail);
-        }
+        // if (chatWithHr) {
+        //     await chatWithHr(hrUserId);
+        //     console.log('💬 [JobDetail-立即沟通] 聊天窗口已打开');
+        // } else {
+        //     // 兼容旧方式，触发 emit
+        //     emit("chat", detail);
+        // }
         
     } catch (error) {
         console.error('💬 [JobDetail-立即沟通] 操作失败:', error);
         console.error('💬 [JobDetail-立即沟通] 错误详情:', error.response?.data);
         
+        // 提取错误信息，优先使用后端返回的具体错误信息
+        let errorMessage = '申请失败，请稍后重试';
+        
+        // 优先从错误响应中提取错误信息
+        if (error.response?.data?.message) {
+            // 后端返回的具体错误信息（如："一周内已申请过该职位，请勿重复申请"）
+            errorMessage = error.response.data.message;
+        } else if (error.message && error.message !== 'Request failed with status code 400') {
+            // 如果错误对象本身有 message，且不是通用的 HTTP 错误信息，使用它
+            errorMessage = error.message;
+        }
+        
         // 根据错误类型给出提示
         if (error.response?.status === 400) {
-            const errorMsg = error.response?.data?.message || '申请失败';
-            if (errorMsg.includes('已申请') || errorMsg.includes('重复')) {
-                ElMessage.warning('您已申请过该职位，正在为您打开聊天窗口...');
-                // 即使申请失败（已申请过），仍然可以发起聊天
-                try {
-                    if (chatWithHr) {
-                        await chatWithHr(hrUserId);
-                    } else {
-                        emit("chat", props.positionItem);
-                    }
-                } catch (chatError) {
-                    console.error('💬 [JobDetail-立即沟通] 打开聊天失败:', chatError);
-                  //  ElMessage.error('打开聊天失败，请稍后重试');
-                }
+            // 检查是否是重复申请的错误
+            if (errorMessage.includes('已申请') || errorMessage.includes('重复') || errorMessage.includes('一周内')) {
+                // 显示后端返回的具体错误信息
+                ElMessage.warning(errorMessage);
             } else {
-              console.log('简')
-              if(userStore.userInfo && userStore.userInfo.hasResume==0){
-                console.log("历")
+                if(userStore.userInfo && userStore.userInfo.hasResume==0){
                     openReaume.value = true
                 }
-             //   ElMessage.error(errorMsg);
+                // 显示其他错误信息
+                ElMessage.error(errorMessage);
             }
         } else if (error.response?.status === 401) {
             ElMessage.error('请先登录');
         } else {
-            ElMessage.error('操作失败，请稍后重试');
+            ElMessage.error(errorMessage);
         }
     }
     
@@ -399,31 +400,44 @@ const handleChatClick = async () => {
     
 
     
-    await chatWithHr(hrUserId);
+    // await chatWithHr(hrUserId);
   
     
   } catch (error) {
-
+    console.error('💬 [立即沟通] 操作失败:', error);
+    console.error('💬 [立即沟通] 错误详情:', error.response?.data);
+    
+    // 提取错误信息，优先使用后端返回的具体错误信息
+    let errorMessage = '申请失败，请稍后重试';
+    
+    // 优先从错误响应中提取错误信息
+    if (error.response?.data?.message) {
+      // 后端返回的具体错误信息（如："一周内已申请过该职位，请勿重复申请"）
+      errorMessage = error.response.data.message;
+    } else if (error.message && error.message !== 'Request failed with status code 400') {
+      // 如果错误对象本身有 message，且不是通用的 HTTP 错误信息，使用它
+      errorMessage = error.message;
+    }
     
     // 根据错误类型给出提示
     if (error.response?.status === 400) {
-      const errorMsg = error.response?.data?.message || '申请失败';
-      if (errorMsg.includes('已申请') || errorMsg.includes('重复')) {
-        ElMessage.warning('您已申请过该职位，正在为您打开聊天窗口...');
+      // 检查是否是重复申请的错误
+      if (errorMessage.includes('已申请') || errorMessage.includes('重复') || errorMessage.includes('一周内')) {
+        // 显示后端返回的具体错误信息
+        ElMessage.warning(errorMessage);
         // 即使申请失败（已申请过），仍然可以发起聊天
-        try {
-          await chatWithHr(hrUserId);
+        /* try {
+          // await chatWithHr(hrUserId);
         } catch (chatError) {
- 
           ElMessage.error('打开聊天失败，请稍后重试');
-        }
+        } */
       } else {
-        ElMessage.error(errorMsg);
+        ElMessage.error(errorMessage);
       }
     } else if (error.response?.status === 401) {
       ElMessage.error('请先登录');
     } else {
-      ElMessage.error('操作失败，请稍后重试');
+      ElMessage.error(errorMessage);
     }
   }
 
