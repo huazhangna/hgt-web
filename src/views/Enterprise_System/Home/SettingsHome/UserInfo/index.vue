@@ -1,8 +1,14 @@
 <template>
     <div class="reminder-box">
-        <h3>企业信息</h3>
-        <div style="font-size: 14px; color: #666; margin-top: 8px; margin-bottom: 16px;">
-            此信息仅用于企业端展示，不会同步到基础信息
+        <div class="title-box">
+            <div style="display:flex; align-items: center; width:100%; justify-content: space-between;">
+                <h3>企业信息</h3>
+                <div class="btn golden" @click="edits">编辑</div>               
+            </div>
+            <div style="font-size: 14px; color: #666; margin-top: 8px; margin-bottom: 16px;">
+                填写招聘者基础信息
+                <!-- 此信息仅用于企业端展示，不会同步到基础信息 -->
+            </div>
         </div>
         <div class="ctx-box">
             <div class="item" v-show="!userInfoModel">
@@ -15,20 +21,20 @@
                 <div class="right">
                     <img  v-if="userInfos.avatar != ''"  :src="userInfos.avatar" class="avatar">
                     <img v-else src="@/assets/images/男1.png" class="avatar">
-                    <div class="btn golden" @click="handleEditUsername">
+                    <!-- <div class="btn golden" @click="handleEditUsername">
                         <span>编辑</span>
-                    </div>
+                    </div> -->
                 </div>
             </div>
             <div class="item_edit" v-show="userInfoModel">
                 <div class="top inpt">
-                   <div style="width:50px">姓名:</div><el-input class="" v-model="userInfos.nickname"></el-input>
+                   <div style="width:70px"><span class="label-required">*</span>姓名:</div><el-input class="" v-model="userInfos.nickname"></el-input>
                    
                 </div>
                 <div>
-                    <div class="immg">
-                        <img style="border-radius: 50%; width:97px; height:97px; margin-right:8px; margin-bottom:8px; position:absolute;" v-if="userInfos.avatar != ''" :src="userInfos.avatar" />  
-                        <img style="border-radius: 50%; width:97px; height:97px; margin-right:8px; position:absolute;" v-else src="@/assets/images/男1.png" /> 
+                    <div class="immg" style="position:relative">
+                        <img style="border-radius: 50%; width:56px; height:56px; margin-right:8px; margin-bottom:8px; position:absolute;" v-if="userInfos.avatar != ''" :src="userInfos.avatar" />  
+                        <img style="border-radius: 50%; width:56px; height:56px; margin-right:8px; position:absolute;" v-else src="@/assets/images/男1.png" /> 
                         <div class="updd" v-show="startEdit1">
                             <input type="file" ref="fileInput" style="display: none;" accept="image/*" @change="handleFileChange">
                           <img style="width:40px;  height:40px;" @click="triggerFileInput"  v-if="!currentImage" src="@/assets/images/upload.png" />  
@@ -55,10 +61,7 @@
                     </el-upload>                         -->
                     </div>
 
-                    <div class="bbtn">
-                        <button class="cancel" @click="handleCancelEdit">取消</button>
-                        <button  class="confirm" @click="updateUsername">确定</button>
-                    </div>
+          
                 </div>
 
             </div>
@@ -68,46 +71,86 @@
                         <span class="sub">手机号</span>
                         <span>{{hidePhoneNumber(userInfos.phone)}}</span>
                     </div>
-                    <div class="bottom">
+                    <!-- <div class="bottom">
                         <span class="sub">修改手机号后，聊天时“交换电话”的手机号码将变为新号码，同时可以使用新号码登录和光通</span>
-                    </div>
+                    </div> -->
                 </div>
                 <div class="right" @click="openPhoneUpdate">
                     <div class="btn golden">
-                        <span>修改</span>
+                        <span>修改手机号</span>
                     </div>
                 </div>
             </div>
             <div class="item">
-                <div class="left">
+                <div class="left" v-show="!userInfoModel">
                     <div class="top">
                         <span class="sub">微信号</span>
                         <span>{{hidePhoneNumber(userInfos.wechat)}}</span>
                     </div>
-                    <div class="bottom">
+                    <!-- <div class="bottom">
                         <span class="sub">用于聊天时“交换微信”功能；若需要修改微信登陆，请前往账号与绑定-绑定微信号</span>
+                    </div> -->
+                </div>
+                <div class="left" v-show="userInfoModel">
+                    <div class="top inpt">
+                        <span class="sub" style="width:60px">微信号</span>
+                    <el-input style="height:36px" v-model="userInfos.newWechat" />
                     </div>
                 </div>
-                <div class="right" @click="openWxUpdate">
+                <!-- <div class="right" @click="openWxUpdate">
                     <div class="btn golden">
                         <span>修改</span>
                     </div>
-                </div>
+                </div> -->
             </div>
             <div class="item">
-                <div class="left">
+                <div class="left" v-show="!userInfoModel">
                     <div class="top">
                         <span class="sub">邮箱号</span>
                         <span>{{formatEmail(userInfos.email)}}</span>
                     </div>
                 </div>
-                <div class="right" @click="openEmailUpdate">
+                <div class="left" v-show="userInfoModel">
+                    <div class="top inpt">
+                        <span class="sub" style="width:60px">邮箱</span>
+                       <el-input style="height:36px" v-model="userInfos.newEmail" />
+                    </div>
+                   <div class="bottom">
+                        <!-- <span class="sub">修改手机号后，聊天时“交换电话”的手机号码将变为新号码，同时可以使用新号码登录和光通</span> -->
+                    </div>
+                </div> 
+                <!-- <div class="right" @click="openEmailUpdate">
                     <div class="btn golden">
                         <span>修改</span>
                     </div>
-                </div>
+                </div> -->
             </div>
-            <div class="item">
+     
+                <div class="btnBox" v-if="userInfoModel==true">
+                    <div class="btn goldenBorder close" @click="userInfoModel = false">
+                        <span>取消</span>
+                    </div>
+                    <div class="btn suss" @click="handleSave">
+                        <span>保存</span>
+                    </div>
+                </div>                
+                <div class="item">
+                    <div class="left">
+                        <div class="top">
+                            <span>注销账号</span>
+                        </div>
+                        <div class="bottom">
+                            <span class="sub">注销后不能进行恢复，请谨慎操作</span>
+                        </div>
+                    </div>
+                    <div class="right" @click="cancelAccount1">
+                        <div class="btn">
+                            <span>注销账号</span>
+                        </div>
+                    </div>
+                </div>
+
+            <!-- <div class="item">
                 <div class="left">
                     <div class="top">
                         <span>切换身份</span>
@@ -122,7 +165,7 @@
                         <span>切换为 人才身份</span>
                     </div>
                 </div>
-            </div>
+            </div> -->
         </div>
         <!-- <safetyConfirm v-model="userInfoModel">
             <template #title>
@@ -182,30 +225,35 @@
                 </div>
             </template>
         </safetyConfirm>
-        <safetyConfirm v-model="wxModel">
+        <!-- 注销账号 -->
+        <safetyConfirm v-model="cancelModel">
             <template #title>
-                <h3 class="tip">请输入新的微信号</h3>
+                <h3 class="tip">确定要注销账号？</h3>
             </template>
             <template #default>
                 <div class="delbox">
-                    <div class="phone"><el-input placeholder="旧的微信号" v-model="userInfos.wechat" disabled /></div>
+                    <!-- <div class="phone"><el-input placeholder="旧的手机号码" :model-value="userInfo.user?.phone || ''" disabled /></div> -->
                     <div class="phone">
                         <!-- <div style="width:120px">手机号码：</div> -->
-                        
-                        <el-input placeholder="请输入新的微信号码" v-model="userInfos.newWechat" /></div>
-           
+                        注销后账号不可恢复，请谨慎操作
+                        </div>
+                        <el-input class="phone" placeholder="请输入您的手机号码进行校验" v-model="phoneNumber1" />
+                        <div class="code">
+                            <el-input placeholder="请输入验证码" v-model="phoneCode1" />
+                            <button class="get-code" @click="getCode1" :disabled="!canGetCode">{{ codeText }}</button>
+                        </div>
                     <div class="btnBox">
-                        <div class="btn goldenBorder close" @click="wxModel = false">
+                        <div class="btn goldenBorder close" @click="cancelModel = false">
                             <span>取消</span>
                         </div>
-                        <div class="btn suss" @click="updateWx">
+                        <div class="btn suss"  @click="submit1">
                             <span>确认</span>
                         </div>
                     </div>
                 </div>
             </template>
         </safetyConfirm>
-        <safetyConfirm v-model="emailModel">
+        <!-- <safetyConfirm v-model="emailModel">
             <template #title>
                 <h3 class="tip">请输入新的微信号</h3>
             </template>
@@ -213,7 +261,7 @@
                 <div class="delbox">
                     <div class="phone"><el-input placeholder="旧的微信号" v-model="userInfos.email" disabled /></div>
                     <div class="phone">
-                        <!-- <div style="width:120px">手机号码：</div> -->
+                        <div style="width:120px">手机号码：</div> 
                         
                         <el-input placeholder="请输入新的微信号码" v-model="userInfos.newEmail" /></div>
            
@@ -227,14 +275,14 @@
                     </div>
                 </div>
             </template>
-        </safetyConfirm>
+        </safetyConfirm> -->
     </div>
 </template>
 
 <script setup>
 import { ref, reactive, watch, onMounted } from 'vue';
 import { ElMessage } from 'element-plus';
-import { SetPhoneCodeAPI, UpdateAvatar, updatePhone, updatePhoneCode, updateUserInfo, GetUserDetailAPI, updateRoleInfoAPI } from '@/apis/user'
+import { SetPhoneCodeAPI, UpdateAvatar, updatePhone, updatePhoneCode, updateUserInfo, cancelAccountCode, cancelAccount, GetUserDetailAPI, updateRoleInfoAPI } from '@/apis/user'
 import { useUserStore } from '@/stores/user';
 import safetyConfirm from '@/components/PromptModel_white.vue'
 import { getUserInfo } from '@/apis/user'
@@ -242,6 +290,9 @@ import { switchUserTypeAndRedirect } from '@/utils/userTypeSwitch'
 import { useRouter } from 'vue-router'
 import http from '@/utils/http'
 const userStore = useUserStore()
+const cancelModel = ref(false)
+const phoneNumber1 = ref("")
+const phoneCode1 = ref("")
 const saving = ref(false)
 const router = useRouter()
 const userInfo = ref({})
@@ -287,11 +338,19 @@ const getUserInfos = async() => {
     const res = await getUserInfo()
     userInfos.avatar = res.avatar
     userInfos.email = res.email
+    userInfos.newEmail = res.email
     userInfos.nickname = res.nickname
     userInfos.phone = res.phone
     userInfos.wechat = res.wechat
+    userInfos.newWechat = res.wechat
     userInfos.username = res.username
     console.log("用息",res)
+}
+
+//编辑
+const edits = () => {
+    userInfoModel.value = !userInfoModel.value
+    startEdit1.value = !startEdit1.value
 }
 
 // 基础校验
@@ -406,6 +465,74 @@ const clearImage = () => {
     userInfos.avatar = originalData.value.avatar
 }
 
+// 注销获取验证码
+const getCode1 = async() => {
+    
+    const currentPhone = userInfos.phone
+    console.log('验证',currentPhone, userInfos,   phoneNumber1)
+    if(currentPhone != phoneNumber1.value){
+        ElMessage.error({ message: '您的手机号码输入有误' })
+        return
+    }
+  if (!phoneNumber1.value || !canGetCode.value) return
+  if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phoneNumber1.value)) {
+    ElMessage.error({ message: '手机号格式有误' })
+    return
+  }
+  const form = {
+        newPhone : phoneNumber1.value
+    }
+  const res = await cancelAccountCode(form)
+    ElMessage.success({ message: res.message })
+    canGetCode.value = false
+    let countdown = res.data?.countdown || 30
+    codeText.value = `${countdown}s后重新获取`
+
+    const timer = setInterval(() => {
+      countdown--
+      codeText.value = `${countdown}s后重新获取`
+      if (countdown <= 0) {
+        clearInterval(timer)
+        codeText.value = '获取验证码'
+        canGetCode.value = true
+      }
+    }, 1000)
+ // })
+}
+
+//注销账号
+const cancelAccount1 = () =>{
+    cancelModel.value = true 
+}
+
+//注销账号
+const submit1 = async() => {
+    const currentPhone =  userInfos.phone
+    if(currentPhone != phoneNumber1.value){
+        ElMessage.error({ message: '请输入手机号码' })
+    }else{
+        if (!/^1(3\d|4[5-9]|5[0-35-9]|6[2567]|7[0-8]|8\d|9[0-35-9])\d{8}$/.test(phoneNumber1.value)) {
+            ElMessage.error({ message: '手机号格式有误' })
+            return
+        }
+        if(phoneCode1.value == ''){
+            ElMessage.error({ message: '手机验证码不能为空' })
+            return
+        }
+        const form = {
+            phone:phoneNumber1.value,
+            code:phoneCode1.value,
+            reason:'注销账号'
+        }
+        const res =  await cancelAccount(form)
+        ElMessage({
+                message: res.message,
+                type: 'success',
+            })
+            cancelModel.value=false
+        console.log("rres", res)
+    }
+}
 
 /**
  * 隐藏手机号码中间内容
@@ -604,26 +731,85 @@ const openEmailUpdate = () => {
 
 // 修改邮箱
 const updateEmail = async() => {
-   userInfos.newWechat = userInfos.wechat
+
+
+}
+
+const handleSave = async() => {
+console.log('userInfos', userInfos)
+if(userInfos.newWechat==""){
+    userInfos.newWechat = userInfos.wechat
+}
+
+if(userInfos.newEmail==""){
+    userInfos.newEmail = userInfos.email
+}
+  const res = await updateUserInfo(userInfos)
+  
    if(!/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/.test(userInfos.newEmail)){
     ElMessage.error({ message: '邮箱格式有误' })
             return
    }
-  const res = await updateUserInfo(userInfos)
   ElMessage({
                 message: res.message,
                 type: 'success',
             })
             getUserInfos()
-            emailModel.value = false
-            userInfos.newEmail = ''
-            userInfos.newWechat=''
+            userInfoModel.value = false
+
 }
 </script>
 
 <style lang="scss" scoped>
 .tip {
     font-size: 24px;
+}
+
+.inpt {
+    :deep(.el-input__wrapper) {
+        border-radius: 8px !important;
+        height: 36px;
+        width: 300px; /* 可以设置宽度 */
+    }
+    
+    :deep(.el-input__inner) {
+        height: 36px;
+        line-height: 36px;
+    }
+}
+
+.btnBox {
+    margin-top: 32px;
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 16px;
+
+    .btn {
+        font-weight: 800;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 8px;
+        width: 112px;
+        height: 46px;
+
+        &.close {
+            background-color: #fff;
+
+            span {
+                color: transparent;
+                background-clip: text;
+                -webkit-background-clip: text;
+                background-image: var(--background-golden);
+            }
+        }
+
+        &.suss {
+            background-image: var(--background-golden);
+            color: #fff;
+        }
+    }
 }
 
 .delbox {
@@ -638,41 +824,6 @@ const updateEmail = async() => {
         margin-bottom: 10px;
         width: 400px;
     }
-
-
-    .btnBox {
-        margin-top: 32px;
-        display: flex;
-        justify-content: end;
-        align-items: center;
-        gap: 16px;
-
-        .btn {
-            font-weight: 800;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 8px;
-            width: 112px;
-            height: 46px;
-
-            &.close {
-                background-color: #fff;
-
-                span {
-                    color: transparent;
-                    background-clip: text;
-                    -webkit-background-clip: text;
-                    background-image: var(--background-golden);
-                }
-            }
-
-            &.suss {
-                background-image: var(--background-golden);
-                color: #fff;
-            }
-        }
-    }
 }
 
 .updd{
@@ -682,8 +833,8 @@ const updateEmail = async() => {
     display:flex;
     align-items: center;
     justify-content: center;
-    width:97px;
-    height: 97px;
+    width:56px;
+    height: 56px;
     border-radius: 50%;
     background-color: #000000;
     opacity:0.5
@@ -802,7 +953,53 @@ const updateEmail = async() => {
     flex-direction: column;
     gap: 24px;
     padding: 32px;
+    .label-required {
+        color: #f56c6c;
+      }
+    .title-box {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
 
+
+
+        span {
+            font-size: 16px;
+            color: #666666;
+        }
+        
+        .btn {
+            font-size: 16px;
+            color: #000;
+            padding: 8px 16px;
+            background: #f2f2f2;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+
+            &:hover {
+                background: #e0e0e0;
+                transform: translateY(-1px);
+            }
+
+            &:active {
+                transform: translateY(0);
+            }
+
+            &.golden {
+                padding: 0;
+                color: #ffffff;
+                
+                width: 132px;
+                height: 41px;
+                font-size:18px;
+                text-align: center;
+                line-height: 41px;
+                background-image: var(--background-golden);
+            }
+        }
+    }
     h3 {
         display: flex;
         align-items: center;
@@ -818,12 +1015,12 @@ const updateEmail = async() => {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            height: 229px;
-            background: #f8f8f8;
+            height: 100px;
+          
             border-radius: 20px;
             font-size: 16px;
             color: #000; 
-            padding: 0 32px 0 16px;
+           /* padding: 0 32px 0 16px;*/
             .immg{
                 display: flex;
                 justify-content: flex-end; 
@@ -891,6 +1088,7 @@ const updateEmail = async() => {
 
                 .top {
                     display: flex;
+                    align-items:center;
                     gap: 8px;
                 }
 

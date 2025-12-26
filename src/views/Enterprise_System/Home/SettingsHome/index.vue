@@ -2,9 +2,9 @@
     <div class="base-setting-box">
         <div class="menu-box">
             <RouterLink to="/compsystem/home/setting">个人信息</RouterLink>
-            <RouterLink to="/compsystem/home/setting/bind">账号与绑定</RouterLink>
+            <!-- <RouterLink to="/compsystem/home/setting/bind">账号与绑定</RouterLink>
             <RouterLink to="/compsystem/home/setting/sayhi">设置打招呼用语</RouterLink>
-            <RouterLink to="/compsystem/home/setting/reminder">消息提醒</RouterLink>
+            <RouterLink to="/compsystem/home/setting/reminder">消息提醒</RouterLink> -->
         </div>
         <div class="router-content-box">
             <RouterView></RouterView>
