@@ -102,7 +102,7 @@
                     <div v-loading='loading1'>
    
                         <div class="textBox">
-                            <div class="tip" style="position:absolute; width:100%; height:30px; left:82%; bottom:10px; z-index: 99;" >
+                            <div class="tip">
                                 <div class="len">
                                     <span>{{form.requirement != null ? form.requirement.length : 0}}</span><span class="max">{{ maxLen }}</span>
                                 </div>
@@ -824,6 +824,7 @@ const subb = () => {
         background: #f2f2f2;
         border-radius: 8px;
         height: 208px;
+        overflow: hidden;
 
         .tip {
             position: absolute;
@@ -833,6 +834,7 @@ const subb = () => {
             bottom: 20px;
             right: 16px;
             font-size: 18px;
+            z-index:10;
 
             span.max::before {
                 content: '/';
@@ -856,6 +858,8 @@ const subb = () => {
             box-sizing: border-box;
             font-size: 20px;
             padding: 24px;
+            padding-bottom: 50px; 
+            overflow-y:auto;
             margin: 0;
             border: none;
             outline: none;

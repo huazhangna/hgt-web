@@ -2,10 +2,10 @@
     <div>
         <div class="content">
             <div class="left">
-                <DynamicView :dynamicList="dynamicList"></DynamicView>
+                <!-- <DynamicView :dynamicList="dynamicList"></DynamicView> -->
             </div>
             <div class="right">
-                <TimeOrAdv></TimeOrAdv>
+                <!-- <TimeOrAdv></TimeOrAdv> -->
                 <AdverView></AdverView>
             </div>
         </div>

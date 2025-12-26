@@ -11,8 +11,8 @@
         <div class="item" v-if="educationalLists.length>0">
             <div class="school-item" v-for="(item, index) in educationalLists" :key="index">
                 <div class="school-info">
-                    <img :src="item.universityLogoUrl || defaultLogoUrl" class="avatar" 
-                         @error="handleImageError">
+                    <!-- <img :src="item.universityLogoUrl || defaultLogoUrl" class="avatar" 
+                         @error="handleImageError"> -->
                     <div class="info-box">
                         <div class="top">
                             <h3>{{ item.university }}</h3>
@@ -25,7 +25,7 @@
                     </div>
                 </div>
                 <div class="experience-box">
-                    <h3>培训与核心经验</h3>
+                    <h3 style="font-size: 16px;">培训与核心经验</h3>
                     <span>{{ item.campusExperience }}</span>
                 </div>
                 <div class="edit">
@@ -133,6 +133,7 @@ const startEdit = ref(false)
 const confirmModel = ref(false)
 const confirmModel3 = ref(false)
 const idd = ref(0)
+
 if(props.projectExperienceList){
   if(props.projectExperienceList.length<=0 ){
     emit("status", 1)

@@ -238,12 +238,12 @@ const handleEnter =() =>{
     .search-ctx {
         position: relative;
 
-        input[type="text"] {
+        .search {
             box-sizing: border-box;
-            border: 1px solid #e0e0e0;
+            border: none;
             border-radius: 8px;
             font-size: 14px;
-            width: 294px;
+            width: 318px;
             padding: 16px 10px;
             padding-right: 30px;
             outline: none;
@@ -251,7 +251,7 @@ const handleEnter =() =>{
 
         img.search-icon {
             position: absolute;
-            right: 16px;
+            right: 48px;
             top: 50%;
             transform: translateY(-50%);
             box-sizing: border-box;

@@ -999,7 +999,7 @@ const GetAllEducationsList = async(resumeId) => {
     try {
         const res = await getAllEducations(resumeId)
         educationalLists.value = res.data || []
-        
+   
         // 格式化日期
         educationalLists.value.forEach(item => {
             if (item.enrollmentDate) {

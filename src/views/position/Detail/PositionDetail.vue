@@ -15,7 +15,12 @@
                 </div>
                 <div class="bottom" >
                     <div class="address" v-if="detail.cityArr">
+                      <span v-if="detail.cityArr[1] != '市辖区'">
                         {{detail.cityArr[1]}}·{{detail.cityArr[2]}}·{{detail.cityArr[3]}}
+                      </span>
+                      <span v-if="detail.cityArr[1] == '市辖区'">
+                        {{detail.cityArr[0]}}·{{detail.cityArr[2]}}·{{detail.cityArr[3]}}
+                      </span>
                     </div>
                     <div class="address" v-else>
                       未选择城市
@@ -78,6 +83,8 @@
                 <div class="right">
                     <!-- 公司信息 -->
                     <CompanyDes v-model="compInfo" v-model:detail="detail"></CompanyDes>
+                    <!-- 工作时间及优势 -->
+                    <TimeOrAdv v-model="compInfo"></TimeOrAdv>
                     <!-- 相似职位 -->
                     <!-- <SimilarPositions></SimilarPositions> -->
                     <!-- 广告栏 -->
@@ -92,6 +99,7 @@
 <script setup>
 import { useRoute, useRouter } from 'vue-router';
 import FooterView from '@/components/FooterView.vue';
+import TimeOrAdv from '@/components/TimeOrAdv.vue'
 import { ref, onMounted, toRaw, watch, inject } from 'vue';
 import { getPositionItemAPI } from '@/apis/position'
 import { getCompanyInfo } from '@/apis/company'
@@ -175,7 +183,10 @@ const gotoComp = () => {
     compInfo.value = await getCompanyInfo(companyId)
     if(compInfo.value.companyAlbum){
       compInfo.value['companyAlbumArr'] = compInfo.value.companyAlbum.split(',')
-  
+    }
+
+    if(compInfo.value.companyBenefits){
+      compInfo.value['companyBenefitsArr'] = compInfo.value.companyBenefits.split(',')
     }
 
  }
@@ -434,9 +445,15 @@ watch(
     // 二次校验替换
     matched = matched.map((item) => {
         if (item.meta.title == '职位列表') {
-          
+          if(detail.value.cityArr[1] != '市辖区'){
             item.meta.title = detail.value.cityArr[1] + '招聘·'+detail.value.title+'招聘'
-            item.path += '?keyword=' +detail.value.cityArr[1]+'招聘·'+detail.value.title+'招聘'
+            item.path += '?keyword=' +detail.value.cityArr[1]+'招聘·'+detail.value.title+'招聘'            
+          }
+          if(detail.value.cityArr[1] == '市辖区'){
+            item.meta.title = detail.value.cityArr[0] + '招聘·'+detail.value.title+'招聘'
+            item.path += '?keyword=' +detail.value.cityArr[0]+'招聘·'+detail.value.title+'招聘'            
+          }
+
         }
         if (item.meta.title == '职位详情') {
             item.meta.title = detail.value.name

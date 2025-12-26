@@ -5,7 +5,8 @@
         </div>
         <div class="companyInfo-box">
             <div class="info">
-                <img class="comIcon" :src="form.companyLogo">
+                <img class="comIcon" v-if="form.companyLogo" :src="form.companyLogo">
+                <img class="comIcon" v-else src="@/assets/images/企业1@2x.png">
                 <h3 v-if="form.companyName != null">{{form.companyName.length>8 ? form.companyName.substring(0, 8) : form.companyName}}</h3>
                 <h3 v-if="form.companyName != null">{{form.companyName.length>8 ? '…' : '' }}</h3>
             </div>
@@ -30,7 +31,7 @@
         </div>
         <!-- <div class="moreJob-btn goldenBorder" @click='gotoComp'>
             <span>查看更多职业</span>
-        </div> -->
+        </div>  -->
     </div>
 </template>
 
