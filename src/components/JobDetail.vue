@@ -225,10 +225,6 @@ const chat = async () => {
         
         const applyRes = await applyPositionAPI(applyData);
         console.log('💬 [JobDetail-立即沟通] 申请职位成功:', applyRes);
-    //    ElMessage.success('申请成功，正在为您打开聊天窗口...');
-        // if(userStore.userInfo && userStore.userInfo.hasResume==0){
-        //     openReaume.value = true
-        // }
         ElMessage.success('申请已送达，可联系顾问跟踪最新进展！');
         
         // 第三步：发起聊天
@@ -243,8 +239,6 @@ const chat = async () => {
         }
         
     } catch (error) {
-        console.error('💬 [JobDetail-立即沟通] 操作失败:', error);
-        console.error('💬 [JobDetail-立即沟通] 错误详情:', error.response?.data);
         
         // 根据错误类型给出提示
         if (error.response?.status === 400) {
@@ -259,7 +253,6 @@ const chat = async () => {
                         emit("chat", props.positionItem);
                     }
                 } catch (chatError) {
-                    console.error('💬 [JobDetail-立即沟通] 打开聊天失败:', chatError);
                     ElMessage.error('打开聊天失败，请稍后重试');
                 }
             } else {

@@ -177,10 +177,8 @@ httpInstance.interceptors.response.use(
             isRefreshing = true
             
             try {
-                console.log('刷新')
                 // 尝试刷新 token
                 const response = await RefreshTokenAPI(refreshToken)
-                console.log('刷',response)
                 if (response.code === 200 && response.data) {
                     const { access_token, refresh_token } = response.data
                     
