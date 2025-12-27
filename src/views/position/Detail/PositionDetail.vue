@@ -370,43 +370,31 @@ const handleChatClick = async () => {
   
   try {
     // 第一步：获取默认简历ID
-    console.log('💬 [立即沟通] 步骤1：获取默认简历');
     let resumeId = 0;
     
     try {
       const resumeRes = await getDefaultResumeAPI();
-      console.log('💬 [立即沟通] 获取默认简历成功:', resumeRes);
       resumeId = resumeRes.data?.id || resumeRes.data?.resumeId || 0;
-      console.log('💬 [立即沟通] 简历ID:', resumeId);
     } catch (resumeError) {
-      console.warn('💬 [立即沟通] 获取默认简历失败，使用0作为简历ID:', resumeError);
-      // 如果获取失败，继续使用0
+      // 如果获取失败，则终止申请流程
+      ElMessage.error('请先创建简历后再申请职位');
+      return;
     }
-    
+    if(resumeId == 0){
+      ElMessage.error('请先创建简历后再申请职位');
+      return;
+    }
     // 第二步：申请职位
-    console.log('💬 [立即沟通] 步骤2：开始申请职位');
-    
     const applyData = {
       positionId: positionId,
       resumeId: resumeId,
       coverLetter: '你好' // 默认求职信
     };
     
-    console.log('💬 [立即沟通] 申请数据:', applyData);
-    
-    const applyRes = await applyPositionAPI(applyData);
-    console.log('💬 [立即沟通] 申请职位成功:', applyRes);
-    ElMessage.success('申请成功，正在为您打开聊天窗口...');
-    
-
-    
-    // await chatWithHr(hrUserId);
-  
+    await applyPositionAPI(applyData);
+    ElMessage.success('申请已送达，可联系顾问跟踪最新进展！');
     
   } catch (error) {
-    console.error('💬 [立即沟通] 操作失败:', error);
-    console.error('💬 [立即沟通] 错误详情:', error.response?.data);
-    
     // 提取错误信息，优先使用后端返回的具体错误信息
     let errorMessage = '申请失败，请稍后重试';
     
