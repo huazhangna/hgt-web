@@ -131,6 +131,21 @@
         <div class="moreDetail">
             <a href="JavaScript:;" @click="gotoDetail" class="moreBtn uselink">查看岗位详情</a>
         </div>
+        <PromptModel v-model="prompModel">
+            <template #title>
+                <h3 class="tip">请创建简历后再申请</h3>
+            </template>
+            <template #default>     
+                <div class="btnBox">
+                    <div class="btn goldenBorder close" @click="prompModel = false">
+                        <span>取消</span>
+                    </div>
+                    <div class="btn suss" @click="submit">
+                        <span>确认</span>
+                    </div>
+                </div>
+            </template>
+        </PromptModel>
     </div>
 </template>
 
@@ -140,12 +155,14 @@ import { ref, onMounted, inject } from 'vue';
 import JobInfo from '@/views/position/Detail/components/JobInfo.vue'
 import { ElMessage } from 'element-plus';
 import ReaumeDrawer from '@/views/Other/Resume/ReaumeDrawer.vue';
+import PromptModel from '@/components/PromptModel_white.vue'
 import { applyPositionAPI } from '@/apis/application';
 import { getDefaultResumeAPI } from '@/apis/user';
 import { getCompanyBusinessInfo } from '@/apis/company'
 import { useUserStore } from '@/stores/user';
 const positions = ref([])
 const business = ref({})
+const prompModel = ref(false)
 const userStore = useUserStore();
 const props = defineProps({
     positionItem: { default: {}, type: Object }
@@ -203,6 +220,11 @@ const chat = async () => {
         
         try {
             const resumeRes = await getDefaultResumeAPI();
+            console.log('💬 [JobDetail-立即沟通] 获取默认简历成功:', resumeRes);
+            if(!resumeRes.data){
+                prompModel.value=true           
+                return
+            }
             resumeId = resumeRes.data?.id || resumeRes.data?.resumeId || 0;
         } catch (resumeError) {
             // 如果获取失败，则终止申请流程
@@ -240,11 +262,10 @@ const chat = async () => {
                 // 显示后端返回的具体错误信息
                 ElMessage.warning(errorMessage);
             } else {
-                if(userStore.userInfo && userStore.userInfo.hasResume==0){
-                    openReaume.value = true
-                }
-                // 显示其他错误信息
-                ElMessage.error(errorMessage);
+                // if(userStore.userInfo && userStore.userInfo.hasResume==0){
+                //     openReaume.value = true
+                // }
+             //   ElMessage.error(errorMsg);
             }
         } else if (error.response?.status === 401) {
             ElMessage.error('请先登录');
@@ -253,6 +274,11 @@ const chat = async () => {
         }
     }
 
+}
+//点击确定去创建简历
+const submit = () => {
+    prompModel.value = false
+    openReaume.value = true
 }
 // 新窗口打开详情页
 const router = useRouter()
@@ -310,6 +336,43 @@ function getDateDistanceInfoSimple(dateString) {
 </script>
 
 <style lang="scss" scoped>
+    .tip {
+        font-size: 24px;
+    }
+    .btnBox {
+        width:300px;
+        margin-top: 32px;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        gap: 16px;
+    
+        .btn {
+            font-weight: 800;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            width: 112px;
+            height: 46px;
+    
+            &.close {
+                background-color: #fff;
+    
+                span {
+                    color: transparent;
+                    background-clip: text;
+                    -webkit-background-clip: text;
+                    background-image: var(--background-golden);
+                }
+            }
+    
+            &.suss {
+                background-image: var(--background-golden);
+                color: #fff;
+            }
+        }
+    }
 .goldenBorder {
     z-index: 1;
     position: relative;

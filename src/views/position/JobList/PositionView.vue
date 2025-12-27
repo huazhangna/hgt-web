@@ -111,11 +111,11 @@
                 </div>
             </template>
         </el-drawer>
-        <MakeResMsgModel v-model="showMakeReaume" @success="() => openReaume = true"></MakeResMsgModel>
+        <MakeResMsgModel v-model="showMakeReaume" v-model:status="status" @success="() => openReaume = true"></MakeResMsgModel>
         <ReaumeDrawer @success="success" v-model="openReaume"></ReaumeDrawer>
         <!-- <RealnameDrawer v-model="openRealname"></RealnameDrawer> -->
         <div v-if="userStore.userInfo">
-            <div v-if="((userStore.userInfo.hasResume == 0) || (userStore.userInfo.user?.hasResume == 0))">
+            <div v-if="status==false">
             <div class="floatingWindow" v-show="!showMakeReaume" @click="showMakeReaume=true">
                 创 建<br />简 历
             </div>
@@ -142,7 +142,7 @@ import ResumeCatalog from './components/ResumeCatalog.vue';
 import ReaumeDrawer from '@/views/Other/Resume/ReaumeDrawer.vue';
 import MakeResMsgModel from '@/components/MakeResMsgModel.vue';
 import { getPositionListAPI, choosePosition } from '@/apis/position';
-import { GetExpectedPosition, GetResumeAPI } from '@/apis/user';
+import { GetExpectedPosition, GetResumeAPI, getDefaultResumeAPI } from '@/apis/user';
 import JobTagItemTemplate from '@/components/JobTagItemTemplate.vue';
 import RealnameDrawer from '@/views/Other/Realname/RealnameDrawer.vue';
 import { searchPosition } from '@/apis/position';
@@ -160,6 +160,7 @@ const searchPositionList = ref([])
 const openModel = ref(false)
 const emit = defineEmits(['positionModel', 'searchPositionList'])
 const userStore = useUserStore()
+const status = ref(false)
 
 // 使用计算属性确保响应式更新
 const isLoggedIn = computed(() => {
@@ -191,7 +192,7 @@ const keyword = async(e) =>{
 }
 
 const success = (e) => {
-    userStore.userInfo.hasResume = 1;
+    checkOpenResumePromptFn()
 }
 
 const getPositionTags = async(newVal)=>{
@@ -251,15 +252,20 @@ const openRealname = ref(false)
 const showMakeReaume = ref(false)
 
 // 是否需要弹出简历撰写提示
-const checkOpenResumePromptFn = () => {
-    
-    if(userStore.userInfo){
-        // 安全访问 hasResume，支持两种数据结构：扁平结构和嵌套结构
-        const hasResume = userStore.userInfo.hasResume ?? userStore.userInfo.user?.hasResume
-        if (hasResume == 0) {
-            showMakeReaume.value = true
-        }
+const checkOpenResumePromptFn = async() => {
+    const resumeRes = await getDefaultResumeAPI();
+    if(!resumeRes.data){
+        status.value=false
+    }else{
+        status.value=true
     }
+    // if(userStore.userInfo){
+    //     // 安全访问 hasResume，支持两种数据结构：扁平结构和嵌套结构
+    //     const hasResume = userStore.userInfo.hasResume ?? userStore.userInfo.user?.hasResume
+    //     if (hasResume == 0) {
+    //         showMakeReaume.value = true
+    //     }
+    // }
 
 }
 // 是否需要弹出实名认证提示

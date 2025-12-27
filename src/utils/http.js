@@ -294,7 +294,7 @@ httpInstance.interceptors.response.use(
         // 显示错误提示
         // 403错误不应该显示"登录过期"，应该显示"没有权限"
         if (error.response?.status === 403) {
-            ElMessage.error(errorMessage || '没有权限访问该资源')
+          //  ElMessage.error(errorMessage || '没有权限访问该资源')
         } else if (error.response?.status === 401) {
             ElMessage.error(errorMessage || '登录已过期，请重新登录')
             

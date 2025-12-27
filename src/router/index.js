@@ -43,6 +43,10 @@ import SquareSubSystemComments from '@/views/Square/SubSystem/Comment/index.vue'
 import SquareSubSystemLikes from '@/views/Square/SubSystem/Like/index.vue'
 
 
+// 专属顾问
+import CounselorHome from '@/views/Counselor/index.vue'
+import CounselorView from '@/views/Counselor/components/index.vue'
+
 // 隐私保护
 import PrivacyHome from '@/views/User_System/Privacy/index.vue'
 import PrivacyBlockCompany from '@/views/User_System/Privacy/BlockCompany/index.vue'
@@ -66,6 +70,7 @@ import SettingsBasicInfo from '@/views/User_System/Settings/BasicInfo/index.vue'
 import EnterprisePosition from '@/views/Enterprise_System/Position/index.vue'
 import EnterpriseExpert from '@/views/Enterprise_System/Expert/index.vue'
 import Counselor from '@/views/Enterprise_System/Counselor/index.vue'
+import EnterpriseHelp from '@/views/Enterprise_System/Help/index.vue'
 import EnterpriseDialogue from '@/views/Enterprise_System/Dialogue/index.vue'
 import EnterpriseTogether from '@/views/Enterprise_System/Together/index.vue'
 import EnterpriseSquare from '@/views/Enterprise_System/Square/index.vue'
@@ -103,6 +108,9 @@ import EnterpriseSquareSettings from '@/views/Enterprise_System/Square/MySetting
 import EnterprisePosition_list from '@/views/Enterprise_System/Position/List/index.vue'
 import EnterprisePosition_create from '@/views/Enterprise_System/Position/Create/index.vue'
 import EnterprisePosition_record from '@/views/Enterprise_System/Position/Record/index.vue'
+
+
+
 
 // 个人简历路由
 import UserHome from '@/views/User/index.vue'
@@ -462,6 +470,25 @@ const router = createRouter({
             //   ]
             // },
             {
+              path: 'counselor',
+              name: 'enterprise_counselor',
+              component: CounselorHome,
+              meta: { 
+                theme: 'black',
+                // requiresCurrentRole: 'JOBSEEKER',
+                // availableRoles: ['JOBSEEKER', 'RECRUITER']
+              },
+              children: [
+                {
+                  path: '',
+                  name: 'counselorView',
+                  meta: { theme: 'black' },
+                  component: CounselorView
+                }
+              ]
+              
+            },
+            {
               path: 'square',
               name: 'square',
               component: SquareView,
@@ -702,6 +729,12 @@ const router = createRouter({
           name: 'counselor',
           component: Counselor,
           meta: { theme: 'black', title: '专属顾问' }
+        },
+        {
+          path: 'help',
+          name: 'Enterprise_help',
+          component: EnterpriseHelp,
+          meta: { theme: 'black', title: '使用帮助' }
         },
         {
           path: 'expert',

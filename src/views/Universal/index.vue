@@ -21,8 +21,8 @@
                     <RouterLink v-else to="/square">广场</RouterLink> -->
                     <a v-if="!userStore.userInfo" @click="resume">简历</a>
                     <RouterLink v-else to="/user">简历</RouterLink> 
-                    <a v-if="!userStore.userInfo" @click="square">客服</a>
-                     <RouterLink v-else to="/square">客服</RouterLink>
+                    <!-- <a v-if="!userStore.userInfo" @click="square">客服</a> -->
+                     <RouterLink  to="/counselor">专属顾问</RouterLink>
                 </div>
             </div>
 
@@ -38,12 +38,12 @@
                             {{ totalNotifyUnreadCount > 99 ? '99+' : totalNotifyUnreadCount }}
                         </a>
                     </span>
-                    <!-- <span class="msg" @click="openChat" style="cursor: pointer;">
-                        消息
-                        <a href="JavaScript:;" class="num" v-if="totalUnreadCount > 0">
+                    <span class="msg" @click="openHelpChat" style="cursor: pointer;">
+                        客服
+                        <!-- <a href="JavaScript:;" class="num" v-if="totalUnreadCount > 0">
                             {{ totalUnreadCount > 99 ? '99+' : totalUnreadCount }}
-                        </a>
-                    </span> -->
+                        </a> -->
+                    </span> 
                     <div class="user" @click.stop="userControl = !userControl">
                     
                         <span v-if="userStore.userInfo">{{ userStore.userInfo.nickname || userStore.userInfo.user?.nickname || '用户' }}</span>
@@ -155,7 +155,7 @@
 </template>
 
 <script setup>
-import { nextTick, provide, ref, onMounted, onUnmounted, watch } from 'vue';
+import { nextTick, provide, ref, onMounted, onUnmounted, watch, inject } from 'vue';
 import LoginModel from '@/components/LoginModel.vue';
 import { useUserStore } from '@/stores/user';
 import GeneralModel from '@/components/GeneralModel.vue';
@@ -211,6 +211,13 @@ if(userStore.userInfo==null){
 }else{
    
     promptModel.value = false
+}
+
+const { CustormerCtx, openCustormer } = inject('custormer')
+
+// 打开自助客服面板
+const openHelpChat = () => {
+    openCustormer()
 }
 
 //登录
