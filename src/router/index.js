@@ -43,6 +43,10 @@ import SquareSubSystemComments from '@/views/Square/SubSystem/Comment/index.vue'
 import SquareSubSystemLikes from '@/views/Square/SubSystem/Like/index.vue'
 
 
+// 专属顾问
+import CounselorHome from '@/views/Counselor/index.vue'
+import CounselorView from '@/views/Counselor/components/index.vue'
+
 // 隐私保护
 import PrivacyHome from '@/views/User_System/Privacy/index.vue'
 import PrivacyBlockCompany from '@/views/User_System/Privacy/BlockCompany/index.vue'
@@ -461,6 +465,25 @@ const router = createRouter({
             //     }
             //   ]
             // },
+            {
+              path: 'counselor',
+              name: 'enterprise_counselor',
+              component: CounselorHome,
+              meta: { 
+                theme: 'black',
+                // requiresCurrentRole: 'JOBSEEKER',
+                // availableRoles: ['JOBSEEKER', 'RECRUITER']
+              },
+              children: [
+                {
+                  path: '',
+                  name: 'counselorView',
+                  meta: { theme: 'black' },
+                  component: CounselorView
+                }
+              ]
+              
+            },
             {
               path: 'square',
               name: 'square',
