@@ -28,7 +28,6 @@ import { useUserStore } from '@/stores/user';
 const userStore = useUserStore()
 const status = defineModel('status')
 const success = () => {
-    console.log("userStore", userStore.userInfo);
     
     // 安全检查：确保 userInfo 存在
     if (!userStore.userInfo) {
@@ -45,12 +44,7 @@ const success = () => {
     if (hasResume == 0) {
         showMakeResume.value = false
         emit('success')
-    } else if (hasResume == 1) {
-        alert("您已有简历，无需创建")
-    } else {
-        // hasResume 为 undefined 或 null 的情况
-        console.warn('MakeResMsgModel: 无法获取简历状态，hasResume 为', hasResume)
-    }
+    } 
 }
 </script>
 

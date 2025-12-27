@@ -56,15 +56,28 @@ const totalUnreadCount = ref(0);
 const chatRef = ref(false);
 const currentConversationId = ref('');
 let unreadCountInterval = null; // 定时器引用，用于清理
+let lastUnreadCountCallTime = 0; // 上次调用时间戳
+const MIN_CALL_INTERVAL = 3 * 60 * 1000 + 10000; // 最小调用间隔：3分10秒（大于3分钟）
 
-// 获取未读消息数量
+// 获取未读消息数量（带防抖机制，确保至少间隔3分钟）
 const getUnreadCount = async () => {
   if (!userStore.userInfo) {
     totalUnreadCount.value = 0;
     return;
   }
 
+  // 检查距离上次调用的时间间隔
+  const now = Date.now();
+  const timeSinceLastCall = now - lastUnreadCountCallTime;
+  
+  if (timeSinceLastCall < MIN_CALL_INTERVAL) {
+    const remainingTime = Math.ceil((MIN_CALL_INTERVAL - timeSinceLastCall) / 1000);
+    console.log(`全局 - 未读消息数量调用过于频繁，距离上次调用仅 ${Math.ceil(timeSinceLastCall / 1000)} 秒，还需等待 ${remainingTime} 秒`);
+    return;
+  }
+
   try {
+    lastUnreadCountCallTime = now;
     const response = await chatAPI.getUnreadCount();
     totalUnreadCount.value = response.data || 0;
     console.log('全局 - 获取未读消息数量:', totalUnreadCount.value);
@@ -143,12 +156,13 @@ onMounted(() => {
   // 监听全局未读消息数量更新事件（来自WebSocket推送）
   window.addEventListener('unreadCountUpdate', handleUnreadCountUpdate);
   
-  // 设置兜底定时器：每5分钟刷新一次（主要依赖WebSocket推送，这只是兜底机制）
+  // 设置兜底定时器：每3分10秒刷新一次（主要依赖WebSocket推送，这只是兜底机制）
   // 如果WebSocket连接正常，这个定时器基本不会被触发
+  // 调用频率已优化为大于3分钟一次
   unreadCountInterval = setInterval(() => {
     console.log('App.vue - 定时器兜底刷新未读消息数量');
     getUnreadCount();
-  }, 5 * 60 * 1000); // 5分钟
+  }, MIN_CALL_INTERVAL); // 3分10秒（大于3分钟）
 });
 
 // 组件卸载时清理定时器和事件监听
