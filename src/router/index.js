@@ -70,6 +70,7 @@ import SettingsBasicInfo from '@/views/User_System/Settings/BasicInfo/index.vue'
 import EnterprisePosition from '@/views/Enterprise_System/Position/index.vue'
 import EnterpriseExpert from '@/views/Enterprise_System/Expert/index.vue'
 import Counselor from '@/views/Enterprise_System/Counselor/index.vue'
+import EnterpriseHelp from '@/views/Enterprise_System/Help/index.vue'
 import EnterpriseDialogue from '@/views/Enterprise_System/Dialogue/index.vue'
 import EnterpriseTogether from '@/views/Enterprise_System/Together/index.vue'
 import EnterpriseSquare from '@/views/Enterprise_System/Square/index.vue'
@@ -107,6 +108,9 @@ import EnterpriseSquareSettings from '@/views/Enterprise_System/Square/MySetting
 import EnterprisePosition_list from '@/views/Enterprise_System/Position/List/index.vue'
 import EnterprisePosition_create from '@/views/Enterprise_System/Position/Create/index.vue'
 import EnterprisePosition_record from '@/views/Enterprise_System/Position/Record/index.vue'
+
+
+
 
 // 个人简历路由
 import UserHome from '@/views/User/index.vue'
@@ -725,6 +729,12 @@ const router = createRouter({
           name: 'counselor',
           component: Counselor,
           meta: { theme: 'black', title: '专属顾问' }
+        },
+        {
+          path: 'help',
+          name: 'Enterprise_help',
+          component: EnterpriseHelp,
+          meta: { theme: 'black', title: '使用帮助' }
         },
         {
           path: 'expert',

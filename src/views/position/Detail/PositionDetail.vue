@@ -93,6 +93,21 @@
             </div>
         </div>
     </div>
+    <PromptModel v-model="prompModel">
+      <template #title>
+          <h3 class="tip">请创建简历后再申请</h3>
+      </template>
+      <template #default>     
+          <div class="btnBox">
+              <div class="btn goldenBorder close" @click="prompModel = false">
+                  <span>取消</span>
+              </div>
+              <div class="btn suss" @click="submit">
+                  <span>确认</span>
+              </div>
+          </div>
+      </template>
+  </PromptModel>
     <FooterView></FooterView>
 </template>
 
@@ -104,6 +119,7 @@ import { ref, onMounted, toRaw, watch, inject } from 'vue';
 import { getPositionItemAPI } from '@/apis/position'
 import { getCompanyInfo } from '@/apis/company'
 import ReaumeDrawer from '@/views/Other/Resume/ReaumeDrawer.vue';
+import PromptModel from '@/components/PromptModel_white.vue'
 import JobInfo from './components/JobInfo.vue';
 import JobRecommend from './components/JobRecommend.vue';
 import PositionDes from './components/PositionDes.vue';
@@ -118,6 +134,7 @@ import { useUserStore } from '@/stores/user';
 const route = useRoute()
 const userStore = useUserStore();
 const openReaume = ref(false)
+const prompModel = ref(false)
 //公司信息
 const compInfo = ref({})
 // 初始化目标日期（空值，后续动态赋值）
@@ -243,6 +260,10 @@ const chat = async () => {
         try {
             const resumeRes = await getDefaultResumeAPI();
             console.log('💬 [JobDetail-立即沟通] 获取默认简历成功:', resumeRes);
+            if(!resumeRes.data){
+                prompModel.value=true           
+                return
+            }
             resumeId = resumeRes.data?.id || resumeRes.data?.resumeId || 0;
             console.log('💬 [JobDetail-立即沟通] 简历ID:', resumeId);
         } catch (resumeError) {
@@ -313,6 +334,12 @@ const chat = async () => {
     }
     
     console.log('========================================');
+}
+
+//点击确定去创建简历
+const submit = () => {
+    prompModel.value = false
+    openReaume.value = true
 }
 
 // 职位详情数据
@@ -470,6 +497,43 @@ watch(
 </script>
 
 <style lang="scss" scoped>
+  .tip {
+    font-size: 24px;
+}
+.btnBox {
+    width:300px;
+    margin-top: 32px;
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 16px;
+
+    .btn {
+        font-weight: 800;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 8px;
+        width: 112px;
+        height: 46px;
+
+        &.close {
+            background-color: #fff;
+
+            span {
+                color: transparent;
+                background-clip: text;
+                -webkit-background-clip: text;
+                background-image: var(--background-golden);
+            }
+        }
+
+        &.suss {
+            background-image: var(--background-golden);
+            color: #fff;
+        }
+    }
+}
 .flexd-nav {
     padding-top: 66px;
     height: 294px;

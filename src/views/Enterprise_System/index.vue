@@ -26,7 +26,15 @@
                     :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('counselor') }">
                         <span>专属顾问</span>
                     
-                    </a>                    
+                    </a>   
+                    <div style="padding-top: 400px;" @click="gotoHelp">
+                        <a class="item dialogue" style="color:#fff; !import"
+                        :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('counselor') }">
+                            <span>使用帮助</span>
+                        
+                        </a>                         
+                    </div>
+                   
                     <!-- <a class="item dialogue" @click="gotoDialogue">
                         <span>正在沟通</span>
                     
@@ -313,6 +321,15 @@ const gotoDialogue= () => {
     }
 }
 
+//使用帮助
+const gotoHelp= () => {
+    if(companyInfo.value.jobseekerIdentityVerified == 0){
+        proofDeawer.value = true
+    }else{
+        router.push('/compsystem/help')
+    }
+}
+
 //共创合作
 const gotoTogether= () => {
     if(companyInfo.value.jobseekerIdentityVerified == 0){
@@ -461,7 +478,7 @@ const logoutFn = async () => {
                 display: flex;
                 width: 100%;
                 flex-direction: column;
-                background-color: #f5f6fa;
+                background-color: var(--themeBlack-enterprise-backagecolor);
                 span{
                     color:#dfbd81;
                      font-weight: bold;      
@@ -475,9 +492,11 @@ const logoutFn = async () => {
                     height: 66px;
                     gap: 5px;
                     background-color: var(--themeBlack-enterprise-backagecolor);
-                    &:hover{
+                    &:hover,   &.active{
                         background-color: #fff;
                     }
+    
+                    
                     b.num {
                         color: #dfbd81;
                         display: flex;

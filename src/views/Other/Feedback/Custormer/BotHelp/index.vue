@@ -12,9 +12,9 @@
                     <div class="item" @click="type = 1" :class="{ select: type == 1 }">
                         猜你想问
                     </div>
-                    <div class="item" @click="type = 2" :class="{ select: type == 2 }">
+                    <!-- <div class="item" @click="type = 2" :class="{ select: type == 2 }">
                         常见问题
-                    </div>
+                    </div> -->
                 </div>
                 <template v-if="type == 1">
                     <div class="menu-list">
@@ -63,16 +63,19 @@ import IMG_gr from '@/assets/images/个人设置  icon@2x.png'
 
 const type = ref(1)
 const activeIndex = ref('')
+const emit = defineEmits(['question-selected'])
 
 const helpList = ref([
-    '怎么发布职位？',
-    '怎么关闭职位？',
-    '怎么管理职位？',
-    '怎么退出公司？',
-    '怎么投诉职位？',
-    '怎么发布多个岗位？',
-    '怎么编辑公司主页？',
-    '怎么快速完成认证？',
+    '微信扫码如何登录',
+    '账号如何绑定手机',
+    '如何快速完善简历',
+    '服务真的全部免费',
+    '如何申请心仪职位 ',
+    '投递后的对接流程 ',
+    '如何联系顾问查进度 ',
+    '岗位真的招 35+ 吗',
+    '账号注销与隐私保护 ' ,
+    '如何反馈岗位投诉'
 
 ])
 
@@ -100,14 +103,16 @@ const problemList = ref([
         ]
     },
     {
-        title: '沟通问题',
+        title: '客服问题',
         icon: IMG_gt,
         children: [
-            '如何与求职者聊天？',
-            '聊天记录在哪里查看？',
-            '如何发送面试邀请？',
-            '消息通知设置',
-            '聊天功能异常处理'
+         '   微信扫码登录？',
+            '如何完善简历？',
+           ' 服务真的免费吗？',
+           ' 如何申请职位？',
+            '如何查看进度？',
+            '投递后对接流程？',
+            '岗位招 35+ 吗？'
         ]
     },
     {
@@ -132,17 +137,17 @@ const problemList = ref([
             '高级功能使用指南'
         ]
     },
-    {
-        title: '公司问题',
-        icon: IMG_gs,
-        children: [
-            '如何创建公司主页？',
-            '公司信息修改流程',
-            '公司认证步骤',
-            '多管理员设置',
-            '公司账号权限管理'
-        ]
-    },
+    // {
+    //     title: '公司问题',
+    //     icon: IMG_gs,
+    //     children: [
+    //         '如何创建公司主页？',
+    //         '公司信息修改流程',
+    //         '公司认证步骤',
+    //         '多管理员设置',
+    //         '公司账号权限管理'
+    //     ]
+    // },
     {
         title: '个人设置',
         icon: IMG_gr,
@@ -156,8 +161,12 @@ const problemList = ref([
     }
 ])
 
-const handleSelect = (index) => {
-    console.log('选中菜单:', index)
+const handleSelect = (item, index) => {
+    console.log('选中菜单:', item, index)
+}
+
+const handleHelpItemClick = (item) => {
+    emit('question-selected', item)
 }
 </script>
 

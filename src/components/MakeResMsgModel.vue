@@ -21,11 +21,12 @@
 
 <script setup>
 import PromptModel from '@/components/PromptModel2.vue';
-const showMakeResume = defineModel()
+const showMakeResume = defineModel('showMakeReaume')
 const emit = defineEmits(['success'])
 import { useUserStore } from '@/stores/user';
 
 const userStore = useUserStore()
+const status = defineModel('status')
 const success = () => {
     console.log("userStore", userStore.userInfo);
     
