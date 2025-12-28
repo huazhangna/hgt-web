@@ -583,6 +583,9 @@ server {
     listen 80;
     server_name SERVER_NAME_PLACEHOLDER www.zhichang35plus.com zhichang35plus.com;
     
+    # 设置客户端请求体最大大小（支持最大1000MB上传，与项目配置一致）
+    client_max_body_size 1000m;
+    
     # HTTP 重定向到 HTTPS（使用\$host保持原始请求域名）
     return 301 https://\$host\$request_uri;
 }
@@ -591,6 +594,9 @@ server {
 server {
     listen 443 ssl http2;
     server_name SERVER_NAME_PLACEHOLDER www.zhichang35plus.com zhichang35plus.com;
+    
+    # 设置客户端请求体最大大小（支持最大1000MB上传，与项目配置一致）
+    client_max_body_size 1000m;
     
     # SSL 证书配置
     ssl_certificate /etc/nginx/ssl/pem.pem;
@@ -641,10 +647,10 @@ server {
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
         
-        # 超时设置
-        proxy_connect_timeout 60s;
-        proxy_send_timeout 60s;
-        proxy_read_timeout 60s;
+        # 超时设置（支持大文件上传）
+        proxy_connect_timeout 300s;
+        proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
         
         # 支持CORS
         add_header Access-Control-Allow-Origin * always;
@@ -703,6 +709,9 @@ server {
     listen 80;
     server_name SERVER_NAME_PLACEHOLDER www.zhichang35plus.com zhichang35plus.com;
     
+    # 设置客户端请求体最大大小（支持最大1000MB上传，与项目配置一致）
+    client_max_body_size 1000m;
+    
     root REMOTE_DIR_PLACEHOLDER/current;
     index index.html;
     
@@ -738,10 +747,10 @@ server {
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
         
-        # 超时设置
-        proxy_connect_timeout 60s;
-        proxy_send_timeout 60s;
-        proxy_read_timeout 60s;
+        # 超时设置（支持大文件上传）
+        proxy_connect_timeout 300s;
+        proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
         
         # 支持CORS
         add_header Access-Control-Allow-Origin * always;
