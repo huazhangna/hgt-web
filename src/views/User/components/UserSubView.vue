@@ -1043,7 +1043,7 @@ function getYearsFromNow(dateStr) {
         
         .edit-resume-btn {
             position: absolute;
-            top: 80px;
+            top: 16px;
             right: 16px;
             display: flex;
             align-items: center;

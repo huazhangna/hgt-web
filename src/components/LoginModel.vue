@@ -2058,7 +2058,7 @@ const subLogin = async() => {
     position: relative;
     background-color: white;
     border-radius: 16px;
-    width: 950px;
+    width: 920px;
     height:520px;
     max-width: 90%;
     /* max-height: 90vh; */
