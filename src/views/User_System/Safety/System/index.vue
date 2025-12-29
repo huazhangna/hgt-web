@@ -422,6 +422,10 @@ const getCode = async() => {
         newPhone : formData.phone
     }
   const res = await updatePhoneCode(form)
+  if(res.code != 200){
+    ElMessage.error(res.message)
+    return
+  }
     ElMessage.success({ message: res.message })
     canGetCode.value = false
     let countdown = res.data?.countdown || 30
@@ -642,6 +646,12 @@ const validateForm = () => {
         ElMessage.error('请输入正确的手机号格式')
         return false
     }
+
+    // 验证性别
+    if(formData.gender == ''){
+        ElMessage.error('请选择性别')
+        return false
+    }
     
     // 如果手机号改变，需要验证码
     // if (isPhoneChanged.value) {
@@ -660,9 +670,12 @@ const validateForm = () => {
         ElMessage.error('请输入正确的邮箱格式')
         return false
     }
-    
+    if(formData.wechat == '' ){
+        ElMessage.error('请输入微信号')
+        return false
+    }
     // 验证微信号（如果填写）
-    if (formData.wechat && formData.wechat.length > 20) {
+    if (formData.wechat != '' && formData.wechat.length > 20) {
         ElMessage.error('微信号长度不能超过20字符')
         return false
     }

@@ -48,8 +48,8 @@
                     <div class="item">
                         <img src="@/assets/images/工作经验 icon@2x.png" alt="工作经验">
                         <span v-if="form.workYears">{{ convertWorkYearsToText(form.workYears) }}</span>
-                        <span v-else-if="form.startJobTime">{{ getYearsFromNow(form.startJobTime) || '尚未填写' }}</span>
-                        <span v-else>尚未填写</span>
+                        <span v-else-if="form.startJobTime">{{ getYearsFromNow(form.startJobTime) || '工作经验尚未填写' }}</span>
+                        <span v-else>工作经验尚未填写</span>
                     </div>
                 </el-tooltip>
                 <el-tooltip 

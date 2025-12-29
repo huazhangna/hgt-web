@@ -4,16 +4,16 @@
             <div class="nav-title" :id="id">
                 <h3>期望职位</h3>
                 
-                <div class="edit" @click="addWantJob">
+                <!-- <div class="edit" @click="addWantJob">
                     <span>添加</span>
-                </div>
+                </div> -->
             </div>
             <div class="item">
                 <div class="tag" v-if="hasData">
-                    <span>{{ form.workType == 'FULL_TIME' ? '全职' : form.workType == 'PART_TIME' ? '兼职' : '尚未填写' }} | {{ form.expectedPosition || '尚未填写' }} | 
-                        <span>{{ form.expectedSalaryMin || '尚未填写' }}</span>
+                    <span>{{ form.workType == 'FULL_TIME' ? '全职' : form.workType == 'PART_TIME' ? '兼职' : '尚未选择求职类型' }} | {{ form.expectedPosition || '尚未填写期望职位' }} | 
+                        <span>{{ form.expectedSalaryMin || '请选择最低薪资' }}</span>
                         <span v-if="form.expectedSalaryMin">k</span>-
-                        <span>{{ form.expectedSalaryMax || '尚未填写' }}</span>
+                        <span>{{ form.expectedSalaryMax || '请选择最高薪资' }}</span>
                         <span v-if="form.expectedSalaryMax">k</span>
                         <span v-if="form.expectedWorkCity"> | {{ form.expectedWorkCity }}</span>
                     </span>

@@ -27,7 +27,7 @@
                         <span>专属顾问</span>
                     
                     </a>   
-                    <div style="padding-top: 400px;" @click="gotoHelp">
+                    <div style="padding-top: 200px;" @click="gotoHelp">
                         <a class="item dialogue" style="color:#fff; !import"
                         :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('counselor') }">
                             <span>使用帮助</span>
