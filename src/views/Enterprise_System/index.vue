@@ -135,9 +135,9 @@
             </div>
             <div class="router-content">
                 <RouterView></RouterView>
-                <div style="margin-top: 12px;">
+                <!-- <div style="margin-top: 12px;">
                   <FooterView></FooterView>  
-                </div>
+                </div> -->
                 
             </div>
         </div>

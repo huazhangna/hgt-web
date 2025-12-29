@@ -13,7 +13,7 @@
                     
                         <div class="left">
                             <div class="title">
-                                <img src="@/assets/images/和光通 icon@2x.png" alt="" class="logo-icon">
+                                <img src="@/assets/images/和光通35@2x.png" alt="" class="logo-icon">
                                 <h3>填写后将展示在</h3>
                             </div>
                         </div>
@@ -91,7 +91,7 @@
                     
                         <div class="left">
                             <div class="title">
-                                <img src="@/assets/images/和光通 icon@2x.png" alt="" class="logo-icon">
+                                <img src="@/assets/images/和光通35@2x.png" alt="" class="logo-icon">
                                 <h3>填写后将展示在</h3>
                             </div>
                         </div>

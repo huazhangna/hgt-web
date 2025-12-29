@@ -55,7 +55,7 @@
                 </div>
                 <div style="width:402px; margin-left:88px">
                 <div class="qrcode-container">
-                  <img style="width:214px; height:214px" :src="qrcode" alt="微信二维码" />
+                  <img style="width:214px; height:214px"  :src="qrcode" alt="微信二维码" />
                 </div>
                 <!-- 刷新按钮放在图片下方 -->
                 <button 
@@ -207,7 +207,7 @@ const openModel = ref(false)
 const phoneCode = ref(false)
 const pollingActive = ref(false)
 const formRef = ref()
-const qrcode = ref('')
+const qrcode = ref('data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA')
 const sceneId = ref('')
 const sceneId1 = ref('')
 const isRefreshingQrcode = ref(false) // 刷新二维码的加载状态

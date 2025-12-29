@@ -22,7 +22,7 @@
                     <img src="@/assets/images/更多_icon@2x.png" alt="" class="more" />
                     <template #dropdown>
                         <el-dropdown-menu>
-                            <el-dropdown-item @click="handlePreview(item)">预览</el-dropdown-item>
+                            <!-- <el-dropdown-item @click="handlePreview(item)">预览</el-dropdown-item> -->
                             <el-dropdown-item @click="handleDownload(item)">下载</el-dropdown-item>
                             <el-dropdown-item @click="delItem(item)" divided>删除</el-dropdown-item>
                         </el-dropdown-menu>
