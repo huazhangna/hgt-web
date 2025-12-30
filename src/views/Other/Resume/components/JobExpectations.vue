@@ -22,13 +22,27 @@
                     <div class="title">你的期望职位是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="expectedPositionCode">
-                            <el-cascader style="width: 100%;" placeholder="选择期望职位"   :show-all-levels="false" v-model="form.expectedPositionCode" :options="expectedWorkPositonList"
+                            <el-select class="search" @input="handleInput1" @focus="onFocus1" 
+                    
+                            filterable 
+                            remote 
+                            :remote-method="handleRemoteSearch"
+                            @change="handleChange" 
+                          
+                            :show-no-data="false"  
+                            v-model="form.expectedPosition"  
+                            placeholder="请输入期望职位">              
+                               <el-option  v-for="(item, index) in  filteredOptions" :key="index"  :label="item.name" :value="item">{{item.name}}</el-option> 
+                            </el-select>
+                            <!-- <input type="text"  @keydown.enter="handleEnter" v-model="keyword" placeholder="请输入职位名称，如销售"> -->
+                            
+                            <!-- <el-cascader style="width: 100%;" placeholder="选择期望职位"   :show-all-levels="false" v-model="form.expectedPositionCode" :options="expectedWorkPositonList"
                             @change="handleChange" :props="{
                                 value: 'code',    // 根据实际字段名调整
                                 label: 'name',  // 根据实际字段名调整
                                 children: 'children'  // 根据实际字段名调整
                                
-                            }" />
+                            }" /> -->
                             <!-- <el-select class="dark" v-model="form.expectedPosition" placeholder="选择期望职位"></el-select> -->
                         </el-form-item>
                     </div>
@@ -72,12 +86,17 @@
 <script setup>
 import { ref, reactive, watch, onMounted, computed } from 'vue'
 import { GetExpectedWorkCity, GetExpectedPosition } from '@/apis/user'
+import PositionInput from '@/components/PositionInput1.vue';
+
 const form = defineModel()
 const step = defineModel('step')
 const formRef = ref()
+const selectedItem = ref(null)  // 存储选中的对象
 const expectedWorkCityList = ref([])
 const expectedWorkPositonList = ref([])
+const filteredOptions = ref([]);
 const status = ref('')
+const isDropdownOpen = ref(false); 
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
 watch(() => form.value?.introduction, (newVal) => {
@@ -91,9 +110,56 @@ onMounted(()=>{
     
 })
 
+const handleInput1 = (value) => {
+      // 当用户开始输入内容时，开启下拉框显示搜索结果
+  if (value) {
+    isDropdownOpen.value = true;
+  } else {
+    // 如果清空了输入内容，可以根据需求决定是否隐藏
+    isDropdownOpen.value = false;
+  }
+    handleEnter()
+}
+
 //鼠标聚焦工作城市
 const onFocus = () => {
   expectedWorkCityList.value = []
+}
+
+//  扁平化三级列表（优化渲染，避免多层v-for）
+let flatPositionList = computed(() => {
+  let flatList = [];
+  expectedWorkPositonList.value.forEach(item => {
+    if (item.children && item.children.length) {
+      item.children.forEach(ittem => {
+        if (ittem.children && ittem.children.length) {
+          flatList = flatList.concat(ittem.children);
+        }
+      });
+    }
+  });
+  return flatList;
+});
+//职位搜索
+const handleEnter = () => {
+
+}
+// 修改搜索逻辑
+const handleRemoteSearch = (query) => {
+    if (query) {
+        // 从你的计算属性 flatPositionList 中过滤出匹配项
+        filteredOptions.value = flatPositionList.value.filter(item => {
+            return item.name.toLowerCase().includes(query.toLowerCase());
+        });
+    } else {
+        // 如果没有输入，清空列表，下拉框会自动隐藏
+        filteredOptions.value = [];
+    }
+};
+
+//鼠标聚焦搜索栕
+const onFocus1 = (e) => {
+    filteredOptions.value = [] 
 }
 
 // 表单校验
@@ -230,15 +296,17 @@ const changeMin = (e) => {
 }
 
 const handleChange = (e) => {
+    console.log('dd',e)
  //   form.value.expectedPosition = e
- form.value.expectedPositionCode = e[2]
+ form.value.expectedPositionCode = e.code
      // 获取选中的文字
     // form.value.expectedPosition = getSelectedLabels(e);
     if ( form.value.expectedPositionCode ) {
     
     // 查找对应的文字
-    const labels = findLabelsByCodes(e, expectedWorkPositonList.value)
-    form.value.expectedPosition = labels[labels.length - 1]
+    form.value.expectedPosition=e.name
+    // const labels = findLabelsByCodes(e, expectedWorkPositonList.value)
+    // form.value.expectedPosition = labels[labels.length - 1]
     
     console.log('选中的文字:', form.value.expectedPosition)
     console.log('选中的code:', form.value.expectedPositionCode)

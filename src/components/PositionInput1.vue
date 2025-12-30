@@ -72,7 +72,7 @@ const keyword = async(e) =>{
     width: 100%;
     min-height: 52px;
     padding: 0 16px;
-    background: #fff;
+    background: #e0e0e0 !important;
     border-radius: 8px;
     font-size: 18px;
     color: #000;
@@ -104,6 +104,9 @@ const keyword = async(e) =>{
         width: 100%;
         flex-wrap: wrap;
 
+        .tip{
+            color: #b1b1b1;
+        }
 
         .tag {
             flex-shrink: 0;

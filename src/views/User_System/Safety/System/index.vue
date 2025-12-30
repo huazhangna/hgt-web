@@ -422,10 +422,6 @@ const getCode = async() => {
         newPhone : formData.phone
     }
   const res = await updatePhoneCode(form)
-  if(res.code != 200){
-    ElMessage.error(res.message)
-    return
-  }
     ElMessage.success({ message: res.message })
     canGetCode.value = false
     let countdown = res.data?.countdown || 30

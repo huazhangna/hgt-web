@@ -69,6 +69,7 @@ const form = reactive({
     },
     introduction: '',
     avatar: '',
+    positionTags: [],
     expectedWorkPosition:'',
     "projectExperiences": [
       {

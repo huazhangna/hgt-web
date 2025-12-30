@@ -72,7 +72,11 @@ httpInstance.interceptors.response.use(
                 // 这样会进入错误处理流程，可以统一处理401等错误
                 const businessCode = response.data?.code || 500
                 const errorMessage = response.data?.message || '请求失败'
-                ElMessage.error(errorMessage)
+                if(response.data?.code==400){
+                    ElMessage.error(errorMessage)
+                    return
+                }
+                
                 const error = new Error(errorMessage)
                 // 创建完整的错误响应对象，确保错误拦截器能正确处理
                 // 注意：这里将业务码设置为 status，这样错误拦截器可以根据 status 判断错误类型

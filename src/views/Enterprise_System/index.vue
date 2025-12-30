@@ -152,7 +152,7 @@ import { onMounted, ref, provide, inject, computed, watch } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import CompanyProofDrawer from '../Other/CompanyProof/CompanyProofDrawer.vue';
-import CustormerDrawer from '../Other/Feedback/Custormer/CustormerDrawer.vue';
+import CustormerDrawer from './Feedback/Custormer/CustormerDrawer.vue';
 import NotifyDrawer from '../Other/Notify/NotifyDrawer.vue';
 import FooterView from '@/components/FooterView.vue'
 import { getBasicInfoAPI, getCurrentRoleInfo } from '@/apis/user';
