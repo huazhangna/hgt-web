@@ -4,7 +4,11 @@
         <div class="job-item-top">
             <div class="title">
                
-                <h3 :class="{ select: select }">
+                <h3 v-if="positionItem.title" :class="{ select: select }">
+                    <span>{{ positionItem.title.length > 8 ? positionItem.title.substring(0, 8) : positionItem.title}}</span> 
+                    <span>{{ positionItem.title.length > 8 ? '…' : ''}}</span>
+                </h3>
+                <h3 v-else :class="{ select: select }">
                     <span>{{ positionItem.name.length > 8 ? positionItem.name.substring(0, 8) : positionItem.name}}</span> 
                     <span>{{ positionItem.name.length > 8 ? '…' : ''}}</span>
                 </h3>

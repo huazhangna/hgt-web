@@ -64,18 +64,18 @@
                    
                 </div>
             </div>
-           <!-- <div class="ctxBox one">
+            <div class="ctxBox one">
                 <div>
                     <div class="menuText">
                         职位标题
                     </div>
                     <el-input popper-class="select-item"  placeholder="请填写职位标题" v-model="form.title" />
-                     <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.title">
+              <!--       <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.title">
                         <el-option v-for="(item, index) in jobTitleList" :key="index" :label="item.label"
                             :value="item.value" />
-                    </el-select> 
+                    </el-select> -->
                 </div>
-            </div>-->
+            </div>
             <div class="ctxBox one">
                 <div>
                     <div class="menuText">
