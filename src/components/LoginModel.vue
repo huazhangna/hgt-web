@@ -279,7 +279,6 @@ onMounted(async()=>{
     const data = res.data || res
     if (data && data.enabled !== undefined) {
       passwordLoginEnabled.value = data.enabled
-      console.log('密码登录配置:', passwordLoginEnabled.value)
     }
   } catch (error) {
     console.error('获取密码登录配置失败:', error)
