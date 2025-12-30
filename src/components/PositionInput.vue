@@ -40,9 +40,8 @@ const delTagItem = (item) => {
 
 const openModell = async() =>{
     const res = await GetExpectedPosition()
-    console.log("fg", props.flag)
     positionList.value = res.data
-   console.log("ppppppp", res) 
+
    emit("positionModel", positionModel)
 
     openModel.value = true
