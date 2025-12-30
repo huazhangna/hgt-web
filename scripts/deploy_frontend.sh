@@ -35,6 +35,7 @@ SKIP_BUILD=false
 SKIP_DEPLOY=false
 CLEAN_DIST=false
 KEEP_BACKUP_COUNT=3
+CONFIGURE_NGINX=false  # 默认不修改nginx配置
 
 # 解析参数
 while [[ $# -gt 0 ]]; do
@@ -50,6 +51,7 @@ while [[ $# -gt 0 ]]; do
         --skip-deploy) SKIP_DEPLOY=true; shift;;
         --clean-dist) CLEAN_DIST=true; shift;;
         --keep-backup) KEEP_BACKUP_COUNT="$2"; shift 2;;
+        --configure-nginx) CONFIGURE_NGINX=true; shift;;
         -h|--help)
             echo "前端部署脚本"
             echo ""
@@ -67,6 +69,7 @@ while [[ $# -gt 0 ]]; do
             echo "  --skip-deploy             跳过部署步骤（仅构建）"
             echo "  --clean-dist              清理本地dist目录"
             echo "  --keep-backup <数量>      保留备份数量（默认: 3）"
+            echo "  --configure-nginx         配置Nginx（默认: 不配置）"
             echo "  -h, --help                显示帮助信息"
             exit 0
             ;;
@@ -532,6 +535,12 @@ configure_nginx() {
         return
     fi
     
+    # 默认不配置nginx，除非明确指定 --configure-nginx
+    if [[ "$CONFIGURE_NGINX" != "true" ]]; then
+        log_info "⏭️  跳过Nginx配置（默认不修改服务器配置，使用 --configure-nginx 启用）"
+        return
+    fi
+    
     log_step "6. 配置Nginx..."
     
     # 获取服务器域名（优先使用 --domain 参数，否则使用 HOST）
@@ -631,9 +640,54 @@ server {
         access_log off;
     }
     
+    # 微信回调接口 - 精确匹配（必须放在 location /api/ 之前）
+    location = /api/auth/portal {
+        # ✅ 修正：代理到后端实际路径
+        proxy_pass BACKEND_URL_PLACEHOLDER/api/v1/auth/portal;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        
+        # 微信验证超时设置（微信服务器可能较慢）
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 10s;
+        proxy_send_timeout 10s;
+    }
+    
     # API代理到后端服务
     location /api/ {
-        # 使用rewrite去除/api前缀，然后代理到后端
+        # ✅ 如果请求已经包含 /v1/，直接代理（避免重复 rewrite）
+        location ~ ^/api/v1/ {
+            proxy_pass BACKEND_URL_PLACEHOLDER;
+            proxy_set_header Host \$host;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            
+            # 超时设置
+            proxy_connect_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_read_timeout 60s;
+            
+            # 支持CORS
+            add_header Access-Control-Allow-Origin * always;
+            add_header Access-Control-Allow-Methods 'GET, POST, PUT, DELETE, OPTIONS' always;
+            add_header Access-Control-Allow-Headers 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization' always;
+            
+            # 处理OPTIONS预检请求
+            if (\$request_method = 'OPTIONS') {
+                add_header Access-Control-Allow-Origin * always;
+                add_header Access-Control-Allow-Methods 'GET, POST, PUT, DELETE, OPTIONS' always;
+                add_header Access-Control-Allow-Headers 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization' always;
+                add_header Access-Control-Max-Age 1728000;
+                add_header Content-Type 'text/plain; charset=utf-8';
+                add_header Content-Length 0;
+                return 204;
+            }
+        }
+        
+        # ✅ 对于其他 /api/ 路径，添加 /v1/ 前缀
         rewrite ^/api/(.*)$ /api/v1/\$1 break;
         proxy_pass BACKEND_URL_PLACEHOLDER;
         proxy_set_header Host \$host;
@@ -728,9 +782,54 @@ server {
         access_log off;
     }
     
+    # 微信回调接口 - 精确匹配（必须放在 location /api/ 之前）
+    location = /api/auth/portal {
+        # ✅ 修正：代理到后端实际路径
+        proxy_pass BACKEND_URL_PLACEHOLDER/api/v1/auth/portal;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        
+        # 微信验证超时设置（微信服务器可能较慢）
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 10s;
+        proxy_send_timeout 10s;
+    }
+    
     # API代理到后端服务
     location /api/ {
-        # 使用rewrite去除/api前缀，然后代理到后端
+        # ✅ 如果请求已经包含 /v1/，直接代理（避免重复 rewrite）
+        location ~ ^/api/v1/ {
+            proxy_pass BACKEND_URL_PLACEHOLDER;
+            proxy_set_header Host \$host;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            
+            # 超时设置
+            proxy_connect_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_read_timeout 60s;
+            
+            # 支持CORS
+            add_header Access-Control-Allow-Origin * always;
+            add_header Access-Control-Allow-Methods 'GET, POST, PUT, DELETE, OPTIONS' always;
+            add_header Access-Control-Allow-Headers 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization' always;
+            
+            # 处理OPTIONS预检请求
+            if (\$request_method = 'OPTIONS') {
+                add_header Access-Control-Allow-Origin * always;
+                add_header Access-Control-Allow-Methods 'GET, POST, PUT, DELETE, OPTIONS' always;
+                add_header Access-Control-Allow-Headers 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization' always;
+                add_header Access-Control-Max-Age 1728000;
+                add_header Content-Type 'text/plain; charset=utf-8';
+                add_header Content-Length 0;
+                return 204;
+            }
+        }
+        
+        # ✅ 对于其他 /api/ 路径，添加 /v1/ 前缀
         rewrite ^/api/(.*)$ /api/v1/\$1 break;
         proxy_pass BACKEND_URL_PLACEHOLDER;
         proxy_set_header Host \$host;
