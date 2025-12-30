@@ -40,9 +40,8 @@ const delTagItem = (item) => {
 
 const openModell = async() =>{
     const res = await GetExpectedPosition()
-    console.log("fg", props.flag)
     positionList.value = res.data
-   console.log("ppppppp", res) 
+
    emit("positionModel", positionModel)
 
     openModel.value = true
@@ -57,10 +56,13 @@ const confirm =()=>{
 //搜索
 const keyword = async(e) =>{
    // console.log('执行')
+   if(e){
     const rees = await searchPosition(e);
    // console.log("搜索", rees, e)
     searchPositionList.value = rees.data
-    emit("searchPositionList", searchPositionList)
+    emit("searchPositionList", searchPositionList)    
+   }
+
 }
 
 </script>

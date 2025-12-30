@@ -28,7 +28,7 @@
                 <span v-if="positionItem.eduBack" class="tag">
                     {{ positionItem.eduBack }}
                 </span>
-
+                <span v-if="positionItem.name && positionItem.title" class="tag">{{ positionItem.name }}</span>
             </div>
         </div>
         <div class="job-item-buttom">
