@@ -413,6 +413,10 @@ const educationLevel = ref([
         label:"博士",
         value:"DOCTOR"
     },
+    {
+        label:"学历不限",
+        value:"ANY"
+    }
 ])
 
 //福利待遇
