@@ -17,6 +17,11 @@ export const LoginByPhoneCodeAPI = ({ phone = '', code = '', userType = '' }) =>
     return http.post('/system/auth/login-by-sms', { phone, code, userType })
 }
 
+/** 获取密码登录是否开启的配置 */
+export const GetPasswordLoginEnabledAPI = () => {
+    return http.get('/public/config/password-login-enabled')
+}
+
 //获取登录二维码
 export const getQrcodeAPI = (userType = 'jobseeker') => {
     return http.get('/auth/get-qrcode', { userType })

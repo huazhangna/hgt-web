@@ -152,9 +152,9 @@
                     <router-link to="/home/privacy" target="_blank"> 《隐私政策》</router-link>
                   <router-link to="/home/service" target="_blank">《服务协议》</router-link> 
                   </label>
-                  <span class="uselink" v-show="!usePassword" @click="usePassword = true"
+                  <span class="uselink" v-show="passwordLoginEnabled && !usePassword" @click="usePassword = true"
                     style="font-size: 10px;margin-left: 12px;">切换为密码登录</span>
-                  <span class="uselink" v-show="usePassword" @click="usePassword = false"
+                  <span class="uselink" v-show="passwordLoginEnabled && usePassword" @click="usePassword = false"
                     style="font-size: 10px;margin-left: 2px;">切换为手机号登录</span>
                 </div>
               
@@ -193,7 +193,7 @@
 
 <script setup>
 import { GetUserDetailAPI, LoginByPasswordCodeAPI, LoginByPhoneCodeAPI,
-   SetPhoneCodeAPI,getQrcodeAPI, getCheckScanAPI, GetBindCodeAPI, GetBindAPI, GetScanLoginAPI } from '@/apis/user'
+   SetPhoneCodeAPI,getQrcodeAPI, getCheckScanAPI, GetBindCodeAPI, GetBindAPI, GetScanLoginAPI, GetPasswordLoginEnabledAPI } from '@/apis/user'
 import { useUserStore } from '@/stores/user'
 import { ref, computed, onMounted, onUnmounted, watch, nextTick, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -271,6 +271,19 @@ onMounted(async()=>{
   } catch (error) {
     console.error('初始化二维码失败:', error)
     // 初始化失败时，可以显示错误提示，但不阻止组件渲染
+  }
+  
+  // 获取密码登录是否开启的配置
+  try {
+    const res = await GetPasswordLoginEnabledAPI()
+    const data = res.data || res
+    if (data && data.enabled !== undefined) {
+      passwordLoginEnabled.value = data.enabled
+    }
+  } catch (error) {
+    console.error('获取密码登录配置失败:', error)
+    // 如果获取失败，默认使用 false（不开启状态）
+    passwordLoginEnabled.value = false
   }
 })
 onUnmounted(() => {
@@ -1355,6 +1368,8 @@ const handleNeedBind = (data) => {
 }
 
 const usePassword = ref(false)
+// 密码登录是否开启（从系统配置获取）
+const passwordLoginEnabled = ref(false)
 
 const emit = defineEmits(['update:modelValue', "getInfo"])
 
