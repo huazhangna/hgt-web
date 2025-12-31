@@ -13,7 +13,14 @@
                     </div>
                     
                     <div class="item gender" v-else>未知</div>
-                    <!-- <div class="item exp">10年以上</div> -->
+                    <div class="item exp" v-if="detail.workYears">
+                      <span v-if="detail.workYears=='LT_1_YEAR'">不足1年</span>
+                      <span v-if="detail.workYears=='ONE_TO_THREE'">1-3年</span>
+                      <span v-if="detail.workYears=='THREE_TO_FIVE'">3-5年</span>
+                      <span v-if="detail.workYears=='FIVE_TO_EIGHT'">5-8年</span>
+                      <span v-if="detail.workYears=='EIGHT_TO_TEN'">8-10年</span>
+                      <span v-if="detail.workYears=='GT_TEN'">10年以上</span>
+                    </div>
                     <div class="item academic">{{detail.highestEducation}}</div>
                     <div class="item status">
                         <span v-if="detail.jobStatusOptions=== 'immediately'">离职-随时到岗</span>

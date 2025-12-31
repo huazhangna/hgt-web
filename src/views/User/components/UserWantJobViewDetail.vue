@@ -8,7 +8,12 @@
         <div class="item">
             <!-- <div class="tag" v-for="(item, index) in form"> -->
                 <div class="tag">
-                <span>{{ form.workType  == 'FULL_TIME' ? '全职' : '兼职' }} | {{ form.expectedPosition || '待完善' }} | {{ form.expectedSalaryMin || '待完善'  }}-{{ form.expectedSalaryMax || '待完善'  }}</span>
+                <span>{{ form.workType  == 'FULL_TIME' ? '全职' : '兼职' }} | {{ form.expectedPosition || '待完善' }} |
+                    <span v-if="form.expectedSalaryMin && form.expectedSalaryMax">
+                       {{ form.expectedSalaryMin || '待完善'  }}-{{ form.expectedSalaryMax || '待完善'  }}k
+                    </span>
+                     <span v-else>薪资范围尚未填写</span>
+                </span>
             </div>
         </div>
     </div>

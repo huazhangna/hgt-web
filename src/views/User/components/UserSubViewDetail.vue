@@ -6,9 +6,14 @@
 
         </div>
         <div class="infoTag-box">
-            <div class="item">
+            <div class="item" v-if="form.workYears">
                 <img src="@/assets/images/工作经验 icon@2x.png">
-                <span>{{ getYearsFromNow(form.startJobTime) }}</span>
+                <span v-if="form.workYears=='LT_1_YEAR'">不足1年 |</span>
+                <span v-if="form.workYears=='ONE_TO_THREE'">1-3年 |</span>
+                <span v-if="form.workYears=='THREE_TO_FIVE'">3-5年 |</span>
+                <span v-if="form.workYears=='FIVE_TO_EIGHT'">5-8年 |</span>
+                <span v-if="form.workYears=='EIGHT_TO_TEN'">8-10年 |</span>
+                <span v-if="form.workYears=='GT_TEN'">10年以上 |</span>
             </div>
             <div class="item">
                 <img src="@/assets/images/学历 icon@2x.png">
@@ -23,9 +28,13 @@
                     <span v-if="form.jobStatusOptions=== 'not_looking'">在职-暂不考虑</span>
                 </span>
             </div>
-            <div class="item">
+            <div class="item" v-if="form.gender">
                 <img src="@/assets/images/性别@2x.png">
-                <span>{{form.sex==="MALE" ? '男' : '女'}}</span>
+                <span>{{form.gender==="MALE" ? '男' : '女'}}</span>
+            </div>
+            <div class="item" v-if="!form.gender">
+                <img src="@/assets/images/性别@2x.png">
+                <span>未知</span>
             </div>
             <div class="item">
                 <img src="@/assets/images/电话 icon@2x.png">
@@ -62,10 +71,10 @@
             <div class="column-item">
                 <div class="title">性别</div>
                 <div class="item">
-                    <div :class="{ btn: true, select: form.sex == 'MALE' }" @click="form.sex = 'MALE'">
+                    <div :class="{ btn: true, select: form.gender == 'MALE' }" @click="form.gender = 'MALE'">
                         <span>男</span>
                     </div>
-                    <div :class="{ btn: true, select: form.sex == 'FEMALE' }" @click="form.sex = 'FEMALE'">
+                    <div :class="{ btn: true, select: form.gender == 'FEMALE' }" @click="form.gender = 'FEMALE'">
                         <span>女</span>
                     </div>
                 </div>

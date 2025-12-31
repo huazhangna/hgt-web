@@ -7,7 +7,7 @@
         <div class="item" v-if="form && form.length>0">
             <div class="school-item" v-for="(item, index) in form" :key="index">
                 <div class="school-info">
-                    <img src="@/assets/images/学校 logo@2x.png" class="avatar">
+                    <!-- <img src="@/assets/images/学校 logo@2x.png" class="avatar"> -->
                     <div class="info-box">
                         <div class="top">
                             <h3>{{ item.university }}</h3>

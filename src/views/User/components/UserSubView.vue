@@ -48,7 +48,7 @@
                     <div class="item">
                         <img src="@/assets/images/工作经验 icon@2x.png" alt="工作经验">
                         <span v-if="form.workYears">{{ convertWorkYearsToText(form.workYears) }}</span>
-                        <span v-else-if="form.startJobTime">{{ getYearsFromNow(form.startJobTime) || '工作经验尚未填写' }}</span>
+                        <!-- <span v-else-if="form.startJobTime">{{ getYearsFromNow(form.startJobTime) || '工作经验尚未填写' }}</span> -->
                         <span v-else>工作经验尚未填写</span>
                     </div>
                 </el-tooltip>
@@ -554,13 +554,13 @@ const clearImage = () => {
 
 // 工作年限选项
 const workYearsOptions = reactive({
-    'LESS_THAN_ONE': '不足一年',
-    'ONE_TO_TWO': '1-2年',
-    'TWO_TO_THREE': '2-3年',
+    'LT_1_YEAR': '不足一年',
+    'ONE_TO_THREE': '1-3年',
+    //'TWO_TO_THREE': '2-3年',
     'THREE_TO_FIVE': '3-5年',
     'FIVE_TO_EIGHT': '5-8年',
     'EIGHT_TO_TEN': '8-10年',
-    'MORE_THAN_TEN': '10年以上'
+    'GT_TEN': '10年以上'
 })
 
 // 求职状态选项
@@ -705,13 +705,13 @@ const getJobStatusText = (status) => {
 const convertWorkYearsToText = (workYears) => {
     if (!workYears) return '尚未填写'
     const workYearsMap = {
-        'LESS_THAN_ONE': '不足一年',
-        'ONE_TO_TWO': '1-2年',
-        'TWO_TO_THREE': '2-3年',
-        'THREE_TO_FIVE': '3-5年',
-        'FIVE_TO_EIGHT': '5-8年',
-        'EIGHT_TO_TEN': '8-10年',
-        'MORE_THAN_TEN': '10年以上'
+        'LT_1_YEAR': '不足一年',
+    'ONE_TO_THREE': '1-3年',
+    //'TWO_TO_THREE': '2-3年',
+    'THREE_TO_FIVE': '3-5年',
+    'FIVE_TO_EIGHT': '5-8年',
+    'EIGHT_TO_TEN': '8-10年',
+    'GT_TEN': '10年以上'
     }
     return workYearsMap[workYears] || workYears
 }

@@ -13,7 +13,14 @@
                             <!-- <span>3分钟前在线</span> -->
                         </div>
                         <div class="sub-info">
-                            <!-- 10年以上 |  -->
+                          <span v-if="item.workYears">
+                            <span v-if="item.workYears=='LT_1_YEAR'">不足1年 |</span>
+                            <span v-if="item.workYears=='ONE_TO_THREE'">1-3年 |</span>
+                            <span v-if="item.workYears=='THREE_TO_FIVE'">3-5年 |</span>
+                            <span v-if="item.workYears=='FIVE_TO_EIGHT'">5-8年 |</span>
+                            <span v-if="item.workYears=='EIGHT_TO_TEN'">8-10年 |</span>
+                            <span v-if="item.workYears=='GT_TEN'">10年以上 |</span>
+                          </span> 
                             {{ item.highestEducation ? item.highestEducation : '学历暂无' }} |
                             <span v-if="item.jobStatusOptions=== 'immediately'">离职-随时到岗</span>
                             <span v-if="item.jobStatusOptions=== 'open_to_opportunities'">在职-考虑机会</span>
