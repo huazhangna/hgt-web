@@ -259,7 +259,7 @@
 </template>
 
 <script setup>
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import PositionInput from '@/components/PositionInput1.vue';
 import { computed, ref, reactive, watch,  onMounted, provide } from 'vue';
 import cityList from '@/assets/address.json'
@@ -280,6 +280,7 @@ const Top = ref(0)
 const Left = ref(0)
 const flag = ref(-1)
 const route = useRoute()
+const router = useRouter()
 console.log('type',route.query.type)
 
 const emit = defineEmits(['positionList']);
@@ -717,11 +718,16 @@ const validateForm = () => {
 }
 const subb = () => {
     validateForm()
+    if(form.value.requirement==''){
+        ElMessage.error('任职要求不能为空') 
+        return
+    }
     addPositionItemAPI(form).then((res) => {
         ElMessage({
             message: res.message,
             type: 'success',
         })
+        router.push({path:'/compsystem/position'})
     }).catch((err) => {
 
     })

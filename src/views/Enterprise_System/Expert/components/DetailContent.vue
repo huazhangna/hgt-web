@@ -8,8 +8,12 @@
                 </div>
               
                 <div class="info-tag-box">
-                    <div class="item gender" >{{detail.sex==="MALE" ? '男' : '女'}}</div>
-                    <div class="item exp">10年以上</div>
+                    <div v-if="detail.gender">
+                      <div class="item gender">{{detail.gender==="MALE" ? '男' : '女'}}</div>  
+                    </div>
+                    
+                    <div class="item gender" v-else>未知</div>
+                    <!-- <div class="item exp">10年以上</div> -->
                     <div class="item academic">{{detail.highestEducation}}</div>
                     <div class="item status">
                         <span v-if="detail.jobStatusOptions=== 'immediately'">离职-随时到岗</span>
@@ -28,7 +32,10 @@
                 <div class="item">
                     <div class="want-job-tags">
                         <div class="tag">
-                            <span>{{detail.workType == "FULL_TIME" ? "全职" : "兼职"}}</span> | {{detail.expectedPosition}} | {{detail.expectedSalaryMin}}-{{detail.expectedSalaryMax}}k
+                            <span v-if="detail.workType">{{detail.workType == "FULL_TIME" ? "全职" : "兼职"}}</span> 
+                            <span v-if="!detail.workType">全职</span> 
+                            | {{detail.expectedPosition}}
+                            | {{detail.expectedSalaryMin}}-{{detail.expectedSalaryMax}}k
                         </div>
                     </div>
                 </div>

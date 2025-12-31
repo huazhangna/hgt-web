@@ -13,7 +13,8 @@
                             <!-- <span>3分钟前在线</span> -->
                         </div>
                         <div class="sub-info">
-                            10年以上 | {{ item.highestEducation ? item.highestEducation : '学历暂无' }} |
+                            <!-- 10年以上 |  -->
+                            {{ item.highestEducation ? item.highestEducation : '学历暂无' }} |
                             <span v-if="item.jobStatusOptions=== 'immediately'">离职-随时到岗</span>
                             <span v-if="item.jobStatusOptions=== 'open_to_opportunities'">在职-考虑机会</span>
                             <span v-if="item.jobStatusOptions=== 'one_month'">在职-月内到岗</span>

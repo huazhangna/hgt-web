@@ -48,14 +48,14 @@
                 <h3>微信扫码登录</h3>
                 
                 <!-- 登录类型选择 -->
-                <div class="loginType" style="margin-left: 50px; width:302px;">
+                <div class="loginType1" >
                   <div class="slider" :style="sliderStyle"></div>
                   <div :class="{ active: activeTab === 'jobseeker' }" @click="handleLoginTypeChange('jobseeker')">求职者登录</div>
                   <div :class="{ active: activeTab === 'recruiter' }" @click="handleLoginTypeChange('recruiter')">企业登录</div>
                 </div>
-                <div style="width:402px; margin-left:88px">
+                <div class="qrode">
                 <div class="qrcode-container">
-                  <img style="width:214px; height:214px"  :src="qrcode" alt="微信二维码" />
+                  <img class="wechat" :src="qrcode" alt="微信二维码" />
                 </div>
                 <!-- 刷新按钮放在图片下方 -->
                 <button 
@@ -70,7 +70,7 @@
                     <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10M23 14L18.36 18.36A9 9 0 0 1 3.51 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
                   <span v-else class="loading-spinner"></span>
-                  <span style="margin-left: 6px;">刷新二维码</span>
+                  <span class="refresh">刷新二维码</span>
                 </button>
                 <p>首次验证通过即注册和光通账号</p>
                 </div>
@@ -2133,9 +2133,22 @@ const subLogin = async() => {
   .qr{
     position: relative;
     .content{
+      width:382px;
       position:absolute;
       top:78px;
       left:0px;
+
+      .loginType1{
+        display: flex;
+        background-color: #f2f2f2;
+        position: relative;
+        margin-bottom: 15px;
+        border-radius: 5px;
+        border-bottom: 1px solid #eee;
+        margin-left: 50px; 
+        width:302px;
+      }
+
     }
     .content1{
       width:382px;
@@ -2190,7 +2203,7 @@ const subLogin = async() => {
     transition: all .3s ease;
     font-size: .72917vw;
     color: #666;
-    margin-left:44px;
+    /*margin-left:44px;*/
     margin-bottom: 0.41667vw;
 }
 
@@ -2225,7 +2238,7 @@ const subLogin = async() => {
   }
   
   .right h3 {
-    font-size: 32px;
+   
     color: #333;
    
     font-weight: 800;
@@ -2241,7 +2254,7 @@ const subLogin = async() => {
     border-bottom: 1px solid #eee;
   }
   
-  .loginType div {
+  .loginType div, .loginType1 div{
     flex: 1;
     text-align: center;
     padding: 10px 0;
@@ -2251,11 +2264,11 @@ const subLogin = async() => {
     position: relative;
   }
   
-  .loginType .slider~div {
+  .loginType .slider~div, .loginType1 .slider~div {
     font-weight: 800;
   }
   
-  .loginType div.active {
+  .loginType div.active, .loginType1 div.active {
     background: var(--background-golden);
     -webkit-background-clip: text;
     background-clip: text;
@@ -2353,6 +2366,10 @@ const subLogin = async() => {
     margin: 20px 0;
     font-size: 12px;
     color: #666;
+
+    a{
+      font-size: 12px;
+    }
   }
   
   .readme input {
@@ -2443,5 +2460,17 @@ const subLogin = async() => {
   .modelFooter .item .text span {
     font-size: 14px;
     color:#363636;
+  }
+  .qrode{
+    width:402px; 
+    text-align:center;
+
+    .qrcode-container{
+      img.wechat{
+        width:214px; 
+        height:214px
+      }
+    }
+
   }
   </style>
