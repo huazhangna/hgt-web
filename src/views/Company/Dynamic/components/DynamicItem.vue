@@ -2,7 +2,7 @@
     <div class="dynamic-box">
         <div class="sourceBox">
             <div class="source">
-                <img src="@/assets/images/头像7_1@2x.png" class="user">
+                <img :src="defaultAvatar" class="user">
                 <div class="info">
                     <h3>{{ dynamic.username }}</h3>
                     <div class="identity">
@@ -30,6 +30,8 @@
 
 <script setup>
 import ImgListView from '@/components/ImgListView.vue';
+// 导入默认头像图片
+import defaultAvatar from '@/assets/images/头像7_1@2x.png';
 
 const props = defineProps({
     dynamic: { type:Object, default: {} }

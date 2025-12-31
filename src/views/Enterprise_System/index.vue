@@ -28,7 +28,7 @@
                     
                     </a>   
                     <div style="padding-top: 200px;" @click="gotoHelp">
-                        <a class="item dialogue" style="color:#fff; !import"
+                        <a class="item dialogue" style="color:#fff !important"
                         :class="{ 'router-link-exact-active': $route.path.split('/')[2]?.includes('counselor') }">
                             <span>使用帮助</span>
                         
@@ -81,7 +81,7 @@
                         <span>{{userInfo?.nickname || userInfo?.username || '用户'}}</span>
                         <div class="pic">
                             <img 
-                                :src="userInfo?.avatar || '@/assets/images/头像7_1@2x.png'" 
+                                :src="userInfo?.avatar || defaultAvatar" 
                                 class="picImg"
                                 @error="handleAvatarError"
                             >
@@ -90,7 +90,7 @@
                             v-click-outside="() => openUserFn = false">
                             <div class="show-top">
                                 <img 
-                                    :src="userInfo?.avatar || '@/assets/images/头像7_1@2x.png'" 
+                                    :src="userInfo?.avatar || defaultAvatar" 
                                     class="show-pic"
                                     @error="handleAvatarError"
                                 >
@@ -158,6 +158,8 @@ import FooterView from '@/components/FooterView.vue'
 import { getBasicInfoAPI, getCurrentRoleInfo } from '@/apis/user';
 import { useUserStore } from '@/stores/user';
 import { notifyAPI } from '@/apis/notify';
+// 导入默认头像图片
+import defaultAvatar from '@/assets/images/头像7_1@2x.png';
 const userInfo = ref({})
 const companyInfo = ref({})
 const userStore = useUserStore()
@@ -206,7 +208,10 @@ onMounted(() => {
 
 // 头像加载失败时的处理
 const handleAvatarError = (event) => {
-    event.target.src = '@/assets/images/头像7_1@2x.png'
+    // 防止无限循环：如果已经设置过默认头像，就不再处理
+    if (event.target.dataset.fallbackSet) return
+    event.target.dataset.fallbackSet = 'true'
+    event.target.src = defaultAvatar
 }
 
 // 初始化通知未读数量
