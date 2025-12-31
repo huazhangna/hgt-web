@@ -84,12 +84,13 @@ const handleRecordIntention = async (item) => {
       intentionType: 'INTERESTED', // 预约人才默认为"感兴趣"
       remark: '预约人才'
     })
-
-    if (res.code === 200) {
+    
+    console.log('rrr', res)
+    if (res?.code == 200) {
       ElMessage.success('预约成功！顾问已收到您的需求，将尽快与您联系。')
     } else {
       // 显示后端返回的具体错误信息
-      ElMessage.error(res.message || '预约失败，请稍后重试')
+     // ElMessage.error(res?.message || '预约失败，请稍后重试')
     }
   } catch (error) {
     console.error('记录意向操作失败:', error)

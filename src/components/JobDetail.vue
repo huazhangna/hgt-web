@@ -27,7 +27,7 @@
                 <!-- <div class="address">
                     {{ positionItem.city }}·{{ positionItem.location }}
                 </div> -->
-                <div class="jobTime">
+                <div class="jobTime" v-if="positionItem.workExperience">
                     <span v-if="positionItem.workExperience =='LT_1_YEAR'" class="tag">1年以下</span>
                     <span v-if="positionItem.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
                     <span v-if="positionItem.workExperience =='THREE_TO_FIVE'" class="tag">3~5年</span>
@@ -240,8 +240,12 @@ const chat = async () => {
             resumeId: resumeId,
             coverLetter: '你好'
         };
-        await applyPositionAPI(applyData);
-        ElMessage.success('申请已送达，可联系顾问跟踪最新进展！');
+        const applyRes = await applyPositionAPI(applyData);
+        console.log('applyRes', applyRes)
+        if(applyRes?.code==200){
+            ElMessage.success('申请已送达，可联系顾问跟踪最新进展！');
+        }
+        
     } catch (error) {
         
         // 提取错误信息，优先使用后端返回的具体错误信息
