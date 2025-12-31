@@ -83,7 +83,7 @@ const searchExpert = async() => {
 const getSearchPerson = async() =>{
     const res = await getSearch()
     searchPersonList.value = res.data.records
-    console.log("搜索牛人", searchPersonList, res)
+    
 }
 
 const openDetailFn = async(item)=>{
@@ -91,6 +91,7 @@ const openDetailFn = async(item)=>{
     openDrawer.value = true
     const res = await getSearchDetail(item.userId, item.resumeId)
    detail.value = res.data
+   console.log("搜索牛人", detail)
    if(detail.value.educationInfoVOs!=undefined && detail.value.educationInfoVOs.length>0){
     for(let i = 0; i < detail.value.educationInfoVOs.length; i++){
         detail.value.educationInfoVOs[i].enrollmentDate = detail.value.educationInfoVOs[i].enrollmentDate.substring(0,10)

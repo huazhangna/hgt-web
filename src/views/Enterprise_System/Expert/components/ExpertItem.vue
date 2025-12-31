@@ -1,5 +1,5 @@
 <template>
-    <div>
+   
         <div v-for="(item, index) in searchPersonList" :key="index" class="expert-item-box" :style="{ 'margin-bottom': flag ? '20px' : '' }">
             <div class="top">
                 <div class="content" >
@@ -10,7 +10,7 @@
                     <div class="sub-box">
                         <div class="sub-top">
                             <h3>{{item.name}}</h3>
-                            <span>3分钟前在线</span>
+                            <!-- <span>3分钟前在线</span> -->
                         </div>
                         <div class="sub-info">
                             10年以上 | {{ item.highestEducation ? item.highestEducation : '学历暂无' }} |
@@ -50,7 +50,7 @@
                 </div>
             </div>
         </div>
-    </div>
+   
 </template>
 
 <script setup>

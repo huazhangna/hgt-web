@@ -33,7 +33,7 @@
                     <div class="option-item">
                         <el-form-item class="item" prop="birthDate">
                             <el-date-picker v-model="form.birthDate" @change="birth" class="dark" style="width: 100%;height: 52px;"
-                                type="date" placeholder="请选择出生年月日" value-format="YYYY=MM-DD" />
+                                type="month" placeholder="请选择出生年月日" value-format="YYYY=MM-DD" />
                         </el-form-item>
                     </div>
                 </div>

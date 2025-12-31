@@ -4,8 +4,9 @@
             <div class="user-sub">
                 <div class="sub-top">
                     <h3>{{detail.name}}</h3>
-                    <span>3分钟前在线</span>
+                    <!-- <span>3分钟前在线</span> -->
                 </div>
+              
                 <div class="info-tag-box">
                     <div class="item gender" >{{detail.sex==="MALE" ? '男' : '女'}}</div>
                     <div class="item exp">10年以上</div>
@@ -27,7 +28,7 @@
                 <div class="item">
                     <div class="want-job-tags">
                         <div class="tag">
-                            <span>{{detail.workType == "FULL_TIME" ? "全职" : "兼职"}}</span> | {{detail.expectedPosition}} | {{detail.expectedSalaryMin}}-{{detail.expectedSalaryMax}}
+                            <span>{{detail.workType == "FULL_TIME" ? "全职" : "兼职"}}</span> | {{detail.expectedPosition}} | {{detail.expectedSalaryMin}}-{{detail.expectedSalaryMax}}k
                         </div>
                     </div>
                 </div>
@@ -97,7 +98,7 @@
                 <div class="item">
                     <div class="education-item" v-for="(item, index) in detail.educationInfoVOs" :key="index">
                         <div class="education-item-top">
-                            <img src="@/assets/images/学校 logo@2x.png" class="logo">
+                            <!-- <img src="@/assets/images/学校 logo@2x.png" class="logo"> -->
                             <div class="school-info">
                                 <div class="school-info-top">
                                     <h3>{{item.university}}</h3>
