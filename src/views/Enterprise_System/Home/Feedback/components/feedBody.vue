@@ -28,10 +28,13 @@
                 <div>上传图片</div>
             </el-upload>                
             </div> -->
-            <UploadPic v-model="form.imgUrl" />
+            <el-form-item prop="imgUrl">
+                <UploadPic v-model="form.imgUrl" />
+            </el-form-item>
+            
         </div>
         <div class="footer">
-            <button class="cancell">取消</button>
+            <button class="cancell" @click="cancel">取消</button>
             <button class="subb" @click="submit">确定</button>
         </div>
     </div>
@@ -42,7 +45,7 @@
 import { ref, onMounted, reactive } from 'vue'
 import TextareaBox from '@/components/TextareaBox.vue'
 import UploadPic from './UploadPic.vue';
-const emit = defineEmits(['form'])
+const emit = defineEmits(['form', 'close'])
 const form = defineModel()
 const currentIndex = ref('')
 const description = ref('')
@@ -77,6 +80,9 @@ const rules = {
   ],
   feedbackType: [
     { required: true, message: '反馈类型不能为空', trigger: 'change' }
+  ],
+  imgUrl: [
+    { required: true, message: '图片不能为空', trigger: 'change' }
   ]
 }
 
@@ -96,22 +102,22 @@ const validateForm = () => {
     })
 }
 
-const next = async () => {
-    try {
-        await validateForm()
-        step.value = 4
-    } catch (error) {
-        console.error('表单验证失败:', error.message)
-        ElMessage.error(error.message)
-    }
-}
 
 const choseTab = (val) => {
     currentIndex.value = val
     form.value.feedbackType = val
  
 }
-const submit = () => {
+
+const cancel = () =>{
+    emit('close')
+}
+const submit = async() => {
+    await validateForm()
+    if(form.value.imgUrl==''){
+        ElMessage.error('图片不能为空')
+        return
+    }
     console.log('意见', form)
     emit('form', form)
 

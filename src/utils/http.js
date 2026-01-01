@@ -286,6 +286,7 @@ httpInstance.interceptors.response.use(
         // 网络错误、配置错误等也不应该清空用户信息
         const userStore = useUserStore()
         const is401Error2 = error.response?.status === 401 || error.response?.data?.code === 401
+        console.log('is401Error2', is401Error2)
         if (is401Error2) {
             // 401错误已经在上面处理过了（尝试刷新token），这里不需要再次清空
             // 但如果走到这里说明token刷新失败或没有refresh_token，需要清空
@@ -293,6 +294,7 @@ httpInstance.interceptors.response.use(
             if (!originalRequest?._retry) {
                 userStore.clearInfo()
                 localStorage.setItem('timer', true)
+                return
             }
         }
         

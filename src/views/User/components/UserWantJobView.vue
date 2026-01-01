@@ -106,7 +106,7 @@
 import { ref, computed, provide, onMounted } from 'vue'
 import SecondConfirm from './SecondConfirm.vue'
 import deepEqual from './general/deepequal'
-import PositionInput from '@/components/PositionInput1.vue';
+import PositionInput from '@/components/PositionInput2.vue';
 import { getWorkCitiesAPI } from '@/apis/common';
 import { ElMessage } from 'element-plus'
 

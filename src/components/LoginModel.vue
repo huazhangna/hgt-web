@@ -1776,7 +1776,7 @@ const subLogin = async() => {
     }).then(async (res) => {
       stopPolling()
       ElMessage.success({ message: res.message })
-     localStorage.setItem("timer", true)
+     localStorage.setItem("timers", true)
       // 注意：密码登录接口返回 UnifyResponseVO，结构是 { code: 200, data: { access_token: "...", refresh_token: "..." } }
       const token = res.data?.access_token || res.data?.token || res.token
       console.log('密码登录成功 - 保存token:', { token, res })

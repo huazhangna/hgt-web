@@ -1411,7 +1411,10 @@ const router = createRouter({
 // 路由全局守卫
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
-  
+
+  if (from.meta?.requireSave) {
+    localStorage.removeItem('timer')
+  }
   // 开发环境：输出调试信息（减少重复日志，只在路径变化时输出）
   if (import.meta.env.DEV && (to.path.startsWith('/admin') || to.path.startsWith('/support')) && from.path !== to.path) {
     logger.debug('路由守卫', '路由守卫检查', {

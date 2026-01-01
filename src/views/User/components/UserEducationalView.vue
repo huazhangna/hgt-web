@@ -45,65 +45,74 @@
     <div v-show="startEdit" class="editBox">
         <h3  v-if="currentForm.id>0">修改教育经历</h3>
         <h3 v-else>添加教育经历</h3>
-        <div class="column-box">
-            <div class="column-item">
-                <div class="title">学校名称</div>
-                <div class="item">
-                    <el-autocomplete
-                        class="white"
-                        v-model="currentForm.university"
-                        :fetch-suggestions="searchUniversities"
-                        :trigger-on-focus="false"
-                        placeholder="例如: 清华大学"
-                        @select="handleUniversitySelect"
-                        style="width: 100%"
-                        clearable
-                    >
-                        <template #default="{ item }">
-                            <div class="university-option">
-                                <img v-if="item.logoUrl" :src="item.logoUrl" class="university-logo" />
-                                <span>{{ item.universityName }}</span>
-                            </div>
-                        </template>
-                    </el-autocomplete>
+        <div >
+            <el-form class="column-box" :model="currentForm" :rules="rules" ref="formRef">
+                <div class="column-item">
+                    <div class="title">学校名称</div>
+                    <el-form-item prop="university">
+                        <div class="item">
+                            <el-autocomplete
+                                class="white"
+                                v-model="currentForm.university"
+                                :fetch-suggestions="searchUniversities"
+                                :trigger-on-focus="false"
+                                placeholder="例如: 清华大学"
+                                @select="handleUniversitySelect"
+                                style="width: 100%"
+                                clearable
+                            >
+                                <template #default="{ item }">
+                                    <div class="university-option">
+                                        <img v-if="item.logoUrl" :src="item.logoUrl" class="university-logo" />
+                                        <span>{{ item.universityName }}</span>
+                                    </div>
+                                </template>
+                            </el-autocomplete>
+                        </div>                        
+                    </el-form-item>
+
                 </div>
-            </div>
-            <div class="column-item">
-                <div class="title">学历</div>
-                <div class="item">
-                    <el-select class="white" v-model="currentForm.educationLevel">
-                        <el-option v-for="(item, index) in educationLevel" :key="index" :value="item.value">{{item.value}}</el-option>
-                    </el-select>
-                    <!-- <el-select class="white" v-model="currentForm.academic" placeholder="选择学历"></el-select> -->
+                <div class="column-item">
+                    <div class="title">学历</div>
+                    <div class="item">
+                        <el-select class="white" v-model="currentForm.educationLevel">
+                            <el-option v-for="(item, index) in educationLevel" :key="index" :value="item.value">{{item.value}}</el-option>
+                        </el-select>
+                        <!-- <el-select class="white" v-model="currentForm.academic" placeholder="选择学历"></el-select> -->
+                    </div>
                 </div>
-            </div>
-            <div class="column-item">
-                <div class="title">专业</div>
-                <div class="item">
-                    <el-input class="white" v-model="currentForm.major" placeholder="例如：数字媒体艺术"></el-input>
-                    <!-- <el-select class="white" v-model="currentForm.major" placeholder="例如：数字媒体艺术"></el-select> -->
+                <div class="column-item">
+                    <div class="title">专业</div>
+                    <el-form-item prop="major">
+                            <div class="item">
+                                <el-input class="white" v-model="currentForm.major" placeholder="例如：数字媒体艺术"></el-input>
+                                <!-- <el-select class="white" v-model="currentForm.major" placeholder="例如：数字媒体艺术"></el-select> -->
+                            </div>                        
+                    </el-form-item>
+
                 </div>
-            </div>
-            <div class="column-item">
-                <div class="title">时间段</div>
-                <div class="item">
-                    <el-date-picker class="white" v-model="currentForm.enrollmentDate" @change="changeStartTime" style="width: 100%;height: 52px;"
-                    type="date" value-format="YYYY-MM-DD" placeholder="选择年份" />
-                    <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择年份"></el-select> -->
-                    <span>至</span>
-                    <el-date-picker class="white" v-model="currentForm.graduationDate" @change="changeLastTime" style="width: 100%;height: 52px;"
-                    type="date" value-format="YYYY-MM-DD" placeholder="选择年月" />
-                    <!-- <el-select class="white" v-model="currentForm.lastTime" placeholder="选择年份"></el-select> -->
+                <div class="column-item">
+                    <div class="title">时间段</div>
+                    <div class="item">
+                        <el-date-picker class="white" v-model="currentForm.enrollmentDate" @change="changeStartTime" style="width: 100%;height: 52px;"
+                        type="date" value-format="YYYY-MM-DD" placeholder="选择年份" />
+                        <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择年份"></el-select> -->
+                        <span>至</span>
+                        <el-date-picker class="white" v-model="currentForm.graduationDate" @change="changeLastTime" style="width: 100%;height: 52px;"
+                        type="date" value-format="YYYY-MM-DD" placeholder="选择年月" />
+                        <!-- <el-select class="white" v-model="currentForm.lastTime" placeholder="选择年份"></el-select> -->
+                    </div>
                 </div>
-            </div>
-            <div class="column-item" style="grid-column: 3 / 1;">
-                <div class="title">培训与核心经验(选填)</div>
-                <div class="item">
-                    <TextareaBox v-model="currentForm.campusExperience" :max-len="3000"
-                        :placeholder="'1.在校获得的荣誉...\n2.所学的主要课程...\n3.在校担任的职位...'" :show-ai="true">
-                    </TextareaBox>
-                </div>
-            </div>
+                <div class="column-item" style="grid-column: 3 / 1;">
+                    <div class="title">培训与核心经验(选填)</div>
+                    <div class="item">
+                        <TextareaBox v-model="currentForm.campusExperience" :max-len="3000"
+                            :placeholder="'1.在校获得的荣誉...\n2.所学的主要课程...\n3.在校担任的职位...'" :show-ai="true">
+                        </TextareaBox>
+                    </div>
+                </div>                
+            </el-form>
+
         </div>
         <div class="sub-box">
             <div class="noneMe"></div>
@@ -129,17 +138,18 @@ import { searchUniversities as searchUniversitiesAPI } from '@/apis/university'
 const emit = defineEmits(['update', 'currentForm', 'status'])
 const props = defineProps(['id', 'educationalLists'])
 const form = defineModel()
+const formRef = ref()
 const startEdit = ref(false)
 const confirmModel = ref(false)
 const confirmModel3 = ref(false)
 const idd = ref(0)
+const obj = ref({})
 
 if(props.projectExperienceList){
   if(props.projectExperienceList.length<=0 ){
     emit("status", 1)
 }  
 }
-
 
 const beforForm = ref({})
 const currentForm = ref({
@@ -173,6 +183,32 @@ const clear = () => {
         enrollmentDate: '',
         campusExperience: ''
     }
+}
+
+const rules = reactive({
+    university: [
+        { required: true, message: '请输入学校名称', trigger: 'blur' }
+    ],
+    major: [
+        { required: true, message: '请输入专业名称', trigger: 'blur' }
+    ]
+})
+
+const validateForm = () => {
+    return new Promise((resolve, reject) => {
+        if (!formRef.value) {
+            reject(new Error('表单引用未找到'))
+            return
+        }
+
+        formRef.value.validate((valid) => {
+            if (valid) {
+                resolve(true)
+            } else {
+                reject(new Error('请完善表单信息'))
+            }
+        })
+    })
 }
 
 const educationLevel = reactive({
@@ -209,7 +245,8 @@ const changeEducational = (item) => {
     startEdit.value = true
 }
 const delEducational = (item) => {
-    idd.value = item.id
+    console.log('itemm', item)
+    obj.value = item
     confirmModel3.value = true
   //  form.value = form.value.filter((i) => i.id !== item.id)
 }
@@ -233,7 +270,8 @@ const changeLastTime = (e) =>{
     const formattedDate = e.replace(/=/g, '-');
     currentForm.value.graduationDate = formattedDate
 }
-const submit = () => {
+const submit = async() => {
+    await validateForm()
     emit("currentForm", currentForm)
 
     clear()
@@ -241,7 +279,7 @@ const submit = () => {
 }
 
 const submitDel = () => {
-    emit("idd", idd.value)
+    emit("idd", obj.value)
 }
 
 // 搜索学校

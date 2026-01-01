@@ -1016,13 +1016,14 @@ const GetAllEducationsList = async(resumeId) => {
 }
 
 //删除教育经历（优化：局部更新）
-const idd2 = async(eduId) => {
+const idd2 = async(obj) => {
     try {
-        const res = await delEducation(eduId)
+        const res = await delEducation(obj.id)
         ElMessage.success(res?.message || '删除成功')
         
         // 从列表中移除
-        await GetAllEducationsList(eduId)
+      const rrs = await GetAllEducationsList(obj.resumeId)
+      console.log("rrs", rrs)
     } catch (err) {
         console.error('删除教育经历失败:', err)
         ElMessage.error('删除失败，请重试')

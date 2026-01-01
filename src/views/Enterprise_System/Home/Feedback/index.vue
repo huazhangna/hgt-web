@@ -6,7 +6,7 @@
   </template>
   <template #default>
     <Prompt></Prompt>
-    <FeedBody v-model="form" @form="forms"></FeedBody>
+    <FeedBody v-model="form" @form="forms" @close="close"></FeedBody>
   </template>
   </el-drawer>
 </template>
@@ -30,8 +30,15 @@ const refresh = ()  => {
     form.imgUrl = [],
     form.imgUrlArr = [],
     form.feedbackImages='',
-    form.feedbackType = ''
+    form.feedbackType = 'function_suggestion'
 }
+
+//取消
+const close = () => {
+  openDrawer.value = false
+  refresh()
+}
+
 const forms = () => {
     console.log('fe', form)
     

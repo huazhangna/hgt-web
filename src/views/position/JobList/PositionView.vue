@@ -184,11 +184,14 @@ const handleOpen = async() =>{
 }
 
 const keyword = async(e) =>{
-    const rees = await searchPosition(e);
-   // console.log("搜索", rees, e)
-    searchPositionList.value = rees.data
-    emit("searchPositionList", searchPositionList)
-    console.log('切换', e)
+    if(e){
+        const rees = await searchPosition(e);
+    // console.log("搜索", rees, e)
+        searchPositionList.value = rees.data
+        emit("searchPositionList", searchPositionList)
+        console.log('切换', e)        
+    }
+
 }
 
 const success = (e) => {

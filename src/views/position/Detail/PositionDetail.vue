@@ -488,14 +488,15 @@ watch(
       let matched = route.matched.filter(item => item.meta && item.meta.title)
     // 二次校验替换
     matched = matched.map((item) => {
+   
         if (item.meta.title == '职位列表') {
           if(detail.value.cityArr[1] != '市辖区'){
             item.meta.title = detail.value.cityArr[1] + '招聘·'+detail.value.title+'招聘'
-            item.path += '?keyword=' +detail.value.cityArr[1]+'招聘·'+detail.value.title+'招聘'            
+         //   item.path += '?keyword=' +detail.value.cityArr[1]+'招聘·'+detail.value.title+'招聘'            
           }
           if(detail.value.cityArr[1] == '市辖区'){
             item.meta.title = detail.value.cityArr[0] + '招聘·'+detail.value.title+'招聘'
-            item.path += '?keyword=' +detail.value.cityArr[0]+'招聘·'+detail.value.title+'招聘'            
+          //  item.path += '?keyword=' +detail.value.cityArr[0]+'招聘·'+detail.value.title+'招聘'            
           }
 
         }

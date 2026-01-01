@@ -136,6 +136,7 @@ defineExpose({
 
         .upload-ctx {
             flex-shrink: 0;
+            width:101px;
             height: 101px;
             background-image: #fff;
             border: 1px dashed #666666;

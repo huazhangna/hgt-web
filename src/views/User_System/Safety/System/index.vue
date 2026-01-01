@@ -838,7 +838,10 @@ const submit1 = async() => {
                 message: res.message,
                 type: 'success',
             })
+            await userStore.fetchUserInfo()
+            await getUserInfo()
             cancelModel.value=false
+            router.push({path:'/home'})
         console.log("rres", res)
     }
 }

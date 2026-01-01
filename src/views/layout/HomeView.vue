@@ -187,7 +187,6 @@ const state = ref(false)
 const status1 = ref(false)
 const status2 = ref(false)
 const emit = defineEmits(['status'])
-console.log("userStore", userStore.userInfo)
 if(userStore.userInfo==null){
     flag.value=true
    

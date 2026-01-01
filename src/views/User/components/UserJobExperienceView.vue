@@ -20,8 +20,8 @@
                     <div class="time">{{ item.startDate }}至{{ item.endDate }}</div>
                 </div>
                 <div class="detail">
-                    {{ item.description || '尚未填写' }}
-                    <div class="achievements"><span>{{ item.achievements || '尚未填写' }}</span></div>
+                    {{ item.description || '工作描述尚未填写' }}
+                    <div class="achievements"><span>{{ item.achievements }}</span></div>
                 </div>
 
                 <div class="edit">

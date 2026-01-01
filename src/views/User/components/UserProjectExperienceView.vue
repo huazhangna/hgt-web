@@ -21,7 +21,7 @@
                         <div class="time">{{ item.startDate }}至{{ item.endDate }}</div>
                     </div>
                     <div class="detail">
-                        {{ item.projectDescription || '尚未填写' }}
+                        {{ item.projectDescription || '项目描述尚未填写' }}
                     </div>
                     <div class="edit">
                         <div class="btn" @click="changeProjectExperience(item)">
@@ -43,7 +43,7 @@
     <div v-show="startEdit" class="editBox">
         <h3 v-if="currentForm.id>0">修改项目经历</h3>
         <h3 v-else>添加项目经历</h3>
-        <div class="column-box">
+        <el-form class="column-box" :model="currentForm" :rules="rules" ref="formRef">
             <div class="column-item">
                 <div class="title">项目名称</div>
                 <div class="item">
@@ -65,14 +65,19 @@
             <div class="column-item">
                 <div class="title">项目开始时间</div>
                 <div class="item">
-                    <el-date-picker class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
-                    type="date" value-format="YYYY-MM-DD" placeholder="选择年月" />
+                    <el-form-item prop="startDate">
+                        <el-date-picker class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
+                        type="date" value-format="YYYY-MM-DD" placeholder="选择年月" />                        
+                    </el-form-item>
+
                     <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择年月">
                         <el-option></el-option>
                     </el-select> -->
                     <span>至</span>
-                    <el-date-picker class="white" v-model="currentForm.endDate" @change="changeLastTime" style="width: 100%;height: 52px;"
-                    type="date" value-format="YYYY-MM-DD" placeholder="选择年月" />
+                    <el-form-item >
+                        <el-date-picker class="white" v-model="currentForm.endDate" @change="changeLastTime" style="width: 100%;height: 52px;"
+                        type="date" value-format="YYYY-MM-DD" placeholder="选择年月" />
+                    </el-form-item>
                     <!-- <el-select class="white" v-model="currentForm.lastTime" placeholder="选择年月">
                         <el-option></el-option>
                     </el-select> -->
@@ -93,7 +98,7 @@
                         :placeholder="'展现您工作中取得的成绩\n如：\n1.获得了多少用户\n2.帮助了企业获得进步'"></TextareaBox>
                 </div>
             </div>
-        </div>
+        </el-form>
         <div class="sub-box">
             <div class="noneMe"></div>
             <div class="btnBox">
@@ -109,7 +114,7 @@
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
-import { ref, computed } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import SecondConfirm from './SecondConfirm.vue'
 import SecondConfirmDel from './SecondConfirmDel.vue'
 import deepEqual from './general/deepequal'
@@ -118,6 +123,7 @@ const emit = defineEmits(['update', 'ststus'])
 const props = defineProps(['id', 'projectExperienceList'])
 const form = defineModel()
 const idd = ref(0)
+const formRef = ref()
 const confirmModel = ref(false)
 const confirmModel2 =ref(false)
 const startEdit = ref(false)
@@ -160,6 +166,30 @@ const clear = () => {
     }
 }
 
+const rules = reactive({
+    startDate: [
+        { required: true, message: '请输入项目开始时间', trigger: 'change' }
+    ],
+
+})
+
+const validateForm = () => {
+    return new Promise((resolve, reject) => {
+        if (!formRef.value) {
+            reject(new Error('表单引用未找到'))
+            return
+        }
+
+        formRef.value.validate((valid) => {
+            if (valid) {
+                resolve(true)
+            } else {
+                reject(new Error('请完善表单信息'))
+            }
+        })
+    })
+}
+
 const addProjectExperience = () => {
     clear()
     startEdit.value = true
@@ -196,7 +226,8 @@ const changeLastTime = (e) =>{
     currentForm.value.lastTime = formattedDate
 }
 
-const submit = () => {
+const submit = async() => {
+    await validateForm()
     emit("currentForm", currentForm)
     // if (currentForm.value.id) {
     //     const index = form.value.findIndex(item => item.id == currentForm.value.id)

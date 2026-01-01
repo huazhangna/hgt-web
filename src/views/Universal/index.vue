@@ -6,7 +6,8 @@
                 <div class="logo-container">
                     <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/home')" alt="和光通" class="logo">
                 </div>
-                    <div  v-if="timer==true">
+            
+                    <div  v-if="timer=='true'">
                         <ReLogin v-model="promptModel"></ReLogin>
                     </div> 
                 <div class="nav-links">
@@ -187,12 +188,15 @@ const userStore = useUserStore()
 
 const router = useRouter()
 const route = useRoute()
-const timer = ref(false)
+const timer = ref('')
 timer.value = localStorage.getItem('timer') 
-if(timer.value==true){
+if(timer.value=='true'){
+    userStore.userInfo=null;
     router.push({ path: '/home' })
+    promptModel.value = true
+    console.log("promptModel", promptModel)
 }
-console.log(localStorage.getItem('timer'))
+
 // const timers = setTimeout(()=>{
 //     userStore.userInfo=null;
 //     localStorage.setItem('timer', false)
@@ -205,13 +209,13 @@ console.log(localStorage.getItem('timer'))
 //     }    
 // }, 120000)
 
-if(userStore.userInfo==null){
+// if(userStore.userInfo==null){
    
-    promptModel.value = true
-}else{
+//     promptModel.value = true
+// }else{
    
-    promptModel.value = false
-}
+//     promptModel.value = false
+// }
 
 const { CustormerCtx, openCustormer } = inject('custormer')
 
@@ -305,6 +309,7 @@ const logout = () => {
               const query = { ...route.query };
               delete query.refresh;
               router.replace({ ...route, query });
+              localStorage.removeItem('timer')
             }
             emit("getInfo", userStore)
           });
@@ -461,6 +466,17 @@ onUnmounted(() => {
         clearInterval(notifyInterval);
         notifyInterval = null;
     }
+});
+
+onMounted(() => {
+  // 直接添加 beforeunload 事件监听
+  window.addEventListener('beforeunload', () => {
+    // 清理 timer
+    if (localStorage.getItem('timer')) {
+      console.log('页面关闭：清理 timer')
+      localStorage.removeItem('timer')
+    }
+  })
 });
 
 // 路由切换更新回调
