@@ -22,12 +22,12 @@
                     </template>
                 </el-upload>
                 <!-- 识别状态提示 -->
-                <div v-if="ocrStatus" class="ocr-status" :class="ocrStatus.type">
+                <!-- <div v-if="ocrStatus" class="ocr-status" :class="ocrStatus.type">
                     <el-icon v-if="ocrStatus.type === 'success'"><SuccessFilled /></el-icon>
                     <el-icon v-else-if="ocrStatus.type === 'warning'"><Warning /></el-icon>
                     <el-icon v-else><InfoFilled /></el-icon>
                     <span>{{ ocrStatus.message }}</span>
-                </div>
+                </div> -->
             </el-form-item>
         </div>
         <div class="btn-box">
