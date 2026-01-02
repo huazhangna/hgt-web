@@ -14,7 +14,7 @@
             <div class="item" v-show="!userInfoModel">
                 <div class="left">
                     <div class="top">
-                        <span class="sub">姓名</span>
+                        <span class="sub">姓名：</span>
                         <span>{{userInfos.nickname}}</span>
                     </div>
                 </div>
@@ -28,7 +28,7 @@
             </div>
             <div class="item_edit" v-show="userInfoModel">
                 <div class="top inpt">
-                   <div style="width:70px"><span class="label-required">*</span>姓名:</div><el-input class="" v-model="userInfos.nickname"></el-input>
+                   <div style="width:70px"><span class="label-required">*</span>姓名</div><el-input class="" v-model="userInfos.nickname"></el-input>
                    
                 </div>
                 <div>
@@ -68,7 +68,7 @@
             <div class="item">
                 <div class="left">
                     <div class="top">
-                        <span class="sub">手机号</span>
+                        <span class="sub">手机号：</span>
                         <span>{{hidePhoneNumber(userInfos.phone)}}</span>
                     </div>
                     <!-- <div class="bottom">
@@ -84,7 +84,8 @@
             <div class="item">
                 <div class="left" v-show="!userInfoModel">
                     <div class="top">
-                        <span class="sub">微信号</span>
+                       
+                        <span class="sub">微信号：</span>
                         <span>{{hidePhoneNumber(userInfos.wechat)}}</span>
                     </div>
                     <!-- <div class="bottom">
@@ -93,8 +94,8 @@
                 </div>
                 <div class="left" v-show="userInfoModel">
                     <div class="top inpt">
-                        <span class="sub" style="width:60px">微信号</span>
-                    <el-input style="height:36px" v-model="userInfos.newWechat" />
+                        <span class="sub" style="width:70px">微信号</span>
+                    <el-input  v-model="userInfos.newWechat" />
                     </div>
                 </div>
                 <!-- <div class="right" @click="openWxUpdate">
@@ -106,14 +107,15 @@
             <div class="item">
                 <div class="left" v-show="!userInfoModel">
                     <div class="top">
-                        <span class="sub">邮箱号</span>
+                        <span class="sub">邮箱号：</span>
                         <span>{{formatEmail(userInfos.email)}}</span>
                     </div>
                 </div>
                 <div class="left" v-show="userInfoModel">
                     <div class="top inpt">
+                        <span class="label-required">*</span>
                         <span class="sub" style="width:60px">邮箱</span>
-                       <el-input style="height:36px" v-model="userInfos.newEmail" />
+                       <el-input v-model="userInfos.newEmail" />
                     </div>
                    <div class="bottom">
                         <!-- <span class="sub">修改手机号后，聊天时“交换电话”的手机号码将变为新号码，同时可以使用新号码登录和光通</span> -->
@@ -744,12 +746,14 @@ if(userInfos.newWechat==""){
 if(userInfos.newEmail==""){
     userInfos.newEmail = userInfos.email
 }
-  const res = await updateUserInfo(userInfos)
-  
+
    if(!/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/.test(userInfos.newEmail)){
     ElMessage.error({ message: '邮箱格式有误' })
             return
    }
+  const res = await updateUserInfo(userInfos)
+  
+
   ElMessage({
                 message: res.message,
                 type: 'success',
@@ -1089,7 +1093,7 @@ if(userInfos.newEmail==""){
                 .top {
                     display: flex;
                     align-items:center;
-                    gap: 8px;
+                  /*  gap: 8px;*/
                 }
 
                 .bottom {

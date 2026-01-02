@@ -554,7 +554,8 @@ const GetResumeInfo = async() => {
             
             const resumeListRes = await GetResumeAPI(userId)
             if (!resumeListRes.data?.records || resumeListRes.data.records.length === 0) {
-                throw new Error('未找到简历信息')
+               // throw new Error('未找到简历信息')
+               return
             }
             userInfo.value = resumeListRes.data.records[0]
         } else {

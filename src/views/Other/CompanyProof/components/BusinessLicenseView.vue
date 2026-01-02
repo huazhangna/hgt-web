@@ -38,6 +38,14 @@
                 <span>下一步</span>
             </div>
         </div>
+        <div class="btn-box mt">
+            <!-- <div class="goldenBorder beforBtn" @click="step = 1">
+                <span>上一步</span>
+            </div> -->
+            <div class="goldenBorder beforBtn" @click="next1">
+                <span>手动填写</span>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -90,6 +98,10 @@ const handleAvatarChange = (file, index) => {
     }
 }
 
+//手动填写
+const next1 = () => {
+    step.value = 2
+}
 const next = async () => {
     if (!isActive.value) {
         ElMessage.warning('请先上传营业执照图片')
@@ -428,7 +440,9 @@ const next = async () => {
         }
 
     }
-
+    .mt{
+        margin-top: 12px;
+    }
     .btn-box {
         display: flex;
         width: 100%;
@@ -440,7 +454,8 @@ const next = async () => {
             justify-content: center;
             align-items: center;
             font-size: 16px;
-            width: 143px;
+          /*  width: 143px;*/
+            width:100%;
             height: 46px;
             border-radius: 8px;
 
@@ -462,6 +477,36 @@ const next = async () => {
             background-color: #666666;
             border-radius: 8px;
             cursor: not-allowed;
+
+            &.isActive {
+                background-image: var(--background-golden);
+                cursor: pointer;
+
+                &:hover {
+                    opacity: 0.9;
+                    transform: translateY(-1px);
+                }
+
+                &:active {
+                    transform: translateY(0);
+                }
+            }
+
+            span {
+                font-size: 16px;
+                color: #fff;
+            }
+        }
+
+        .subBtn1 {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 46px;
+            background-color: #666666;
+            border-radius: 8px;
+            cursor: pointer;
 
             &.isActive {
                 background-image: var(--background-golden);
