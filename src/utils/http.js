@@ -154,9 +154,12 @@ httpInstance.interceptors.response.use(
         
         // 如果是 401 错误，尝试刷新 token
         if (is401Error && !originalRequest?._retry) {
+            
             const userStore = useUserStore()
             const refreshToken = userStore.getRefreshToken()
-            
+            console.log('401错误')
+            userStore.clearInfo()
+            localStorage.setItem('timer', true)
             // 如果没有 refresh_token，直接清空信息并拒绝请求
             if (!refreshToken) {
                 const errorMessage = error.response?.data?.message || '登录已过期，请重新登录'
