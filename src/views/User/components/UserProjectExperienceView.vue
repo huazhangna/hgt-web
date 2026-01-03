@@ -18,7 +18,7 @@
                         <div class="project-name">
                             <span>{{ item.projectName }}</span>·<span>{{ item.role }}</span>
                         </div>
-                        <div class="time">{{ item.startDate }}至{{ item.endDate }}</div>
+                        <div class="time">{{ item.startDate.substring(0,7) }} 至 {{ item.endDate.substring(0,7) }}</div>
                     </div>
                     <div class="detail">
                         {{ item.projectDescription || '项目描述尚未填写' }}
@@ -67,7 +67,7 @@
                 <div class="item">
                     <el-form-item prop="startDate">
                         <el-date-picker class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
-                        type="date" value-format="YYYY-MM-DD" placeholder="选择年月" />                        
+                        type="month" value-format="YYYY-MM-DD" placeholder="选择年月" />                        
                     </el-form-item>
 
                     <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择年月">
@@ -75,8 +75,38 @@
                     </el-select> -->
                     <span>至</span>
                     <el-form-item >
-                        <el-date-picker class="white" v-model="currentForm.endDate" @change="changeLastTime" style="width: 100%;height: 52px;"
-                        type="date" value-format="YYYY-MM-DD" placeholder="选择年月" />
+                        <el-date-picker 
+                        :popper-options="{
+                            placement: 'bottom',
+                            modifiers: [
+                                {
+                                    name: 'offset',
+                                    options: {
+                                        offset: [0, 0] // [水平, 垂直]
+                                    }
+                                }
+                            ]
+                        }"
+                    v-model="currentForm.endDate" 
+                    class="white" 
+                    style="width: 100%; height: 52px;"
+                    type="month"
+                    popper-class="my-date-picker"
+                    :placeholder="currentForm.isUntilNow ? '至今' : '选择年月'"
+                 
+                    :format="form?.isUntilNow ? '至今' : 'YYYY-MM'"
+                    value-format="YYYY-MM-DD"
+                    :teleported="false"
+                    :shortcuts="dateShortcuts" 
+                    @change="handleEndDateChange"
+                    ref="endDatePickerRef"
+                />
+                    
+                    <div v-if="form.isUntilNow" class="mask-layer" @click="resetEndDate">
+                   
+                    </div>
+                        <!-- <el-date-picker class="white" v-model="currentForm.endDate" @change="changeLastTime" style="width: 100%;height: 52px;"
+                        type="date" value-format="YYYY-MM-DD" placeholder="选择年月" /> -->
                     </el-form-item>
                     <!-- <el-select class="white" v-model="currentForm.lastTime" placeholder="选择年月">
                         <el-option></el-option>
@@ -141,6 +171,7 @@ const currentForm = ref({
     endDate: '',
     department: '',
     projectDescription: '',
+    isUntilNow:false,
     achievements: ''
 })
 const clear = () => {
@@ -152,6 +183,7 @@ const clear = () => {
         endDate: '',
         department: '',
         projectDescription: '',
+        isUntilNow:false,
         achievements: ''
     }
     beforForm.value = {
@@ -162,6 +194,7 @@ const clear = () => {
         endDate: '',
         department: '',
         projectDescription: '',
+        isUntilNow:false,
         achievements: ''
     }
 }
@@ -189,6 +222,51 @@ const validateForm = () => {
         })
     })
 }
+
+const dateShortcuts = [
+  {
+    text: '至今',
+    onClick: (picker) => {
+      // 获取当前日期
+      const today = new Date()
+      const year = today.getFullYear()
+      const month = String(today.getMonth() + 1).padStart(2, '0')
+      const date = String(today.getDate()).padStart(2, '0')
+      const todayStr = `${year}-${month}-${date}`
+      
+      // 设置实际值
+      currentForm.value.endDate = '至今'
+      currentForm.value.endDates = todayStr
+      currentForm.value.isUntilNow = true
+      
+      // 通知选择器
+      picker.emit('pick', null)
+      
+      // 清除校验
+      formRef.value?.clearValidate('endDate')
+    },
+  },
+]
+
+const handleEndDateChange = (val) => {
+  if (val) {
+    currentForm.value.isUntilNow = false
+  }
+}
+
+// 获取显示的文本
+const getDisplayText = () => {
+  if (currentForm.value.isUntilNow) {
+    return '至今'
+  }
+  return currentForm.value.endDate || ''
+}
+
+const resetEndDate = () => {
+    currentForm.value.isUntilNow = false;
+    // 自动打开面板让用户重新选
+    endDatePickerRef.value?.focus();
+};
 
 const addProjectExperience = () => {
     clear()
@@ -227,6 +305,9 @@ const changeLastTime = (e) =>{
 }
 
 const submit = async() => {
+    if(currentForm.value.endDate==null && currentForm.value.endDates){
+        currentForm.value.endDate = currentForm.value.endDates
+    }
     await validateForm()
     emit("currentForm", currentForm)
     // if (currentForm.value.id) {
@@ -250,6 +331,78 @@ const submitDel = () => {
 </script>
 
 <style lang="scss" scoped>
+    :deep(.column-item .option-item .item) {
+        position: relative !important;
+    }
+/* 强制显示面板底部 */
+:deep(.my-date-picker) {
+    .el-date-picker.has-sidebar{
+        width:340px !important
+    }
+    
+    .el-picker-panel__body {       
+        margin-left: 0 !important; 
+        margin-bottom: 40px; 
+        border-bottom: 1px solid #e4e7ed; /* 分割线 */
+    }
+
+    /* 2. 劫持 sidebar (原本是侧边栏)，把它变到底部 */
+    .el-picker-panel__sidebar {
+        width: 100% !important;     /* 宽度铺满 */
+        position: absolute;         /* 绝对定位 */
+        bottom: 0;                  /* 固定到底部 */
+        left: 0;
+        top: auto;                  /* 取消顶部定位 */
+        height: 44px;               /* 按钮高度 */
+        padding: 0;                 /* 去掉内边距 */
+        background-color: #fff;
+        border-right: none;         /* 去掉侧边栏默认的右边框 */
+        z-index: 10;
+        
+        /* 让内部按钮居中 */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* 3. 修改“至今”按钮的样式 */
+    .el-picker-panel__shortcut {
+        display: block;
+        width: 100%;
+        height: 100%;
+        line-height: 44px;          /* 垂直居中 */
+        padding: 0;                 /* 重置 padding */
+        text-align: center;
+        color: #409EFF;             /* BOSS 风格青绿色 */
+        font-size: 15px;
+        font-weight: 500;
+        
+        &:hover {
+            color: #409EFF;         /* 保持文字颜色 */
+            background-color: #f5f7fa; /* 悬浮背景色 */
+        }
+    }
+
+}
+
+.custom-footer {
+    width: 100%;
+    .until-now-btn {
+        width: 100%;
+        height: 44px;
+        line-height: 44px;
+        text-align: center;
+        cursor: pointer;
+        color: #409EFF; /* BOSS典型的青绿色，你可以改回你的金色 */
+        font-weight: 500;
+        transition: background 0.2s;
+
+        &:hover {
+            background-color: #f5f7fa;
+        }
+    }
+}
+
 .user-column-box {
     border-radius: 6px;
 

@@ -14,7 +14,7 @@
                         <span>{{ item.company }}</span>
                         <span>{{ item.position }}</span>
                     </div>
-                    <div class="time">{{ item.startDate }}至{{ item.endDate }}</div>
+                    <div class="time">{{ item.startDate.substring(0,7) }}至{{ item.endDate.substring(0,7) }}</div>
                 </div>
                 <div class="detail">
                     {{ item.description }}
