@@ -18,7 +18,9 @@
                         <div class="project-name">
                             <span>{{ item.projectName }}</span>·<span>{{ item.role }}</span>
                         </div>
-                        <div class="time">{{ item.startDate.substring(0,7) }} 至 {{ item.endDate.substring(0,7) }}</div>
+                        <div class="time">
+                            <span v-if="item.startDate">{{ item.startDate.substring(0,7) }}</span>  至
+                            <span v-if="item.endDate">{{ item.endDate.substring(0,7) }}</span> </div>
                     </div>
                     <div class="detail">
                         {{ item.projectDescription || '项目描述尚未填写' }}
@@ -66,7 +68,7 @@
                 <div class="title">项目开始时间</div>
                 <div class="item">
                     <el-form-item prop="startDate">
-                        <el-date-picker class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
+                        <el-date-picker :disabled-date="disabledDate" class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
                         type="month" value-format="YYYY-MM-DD" placeholder="选择年月" />                        
                     </el-form-item>
 
@@ -89,6 +91,7 @@
                         }"
                     v-model="currentForm.endDate" 
                     class="white" 
+                    :disabled-date="disabledDate"
                     style="width: 100%; height: 52px;"
                     type="month"
                     popper-class="my-date-picker"
@@ -198,6 +201,12 @@ const clear = () => {
         achievements: ''
     }
 }
+
+//禁用日期
+const disabledDate = (time) => {
+  return time.getTime() > Date.now()
+}
+
 
 const rules = reactive({
     startDate: [

@@ -11,7 +11,7 @@
                     <div class="info-box">
                         <div class="top">
                             <h3>{{ item.university }}</h3>
-                            <span>{{ item.enrollmentDate.substring(0,7) }}-{{ item.graduationDate.substring(0,7) }}</span>
+                            <span>{{ item.enrollmentDate.substring(0,7) }}至{{ item.graduationDate.substring(0,7) }}</span>
                         </div>
                         <div class="sub">
                             <span>{{ item.major }}</span>

@@ -17,7 +17,9 @@
                         <span>{{ item.company }}</span>
                         <span>{{ item.position }}</span>
                     </div>
-                    <div class="time">{{ item.startDate.substring(0,7) }} 至 {{ item.endDate.substring(0,7) }}</div>
+                    <div class="time">
+                        <span v-if="item.startDate">{{ item.startDate.substring(0,7) }}</span>至 
+                        <span v-if="item.endDate">{{ item.endDate.substring(0,7) }}</span> </div>
                 </div>
                 <div class="detail">
                     {{ item.description || '工作描述尚未填写' }}
@@ -71,7 +73,7 @@
             <div class="column-item">
                 <div class="title">在职时间</div>
                 <div class="item">
-                  <el-date-picker class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
+                  <el-date-picker :disabled-date="disabledDate" class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
                             type="month" value-format="YYYY-MM-DD" placeholder="选择入职时间" />
                    
                     <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择入职时间">
@@ -92,6 +94,7 @@
                     }"
                 v-model="currentForm.endDate" 
                 class="white" 
+                :disabled-date="disabledDate"
                 style="width: 100%; height: 52px;"
                 type="month"
                 popper-class="my-date-picker"
@@ -170,6 +173,11 @@ const idd = ref(0)
 const jobExperienceList = computed(() => {
     return props.jobExperienceList || []
 })
+
+//禁用日期
+const disabledDate = (time) => {
+  return time.getTime() > Date.now()
+}
 
 // 检查工作经历列表是否为空
 watch(() => props.jobExperienceList, (newVal) => {

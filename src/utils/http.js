@@ -2,6 +2,7 @@ import axios from 'axios'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
 import { RefreshTokenAPI } from '@/apis/user'
+import router from '@/router'
 
 // 创建axios实例
 const httpInstance = axios.create({
@@ -159,7 +160,13 @@ httpInstance.interceptors.response.use(
             const refreshToken = userStore.getRefreshToken()
             console.log('401错误')
             userStore.clearInfo()
+            userStore.getRefreshToken()=''
+            userStore.userInfo = null
             localStorage.setItem('timer', true)
+            setTimeout(() => {
+                window.location.href = '/home'
+            }, 100)
+            
             // 如果没有 refresh_token，直接清空信息并拒绝请求
             if (!refreshToken) {
                 const errorMessage = error.response?.data?.message || '登录已过期，请重新登录'

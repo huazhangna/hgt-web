@@ -16,7 +16,9 @@
                     <div class="info-box">
                         <div class="top">
                             <h3>{{ item.university }}</h3>
-                            <span>{{ item.enrollmentDate.substring(0,7) }}-{{ item.graduationDate.substring(0,7) }}</span>
+                            <span>
+                               <span v-if="item.enrollmentDate">{{ item.enrollmentDate.substring(0,7) }}</span>  至 
+                                <span v-if="item.graduationDate">{{ item.graduationDate.substring(0,7) }}</span> </span>
                         </div>
                         <div class="sub">
                             <span>{{ item.major }}</span>
@@ -95,7 +97,7 @@
                     <div class="title">时间段</div>
                     <div class="item">
                         <el-date-picker class="white" v-model="currentForm.enrollmentDate" @change="changeStartTime" style="width: 100%;height: 52px;"
-                        type="month" value-format="YYYY-MM-DD" placeholder="选择年月" />
+                        type="month" :disabled-date="disabledDate" value-format="YYYY-MM-DD" placeholder="选择年月" />
                         <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择年份"></el-select> -->
                         <span>至</span>
                         <el-date-picker 
@@ -112,6 +114,7 @@
                         }"
                     v-model="currentForm.graduationDate" 
                     class="white" 
+                    :disabled-date="disabledDate"
                     style="width: 100%; height: 52px;"
                     type="month"
                     popper-class="my-date-picker"
@@ -179,6 +182,11 @@ if(props.projectExperienceList){
   if(props.projectExperienceList.length<=0 ){
     emit("status", 1)
 }  
+}
+
+//禁用日期
+const disabledDate = (time) => {
+  return time.getTime() > Date.now()
 }
 
 const beforForm = ref({})

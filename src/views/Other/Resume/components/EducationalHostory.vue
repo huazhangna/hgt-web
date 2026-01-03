@@ -42,7 +42,7 @@
                     <div class="title">学习时间(选填)</div>
                     <div class="option-item" style="gap: 8px;">
                         <el-form-item class="item" prop="">
-                            <el-date-picker v-model="form.educationInfoDTOs.enrollmentDate" class="dark" style="width: 100%;height: 52px;"
+                            <el-date-picker :disabled-date="disabledDate" v-model="form.educationInfoDTOs.enrollmentDate" class="dark" style="width: 100%;height: 52px;"
                                 type="month" placeholder="选择入校时间"  value-format="YYYY-MM-DD" @change="changeEnrollmentDate"  />
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
@@ -65,7 +65,7 @@
                         type="month"
                         popper-class="my-date-picker"
                         :placeholder="form.isUntilNow ? '至今' : '选择离校时间'"
-                     
+                        :disabled-date="disabledDate"
                         :format="formatDate"
                         value-format="YYYY-MM-DD"
                         :teleported="false"
@@ -113,6 +113,11 @@ const form = defineModel()
 const universityList = ref([])
 const step = defineModel('step')
 const formRef = ref()
+
+//禁用日期
+const disabledDate = (time) => {
+  return time.getTime() > Date.now()
+}
 
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)

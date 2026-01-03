@@ -28,7 +28,7 @@
                     <div class="title">在职时间</div>
                     <div class="option-item" style="gap: 8px;">
                         <el-form-item class="item" prop="workExperiences.startDate">
-                            <el-date-picker v-model="form.workExperiences.startDate" class="dark" style="width: 100%;height: 52px;"
+                            <el-date-picker :disabled-date="disabledDate" v-model="form.workExperiences.startDate" class="dark" style="width: 100%;height: 52px;"
                                 type="month" placeholder="请选择入职日期"  value-format="YYYY-MM-DD"  @change="changeStartDate" />
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
@@ -47,6 +47,7 @@
                                 }"
                             v-model="form.workExperiences.endDate" 
                             class="dark" 
+                            :disabled-date="disabledDate"
                             style="width: 100%; height: 52px;"
                             type="month"
                             popper-class="my-date-picker"
@@ -112,6 +113,10 @@ const form = defineModel()
 const step = defineModel('step')
 const formRef = ref()
 
+//禁用日期
+const disabledDate = (time) => {
+  return time.getTime() > Date.now()
+}
 
 // 调试方法
 const checkEditorState = () => {
