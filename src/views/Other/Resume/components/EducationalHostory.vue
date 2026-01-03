@@ -42,13 +42,41 @@
                     <div class="title">学习时间(选填)</div>
                     <div class="option-item" style="gap: 8px;">
                         <el-form-item class="item" prop="">
-                            <el-date-picker v-model="form.educationInfoDTOs.enrollmentDate" class="dark" style="width: 100%;height: 52px;"
-                                type="date" placeholder="选择入校时间"  value-format="YYYY-MM-DD" @change="changeEnrollmentDate"  />
+                            <el-date-picker :disabled-date="disabledDate" v-model="form.educationInfoDTOs.enrollmentDate" class="dark" style="width: 100%;height: 52px;"
+                                type="month" placeholder="选择入校时间"  value-format="YYYY-MM-DD" @change="changeEnrollmentDate"  />
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
                         <el-form-item class="item" prop="">
-                            <el-date-picker v-model="form.educationInfoDTOs.graduationDate" class="dark" style="width: 100%;height: 52px;"
-                                type="date" placeholder="选择毕业时间" value-format="YYYY-MM-DD" @change="changeGraduationDate" />
+                            <el-date-picker 
+                            :popper-options="{
+                                placement: 'bottom',
+                                modifiers: [
+                                    {
+                                        name: 'offset',
+                                        options: {
+                                            offset: [182, -316] // [水平, 垂直]
+                                        }
+                                    }
+                                ]
+                            }"
+                        v-model="form.educationInfoDTOs.graduationDate" 
+                        class="dark" 
+                        style="width: 100%; height: 52px;"
+                        type="month"
+                        popper-class="my-date-picker"
+                        :placeholder="form.isUntilNow ? '至今' : '选择离校时间'"
+                        :disabled-date="disabledDate"
+                        :format="formatDate"
+                        value-format="YYYY-MM-DD"
+                        :teleported="false"
+                        :shortcuts="dateShortcuts" 
+                        @change="handleEndDateChange"
+                        ref="endDatePickerRef"
+                    />
+                        
+                        <div v-if="form.isUntilNow" class="mask-layer" @click="resetEndDate"></div>
+                            <!-- <el-date-picker v-model="form.educationInfoDTOs.graduationDate" class="dark" style="width: 100%;height: 52px;"
+                                type="date" placeholder="选择毕业时间" value-format="YYYY-MM-DD" @change="changeGraduationDate" /> -->
                         </el-form-item>
                     </div>
                 </div>
@@ -86,6 +114,11 @@ const universityList = ref([])
 const step = defineModel('step')
 const formRef = ref()
 
+//禁用日期
+const disabledDate = (time) => {
+  return time.getTime() > Date.now()
+}
+
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
 watch(() => {
@@ -106,6 +139,81 @@ onMounted(() => {
 
 const getUnitiesList = async() => {
 
+}
+
+const endDatePickerRef = ref(null)
+
+// 在 script setup 中添加这个常量
+// const dateShortcuts = [
+//   {
+//     text: '至今', // 按钮显示的文字
+//     onClick: (picker) => {
+//       // 1. 执行你原有的逻辑
+//     //  setUntilNow();
+//             // 获取当前日期
+//             const today = new Date();
+//       const year = today.getFullYear();
+//       const month = String(today.getMonth() + 1).padStart(2, '0');
+
+    
+//       // 格式化为 YYYY-MM
+//       const todayStr = `${year}-${month}`;
+//           // 设置日期值
+//           form.value.workExperiences.endDate = todayStr;
+
+//       // 2. 关键：通知组件“选择”已完成，从而关闭弹窗
+//       picker.emit('pick', null); 
+//     },
+//   },
+// ]
+
+const dateShortcuts = [
+  {
+    text: '至今',
+    onClick: (picker) => {
+      // 获取当前日期
+      const today = new Date()
+      const year = today.getFullYear()
+      const month = String(today.getMonth() + 1).padStart(2, '0')
+      const date = String(today.getDate()).padStart(2, '0')
+      const todayStr = `${year}-${month}-${date}`
+      
+      // 设置实际值
+      form.value.educationInfoDTOs.graduationDate = '至今'
+      form.value.educationInfoDTOs.graduationDates = todayStr
+      form.value.isUntilNow = true
+      
+      // 通知选择器
+      picker.emit('pick', null)
+      
+      // 清除校验
+      formRef.value?.clearValidate('educationInfoDTOs.graduationDate')
+    },
+  },
+]
+
+const handleEndDateChange = (val) => {
+  if (val) {
+    form.value.isUntilNow = false
+  }
+}
+
+// 获取显示的文本
+const getDisplayText = () => {
+  if (form.value.isUntilNow) {
+    return '至今'
+  }
+  return form.value.workExperiences.endDate || ''
+}
+
+const formatDate = (date) => {
+    return form.value.isUntilNow ? '至今' : (date || '')
+}
+
+const resetEndDate = () => {
+    form.value.isUntilNow = false;
+    // 自动打开面板让用户重新选
+    endDatePickerRef.value?.focus();
 }
 
 const handleFilter = async(e) => {
@@ -197,12 +305,114 @@ const changeGraduationDate = (e)=>{
 }
 
 const next = async () => {
+
+    if(form.value.educationInfoDTOs.graduationDate== null && form.value.educationInfoDTOs.graduationDates){
+       form.value.educationInfoDTOs.graduationDate = form.value.educationInfoDTOs.graduationDates
+    }    
+    console.log('至今', form)
     // await validateForm()
     step.value = 5
 }
 </script>
 
 <style lang="scss" scoped>
+    :deep(.column-item .option-item .item) {
+        position: relative !important;
+    }
+/* 强制显示面板底部 */
+:deep(.my-date-picker) {
+    .el-date-picker.has-sidebar{
+        width:340px !important
+    }
+    
+    .el-picker-panel__body {       
+        margin-left: 0 !important; 
+        margin-bottom: 40px; 
+        border-bottom: 1px solid #e4e7ed; /* 分割线 */
+    }
+
+    /* 2. 劫持 sidebar (原本是侧边栏)，把它变到底部 */
+    .el-picker-panel__sidebar {
+        width: 100% !important;     /* 宽度铺满 */
+        position: absolute;         /* 绝对定位 */
+        bottom: 0;                  /* 固定到底部 */
+        left: 0;
+        top: auto;                  /* 取消顶部定位 */
+        height: 44px;               /* 按钮高度 */
+        padding: 0;                 /* 去掉内边距 */
+        background-color: #fff;
+        border-right: none;         /* 去掉侧边栏默认的右边框 */
+        z-index: 10;
+        
+        /* 让内部按钮居中 */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* 3. 修改“至今”按钮的样式 */
+    .el-picker-panel__shortcut {
+        display: block;
+        width: 100%;
+        height: 100%;
+        line-height: 44px;          /* 垂直居中 */
+        padding: 0;                 /* 重置 padding */
+        text-align: center;
+        color: #409EFF;             /* BOSS 风格青绿色 */
+        font-size: 15px;
+        font-weight: 500;
+        
+        &:hover {
+            color: #409EFF;         /* 保持文字颜色 */
+            background-color: #f5f7fa; /* 悬浮背景色 */
+        }
+    }
+
+}
+
+.custom-footer {
+    width: 100%;
+    .until-now-btn {
+        width: 100%;
+        height: 44px;
+        line-height: 44px;
+        text-align: center;
+        cursor: pointer;
+        color: #409EFF; /* BOSS典型的青绿色，你可以改回你的金色 */
+        font-weight: 500;
+        transition: background 0.2s;
+
+        &:hover {
+            background-color: #f5f7fa;
+        }
+    }
+}
+
+/* 遮罩层：当“至今”激活时，点击输入框区域可以恢复选择状态 */
+.mask-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    cursor: pointer;
+}
+.until-now-text {
+    color: #606266; /* 字体颜色 */
+    font-size: 14px;
+}
+
+:deep(.el-input.dark .el-input__inner) {
+    &::placeholder {
+       color: #a8abb2;
+    }
+}
+    :deep(.el-picker-panel__footer) {
+        display: block !important; 
+        padding: 0 !important; /* 去掉默认边距 */
+        border-top: 1px solid #f0f0f0;
+    }
 .infomation-box {
     display: flex;
     height: 100%;

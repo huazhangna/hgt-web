@@ -21,7 +21,7 @@
                       <span v-if="detail.workYears=='EIGHT_TO_TEN'">8-10年</span>
                       <span v-if="detail.workYears=='GT_TEN'">10年以上</span>
                     </div>
-                    <div class="item academic">{{detail.highestEducation}}</div>
+                    <div class="item academic" v-if="detail.highestEducation">{{detail.highestEducation}}</div>
                     <div class="item status">
                         <span v-if="detail.jobStatusOptions=== 'immediately'">离职-随时到岗</span>
                         <span v-if="detail.jobStatusOptions=== 'open_to_opportunities'">在职-考虑机会</span>
@@ -56,7 +56,9 @@
                                 <span>{{item.company}}</span>
                                 <span>{{item.position}}</span>
                             </div>
-                            <div class="time">{{item.startDate}}至{{item.endDate}}</div>
+                            <div class="time">
+                             <span v-if="item.startDate">{{item.startDate.substring(0,7)}}</span>    至 
+                             <span v-if="item.endDate"> {{item.endDate.substring(0,7)}}</span></div>
                         </div>
                         <div class="detail">
                             {{item.description}}
@@ -87,7 +89,9 @@
                             <div class="job-name">
                                 <span>{{ item.projectName }}·{{item.role}}</span>
                             </div>
-                            <div class="time">{{item.startDate}}至{{item.endDate}}</div>
+                            <div class="time">
+                                <span v-if="item.startDate">{{item.startDate.substring(0,7)}} </span>至 
+                                <span v-if="item.endDate">{{item.endDate.substring(0,7)}}</span></div>
                         </div>
                         <div class="detail">
                            {{ item.projectDescription }}
@@ -116,7 +120,10 @@
                             <div class="school-info">
                                 <div class="school-info-top">
                                     <h3>{{item.university}}</h3>
-                                    <span>{{item.enrollmentDate}}-{{item.graduationDate}}</span>
+                                    <span>
+                                        <span v-if="item.enrollmentDate">{{item.enrollmentDate.substring(0,7)}}</span>
+                                        至
+                                        <span v-if="item.graduationDate">{{item.graduationDate.substring(0,7)}}</span></span>
                                 </div>
                                 <div class="school-info-bottom">
                                     <span class="item">{{item.major}}</span>

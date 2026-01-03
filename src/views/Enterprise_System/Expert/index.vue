@@ -94,8 +94,8 @@ const openDetailFn = async(item)=>{
    console.log("搜索牛人", detail)
    if(detail.value.educationInfoVOs!=undefined && detail.value.educationInfoVOs.length>0){
     for(let i = 0; i < detail.value.educationInfoVOs.length; i++){
-        detail.value.educationInfoVOs[i].enrollmentDate = detail.value.educationInfoVOs[i].enrollmentDate.substring(0,10)
-        detail.value.educationInfoVOs[i].graduationDate = detail.value.educationInfoVOs[i].graduationDate.substring(0,10)
+        detail.value.educationInfoVOs[i].enrollmentDate ? detail.value.educationInfoVOs[i].enrollmentDate = detail.value.educationInfoVOs[i].enrollmentDate.substring(0,10):''
+        detail.value.educationInfoVOs[i].graduationDate ? detail.value.educationInfoVOs[i].graduationDate = detail.value.educationInfoVOs[i].graduationDate.substring(0,10):''
     }
    }
     emit('detail', detail)
