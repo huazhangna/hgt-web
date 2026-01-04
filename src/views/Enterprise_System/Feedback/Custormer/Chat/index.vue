@@ -55,11 +55,16 @@
                         <span>{{ message.content }}</span>
             </div>
                 </div>
+                <div class="qr" v-if="message.qrcode"> 
+                   
+                    <img src="@/assets/images/客服二维码.png" />
+                </div>
             </template>
         </div>
         <div class="chat-edit-box">
             <div class="top">
-                <div class="item" :class="{ select: chatMode === 'human' }" @click="switchMode('human')">
+                <!-- <div class="item" :class="{ select: chatMode === 'human' }" @click="switchMode('human')"> -->
+                    <div class="item"  @click="showCustomerlink">
                     <span>人工客服</span>
                 </div>
                 <div class="item" :class="{ select: chatMode === 'ai' }" @click="switchMode('ai')">
@@ -1229,6 +1234,20 @@ const loadChatHistory = async () => {
     }
 }
 
+//人工客服
+const showCustomerlink = () => {
+    messages.value.push({
+        
+        id: Date.now(),
+        type: 'bot',
+        content: '扫码联系客服',
+        timestamp: new Date().toISOString(),
+        qrcode : true
+    
+    })
+}
+
+
 // 显示客服电话卡片
 const showPhoneCard = () => {
     messages.value.push({
@@ -1307,6 +1326,13 @@ defineExpose({
     margin: 21px 0;
     gap: 10px;
     height: calc(100% - 82px);
+
+    .qr{
+        img{
+            width:350px;
+            height: 454px;
+        }
+    }
 
     .chat-content {
         display: flex;
