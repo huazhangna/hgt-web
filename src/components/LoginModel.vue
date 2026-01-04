@@ -642,7 +642,7 @@ const subLogin1 = async() => {
             });
           } else if (props.status == 2) {
             router.push({
-              path: '/together',
+              path: '/user',
               query: {
                 ...route.query,
                 refresh: Math.random().toString(36).substring(7)
@@ -739,7 +739,7 @@ const subLogin1 = async() => {
               if (props.status == 0) {
                 router.push({ path: '/position' })
               } else if (props.status == 2) {
-                router.push({ path: '/together' })
+                router.push({ path: '/user' })
               } else if (props.status == 3) {
                 router.push({ path: '/square' })
               } else {
@@ -1269,7 +1269,7 @@ const handleScanLoginSuccess = async (scanData) => {
           });
         } else if (props.status == 2) {
           router.push({
-            path: '/together',
+            path: '/user',
             query: {
               ...route.query,
               refresh: Math.random().toString(36).substring(7)
@@ -1710,7 +1710,7 @@ const subLogin = async() => {
             });
           } else if (props.status == 2) {
             router.push({
-              path: '/together',
+              path: '/user',
               query: {
                 ...route.query,
                 refresh: Math.random().toString(36).substring(7)
@@ -1761,7 +1761,7 @@ const subLogin = async() => {
             router.push({ path: '/compsystem/home' })
           } else if ( activeTab.value === 'jobseeker' || (!isRecruiter && !isUser)) {
             if (props.status == 0) router.push({ path: '/position' })
-            else if (props.status == 2) router.push({ path: '/together' })
+            else if (props.status == 2) router.push({ path: '/user' })
             else if (props.status == 3) router.push({ path: '/square' })
           }
         } else {
