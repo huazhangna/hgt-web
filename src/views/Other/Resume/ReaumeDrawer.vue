@@ -42,6 +42,7 @@ const emit = defineEmits(['success'])
 const form = reactive({
     name: '',
     sex: 'MALE',
+    birthDate:'',
     birthday: '',
     jobStatus: '离职-随时到岗',
     jobStatusOptions:"immediately",

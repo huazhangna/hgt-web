@@ -217,13 +217,13 @@ const leave2 = () => {
 const getFunAdvantageData = () => {
     getFunAdvantageAPI().then(res => {
         funAdvantList.value = res.data.modules
-        console.log('funAdvantList', funAdvantList)
+  //      console.log('funAdvantList', funAdvantList)
     })
 }
 // 获取产品企业优势数据
 const getProductByEnterpriseData = () => {
     getProductByEnterpriseAPI().then(res => {
-        console.log(res);
+    //    console.log(res);
         enterpriseAdvantages.value = res.data.enabledCompanyAdvantages
         jobseekerAdvantages.value = res.data.enabledJobseekerAdvantages
     })

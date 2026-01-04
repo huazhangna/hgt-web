@@ -189,7 +189,7 @@ const keyword = async(e) =>{
     // console.log("搜索", rees, e)
         searchPositionList.value = rees.data
         emit("searchPositionList", searchPositionList)
-        console.log('切换', e)        
+     //   console.log('切换', e)        
     }
 
 }
@@ -285,7 +285,7 @@ onMounted(() => {
 //获取简历
 const getResume = async() => {
    const res = await GetResumeAPI(userStore.userInfo.id)
-   console.log('获取简历111', res)
+  // console.log('获取简历111', res)
 }
 
 // 抽屉导航展示的组件标识
@@ -366,7 +366,7 @@ const getPositionListData = () => {
             
         }
         select_index.value = positionList.value[0]?.id || -1
-        console.log('positionList', positionList)
+      //  console.log('positionList', positionList)
     })
 }
 

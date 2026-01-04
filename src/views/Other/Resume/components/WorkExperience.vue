@@ -53,7 +53,7 @@
                             popper-class="my-date-picker"
                             :placeholder="form.isUntilNow ? '至今' : '请选择离职日期'"
                          
-                            :format="formatDate"
+                            :format="form?.isUntilNow ? '至今' : 'YYYY-MM'"
                             value-format="YYYY-MM-DD"
                             :teleported="false"
                             :shortcuts="dateShortcuts" 

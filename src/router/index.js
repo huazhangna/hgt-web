@@ -934,6 +934,7 @@ const router = createRouter({
           children: [
             {
               path: '',
+              name: 'admin_users_home',
               redirect: '/admin/users/jobseekers'
             },
             {
@@ -1030,6 +1031,7 @@ const router = createRouter({
           children: [
             {
               path: '',
+              name:'admin_customer_service_staff_home',
               redirect: '/admin/customer-service/staff'
             },
             {
@@ -1076,6 +1078,7 @@ const router = createRouter({
           children: [
             {
               path: '',
+              name: 'admin_consultant_applications_home',
               redirect: '/admin/consultant/applications'
             },
             {

@@ -107,7 +107,7 @@ const props = defineProps({
     positionModel:{default:-1, type:Number}
 })
 
-    console.log("searchPositionList",props)
+  //  console.log("searchPositionList",props)
 
 const handleInput = (value) => {
       // 当用户开始输入内容时，开启下拉框显示搜索结果
@@ -168,7 +168,7 @@ const onFocus = (e) => {
 }
 // 切换标签选中状态
 const toggleTag = (itm) => {
-    console.log('itm', itm)
+   // console.log('itm', itm)
     selectedTags.value = itm
     showPositionModel.value = false
   // 查找当前标签是否已选中（用 id 判断更可靠，若无 id 可用 name）
@@ -214,7 +214,7 @@ const confirm = ()=>{
 }
 /**职位搜索*/
 const handleEnter =() =>{
-    console.log("keyword", keyword)
+   // console.log("keyword", keyword)
     emit("keyword", keyword.value)
 }
 

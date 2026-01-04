@@ -120,7 +120,8 @@ import { useScroll } from '@vueuse/core';
 import { ElMessage } from 'element-plus';
 import EditDrawer from './Edit/EditDrawer.vue';
 import { getCompanyInfoAPI, updateCompanyInfo } from '@/apis/company'
-import { uploadFile } from '@/apis/file'
+import { uploadFile } from '@/apis/file';
+
 const startEdit1 = ref(false)
 const companyInfo = ref({})
 const currentImage = ref(null)

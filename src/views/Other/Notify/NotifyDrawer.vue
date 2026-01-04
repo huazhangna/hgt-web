@@ -115,7 +115,7 @@ const pageSize = ref(20);
 // 获取用户ID
 const getUserId = () => {
     const userId = userStore.userInfo?.id || userStore.userInfo?.user?.id;
-    console.log('获取用户ID:', { userId, userInfo: userStore.userInfo });
+ //   console.log('获取用户ID:', { userId, userInfo: userStore.userInfo });
     return userId;
 };
 
@@ -125,7 +125,7 @@ const getCurrentRoleType = () => {
     const roleType = userStore.currentRole || 
                      userStore.userInfo?.currentRole || 
                      userStore.userInfo?.user?.currentRole;
-    console.log('获取当前角色类型:', { roleType, currentRole: userStore.currentRole });
+ //   console.log('获取当前角色类型:', { roleType, currentRole: userStore.currentRole });
     return roleType;
 };
 

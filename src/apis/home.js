@@ -12,6 +12,5 @@ export const getProductByEnterpriseAPI = () => {
 
 /** 产品优势 - 用户 */
 export const getProductByUserAPI = () => {
-    console.log('产品优势')
     return http.get('/content/public/home/talent-showcase')
 } 

@@ -29,7 +29,7 @@ const isEnterpriseMode = computed(() => {
 
 if (userStore.getToken()) {
   GetUserDetailAPI().then((res) => {
-    console.log('App.vue - 获取用户信息:', res);
+  //  console.log('App.vue - 获取用户信息:', res);
     // 后端返回的数据结构: { user: {...}, roles: [...], permissions: [...] }
     // 需要正确合并数据，保留 roles 和 permissions
     if (res.data) {
@@ -41,11 +41,11 @@ if (userStore.getToken()) {
         roles: res.data.roles || [],
         permissions: res.data.permissions || []
       })
-      console.log('App.vue - 用户信息已更新:', {
-        userInfo: userStore.userInfo,
-        roles: userStore.roles,
-        permissions: userStore.permissions
-      })
+      // console.log('App.vue - 用户信息已更新:', {
+      //   userInfo: userStore.userInfo,
+      //   roles: userStore.roles,
+      //   permissions: userStore.permissions
+      // })
     }
   }).catch((error) => {
     console.error('App.vue - 获取用户信息失败:', error)

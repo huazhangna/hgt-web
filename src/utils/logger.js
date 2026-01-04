@@ -108,7 +108,7 @@ export const logger = {
       const [tag, ...rest] = args.length > 1 && typeof args[0] === 'string' 
         ? args 
         : ['', ...args]
-      console.info(formatPrefix(LogLevel.INFO, tag), ...rest)
+      // console.info(formatPrefix(LogLevel.INFO, tag), ...rest)
     }
   },
   

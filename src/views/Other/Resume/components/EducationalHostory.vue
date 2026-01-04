@@ -66,7 +66,7 @@
                         popper-class="my-date-picker"
                         :placeholder="form.isUntilNow ? '至今' : '选择离校时间'"
                         :disabled-date="disabledDate"
-                        :format="formatDate"
+                        :format="form?.isUntilNow ? '至今' : 'YYYY-MM'"
                         value-format="YYYY-MM-DD"
                         :teleported="false"
                         :shortcuts="dateShortcuts" 

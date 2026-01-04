@@ -168,7 +168,7 @@ const props = defineProps({
     positionItem: { default: {}, type: Object }
 })
 positions.value = props.positionItem
-console.log('职详', positions)
+//console.log('职详', positions)
 const openReaume = ref(false)
 // onMounted(()=>{
 //     getCompanyBusinessInfos()
