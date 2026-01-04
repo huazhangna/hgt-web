@@ -4,6 +4,7 @@ import { ElMessage } from 'element-plus'
 import { RefreshTokenAPI } from '@/apis/user'
 import router from '@/router'
 
+
 // 创建axios实例
 const httpInstance = axios.create({
     baseURL: '/api',
@@ -165,8 +166,9 @@ httpInstance.interceptors.response.use(
             
             setTimeout(() => {
                 window.location.href = '/home'
+                localStorage.setItem('timer', true)
             }, 100)
-            localStorage.setItem('timer', true)
+            
             // 如果没有 refresh_token，直接清空信息并拒绝请求
             if (!refreshToken) {
                 const errorMessage = error.response?.data?.message || '登录已过期，请重新登录'
