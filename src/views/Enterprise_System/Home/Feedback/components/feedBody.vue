@@ -154,9 +154,12 @@ const submit = async() => {
             color: rgba(181, 133, 66, 0.5);
         }
     }
-    ::v-deep .el-upload{
+    :deep(.el-upload) {
         flex-direction: column;
-    }
+      }
+   /* ::v-deep .el-upload{
+        flex-direction: column;
+    }*/
     .part2{
         margin-top: 24px;
 
