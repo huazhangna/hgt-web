@@ -160,7 +160,7 @@ httpInstance.interceptors.response.use(
             const refreshToken = userStore.getRefreshToken()
             console.log('401错误')
             userStore.clearInfo()
-            userStore.setRefreshToken('')
+          //  userStore.setRefreshToken('')
             userStore.userInfo = null
             localStorage.setItem('timer', true)
             setTimeout(() => {
