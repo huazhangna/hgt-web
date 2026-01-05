@@ -282,6 +282,26 @@ input[type="checkbox"].golden {
   color: #000000 !important;
 }
 
+/* 针对 Element Plus 输入组件 */
+.el-input__inner::selection,
+.el-textarea__inner::selection,
+.el-select__input::selection,
+.el-input-tag__input::selection,
+.el-cascader__search-input::selection {
+  color: #000000 !important;
+  background-color: #febc2f !important;
+}
+
+/* 针对 el-select 的下拉选项 */
+.el-select-dropdown__item.selected::selection {
+  color: #000000 !important;
+}
+
+/* 针对 el-cascader */
+.el-cascader__dropdown .el-cascader-node::selection {
+  color: #000000 !important;
+}
+
   .el-select__suffix {
     transform: translateX(-10px);
   }
