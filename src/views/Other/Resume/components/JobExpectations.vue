@@ -22,7 +22,7 @@
                     <div class="title">你的期望职位是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="expectedPositionCode">
-                            <el-select class="search" @input="handleInput1" @focus="onFocus1" 
+                            <el-select class="search dark" @input="handleInput1" @focus="onFocus1" 
                     
                             filterable 
                             remote 
@@ -59,7 +59,7 @@
                         </el-form-item>
                         <span style="margin-top: 10px;" v-if="status>=0">至</span>
                         <el-form-item class="item" v-if="status>0"  prop="expectedSalaryMax">
-                            <el-select v-if="status>=0" popper-class="select-item" placeholder="请选择最高工资" v-model="form.expectedSalaryMax">
+                            <el-select v-if="status>=0" popper-class="select-item" class="dark" placeholder="请选择最高工资" v-model="form.expectedSalaryMax">
                                 <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
                                     :value="item.value" />
                             </el-select>
