@@ -405,6 +405,25 @@ const next = async () => {
     font-size: 14px;
 }
 
+/* 设置 el-input 和 el-select 的通用样式 */
+:deep(.el-input.dark .el-input__inner), 
+:deep(.el-select.dark .el-input__inner) {
+    color: #000 !important; /* 主要修改：添加这行 */
+    
+    &::placeholder {
+       color: #a8abb2 !important;
+    }
+}
+
+/* 单独设置 el-select 的选中项颜色 */
+:deep(.el-select.dark .el-select__selected-item) {
+    color: #000 !important;
+}
+
+/* 确保选中后的文字颜色为黑色 */
+:deep(.el-select.dark .el-select__selection span) {
+    color: #000 !important;
+}
 /* 未选中时显示 placeholder 的灰色 */
 /*:deep(.el-select.dark:not(.is-selected) .el-input__inner) {
     color: #a8abb2;
@@ -416,22 +435,22 @@ const next = async () => {
 }*/
 
 /* 始终设置输入框文字为黑色 */
-:deep(.el-select.dark .el-input__inner) {
+/*:deep(.el-select.dark .el-input__inner) {
     color: #000 !important;
-}
+}*/
 
 /* placeholder 单独处理 */
-:deep(.el-select.dark .el-input__inner::placeholder) {
+/*:deep(.el-select.dark .el-input__inner::placeholder) {
     color: #a8abb2 !important;
-}
+}*/
 
 /* 确保选中项也是黑色 */
-:deep(.el-select.dark .el-select__selected-item) {
+/*:deep(.el-select.dark .el-select__selected-item) {
     color: #000 !important;
-}
+}*/
 
 /* 确保 placeholder 样式 */
-:deep(.el-select.dark .el-input__inner::placeholder) {
+/*:deep(.el-select.dark .el-input__inner::placeholder) {
     color: #a8abb2 !important;
 }
 
@@ -445,7 +464,7 @@ const next = async () => {
 
 :deep(.el-select.dark:not(.is-selected) .el-select__placeholder) {
     color: #a8abb2 !important;
-}
+}*/
 
 /* 确保选中后的文字颜色为黑色 */
 /*:deep(.el-select.dark .el-select__selection span) {
