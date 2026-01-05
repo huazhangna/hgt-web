@@ -405,13 +405,14 @@ const next = async () => {
     font-size: 14px;
 }
 
-.el-select__placeholder{
-    color: #a8abb2 !important;  
-}
+
 
 :deep(.el-input.dark .el-input__inner), :deep(.el-select.dark .el-input__inner) {
     &::placeholder {
        color: #a8abb2 !important;
+    }
+    .el-select__placeholder{
+        color: #a8abb2 !important;  
     }
 }
     :deep(.el-picker-panel__footer) {
