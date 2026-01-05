@@ -269,11 +269,9 @@ input[type="checkbox"].golden {
   }
 
   .el-select__placeholder {
-    color: #000;
+    // color: #000;
+    color: #a8abb2;
   }
-
-
-
 
   .el-select__suffix {
     transform: translateX(-10px);
@@ -512,50 +510,4 @@ textarea::placeholder {
 /* 5. 针对 Vue 中模拟 select 占位符的类名 */
 select.is-placeholder {
   color: #999999;
-}
-
-/* main.scss 最末尾添加 */
-
-/* ========== 强制文字选中效果 ========== */
-/* 使用 !important 和最高优先级 */
-*::selection {
-  color: #000000 !important;
-  background-color: #febc2f !important;
-}
-
-*::-moz-selection {
-  color: #000000 !important;
-  background-color: #febc2f !important;
-}
-
-/* 针对所有文本元素 */
-html ::selection,
-body ::selection,
-div ::selection,
-span ::selection,
-p ::selection,
-h1 ::selection,
-h2 ::selection,
-h3 ::selection,
-h4 ::selection,
-h5 ::selection,
-h6 ::selection,
-a ::selection,
-input ::selection,
-textarea ::selection {
-  color: #000000 !important;
-}
-
-/* 针对 Element Plus 组件 */
-.el-input__inner::selection,
-.el-textarea__inner::selection,
-.el-select__input::selection,
-.el-input-tag__input::selection {
-  color: #000000 !important;
-  background-color: #febc2f !important;
-}
-
-/* 使用内联样式级别的优先级 */
-[style*="color"]::selection {
-  color: #000000 !important;
 }
