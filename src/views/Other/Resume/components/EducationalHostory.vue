@@ -406,13 +406,28 @@ const next = async () => {
 }
 
 /* 未选中时显示 placeholder 的灰色 */
-:deep(.el-select.dark:not(.is-selected) .el-input__inner) {
+/*:deep(.el-select.dark:not(.is-selected) .el-input__inner) {
     color: #a8abb2;
-}
+}*/
 
 /* 选中后显示黑色 */
-:deep(.el-select.dark.is-selected .el-input__inner) {
+/*:deep(.el-select.dark.is-selected .el-input__inner) {
     color: #000;
+}*/
+
+/* 始终设置输入框文字为黑色 */
+:deep(.el-select.dark .el-input__inner) {
+    color: #000 !important;
+}
+
+/* placeholder 单独处理 */
+:deep(.el-select.dark .el-input__inner::placeholder) {
+    color: #a8abb2 !important;
+}
+
+/* 确保选中项也是黑色 */
+:deep(.el-select.dark .el-select__selected-item) {
+    color: #000 !important;
 }
 
 /* 确保 placeholder 样式 */
