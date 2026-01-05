@@ -414,6 +414,15 @@ const next = async () => {
 
 }
 
+:deep(.el-select.dark:not(.is-selected) .el-select__placeholder) {
+    color: #a8abb2 !important;
+}
+
+/* 确保选中后的文字颜色为黑色 */
+:deep(.el-select.dark .el-select__selection span) {
+    color: #000 !important;
+}
+
 :deep(.el-select.dark .el-select__placeholder) {
     color: #a8abb2 !important;
 }
