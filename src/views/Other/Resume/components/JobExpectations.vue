@@ -51,7 +51,7 @@
                     <div class="title">你的期望月薪是</div>
                     <div class="option-item" style="gap: 8px;">
                         <el-form-item class="item" prop="expectedSalaryMin">
-                            <el-select popper-class="select-item" placeholder="请选择最低工资" v-model="form.expectedSalaryMin" @change="changeMin">
+                            <el-select popper-class="select-item" class="dark" placeholder="请选择最低工资" v-model="form.expectedSalaryMin" @change="changeMin">
                                 <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
                                     :value="item.value" />
                             </el-select>
@@ -66,7 +66,7 @@
                           
                         </el-form-item>
                         <el-form-item class="item" v-else>
-                            <el-select v-if="status>=0" popper-class="select-item" placeholder="请选择最高工资" v-model="form.expectedSalaryMax">
+                            <el-select v-if="status>=0" popper-class="select-item" class="dark" placeholder="请选择最高工资" v-model="form.expectedSalaryMax">
                                 <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
                                     :value="item.value" />
                             </el-select>
