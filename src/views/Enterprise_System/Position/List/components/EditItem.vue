@@ -128,7 +128,7 @@
                                 :value="item.value" />
                         </el-select>
                         <span>~</span>
-                        <el-select popper-class="select-item" placeholder="请选择最高工资" v-model="form.salaryUp">
+                        <el-select popper-class="select-item" class="dark" placeholder="请选择最高工资" v-model="form.salaryUp">
                             <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
                                 :value="item.value" />
                         </el-select>
@@ -138,7 +138,7 @@
                     <div class="menuText">
                         单位
                     </div>
-                    <el-select popper-class="select-item" placeholder="请选择结算时长" v-model="form.salaryUnit">
+                    <el-select popper-class="select-item" class="dark" placeholder="请选择结算时长" v-model="form.salaryUnit">
                         <el-option v-for="(item, index) in settlementList" :key="index" :label="item.label"
                             :value="item.value" />
                     </el-select>
@@ -150,7 +150,7 @@
                         <div class="menuText">
                             学历要求
                         </div>
-                        <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
+                        <el-select popper-class="select-item" class="dark" v-model="form.education" placeholder="请选择学历">
                             <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
@@ -158,7 +158,7 @@
                         <div class="menuText">
                             工作年限
                         </div>
-                        <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
+                        <el-select popper-class="select-item" class="dark" v-model="form.workExperience" placeholder="请选择工作年限要求">
                             <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
@@ -188,7 +188,7 @@
                         <div class="menuText">
                             学历要求
                         </div>
-                        <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
+                        <el-select popper-class="select-item" class="dark" v-model="form.education" placeholder="请选择学历">
                             <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
@@ -196,7 +196,7 @@
                         <div class="menuText">
                             工作年限
                         </div>
-                        <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
+                        <el-select popper-class="select-item" class="dark" v-model="form.workExperience" placeholder="请选择工作年限要求">
                             <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
@@ -220,7 +220,7 @@
                         <div class="menuText">
                             福利待遇
                         </div>
-                        <el-select props-class="select-item" v-model="form.benefitsArr"  multiple>
+                        <el-select props-class="select-item" class="dark" v-model="form.benefitsArr"  multiple>
                             <el-option v-for="(item, index) in benefitsList" :key="index" :value="item.value">{{ item.label }}</el-option>
                         </el-select>
                     </div>

@@ -130,7 +130,7 @@
                     </div>
                     <div class="ctxBox than">
                         <el-form-item prop="salaryDown">
-                            <el-select popper-class="select-item" placeholder="请选择最低工资" v-model="form.salaryDown">
+                            <el-select popper-class="select-item" class="dark" placeholder="请选择最低工资" v-model="form.salaryDown">
                                 <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
                                     :value="item.value" />
                             </el-select>                           
@@ -138,7 +138,7 @@
 
                         <span>~</span>
                         <el-form-item prop="salaryUp">
-                          <el-select popper-class="select-item" placeholder="请选择最高工资" v-model="form.salaryUp">
+                          <el-select popper-class="select-item" class="dark" placeholder="请选择最高工资" v-model="form.salaryUp">
                             <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
                                 :value="item.value" />
                             </el-select>           
@@ -150,7 +150,7 @@
                     <div class="menuText">
                         单位
                     </div>
-                    <el-select popper-class="select-item" placeholder="请选择结算时长" v-model="form.salaryUnit">
+                    <el-select popper-class="select-item" class="dark" placeholder="请选择结算时长" v-model="form.salaryUnit">
                         <el-option v-for="(item, index) in settlementList" :key="index" :label="item.label"
                             :value="item.value" />
                     </el-select>
@@ -162,7 +162,7 @@
                         <div class="menuText">
                             学历要求
                         </div>
-                        <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
+                        <el-select popper-class="select-item" class="dark" v-model="form.education" placeholder="请选择学历">
                             <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
@@ -170,7 +170,7 @@
                         <div class="menuText">
                             工作年限
                         </div>
-                        <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
+                        <el-select popper-class="select-item" class="dark"  v-model="form.workExperience" placeholder="请选择工作年限要求">
                             <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
@@ -191,7 +191,7 @@
                             工资结算方式
                         </div>
                         <!-- <el-input v-model="form.salarySettlement" popper-class="select-item" placeholder="请选择工资结算方式" /> -->
-                        <el-select popper-class="select-item" v-model="form.salarySettlement" placeholder="请选择工资结算方式">
+                        <el-select popper-class="select-item" class="dark" v-model="form.salarySettlement" placeholder="请选择工资结算方式">
                             <el-option value="日结">日结</el-option>
                             <el-option value="周结">周结</el-option>
                             <el-option value="月结">月结</el-option>
@@ -204,7 +204,7 @@
                         <div class="menuText">
                             学历要求
                         </div>
-                        <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
+                        <el-select popper-class="select-item" class="dark" v-model="form.education" placeholder="请选择学历">
                             <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
@@ -212,7 +212,7 @@
                         <div class="menuText">
                             工作年限
                         </div>
-                        <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
+                        <el-select popper-class="select-item" class="dark" v-model="form.workExperience" placeholder="请选择工作年限要求">
                             <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
                         </el-select>
                     </div>
@@ -240,7 +240,7 @@
                         <div class="menuText">
                             福利待遇
                         </div>
-                        <el-select props-class="select-item" v-model="form.benefits"  multiple>
+                        <el-select props-class="select-item" class="dark" v-model="form.benefits"  multiple>
                             <el-option v-for="(item, index) in benefitsList" :key="index" :value="item.value">{{ item.label }}</el-option>
                         </el-select>
                     </div>
@@ -789,6 +789,32 @@ const subb = () => {
     color: #a8abb2 !important;
     opacity: 1 !important;
 }
+
+/* 文字选中效果 */
+::selection {
+    color: #000 !important;
+  //  background-color: rgba(254, 188, 47, 0.3) !important; /* 可以设置选中背景色 */
+  }
+  
+  /* 针对所有输入框和文本区域的选中效果 */
+  :deep(.el-input__inner)::selection,
+  :deep(.el-textarea__inner)::selection,
+  .textCtx::selection,
+  textarea::selection {
+    color: #000 !important;
+   // background-color: rgba(254, 188, 47, 0.3) !important;
+  }
+  
+  /* 针对特定 class 的元素 */
+  .drawer-content ::selection {
+    color: #000 !important;
+  }
+  
+  /* 如果有 el-select 的选中文本 */
+  :deep(.el-select__selected-item)::selection,
+  :deep(.el-select-dropdown__item)::selection {
+    color: #000 !important;
+  }
 .drawer-content {
     padding: 0 32px;
     padding-bottom: 48px;
