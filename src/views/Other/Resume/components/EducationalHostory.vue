@@ -405,6 +405,20 @@ const next = async () => {
     font-size: 14px;
 }
 
+/* 未选中时显示 placeholder 的灰色 */
+:deep(.el-select.dark:not(.is-selected) .el-input__inner) {
+    color: #a8abb2;
+}
+
+/* 选中后显示黑色 */
+:deep(.el-select.dark.is-selected .el-input__inner) {
+    color: #000;
+}
+
+/* 确保 placeholder 样式 */
+:deep(.el-select.dark .el-input__inner::placeholder) {
+    color: #a8abb2 !important;
+}
 
 
 :deep(.el-input.dark .el-input__inner), :deep(.el-select.dark .el-input__inner) {
@@ -419,7 +433,7 @@ const next = async () => {
 }
 
 /* 确保选中后的文字颜色为黑色 */
-:deep(.el-select.dark .el-select__selection span) {
+/*:deep(.el-select.dark .el-select__selection span) {
     color: #000 !important;
 }
 
@@ -430,7 +444,7 @@ const next = async () => {
 :deep(.el-select.dark .el-select__placeholder.is-transparent) {
     color: #a8abb2 !important;
     opacity: 1 !important;
-}
+}*/
 
     :deep(.el-picker-panel__footer) {
         display: block !important; 
