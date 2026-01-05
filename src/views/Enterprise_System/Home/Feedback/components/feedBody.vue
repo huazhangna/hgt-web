@@ -200,8 +200,13 @@ const submit = async() => {
             width: 192px;
             height: 46px;
             margin-right: 24px;
-            border: 1px solid #000000;
+            border: 1px solid #000000;         
             border-radius: 8px;
+
+            &:active{
+                box-shadow: 2px 2px 2px 0px rgba(0, 0, 0, 0.229);
+                opacity: .9;
+            }
         }
 
         .subb{
@@ -211,6 +216,15 @@ const submit = async() => {
             border-radius: 8px;
             color: #FFFFFF;
             border: none;
+
+            &:hover{
+                opacity: .9;
+            }
+
+            &:active{
+                box-shadow: 2px 2px 2px 0px rgba(0, 0, 0, 0.229);
+                opacity: .9;
+            }
         }
     }
 }

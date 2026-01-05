@@ -618,6 +618,11 @@ const getHomeInfo = async() => {
                     border-radius: 12px;
                     text-align: center;
 
+                    &:active, &:hover{
+                        box-shadow: 4px 2px 12px 3px rgba(0, 0, 0, 0.229);
+                       
+                    }
+
                     img.menu-icon {
                         width: 50px;
                         height: 50px;

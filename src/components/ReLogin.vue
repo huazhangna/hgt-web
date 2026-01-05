@@ -1,5 +1,4 @@
 <template>
-    {{ promptModel }}
     <PromptModel v-model="promptModel">
         <template #title>
             <h3 class="tip">会话过期, 请重新登录 </h3>
