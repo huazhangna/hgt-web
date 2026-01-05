@@ -64,13 +64,13 @@
         <div class="chat-edit-box">
             <div class="top">
                 <!-- <div class="item" :class="{ select: chatMode === 'human' }" @click="switchMode('human')"> -->
-                    <div class="item"  @click="showCustomerlink">
+                    <div class="item" :class="{ select: chatMode === 'human' }"  @click="showCustomerlink">
                     <span>人工客服</span>
                 </div>
                 <div class="item" :class="{ select: chatMode === 'ai' }" @click="switchMode('ai')">
                     <span>AI智能助手</span>
                 </div>
-                <div class="item" @click="showPhoneCard">
+                <div class="item" :class="{ select: chatMode === 'phone' }" @click="showPhoneCard">
                     <span>官方客服电话</span>
                 </div>
             </div>
@@ -1236,6 +1236,7 @@ const loadChatHistory = async () => {
 
 //人工客服
 const showCustomerlink = () => {
+    chatMode.value = 'human'
     messages.value.push({
         
         id: Date.now(),
@@ -1250,6 +1251,7 @@ const showCustomerlink = () => {
 
 // 显示客服电话卡片
 const showPhoneCard = () => {
+    chatMode.value = 'phone'
     messages.value.push({
         id: Date.now(),
         type: 'bot',

@@ -22,7 +22,7 @@
                     <div class="title">你毕业于</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="educationInfoDTOs.university">
-                            <el-select class="dark" filterable remote v-model="form.educationInfoDTOs.university" :filter-method="handleFilter" placeholder="请输入学校名称，">
+                            <el-select class="dark" filterable remote v-model="form.educationInfoDTOs.university" :filter-method="handleFilter" placeholder="请输入学校名称">
                                 <el-option v-for="(item, index) in universityList" :key="index" :value="item.universityName">{{item.universityName}}</el-option>
                             </el-select>
                             <!-- <el-input filterable class="dark" v-model="form.educationInfoDTOs.university"
@@ -217,10 +217,12 @@ const resetEndDate = () => {
 }
 
 const handleFilter = async(e) => {
-    console.log("学", e)
-    const res = await getUniwersities(e)
-    universityList.value = res.data
-    console.log("院校", res)
+   if(e){
+        const res = await getUniwersities(e)
+        universityList.value = res.data
+   }
+
+   
     
 }
 
@@ -403,9 +405,9 @@ const next = async () => {
     font-size: 14px;
 }
 
-:deep(.el-input.dark .el-input__inner) {
+:deep(.el-input.dark .el-input__inner), :deep(.el-select.dark .el-input__inner)  {
     &::placeholder {
-       color: #a8abb2;
+       color: #a8abb2 !important;
     }
 }
     :deep(.el-picker-panel__footer) {

@@ -394,11 +394,12 @@ const next = async () => {
     font-size: 14px;
 }
 
-:deep(.el-input.dark .el-input__inner) {
+:deep(.el-input.dark .el-input__inner), :deep(.el-select.dark .el-input__inner)  {
     &::placeholder {
-       color: #a8abb2;
+       color: #a8abb2 !important;
     }
 }
+
     :deep(.el-picker-panel__footer) {
         display: block !important; 
         padding: 0 !important; /* 去掉默认边距 */
