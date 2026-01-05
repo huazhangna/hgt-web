@@ -272,6 +272,16 @@ input[type="checkbox"].golden {
     color: #000;
   }
 
+
+  /* 全局文字选中效果 - 覆盖 Element Plus */
+::selection {
+  color: #000000 !important;
+}
+
+::-moz-selection {
+  color: #000000 !important;
+}
+
   .el-select__suffix {
     transform: translateX(-10px);
   }
