@@ -806,8 +806,10 @@ const subb = () => {
   }
   
   /* 针对特定 class 的元素 */
-  .drawer-content ::selection {
+  :deep(.drawer-content){
+    *::selection {
     color: #000 !important;
+  } 
   }
   
   /* 如果有 el-select 的选中文本 */
