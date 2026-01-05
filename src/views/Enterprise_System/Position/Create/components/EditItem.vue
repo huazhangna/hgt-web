@@ -317,7 +317,18 @@ const handleChange1 = (e) =>{
 const getDescription = async() => {
         console.log('fm',form)
     // setInterval(async()=>{
-        if(form.value.name){
+        if(form.value.title && form.value.name){
+            loading.value = true
+            const res = await aiDescriptionAPI(form.value.title, form.value.type)
+            console.log('rred', res)
+            form.value.description = res.data
+        
+            ElMessage({
+                message: res.message,
+                type: 'success',
+            }) 
+            loading.value = false             
+        }else if(!form.value.title && form.value.name){
             loading.value = true
             const res = await aiDescriptionAPI(form.value.name, form.value.type)
             console.log('rred', res)
@@ -327,8 +338,9 @@ const getDescription = async() => {
                 message: res.message,
                 type: 'success',
             }) 
-            loading.value = false             
-        }else{
+            loading.value = false    
+        }
+        else{
             ElMessage.error('职位名称不能为空')
         }
        
@@ -340,7 +352,17 @@ const getDescription = async() => {
 const getRequirement = async() => {
     
     // setInterval(async()=>{
-        if(form.value.name && form.value.description){
+        if(form.value.title && form.value.name && form.value.description){
+            loading1.value = true
+            const res = await aiRequirementAPI(form.value.title,form.value.description, form.value.type)
+            form.value.requirement = res.data
+            console.log('职求', res)
+            ElMessage({
+                message: res.message,
+                type: 'success',
+            }) 
+            loading1.value = false             
+        }else if(!form.value.title && form.value.name && form.value.description){
             loading1.value = true
             const res = await aiRequirementAPI(form.value.name,form.value.description, form.value.type)
             form.value.requirement = res.data
@@ -350,7 +372,8 @@ const getRequirement = async() => {
                 type: 'success',
             }) 
             loading1.value = false             
-        }else{
+        }
+        else{
             ElMessage.error('职位名称、任职要求不能为空')
         }
        
@@ -749,6 +772,22 @@ const subb = () => {
 ::deep .drawer-content .job-box .ctxBox .el-form-item__content {
     display: block !important;
     width:100%
+}
+
+:deep(.el-input.dark .el-input__inner), :deep(.el-select.dark .el-input__inner) {
+    &::placeholder {
+       color: #a8abb2 !important;
+    }
+
+}
+
+:deep(.el-select.dark .el-select__placeholder) {
+    color: #a8abb2 !important;
+}
+
+:deep(.el-select.dark .el-select__placeholder.is-transparent) {
+    color: #a8abb2 !important;
+    opacity: 1 !important;
 }
 .drawer-content {
     padding: 0 32px;

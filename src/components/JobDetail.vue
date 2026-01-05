@@ -4,7 +4,7 @@
             <div class="top">
                 <div class="left">
                     
-                    <h3>{{ positionItem.name || '工作名称暂无' }}</h3>
+                    <h3 v-if="positionItem.name">{{ positionItem.title ? positionItem.title : positionItem.name }}</h3>
                     <h3 class="salary" v-if="positionItem.salaryDown && positionItem.salaryUp">{{ salaryFormat(positionItem.salaryDown) }}-{{
                         salaryFormat(positionItem.salaryUp)}}k</h3>
                         <!-- <h3 v-else class="salary">薪资范围暂无</h3> -->

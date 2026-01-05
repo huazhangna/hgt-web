@@ -393,6 +393,21 @@ const handleInput = () => {
     flex-direction: column;
     align-items: center;
 
+    :deep(.el-input.dark .el-input__inner), :deep(.el-select.dark .el-input__inner) {
+        &::placeholder {
+           color: #a8abb2 !important;
+        }
+    
+    }
+    
+    :deep(.el-select.dark .el-select__placeholder) {
+        color: #a8abb2 !important;
+    }
+    
+    :deep(.el-select.dark .el-select__placeholder.is-transparent) {
+        color: #a8abb2 !important;
+        opacity: 1 !important;
+    }
     .content {
         display: flex;
         flex-direction: column;
