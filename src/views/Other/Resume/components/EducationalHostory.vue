@@ -411,10 +411,18 @@ const next = async () => {
     &::placeholder {
        color: #a8abb2 !important;
     }
-    .el-select__placeholder{
-        color: #a8abb2 !important;  
-    }
+
 }
+
+:deep(.el-select.dark .el-select__placeholder) {
+    color: #a8abb2 !important;
+}
+
+:deep(.el-select.dark .el-select__placeholder.is-transparent) {
+    color: #a8abb2 !important;
+    opacity: 1 !important;
+}
+
     :deep(.el-picker-panel__footer) {
         display: block !important; 
         padding: 0 !important; /* 去掉默认边距 */
