@@ -416,9 +416,9 @@ const next = async () => {
 }
 
 /* 单独设置 el-select 的选中项颜色 */
-:deep(.el-select.dark .el-select__selected-item) {
+/*:deep(.el-select.dark .el-select__selected-item) {
     color: #000 !important;
-}
+}*/
 
 /* 确保选中后的文字颜色为黑色 */
 :deep(.el-select.dark .el-select__selection span) {
