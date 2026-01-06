@@ -150,10 +150,13 @@
                     <div class="menuText">
                         单位
                     </div>
-                    <el-select popper-class="select-item" placeholder="请选择结算时长" v-model="form.salaryUnit">
-                        <el-option v-for="(item, index) in settlementList" :key="index" :label="item.label"
-                            :value="item.value" />
-                    </el-select>
+                    <el-form-item>
+                        <el-select popper-class="select-item" placeholder="请选择结算时长" v-model="form.salaryUnit">
+                            <el-option v-for="(item, index) in settlementList" :key="index" :label="item.label"
+                                :value="item.value" />
+                        </el-select>                        
+                    </el-form-item>
+
                 </div>
             </div>
             <template v-if="form.type == '全职'">

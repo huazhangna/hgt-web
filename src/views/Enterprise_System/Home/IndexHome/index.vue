@@ -824,7 +824,7 @@ const getHomeInfo = async() => {
                     border:none;
 
                     &:active, &:hover{
-                        box-shadow: 4px 2px 12px 3px rgba(0, 0, 0, 0.229);
+                        box-shadow: 4px 2px 6px 3px rgba(0, 0, 0, 0.229);
                        background-color: #fff;
                     }
 
