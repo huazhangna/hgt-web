@@ -421,9 +421,9 @@ const next = async () => {
 }*/
 
 /* 确保选中后的文字颜色为黑色 */
-:deep(.el-select.dark .el-select__selection span) {
+/*:deep(.el-select.dark .el-select__selection span) {
     color: #000 !important;
-}
+}*/
 /* 未选中时显示 placeholder 的灰色 */
 /*:deep(.el-select.dark:not(.is-selected) .el-input__inner) {
     color: #a8abb2;
