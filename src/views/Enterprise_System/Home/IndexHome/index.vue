@@ -823,10 +823,11 @@ const getHomeInfo = async() => {
                     outline:none;
                     border:none;
 
-                    &:hover{
-                        background-color: #fff;
-                        
+                    &:active, &:hover{
+                        box-shadow: 4px 2px 12px 3px rgba(0, 0, 0, 0.229);
+                       background-color: #fff;
                     }
+
                 }
             }
 
