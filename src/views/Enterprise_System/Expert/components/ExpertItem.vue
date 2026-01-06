@@ -239,6 +239,12 @@ const handleRecordIntention = async (item) => {
             padding: 8px 32px;
             border-radius: 8px;
 
+            
+            &:active, &:hover{
+                box-shadow: 4px 2px 3px 2px rgba(126, 126, 126, 0.171);
+               
+            }
+            
             &.white {
                 z-index: 1;
                 position: relative;
