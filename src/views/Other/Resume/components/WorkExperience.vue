@@ -52,7 +52,7 @@
                             type="month"
                             popper-class="my-date-picker"
                             :placeholder="form.isUntilNow ? '至今' : '请选择离职日期'"
-                         
+                            :class="{'utilActive':form.isUntilNow==true}"
                             :format="form?.isUntilNow ? '至今' : 'YYYY-MM'"
                             value-format="YYYY-MM-DD"
                             :teleported="false"
@@ -412,7 +412,7 @@ const next = async () => {
         display: flex;
         justify-content: center;
         align-items: center;
-        color: #000;
+        color: var(--el-input-text-color,var(--el-text-color-regular));
         font-size: 16px;
         cursor: pointer;
         background-color: #fff;
@@ -423,7 +423,22 @@ const next = async () => {
             color: #febc2f; /* 你的品牌金色 */
         }
     }
-    
+    :deep(.el-input.dark.utilActive  .el-input__inner) {
+        &::placeholder {
+            color:#000 !important;
+        }
+        &::-webkit-input-placeholder {
+            color: #000 !important;
+        }
+        &::-moz-placeholder {
+            color: #000 !important;
+            opacity: 1;
+        }
+        &:-ms-input-placeholder {
+            color: #000 !important;
+        }
+    }
+       
 
 .infomation-box {
     display: flex;

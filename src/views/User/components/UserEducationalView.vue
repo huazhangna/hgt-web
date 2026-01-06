@@ -119,7 +119,7 @@
                     type="month"
                     popper-class="my-date-picker"
                     :placeholder="currentForm.isUntilNow ? '至今' : '选择年月'"
-                 
+                    :class="{'utilActive':currentForm.isUntilNow==true}"
                     :format="form?.isUntilNow ? '至今' : 'YYYY-MM'"
                     value-format="YYYY-MM-DD"
                     :teleported="false"
@@ -422,6 +422,21 @@ const handleImageError = (event) => {
 <style lang="scss" scoped>
     :deep(.column-item .option-item .item) {
         position: relative !important;
+    }
+    :deep(.el-input.white.utilActive  .el-input__inner) {
+        &::placeholder {
+            color:#000 !important;
+        }
+        &::-webkit-input-placeholder {
+            color: #000 !important;
+        }
+        &::-moz-placeholder {
+            color: #000 !important;
+            opacity: 1;
+        }
+        &:-ms-input-placeholder {
+            color: #000 !important;
+        }
     }
 /* 强制显示面板底部 */
 :deep(.my-date-picker) {

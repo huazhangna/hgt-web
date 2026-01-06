@@ -99,8 +99,8 @@
                 type="month"
                 popper-class="my-date-picker"
                 :placeholder="currentForm.isUntilNow ? '至今' : '请选择离职日期'"
-             
-                :format="form?.isUntilNow ? '至今' : 'YYYY-MM'"
+                :class="{'utilActive':currentForm.isUntilNow==true}"
+                :format="currentForm?.isUntilNow ? '至今' : 'YYYY-MM'"
                 value-format="YYYY-MM-DD"
                 :teleported="false"
                 :shortcuts="dateShortcuts" 
@@ -108,7 +108,7 @@
                 ref="endDatePickerRef"
             />
                 
-                <div v-if="form.isUntilNow" class="mask-layer" @click="resetEndDate">
+                <div v-if="currentForm.isUntilNow" class="mask-layer" @click="resetEndDate">
                
                 </div>
                     <!-- <el-date-picker class="white" v-model="currentForm.endDate" @change="changeLastTime" style="width: 100%;height: 52px;"
@@ -349,6 +349,21 @@ const submit = () => {
 <style lang="scss" scoped>
     :deep(.column-item .option-item .item) {
         position: relative !important;
+    }
+    :deep(.el-input.white.utilActive  .el-input__inner) {
+        &::placeholder {
+            color:#000 !important;
+        }
+        &::-webkit-input-placeholder {
+            color: #000 !important;
+        }
+        &::-moz-placeholder {
+            color: #000 !important;
+            opacity: 1;
+        }
+        &:-ms-input-placeholder {
+            color: #000 !important;
+        }
     }
 /* 强制显示面板底部 */
 :deep(.my-date-picker) {

@@ -194,7 +194,7 @@ const submit = async() => {
     }
     .footer{
         display: flex;
-        justify-content: flex-end;
+        justify-content: center;
         margin-top: 26px;
         .cancell{
             width: 192px;
@@ -203,7 +203,7 @@ const submit = async() => {
             border: 1px solid #000000;         
             border-radius: 8px;
 
-            &:active{
+            &:active, &:hover{
                 box-shadow: 2px 2px 2px 0px rgba(0, 0, 0, 0.229);
                 opacity: .9;
             }

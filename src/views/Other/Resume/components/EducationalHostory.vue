@@ -12,7 +12,7 @@
                     <div class="title">你的学历是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="educationInfoDTOs.educationLevel">
-                            <el-select class="dark" v-model="form.educationInfoDTOs.educationLevel" placeholder="选择学历及学历类型">
+                            <el-select class="dark" :class="{'eduActive' : edu != null}" v-model="form.educationInfoDTOs.educationLevel" placeholder="选择学历及学历类型" @change="changeEdu">
                                 <el-option v-for="(item, index) in educationLevel" :key="index" :value="item.value">{{item.value}}</el-option>
                             </el-select>
                         </el-form-item>
@@ -38,6 +38,7 @@
                         </el-form-item>
                     </div>
                 </div>
+           
                 <div class="column-item">
                     <div class="title">学习时间(选填)</div>
                     <div class="option-item" style="gap: 8px;">
@@ -46,7 +47,7 @@
                                 type="month" placeholder="选择入校时间"  value-format="YYYY-MM-DD" @change="changeEnrollmentDate"  />
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
-                        <el-form-item class="item" prop="">
+                        <el-form-item class="item"  prop="">
                             <el-date-picker 
                             :popper-options="{
                                 placement: 'bottom',
@@ -66,6 +67,7 @@
                         popper-class="my-date-picker"
                         :placeholder="form.isUntilNow ? '至今' : '选择离校时间'"
                         :disabled-date="disabledDate"
+                        :class="{'utilActive':form.isUntilNow==true}"
                         :format="form?.isUntilNow ? '至今' : 'YYYY-MM'"
                         value-format="YYYY-MM-DD"
                         :teleported="false"
@@ -106,13 +108,14 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch, onMounted } from 'vue'
+import { ref, reactive, watch, onMounted, computed } from 'vue'
 import { searchUniversities, getUniwersities } from '@/apis/university'
 
 const form = defineModel()
 const universityList = ref([])
 const step = defineModel('step')
 const formRef = ref()
+const edu = ref(null)
 
 //禁用日期
 const disabledDate = (time) => {
@@ -136,6 +139,12 @@ watch(() => {
 onMounted(() => {
     getUnitiesList()
 })
+
+//学历
+const changeEdu = (e) => {
+    edu.value = e
+    console.log('学历', e)
+}
 
 const getUnitiesList = async() => {
 
@@ -193,6 +202,7 @@ const dateShortcuts = [
 ]
 
 const handleEndDateChange = (val) => {
+
   if (val) {
     form.value.isUntilNow = false
   }
@@ -321,6 +331,11 @@ const next = async () => {
     :deep(.column-item .option-item .item) {
         position: relative !important;
     }
+    :deep(.el-date-picker.dark.is-until-now .el-input__inner) {
+        color: var(--el-input-text-color,var(--el-text-color-regular)) !important;
+    }
+    
+    
 /* 强制显示面板底部 */
 :deep(.my-date-picker) {
     .el-date-picker.has-sidebar{
@@ -408,12 +423,13 @@ const next = async () => {
 /* 设置 el-input 和 el-select 的通用样式 */
 :deep(.el-input.dark .el-input__inner), 
 :deep(.el-select.dark .el-input__inner) {
-    color: #000 !important; /* 主要修改：添加这行 */
+    color: var(--el-input-text-color,var(--el-text-color-regular)) !important; /* 主要修改：添加这行 */
     
-    &::placeholder {
+ /*   &::placeholder {
        color: #a8abb2 !important;
-    }
+    }*/
 }
+
 
 /* 单独设置 el-select 的选中项颜色 */
 /*:deep(.el-select.dark .el-select__selected-item) {
@@ -421,9 +437,25 @@ const next = async () => {
 }*/
 
 /* 确保选中后的文字颜色为黑色 */
-/*:deep(.el-select.dark .el-select__selection span) {
-    color: #000 !important;
-}*/
+:deep(.el-select.dark.eduActive .el-select__selection span) {
+    color: var(--el-input-text-color,var(--el-text-color-regular)) !important;
+}
+:deep(.el-input.dark.utilActive  .el-input__inner) {
+    &::placeholder {
+        color: var(--el-input-text-color,var(--el-text-color-regular)) !important;
+    }
+    &::-webkit-input-placeholder {
+        color: var(--el-input-text-color,var(--el-text-color-regular)) !important;
+    }
+    &::-moz-placeholder {
+        color: var(--el-input-text-color,var(--el-text-color-regular)) !important;
+        opacity: 1;
+    }
+    &:-ms-input-placeholder {
+        color: var(--el-input-text-color,var(--el-text-color-regular)) !important;
+    }
+}
+
 /* 未选中时显示 placeholder 的灰色 */
 /*:deep(.el-select.dark:not(.is-selected) .el-input__inner) {
     color: #a8abb2;

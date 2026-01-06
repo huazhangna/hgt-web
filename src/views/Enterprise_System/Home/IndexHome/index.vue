@@ -738,6 +738,13 @@ const getHomeInfo = async() => {
                     img.menu-icon {
                         height: 50px;
                         width: 50px;
+
+                        &:active, &:hover{
+                            box-shadow: 4px 2px 3px 2px rgba(126, 126, 126, 0.171);
+                           
+                        }
+                        
+
                     }
 
                     div.menu-icon {
@@ -752,6 +759,12 @@ const getHomeInfo = async() => {
                         img.icon {
                             width: 50px;
                             height: 50px;
+
+                            
+                        &:active, &:hover{
+                            box-shadow: 4px 2px 3px 2px rgba(126, 126, 126, 0.171);
+                           
+                        }
                         }
                     }
 
