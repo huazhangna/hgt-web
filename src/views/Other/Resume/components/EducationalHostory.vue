@@ -48,7 +48,7 @@
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
                         <el-form-item class="item"  prop="">
-                            <el-date-picker 
+                            <!-- <el-date-picker 
                             :popper-options="{
                                 placement: 'bottom',
                                 modifiers: [
@@ -76,9 +76,9 @@
                         ref="endDatePickerRef"
                     />
                         
-                        <div v-if="form.isUntilNow" class="mask-layer" @click="resetEndDate"></div>
-                            <!-- <el-date-picker v-model="form.educationInfoDTOs.graduationDate" class="dark" style="width: 100%;height: 52px;"
-                                type="date" placeholder="选择毕业时间" value-format="YYYY-MM-DD" @change="changeGraduationDate" /> -->
+                        <div v-if="form.isUntilNow" class="mask-layer" @click="resetEndDate"></div> -->
+                            <el-date-picker v-model="form.educationInfoDTOs.graduationDate" class="dark" style="width: 100%;height: 52px;"
+                                type="month" placeholder="选择毕业时间" value-format="YYYY-MM-DD" @change="changeGraduationDate" />
                         </el-form-item>
                     </div>
                 </div>

@@ -33,7 +33,12 @@
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
                         <el-form-item class="item">
-                            <el-date-picker 
+                            <UntilNowMonthPicker
+                            v-model="form.workExperiences.endDate"
+                          
+                            placeholder="请选择离职日期"
+                          /> 
+                            <!-- <el-date-picker 
                                 :popper-options="{
                                     placement: 'bottom',
                                     modifiers: [
@@ -59,8 +64,27 @@
                             :shortcuts="dateShortcuts" 
                             @change="handleEndDateChange"
                             ref="endDatePickerRef"
-                        />
-                            
+                        /> -->
+                        <!-- <el-date-picker 
+                        v-model="form.workExperiences.endDate" 
+                        class="dark" 
+                        :disabled-date="disabledDate"
+                        style="width: 100%; height: 52px;"
+                        type="month"
+                        popper-class="my-date-picker"
+                        :teleported="true"   
+                        placement="bottom-start"
+                        :placeholder="form.isUntilNow ? '至今' : '请选择离职日期'"
+                        :class="{'utilActive':form.isUntilNow==true}"
+                        :format="form?.isUntilNow ? '至今' : 'YYYY-MM'"
+                        value-format="YYYY-MM-DD"
+                        :shortcuts="dateShortcuts" 
+                        @change="handleEndDateChange"
+                        ref="endDatePickerRef"
+                    /> -->
+                    
+    
+                        
                             <div v-if="form.isUntilNow" class="mask-layer" @click="resetEndDate">
                            
                             </div>
@@ -108,6 +132,7 @@
 <script setup>
 import { ref, reactive, watch } from 'vue'
 import MdEditor from '@/components/MdEditor.vue'
+import UntilNowMonthPicker from '@/components/UntilNowMonthPicker.vue'
 const form = defineModel()
 
 const step = defineModel('step')
@@ -318,7 +343,7 @@ const next = async () => {
     
     .el-picker-panel__body {       
         margin-left: 0 !important; 
-        margin-bottom: 40px; 
+        margin-bottom: 44px !important; 
         border-bottom: 1px solid #e4e7ed; /* 分割线 */
     }
 
@@ -423,21 +448,7 @@ const next = async () => {
             color: #febc2f; /* 你的品牌金色 */
         }
     }
-    :deep(.el-input.dark.utilActive  .el-input__inner) {
-        &::placeholder {
-            color:#000 !important;
-        }
-        &::-webkit-input-placeholder {
-            color: #000 !important;
-        }
-        &::-moz-placeholder {
-            color: #000 !important;
-            opacity: 1;
-        }
-        &:-ms-input-placeholder {
-            color: #000 !important;
-        }
-    }
+
        
 
 .infomation-box {

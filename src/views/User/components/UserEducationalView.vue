@@ -100,7 +100,7 @@
                         type="month" :disabled-date="disabledDate" value-format="YYYY-MM-DD" placeholder="选择年月" />
                         <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择年份"></el-select> -->
                         <span>至</span>
-                        <el-date-picker 
+        <!--                <el-date-picker 
                         :popper-options="{
                             placement: 'bottom',
                             modifiers: [
@@ -130,9 +130,9 @@
                     
                     <div v-if="form.isUntilNow" class="mask-layer" @click="resetEndDate">
                    
-                    </div>
-                        <!-- <el-date-picker class="white" v-model="currentForm.graduationDate" @change="changeLastTime" style="width: 100%;height: 52px;"
-                        type="date" value-format="YYYY-MM-DD" placeholder="选择年月" /> -->
+                    </div>-->
+                        <el-date-picker class="white" v-model="currentForm.graduationDate" @change="changeLastTime" style="width: 100%;height: 52px;"
+                        type="month" value-format="YYYY-MM-DD" placeholder="选择年月" />
                         <!-- <el-select class="white" v-model="currentForm.lastTime" placeholder="选择年份"></el-select> -->
                     </div>
                 </div>
