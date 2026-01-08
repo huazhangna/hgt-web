@@ -100,6 +100,20 @@
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="注册时间" width="180" />
+        <el-table-column label="简历状态" width="120" v-if="showResumeStatus">
+          <template #default="{ row }">
+            <el-tag 
+              v-if="isJobseeker(row.userType)"
+              :type="row.hasResume ? 'success' : 'info'" 
+              size="small"
+              style="cursor: pointer;"
+              @click="handleViewResume(row)"
+            >
+              {{ row.hasResume ? '有简历' : '无简历' }}
+            </el-tag>
+            <span v-else style="color: #c0c4cc;">-</span>
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="320" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" link @click="handleView(row)">查看</el-button>
@@ -168,6 +182,21 @@
         <el-descriptions-item label="更新时间">{{ formatDateTime(currentRow.updateTime) }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
+
+    <!-- 简历详情抽屉 -->
+    <el-drawer
+      v-model="resumeDrawerVisible"
+      :title="resumeDrawerTitle"
+      size="600px"
+      :before-close="handleResumeDrawerClose"
+    >
+      <div v-loading="resumeLoading" style="min-height: 200px;">
+        <div v-if="!resumeLoading && !resumeDetail" class="empty-state">
+          <el-empty description="该用户尚未创建简历" />
+        </div>
+        <ResumeDetailContent v-else-if="resumeDetail" :resume="resumeDetail" />
+      </div>
+    </el-drawer>
   </div>
 </template>
 
@@ -178,6 +207,7 @@ import { customerServiceAPI } from '@/apis/customerService'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { User } from '@element-plus/icons-vue'
 import { handleApiError, showSuccess } from '@/utils/errorHandler'
+import ResumeDetailContent from './components/ResumeDetailContent.vue'
 
 const loading = ref(false)
 const batchLoading = ref(false)
@@ -197,6 +227,12 @@ const pagination = ref({
 
 const viewDialogVisible = ref(false)
 const currentRow = ref(null)
+
+// 简历详情抽屉
+const resumeDrawerVisible = ref(false)
+const resumeLoading = ref(false)
+const resumeDetail = ref(null)
+const resumeDrawerTitle = ref('简历详情')
 
 let searchTimer = null
 
@@ -426,6 +462,62 @@ const handleRemoveCustomerService = async (row) => {
       handleApiError(error, { defaultMessage: '取消客服失败' })
     }
   }
+}
+
+// 判断是否为求职者
+const isJobseeker = (userType) => {
+  return userType === 'JOBSEEKER' || userType === 'jobseeker'
+}
+
+// 判断是否显示简历状态列
+const showResumeStatus = ref(true)
+
+// 查看简历详情
+const handleViewResume = async (row) => {
+  try {
+    const userId = getUserId(row)
+    if (!userId) {
+      ElMessage.error('用户ID不存在')
+      return
+    }
+    
+    // 如果是无简历的求职者，显示空状态
+    if (isJobseeker(row.userType) && !row.hasResume) {
+      resumeDrawerTitle.value = `${row.nickname || row.username}的简历详情`
+      resumeDetail.value = null
+      resumeDrawerVisible.value = true
+      return
+    }
+    
+    // 加载简历详情
+    resumeLoading.value = true
+    resumeDrawerTitle.value = `${row.nickname || row.username}的简历详情`
+    resumeDrawerVisible.value = true
+    
+    const res = await adminAPI.getUserResume(userId)
+    if (res.code === 200) {
+      if (res.data) {
+        resumeDetail.value = res.data
+      } else {
+        // 用户无简历
+        resumeDetail.value = null
+      }
+    } else {
+      ElMessage.error(res.message || '获取简历详情失败')
+      resumeDrawerVisible.value = false
+    }
+  } catch (error) {
+    handleApiError(error, { defaultMessage: '获取简历详情失败' })
+    resumeDrawerVisible.value = false
+  } finally {
+    resumeLoading.value = false
+  }
+}
+
+// 关闭简历抽屉
+const handleResumeDrawerClose = () => {
+  resumeDetail.value = null
+  resumeDrawerVisible.value = false
 }
 
 // 查看详情

@@ -82,7 +82,14 @@
           :show-overflow-tooltip="column.showOverflowTooltip"
         >
           <template #default="{ row }">
-            <component v-if="column.render" :is="column.render(row)" />
+            <span 
+              v-if="column.prop === 'hasResume' && column.render"
+              @click="handleResumeStatusClick(row)"
+              style="cursor: pointer;"
+            >
+              <component :is="column.render(row)" />
+            </span>
+            <component v-else-if="column.render" :is="column.render(row)" />
             <span v-else-if="column.formatter">{{ column.formatter(row[column.prop], row) }}</span>
             <span v-else>{{ row[column.prop] }}</span>
           </template>
@@ -248,6 +255,8 @@ const props = defineProps({
     }
   }
 })
+
+const emit = defineEmits(['view-resume'])
 
 const router = useRouter()
 
@@ -460,6 +469,11 @@ const handleSelectionChange = (selection) => {
 // 清除选择
 const handleClearSelection = () => {
   selectedRows.value = []
+}
+
+// 处理简历状态点击
+const handleResumeStatusClick = (row) => {
+  emit('view-resume', row)
 }
 
 // 查看详情

@@ -88,22 +88,61 @@ export const jobseekerConfig = {
       width: 120
     },
     {
-      prop: 'enabled',
+      prop: 'status',
       label: '状态',
       width: 100,
       sortable: true,
       render: (row) => {
+        // 兼容 status (1/0) 和 enabled (true/false) 两种格式
+        const isEnabled = row.status === 1 || row.status === '1' || row.enabled === true || row.enabled === 'true'
         return h(ElTag, {
-          type: row.enabled ? 'success' : 'danger',
+          type: isEnabled ? 'success' : 'danger',
           size: 'small'
-        }, () => row.enabled ? '启用' : '禁用')
+        }, () => isEnabled ? '启用' : '禁用')
       }
     },
     {
-      prop: 'registerTime',
+      prop: 'createTime',
       label: '注册时间',
       width: 180,
-      sortable: true
+      sortable: true,
+      formatter: (value, row) => {
+        // 兼容 createTime 和 registerTime 两种字段名
+        const time = value || row.registerTime || row.createTime
+        if (!time) return '-'
+        try {
+          return new Date(time).toLocaleString('zh-CN', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+          })
+        } catch (e) {
+          return time
+        }
+      }
+    },
+    {
+      prop: 'hasResume',
+      label: '简历状态',
+      width: 120,
+      render: (row) => {
+        if (row.hasResume) {
+          return h(ElTag, { 
+            type: 'success', 
+            size: 'small',
+            style: { cursor: 'pointer' }
+          }, () => '有简历')
+        } else {
+          return h(ElTag, { 
+            type: 'info', 
+            size: 'small',
+            style: { cursor: 'pointer' }
+          }, () => '无简历')
+        }
+      }
     }
   ],
   extraActions: [
@@ -115,7 +154,9 @@ export const jobseekerConfig = {
       command: 'deactivate',
       label: '注销账号'
     }
-  ]
+  ],
+  // 简历查看回调
+  onViewResume: null  // 将在组件中设置
 }
 
 /**
