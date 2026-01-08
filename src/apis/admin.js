@@ -535,6 +535,14 @@ export const adminAPI = {
   },
   
   /**
+   * 获取用户简历详情（新接口）
+   * @param {number} userId - 用户ID
+   */
+  getUserResume: (userId) => {
+    return http.get(`/admin/account/users/${userId}/resume`)
+  },
+  
+  /**
    * 更新用户信息（新接口）
    * @param {number} userId - 用户ID
    * @param {Object} data - 用户数据
