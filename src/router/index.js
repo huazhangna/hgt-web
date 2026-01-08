@@ -930,7 +930,7 @@ const router = createRouter({
           path: 'users',
           name: 'admin_users',
           component: () => import('../views/Admin_System/Users/index.vue'),
-          meta: { theme: 'black', title: '用户管理' },
+          meta: { theme: 'black', title: '业务用户查看' },
           children: [
             {
               path: '',
@@ -985,7 +985,7 @@ const router = createRouter({
           component: () => import('../views/Admin_System/Users/AllUsers/index.vue'),
           meta: { 
             theme: 'black',
-            title: '所有用户管理',
+            title: '用户管理',
             permissions: ['ADMIN_ACCOUNT_USER_LIST']
           }
         },

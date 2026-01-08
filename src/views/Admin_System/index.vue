@@ -132,11 +132,11 @@
                         </template>
                         <el-menu-item index="/admin/users">
                             <el-icon><User /></el-icon>
-                            <span>用户管理</span>
+                            <span>用户查看</span>
                         </el-menu-item>
                         <el-menu-item index="/admin/users/all">
                             <el-icon><UserFilled /></el-icon>
-                            <span>所有用户管理</span>
+                            <span>用户管理</span>
                         </el-menu-item>
                         <el-menu-item index="/admin/users/companies">
                             <el-icon><OfficeBuilding /></el-icon>

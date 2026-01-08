@@ -94,7 +94,12 @@
             <span v-else>{{ row[column.prop] }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" :width="config.operationWidth || 280" fixed="right">
+        <el-table-column 
+          v-if="config.showOperations !== false"
+          label="操作" 
+          :width="config.operationWidth || 280" 
+          fixed="right"
+        >
           <template #default="{ row }">
             <el-button type="primary" link @click="handleView(row)">查看</el-button>
             <el-button type="warning" link @click="handleEdit(row)">编辑</el-button>
@@ -256,7 +261,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['view-resume'])
+const emit = defineEmits(['view-resume', 'view-company'])
 
 const router = useRouter()
 
@@ -407,9 +412,14 @@ const fetchList = async () => {
     if (res.code === 200) {
       const items = res.data?.items || res.data?.records || []
       // 确保每个数据项都有 id 字段（兼容 userId 和 id）
+      // AdminUserVO 返回的是 userId，需要映射为 id 以兼容现有代码
       tableData.value = items.map(item => ({
         ...item,
-        id: item.userId || item.id
+        id: item.userId || item.id,
+        // 兼容字段名：status 和 enabled
+        enabled: item.status === 1 || item.status === '1' || item.enabled === true || item.enabled === 'true',
+        // 兼容字段名：createTime 和 registerTime
+        registerTime: item.createTime || item.registerTime
       }))
       pagination.value.total = res.data?.total || 0
     } else {

@@ -23,18 +23,32 @@
     <!-- 基本信息 -->
     <el-card title="基本信息" style="margin-bottom: 20px;">
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="姓名">{{ resume.name || '未填写' }}</el-descriptions-item>
+        <el-descriptions-item label="姓名">{{ resume.name || resume.resumeName || '未填写' }}</el-descriptions-item>
         <el-descriptions-item label="性别">
           {{ resume.gender === 'MALE' ? '男' : resume.gender === 'FEMALE' ? '女' : '未填写' }}
         </el-descriptions-item>
         <el-descriptions-item label="出生日期">{{ formatDate(resume.birthDate) }}</el-descriptions-item>
-        <el-descriptions-item label="工作年限">{{ resume.workYears || '未填写' }}</el-descriptions-item>
+        <el-descriptions-item label="最高学历">{{ resume.highestEducation || '未填写' }}</el-descriptions-item>
         <el-descriptions-item label="期望职位">{{ resume.expectedPosition || '未填写' }}</el-descriptions-item>
         <el-descriptions-item label="期望薪资">
           <span v-if="resume.expectedSalaryMin && resume.expectedSalaryMax">
-            {{ resume.expectedSalaryMin }} - {{ resume.expectedSalaryMax }} 元
+            {{ formatSalary(resume.expectedSalaryMin) }} - {{ formatSalary(resume.expectedSalaryMax) }} K
           </span>
           <span v-else>未填写</span>
+        </el-descriptions-item>
+        <el-descriptions-item label="工作类型">
+          {{ formatWorkType(resume.workType) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="求职状态">
+          {{ formatJobStatus(resume.jobStatusOptions) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="简历类型">
+          {{ resume.resumeType === 'QUICK' ? '快速简历' : resume.resumeType === 'STANDARD' ? '标准简历' : resume.resumeType || '未填写' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="简历状态">
+          <el-tag :type="resume.status === 'PUBLISHED' ? 'success' : 'info'" size="small">
+            {{ resume.status === 'PUBLISHED' ? '已发布' : resume.status === 'DRAFT' ? '草稿' : resume.status || '未填写' }}
+          </el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="期望城市">{{ resume.expectedWorkCity || '未填写' }}</el-descriptions-item>
         <el-descriptions-item label="个人优势" :span="2" v-if="resume.personalAdvantage">
@@ -45,16 +59,24 @@
 
     <!-- 教育经历 -->
     <el-card title="教育经历" style="margin-bottom: 20px;" v-if="resume.educationInfoVOs && resume.educationInfoVOs.length > 0">
-      <div v-for="(edu, index) in resume.educationInfoVOs" :key="index" class="experience-item">
+      <div v-for="(edu, index) in resume.educationInfoVOs" :key="edu.id || index" class="experience-item">
         <div class="experience-header">
-          <h4>{{ edu.school || '未填写' }}</h4>
+          <h4>{{ edu.university || '未填写' }}</h4>
           <span class="experience-time">
-            {{ formatDate(edu.startDate) }} - {{ formatDate(edu.endDate) || '至今' }}
+            <span v-if="edu.enrollmentDate && edu.graduationDate">
+              {{ formatDate(edu.enrollmentDate) }} - {{ formatDate(edu.graduationDate) }}
+            </span>
+            <span v-else-if="edu.duration">
+              {{ edu.duration }}
+            </span>
+            <span v-else>时间未填写</span>
           </span>
         </div>
         <div class="experience-content">
           <p><strong>专业：</strong>{{ edu.major || '未填写' }}</p>
-          <p><strong>学历：</strong>{{ edu.education || '未填写' }}</p>
+          <p><strong>学历：</strong>{{ edu.educationLevel || '未填写' }}</p>
+          <p v-if="edu.campusExperience"><strong>在校经历：</strong></p>
+          <div v-if="edu.campusExperience" class="content-text">{{ edu.campusExperience }}</div>
         </div>
       </div>
     </el-card>
@@ -64,17 +86,22 @@
 
     <!-- 工作经历 -->
     <el-card title="工作经历" style="margin-bottom: 20px;" v-if="resume.workExperienceVOs && resume.workExperienceVOs.length > 0">
-      <div v-for="(work, index) in resume.workExperienceVOs" :key="index" class="experience-item">
+      <div v-for="(work, index) in resume.workExperienceVOs" :key="work.id || index" class="experience-item">
         <div class="experience-header">
-          <h4>{{ work.companyName || '未填写' }}</h4>
+          <h4>{{ work.company || '未填写' }}</h4>
           <span class="experience-time">
-            {{ formatDate(work.startDate) }} - {{ formatDate(work.endDate) || '至今' }}
+            <span v-if="work.startDate">
+              {{ formatDate(work.startDate) }} - 
+              <span v-if="work.isCurrent">至今</span>
+              <span v-else>{{ formatDate(work.endDate) || '未填写' }}</span>
+            </span>
+            <span v-else>时间未填写</span>
           </span>
         </div>
         <div class="experience-content">
           <p><strong>职位：</strong>{{ work.position || '未填写' }}</p>
-          <p v-if="work.jobDescription"><strong>工作内容：</strong></p>
-          <div v-if="work.jobDescription" class="content-text">{{ work.jobDescription }}</div>
+          <p v-if="work.description"><strong>工作描述：</strong></p>
+          <div v-if="work.description" class="content-text">{{ work.description }}</div>
         </div>
       </div>
     </el-card>
@@ -119,11 +146,22 @@
     </el-card>
 
     <!-- 隐私设置 -->
-    <el-card title="隐私设置" v-if="resume.privacySettings">
+    <el-card title="隐私设置" v-if="resume.isPublic !== undefined">
       <el-descriptions :column="2" border>
         <el-descriptions-item label="简历公开状态">
-          <el-tag :type="resume.privacySettings.isPublic ? 'success' : 'info'">
-            {{ resume.privacySettings.isPublic ? '公开' : '私密' }}
+          <el-tag :type="resume.isPublic === 1 ? 'success' : 'info'">
+            {{ resume.isPublic === 1 ? '公开' : '私密' }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="屏蔽公司" v-if="resume.blockedCompanyNames && resume.blockedCompanyNames.length > 0">
+          <el-tag 
+            v-for="(company, index) in resume.blockedCompanyNames" 
+            :key="index" 
+            type="info" 
+            size="small"
+            style="margin-right: 8px;"
+          >
+            {{ company }}
           </el-tag>
         </el-descriptions-item>
       </el-descriptions>
@@ -149,6 +187,39 @@ const formatDate = (date) => {
     return date.split('T')[0]
   }
   return date
+}
+
+// 格式化薪资（万元）
+const formatSalary = (salary) => {
+  if (!salary) return '-'
+  // 如果小于1万，显示原值；否则显示万元
+  if (salary >= 10000) {
+    return (salary / 10000).toFixed(1) + '万'
+  }
+  return salary.toString()
+}
+
+// 格式化工作类型
+const formatWorkType = (workType) => {
+  if (!workType) return '未填写'
+  const typeMap = {
+    'FULL_TIME': '全职',
+    'PART_TIME': '兼职',
+    'INTERNSHIP': '实习',
+    'CONTRACT': '合同'
+  }
+  return typeMap[workType] || workType
+}
+
+// 格式化求职状态
+const formatJobStatus = (jobStatus) => {
+  if (!jobStatus) return '未填写'
+  const statusMap = {
+    'looking': '正在求职',
+    'not_looking': '暂不求职',
+    'open_to_opportunities': '观望机会'
+  }
+  return statusMap[jobStatus] || jobStatus
 }
 
 // 下载附件
@@ -192,12 +263,21 @@ const handleDownloadAttachment = (attachment) => {
 }
 
 .experience-item {
-  padding: 16px 0;
-  border-bottom: 1px solid #ebeef5;
+  padding: 20px;
+  margin-bottom: 16px;
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  background: #fafafa;
+  transition: all 0.3s;
+}
+
+.experience-item:hover {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  border-color: #409eff;
 }
 
 .experience-item:last-child {
-  border-bottom: none;
+  margin-bottom: 0;
 }
 
 .experience-header {
@@ -209,8 +289,9 @@ const handleDownloadAttachment = (attachment) => {
 
 .experience-header h4 {
   margin: 0;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
+  color: #303133;
 }
 
 .experience-time {
@@ -221,10 +302,18 @@ const handleDownloadAttachment = (attachment) => {
 .experience-content {
   color: #606266;
   line-height: 1.8;
+  margin-top: 12px;
 }
 
 .experience-content p {
-  margin: 8px 0;
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+.experience-content strong {
+  color: #303133;
+  font-weight: 600;
+  margin-right: 8px;
 }
 
 .content-text {

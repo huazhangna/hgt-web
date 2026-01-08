@@ -22,12 +22,6 @@ export const jobseekerConfig = {
       placeholder: '姓名/手机号'
     },
     {
-      key: 'region',
-      label: '地区',
-      type: 'input',
-      placeholder: '地区'
-    },
-    {
       key: 'gender',
       label: '性别',
       type: 'select',
@@ -35,7 +29,7 @@ export const jobseekerConfig = {
       options: [
         { label: '全部', value: null },
         { label: '男', value: 1 },
-        { label: '女', value: 2 }
+        { label: '女', value: 0 }
       ]
     },
     {
@@ -69,23 +63,30 @@ export const jobseekerConfig = {
       width: 130
     },
     {
+      prop: 'email',
+      label: '邮箱',
+      width: 180,
+      showOverflowTooltip: true
+    },
+    {
       prop: 'gender',
       label: '性别',
       width: 80,
       sortable: true,
       render: (row) => {
-        if (row.gender === 1) {
+        // 兼容多种格式：MALE/FEMALE, 男/女, 1/2
+        const gender = row.gender
+        if (!gender) {
+          return h('span', '-')
+        }
+        const genderStr = String(gender).toUpperCase()
+        if (genderStr === 'MALE' || genderStr === '男' || genderStr === '1' || genderStr === '1') {
           return h(ElTag, { type: 'primary', size: 'small' }, () => '男')
-        } else if (row.gender === 2) {
+        } else if (genderStr === 'FEMALE' || genderStr === '女' || genderStr === '2' || genderStr === '2') {
           return h(ElTag, { type: 'danger', size: 'small' }, () => '女')
         }
         return h('span', '-')
       }
-    },
-    {
-      prop: 'region',
-      label: '地区',
-      width: 120
     },
     {
       prop: 'status',
@@ -145,16 +146,8 @@ export const jobseekerConfig = {
       }
     }
   ],
-  extraActions: [
-    {
-      command: 'resetPassword',
-      label: '重置密码'
-    },
-    {
-      command: 'deactivate',
-      label: '注销账号'
-    }
-  ],
+  // 不显示操作列，仅查看
+  showOperations: false,
   // 简历查看回调
   onViewResume: null  // 将在组件中设置
 }
@@ -170,10 +163,10 @@ export const recruiterConfig = {
   detailPath: '/admin/users/recruiters',
   exportFileName: '招聘者列表',
   operationWidth: 280,
-  showDetailDialog: true,
-  showEditDialog: true,
-  detailDialogTitle: '招聘者详情',
-  editDialogTitle: '编辑招聘者',
+  showDetailDialog: false,
+  showEditDialog: false,
+  // 不显示操作列，仅查看
+  showOperations: false,
   searchFields: [
     {
       key: 'keyword',
@@ -224,33 +217,73 @@ export const recruiterConfig = {
       width: 130
     },
     {
+      prop: 'email',
+      label: '邮箱',
+      width: 180,
+      showOverflowTooltip: true
+    },
+    {
       prop: 'companyName',
       label: '公司名称',
       width: 200,
-      showOverflowTooltip: true
+      showOverflowTooltip: true,
+      render: (row) => {
+        if (row.companyName && row.companyId) {
+          return h('span', {
+            style: { color: '#409eff', cursor: 'pointer', textDecoration: 'underline' },
+            onClick: () => {
+              // 触发查看公司详情事件
+              if (recruiterConfig.onViewCompany) {
+                recruiterConfig.onViewCompany(row)
+              }
+            }
+          }, row.companyName)
+        }
+        return h('span', row.companyName || '-')
+      }
     },
     {
       prop: 'industry',
       label: '行业',
-      width: 120
+      width: 120,
+      showOverflowTooltip: true
     },
     {
-      prop: 'enabled',
+      prop: 'status',
       label: '状态',
       width: 100,
       sortable: true,
       render: (row) => {
+        // 兼容 status (1/0) 和 enabled (true/false) 两种格式
+        const isEnabled = row.status === 1 || row.status === '1' || row.enabled === true || row.enabled === 'true'
         return h(ElTag, {
-          type: row.enabled ? 'success' : 'danger',
+          type: isEnabled ? 'success' : 'danger',
           size: 'small'
-        }, () => row.enabled ? '启用' : '禁用')
+        }, () => isEnabled ? '启用' : '禁用')
       }
     },
     {
-      prop: 'registerTime',
+      prop: 'createTime',
       label: '注册时间',
       width: 180,
-      sortable: true
+      sortable: true,
+      formatter: (value, row) => {
+        // 兼容 createTime 和 registerTime 两种字段名
+        const time = value || row.registerTime || row.createTime
+        if (!time) return '-'
+        try {
+          return new Date(time).toLocaleString('zh-CN', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+          })
+        } catch (e) {
+          return time
+        }
+      }
     }
   ],
   detailFields: [
