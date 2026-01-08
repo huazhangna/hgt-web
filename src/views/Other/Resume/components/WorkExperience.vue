@@ -38,51 +38,6 @@
                           
                             placeholder="请选择离职日期"
                           /> 
-                            <!-- <el-date-picker 
-                                :popper-options="{
-                                    placement: 'bottom',
-                                    modifiers: [
-                                        {
-                                            name: 'offset',
-                                            options: {
-                                                offset: [182, -316] // [水平, 垂直]
-                                            }
-                                        }
-                                    ]
-                                }"
-                            v-model="form.workExperiences.endDate" 
-                            class="dark" 
-                            :disabled-date="disabledDate"
-                            style="width: 100%; height: 52px;"
-                            type="month"
-                            popper-class="my-date-picker"
-                            :placeholder="form.isUntilNow ? '至今' : '请选择离职日期'"
-                            :class="{'utilActive':form.isUntilNow==true}"
-                            :format="form?.isUntilNow ? '至今' : 'YYYY-MM'"
-                            value-format="YYYY-MM-DD"
-                            :teleported="false"
-                            :shortcuts="dateShortcuts" 
-                            @change="handleEndDateChange"
-                            ref="endDatePickerRef"
-                        /> -->
-                        <!-- <el-date-picker 
-                        v-model="form.workExperiences.endDate" 
-                        class="dark" 
-                        :disabled-date="disabledDate"
-                        style="width: 100%; height: 52px;"
-                        type="month"
-                        popper-class="my-date-picker"
-                        :teleported="true"   
-                        placement="bottom-start"
-                        :placeholder="form.isUntilNow ? '至今' : '请选择离职日期'"
-                        :class="{'utilActive':form.isUntilNow==true}"
-                        :format="form?.isUntilNow ? '至今' : 'YYYY-MM'"
-                        value-format="YYYY-MM-DD"
-                        :shortcuts="dateShortcuts" 
-                        @change="handleEndDateChange"
-                        ref="endDatePickerRef"
-                    /> -->
-                    
     
                         
                             <div v-if="form.isUntilNow" class="mask-layer" @click="resetEndDate">
@@ -153,54 +108,8 @@ const articleContent = ref('<p>请输入文章内容...</p>')
 
 const endDatePickerRef = ref(null)
 
-// 在 script setup 中添加这个常量
-// const dateShortcuts = [
-//   {
-//     text: '至今', // 按钮显示的文字
-//     onClick: (picker) => {
-//       // 1. 执行你原有的逻辑
-//     //  setUntilNow();
-//             // 获取当前日期
-//             const today = new Date();
-//       const year = today.getFullYear();
-//       const month = String(today.getMonth() + 1).padStart(2, '0');
 
-    
-//       // 格式化为 YYYY-MM
-//       const todayStr = `${year}-${month}`;
-//           // 设置日期值
-//           form.value.workExperiences.endDate = todayStr;
 
-//       // 2. 关键：通知组件“选择”已完成，从而关闭弹窗
-//       picker.emit('pick', null); 
-//     },
-//   },
-// ]
-
-const dateShortcuts = [
-  {
-    text: '至今',
-    onClick: (picker) => {
-      // 获取当前日期
-      const today = new Date()
-      const year = today.getFullYear()
-      const month = String(today.getMonth() + 1).padStart(2, '0')
-      const date = String(today.getDate()).padStart(2, '0')
-      const todayStr = `${year}-${month}-${date}`
-      
-      // 设置实际值
-      form.value.workExperiences.endDate = '至今'
-      form.value.workExperiences.endDates = todayStr
-      form.value.isUntilNow = true
-      
-      // 通知选择器
-      picker.emit('pick', null)
-      
-      // 清除校验
-      formRef.value?.clearValidate('workExperiences.endDate')
-    },
-  },
-]
 
 const handleEndDateChange = (val) => {
   if (val) {
@@ -321,8 +230,8 @@ const changeEndDate = (e)=>{
     form.value.workExperiences.endDate = formattedDate1
 }
 const next = async () => {
-    if(form.value.workExperiences.endDate == null && form.value.workExperiences.endDates){
-       form.value.workExperiences.endDate = form.value.workExperiences.endDates 
+    if(form.value.workExperiences.endDate == '至今'){
+       form.value.workExperiences.endDate = null
     }
     
     console.log('至今', form)
