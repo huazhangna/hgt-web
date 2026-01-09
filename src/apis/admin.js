@@ -1933,6 +1933,96 @@ export const adminAPI = {
    */
   refreshAllConfigCache: () => {
     return http.post('/admin/config/cache/refresh-all')
+  },
+  
+  // ========== 企微映射管理 ==========
+  
+  /**
+   * 获取企微映射列表
+   * @param {Object} params - 查询参数
+   * @param {string} params.keyword - 关键词（用户名、真实姓名、手机号、企微用户ID、企微用户名）
+   * @param {number} params.userId - 系统用户ID
+   * @param {string} params.wechatUserId - 企微用户ID
+   * @param {number} params.status - 状态：0-禁用，1-启用
+   * @param {boolean} params.consultantOnly - 是否只查询顾问用户
+   * @param {number} params.page - 页码
+   * @param {number} params.size - 每页数量
+   */
+  getWechatMappingList: (params) => {
+    return http.get('/admin/wechat-mapping/list', params)
+  },
+  
+  /**
+   * 根据ID获取企微映射详情
+   * @param {number} id - 映射ID
+   */
+  getWechatMappingById: (id) => {
+    return http.get(`/admin/wechat-mapping/${id}`)
+  },
+  
+  /**
+   * 获取顾问用户映射统计
+   */
+  getConsultantMappingStats: () => {
+    return http.get('/admin/wechat-mapping/stats/consultant')
+  },
+  
+  /**
+   * 创建企微映射
+   * @param {Object} data - 映射数据
+   * @param {number} data.userId - 系统用户ID
+   * @param {string} data.wechatUserId - 企业微信用户ID
+   * @param {string} data.wechatName - 企业微信用户名（可选）
+   * @param {number} data.status - 状态：0-禁用，1-启用（默认1）
+   */
+  createWechatMapping: (data) => {
+    return http.post('/admin/wechat-mapping', data)
+  },
+  
+  /**
+   * 批量创建企微映射
+   * @param {Object} data - 批量映射数据
+   * @param {Array} data.mappings - 映射关系列表
+   */
+  batchCreateWechatMapping: (data) => {
+    return http.post('/admin/wechat-mapping/batch', data)
+  },
+  
+  /**
+   * 更新企微映射
+   * @param {number} id - 映射ID
+   * @param {Object} data - 更新数据
+   * @param {string} data.wechatUserId - 企业微信用户ID
+   * @param {string} data.wechatName - 企业微信用户名（可选）
+   * @param {number} data.status - 状态：0-禁用，1-启用
+   */
+  updateWechatMapping: (id, data) => {
+    return http.put(`/admin/wechat-mapping/${id}`, data)
+  },
+  
+  /**
+   * 删除企微映射
+   * @param {number} id - 映射ID
+   */
+  deleteWechatMapping: (id) => {
+    return http.delete(`/admin/wechat-mapping/${id}`)
+  },
+  
+  /**
+   * 批量删除企微映射
+   * @param {Array} ids - 映射ID列表
+   */
+  batchDeleteWechatMapping: (ids) => {
+    return http.delete('/admin/wechat-mapping/batch', { data: ids })
+  },
+  
+  /**
+   * 启用/禁用企微映射
+   * @param {number} id - 映射ID
+   * @param {number} status - 状态：0-禁用，1-启用
+   */
+  updateWechatMappingStatus: (id, status) => {
+    return http.put(`/admin/wechat-mapping/${id}/status`, null, { params: { status } })
   }
 }
 

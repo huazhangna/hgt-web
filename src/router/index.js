@@ -1152,6 +1152,16 @@ const router = createRouter({
           }
         },
         {
+          path: 'wechat-mapping',
+          name: 'admin_wechat_mapping',
+          component: () => import('../views/Admin_System/WechatMapping/index.vue'),
+          meta: {
+            theme: 'black',
+            title: '企微映射管理',
+            permissions: ['ADMIN_WECHAT_MAPPING_VIEW', 'ADMIN_WECHAT_MAPPING_CREATE', 'ADMIN_WECHAT_MAPPING_UPDATE', 'ADMIN_WECHAT_MAPPING_DELETE']
+          }
+        },
+        {
           path: 'sql',
           name: 'admin_sql',
           component: () => import('../views/Admin_System/Sql/index.vue'),
