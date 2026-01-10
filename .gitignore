@@ -31,3 +31,14 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+# 打包文件
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+# 构建产物（如果dist已在上面，这里作为补充）
+build/
+*.war
+*.jar
