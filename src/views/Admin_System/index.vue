@@ -344,6 +344,10 @@
                             <el-icon><Setting /></el-icon>
                             <span>配置管理</span>
                         </el-menu-item>
+                        <el-menu-item index="/admin/deploy">
+                            <el-icon><Upload /></el-icon>
+                            <span>部署记录管理</span>
+                        </el-menu-item>
                         <el-menu-item index="/admin/wechat-mapping">
                             <el-icon><Connection /></el-icon>
                             <span>企微映射管理</span>
@@ -543,6 +547,7 @@ import {
     Bell,
     Promotion,
     Setting,
+    Upload,
     Files,
     Grid,
     Picture,

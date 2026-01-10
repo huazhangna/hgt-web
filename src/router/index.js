@@ -1152,6 +1152,16 @@ const router = createRouter({
           }
         },
         {
+          path: 'deploy',
+          name: 'admin_deploy',
+          component: () => import('../views/Admin_System/Deploy/index.vue'),
+          meta: {
+            theme: 'black',
+            title: '部署记录管理',
+            permissions: ['ADMIN_DEPLOY_VIEW']
+          }
+        },
+        {
           path: 'wechat-mapping',
           name: 'admin_wechat_mapping',
           component: () => import('../views/Admin_System/WechatMapping/index.vue'),

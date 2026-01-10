@@ -105,8 +105,35 @@ log_info "远程目录: $REMOTE_DIR"
 log_info "后端地址: $BACKEND_URL"
 log_info "=========================================="
 
+# 初始化部署信息变量
+init_deploy_info() {
+    # 生成部署版本号（格式：YYYYMMDDHHMMSS + 3位随机数，确保唯一性）
+    local timestamp=$(date +%Y%m%d%H%M%S)
+    local random_suffix=$(printf "%03d" $((RANDOM % 1000)))
+    DEPLOY_VERSION="${timestamp}${random_suffix}"
+    
+    # 生成构建编号（使用Git提交哈希短版本）
+    BUILD_NUMBER=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+    
+    # 获取Git信息
+    GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+    GIT_BRANCH=$(git branch --show-current 2>/dev/null || echo "unknown")
+    
+    # 初始化耗时变量
+    ENV_CHECK_DURATION=0
+    INSTALL_DURATION=0
+    BUILD_DURATION=0
+    UPLOAD_DURATION=0
+    VERIFY_DURATION=0
+    VERIFY_STATUS="UNKNOWN"
+    
+    # 初始化包名（如果部署失败可能不存在）
+    PACKAGE_NAME="${PROJECT_NAME}-$(date +%Y%m%d-%H%M%S).tar.gz"
+}
+
 # 1. 检查本地环境
 check_local_env() {
+    local env_check_start=$(date +%s)
     log_step "1. 检查本地环境..."
     
     # 检查Node.js
@@ -150,10 +177,14 @@ check_local_env() {
         GIT_BRANCH=$(git branch --show-current 2>/dev/null || echo "unknown")
         log_info "✅ Git 信息: $GIT_BRANCH ($GIT_COMMIT)"
     fi
+    
+    local env_check_end=$(date +%s)
+    ENV_CHECK_DURATION=$((env_check_end - env_check_start))
 }
 
 # 2. 安装依赖（智能检测，避免重复安装）
 install_dependencies() {
+    local install_start=$(date +%s)
     log_step "2. 检查并安装项目依赖..."
     
     # 检查 node_modules 是否存在且不为空
@@ -223,15 +254,20 @@ install_dependencies() {
     fi
     
     log_info "✅ 依赖安装完成"
+    
+    local install_end=$(date +%s)
+    INSTALL_DURATION=$((install_end - install_start))
 }
 
 # 3. 构建项目
 build_project() {
     if [[ "$SKIP_BUILD" == "true" ]]; then
         log_warn "跳过构建步骤"
+        BUILD_DURATION=0
         return
     fi
     
+    local build_start=$(date +%s)
     log_step "3. 构建项目..."
     
     # 清理旧的构建产物
@@ -255,6 +291,9 @@ build_project() {
     
     DIST_SIZE=$(du -sh "$LOCAL_DIST_DIR" | cut -f1)
     log_info "✅ 构建完成，大小: $DIST_SIZE"
+    
+    local build_end=$(date +%s)
+    BUILD_DURATION=$((build_end - build_start))
 }
 
 # 4. 检查远程服务器环境
@@ -458,9 +497,11 @@ EOS
 deploy_to_server() {
     if [[ "$SKIP_DEPLOY" == "true" ]]; then
         log_warn "跳过部署步骤"
+        UPLOAD_DURATION=0
         return
     fi
     
+    local upload_start=$(date +%s)
     log_step "5. 部署到服务器..."
     
     # 创建部署包
@@ -476,6 +517,9 @@ deploy_to_server() {
     ssh -o StrictHostKeyChecking=no "$USER@$HOST" "mkdir -p $REMOTE_DIR"
     scp -o StrictHostKeyChecking=no "$PACKAGE_NAME" "$USER@$HOST:$REMOTE_DIR/"
     log_info "✅ 文件上传完成"
+    
+    local upload_end=$(date +%s)
+    UPLOAD_DURATION=$((upload_end - upload_start))
     
     # 在服务器上部署
     log_info "在服务器上部署..."
@@ -949,9 +993,12 @@ EOS
 # 7. 验证部署
 verify_deployment() {
     if [[ "$SKIP_DEPLOY" == "true" ]]; then
+        VERIFY_DURATION=0
+        VERIFY_STATUS="SKIPPED"
         return
     fi
     
+    local verify_start=$(date +%s)
     log_step "7. 验证部署..."
     
     # 检查文件
@@ -971,11 +1018,16 @@ EOS
     HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://$HOST/" || echo "000")
     if [[ "$HTTP_CODE" == "200" ]] || [[ "$HTTP_CODE" == "304" ]]; then
         log_info "✅ HTTP访问正常 (状态码: $HTTP_CODE)"
+        VERIFY_STATUS="SUCCESS"
     else
         log_warn "⚠️  HTTP访问异常 (状态码: $HTTP_CODE)"
+        VERIFY_STATUS="FAILED"
     fi
     
     log_info "✅ 部署验证完成"
+    
+    local verify_end=$(date +%s)
+    VERIFY_DURATION=$((verify_end - verify_start))
 }
 
 # 8. 回滚功能
@@ -1016,47 +1068,352 @@ EOS
     log_info "✅ 回滚完成"
 }
 
+# 记录部署信息到数据库
+record_deploy_info() {
+    local status="$1"  # SUCCESS, FAILED, ROLLBACK
+    local error_msg="${2:-}"
+    
+    # 计算部署耗时
+    local deploy_end_time=$(date +%s)
+    local deploy_duration=$((deploy_end_time - DEPLOY_START_TIME))
+    
+    # 获取dist目录大小（通过SSH）
+    local dist_size=$(ssh -o StrictHostKeyChecking=no "$USER@$HOST" "du -sb '$REMOTE_DIR/current' 2>/dev/null | cut -f1 || echo '0'")
+    
+    # 获取完整Git提交哈希
+    local git_commit_full=$(git rev-parse HEAD 2>/dev/null || echo "unknown")
+    
+    # 获取Node.js版本
+    local node_version=$(node -v 2>/dev/null || echo "unknown")
+    
+    # 获取构建包大小（本地，如果文件存在）
+    local package_size=0
+    if [[ -n "${PACKAGE_NAME:-}" ]] && [[ -f "$PACKAGE_NAME" ]]; then
+        package_size=$(stat -f%z "$PACKAGE_NAME" 2>/dev/null || stat -c%s "$PACKAGE_NAME" 2>/dev/null || echo "0")
+    fi
+    
+    # 转义JSON字符串值（处理特殊字符）
+    escape_json_string() {
+        echo "$1" | sed 's/\\/\\\\/g' | sed 's/"/\\"/g' | sed 's/\$/\\$/g' | sed 's/`/\\`/g' | sed 's/\n/\\n/g' | sed 's/\r/\\r/g' | sed 's/\t/\\t/g'
+    }
+    
+    # 构建部署日志JSON（确保所有值都是数字或字符串）
+    local deploy_log_json=$(cat <<EOF
+{
+  "steps": [
+    {"step": "环境检查", "duration": ${ENV_CHECK_DURATION:-0}, "status": "SUCCESS"},
+    {"step": "安装依赖", "duration": ${INSTALL_DURATION:-0}, "status": "SUCCESS"},
+    {"step": "构建项目", "duration": ${BUILD_DURATION:-0}, "status": "SUCCESS"},
+    {"step": "上传文件", "duration": ${UPLOAD_DURATION:-0}, "status": "SUCCESS"},
+    {"step": "部署验证", "duration": ${VERIFY_DURATION:-0}, "status": "${VERIFY_STATUS:-UNKNOWN}"}
+  ]
+}
+EOF
+)
+    
+    # 验证 deploy_log_json 是否为有效的JSON（如果系统有jq工具）
+    if command -v jq >/dev/null 2>&1; then
+        if ! echo "$deploy_log_json" | jq . >/dev/null 2>&1; then
+            log_warn "⚠️  deploy_log_json 不是有效的JSON，使用默认值"
+            deploy_log_json='{"steps":[]}'
+        fi
+    fi
+    
+    # 获取本机IP地址和主机名
+    local local_machine_ip=""
+    local local_machine_hostname=""
+    
+    # 优先获取公网IP地址
+    log_info "正在获取公网IP地址..."
+    if command -v curl >/dev/null 2>&1; then
+        # 尝试多个公网IP查询服务
+        local_machine_ip=$(curl -s --max-time 5 ifconfig.me 2>/dev/null | tr -d '\r\n' || echo "")
+        if [ -z "$local_machine_ip" ] || [[ ! "$local_machine_ip" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+            local_machine_ip=$(curl -s --max-time 5 ipinfo.io/ip 2>/dev/null | tr -d '\r\n' || echo "")
+        fi
+        if [ -z "$local_machine_ip" ] || [[ ! "$local_machine_ip" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+            local_machine_ip=$(curl -s --max-time 5 icanhazip.com 2>/dev/null | tr -d '\r\n' || echo "")
+        fi
+        if [ -z "$local_machine_ip" ] || [[ ! "$local_machine_ip" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+            local_machine_ip=$(curl -s --max-time 5 api.ipify.org 2>/dev/null | tr -d '\r\n' || echo "")
+        fi
+    fi
+    
+    # 如果公网IP获取失败，回退到内网IP
+    if [ -z "$local_machine_ip" ] || [[ ! "$local_machine_ip" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+        log_warn "⚠️  公网IP获取失败，尝试获取内网IP..."
+        if command -v ip >/dev/null 2>&1; then
+            # Linux系统
+            local_machine_ip=$(ip route get 8.8.8.8 2>/dev/null | grep -oP 'src \K\S+' | head -1 || echo "")
+        elif command -v ifconfig >/dev/null 2>&1; then
+            # macOS/Unix系统
+            local_machine_ip=$(ifconfig | grep -Eo 'inet (addr:)?([0-9]*\.){3}[0-9]*' | grep -Eo '([0-9]*\.){3}[0-9]*' | grep -v '127.0.0.1' | head -1 || echo "")
+        fi
+        
+        # 如果获取失败，尝试其他方法
+        if [ -z "$local_machine_ip" ]; then
+            # 尝试通过hostname -I获取（Linux）
+            local_machine_ip=$(hostname -I 2>/dev/null | awk '{print $1}' || echo "")
+        fi
+        if [ -z "$local_machine_ip" ]; then
+            # 尝试通过hostname获取（macOS）
+            local_machine_ip=$(hostname 2>/dev/null | xargs getent hosts 2>/dev/null | awk '{print $1}' | head -1 || echo "")
+        fi
+    fi
+    
+    if [ -z "$local_machine_ip" ] || [[ ! "$local_machine_ip" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+        log_warn "⚠️  无法获取IP地址，使用unknown"
+        local_machine_ip="unknown"
+    else
+        log_info "✅ 获取到IP地址: $local_machine_ip"
+    fi
+    
+    # 获取本机主机名
+    local_machine_hostname=$(hostname 2>/dev/null || echo "unknown")
+    
+    # 获取时间字符串（后端期望格式：yyyy-MM-dd HH:mm:ss，使用UTC时间）
+    local deploy_start_time_str=$(date -u -r $DEPLOY_START_TIME +"%Y-%m-%d %H:%M:%S" 2>/dev/null || date -u -d @$DEPLOY_START_TIME +"%Y-%m-%d %H:%M:%S" 2>/dev/null || date -u +"%Y-%m-%d %H:%M:%S")
+    local deploy_end_time_str=$(date -u +"%Y-%m-%d %H:%M:%S")
+    local health_check_time_str=$(date -u +"%Y-%m-%d %H:%M:%S")
+    
+    # 转义所有字符串变量
+    local escaped_deploy_version=$(escape_json_string "$DEPLOY_VERSION")
+    local escaped_build_number=$(escape_json_string "$BUILD_NUMBER")
+    local escaped_git_commit=$(escape_json_string "$GIT_COMMIT")
+    local escaped_git_commit_full=$(escape_json_string "$git_commit_full")
+    local escaped_git_branch=$(escape_json_string "$GIT_BRANCH")
+    local escaped_jar_file_name=$(escape_json_string "${PACKAGE_NAME:-frontend-deploy.tar.gz}")
+    local escaped_node_version=$(escape_json_string "$node_version")
+    local escaped_deploy_user=$(escape_json_string "$USER")
+    local escaped_deploy_host=$(escape_json_string "$HOST")
+    local escaped_local_machine_ip=$(escape_json_string "$local_machine_ip")
+    local escaped_local_machine_hostname=$(escape_json_string "$local_machine_hostname")
+    local escaped_deploy_type=$(escape_json_string "FRONTEND")
+    local escaped_deploy_status=$(escape_json_string "$status")
+    local escaped_health_check_status=$(escape_json_string "${VERIFY_STATUS:-UNKNOWN}")
+    local escaped_error_msg=$(echo "$error_msg" | sed 's/\\/\\\\/g' | sed 's/"/\\"/g' | tr '\n' ' ' | head -c 1000)
+    
+    # 构建请求体（前端部署类型，使用已转义的变量）
+    local request_body=$(cat <<EOF
+{
+  "deployVersion": "$escaped_deploy_version",
+  "buildNumber": "$escaped_build_number",
+  "gitCommit": "$escaped_git_commit",
+  "gitCommitFull": "$escaped_git_commit_full",
+  "gitBranch": "$escaped_git_branch",
+  "jarFileName": "$escaped_jar_file_name",
+  "jarFileSize": $package_size,
+  "springProfile": "frontend",
+  "javaVersion": "$escaped_node_version",
+  "deployUser": "$escaped_deploy_user",
+  "deployHost": "$escaped_deploy_host",
+  "localMachineIp": "$escaped_local_machine_ip",
+  "localMachineHostname": "$escaped_local_machine_hostname",
+  "deployType": "$escaped_deploy_type",
+  "deployStatus": "$escaped_deploy_status",
+  "deployStartTime": "$deploy_start_time_str",
+  "deployEndTime": "$deploy_end_time_str",
+  "deployDuration": $deploy_duration,
+  "healthCheckStatus": "$escaped_health_check_status",
+  "healthCheckTime": "$health_check_time_str",
+  "deployLog": $deploy_log_json,
+  "errorMessage": "$escaped_error_msg",
+  "remark": "前端自动部署记录"
+}
+EOF
+)
+    
+    # 调用API记录部署信息
+    # 使用服务器IP地址访问后端API（不能使用127.0.0.1，因为是从本地机器调用）
+    local api_url="http://$HOST:8080/api/v1/admin/deploy/record/internal"
+    
+    # 如果后端URL不是默认值且不是127.0.0.1，使用后端URL
+    if [[ -n "${BACKEND_URL:-}" ]] && [[ "$BACKEND_URL" != "http://127.0.0.1:8080" ]]; then
+        # 从BACKEND_URL提取主机和端口
+        local backend_host=$(echo "$BACKEND_URL" | sed -E 's|https?://([^:/]+).*|\1|')
+        # 如果后端主机是127.0.0.1或localhost，使用服务器IP
+        if [[ "$backend_host" == "127.0.0.1" ]] || [[ "$backend_host" == "localhost" ]]; then
+            backend_host="$HOST"
+        fi
+        local backend_port=$(echo "$BACKEND_URL" | sed -E 's|https?://[^:]+:([0-9]+).*|\1|' || echo "8080")
+        api_url="http://$backend_host:$backend_port/api/v1/admin/deploy/record/internal"
+    fi
+    
+    log_info "尝试记录部署信息到数据库: $api_url"
+    
+    # 尝试调用API（最多重试5次，每次间隔10秒，因为服务可能还在启动中）
+    local retry_count=0
+    local max_retries=5
+    local retry_delay=10
+    
+    # 调试：输出请求体（仅在第一次尝试时）
+    if [ $retry_count -eq 0 ]; then
+        log_info "请求体预览（前500字符）: $(echo "$request_body" | head -c 500)"
+    fi
+    
+    while [ $retry_count -lt $max_retries ]; do
+        # 使用临时文件存储响应和HTTP状态码
+        local temp_output=$(mktemp)
+        local temp_http_code=$(mktemp)
+        local temp_stderr=$(mktemp)
+        local curl_exit=0
+        local http_code=""
+        local response_body=""
+        
+        # 执行curl：使用临时文件分别存储响应体和HTTP状态码
+        local temp_http_code_file=$(mktemp)
+        curl -s -X POST "$api_url" \
+          -H "Content-Type: application/json" \
+          -d "$request_body" \
+          -w "%{http_code}" \
+          -o "$temp_output" \
+          > "$temp_http_code_file" \
+          2>"$temp_stderr"
+        curl_exit=$?
+        
+        # 读取HTTP状态码和响应体
+        if [ -f "$temp_http_code_file" ]; then
+            http_code=$(cat "$temp_http_code_file" | tr -d '\r\n' || echo "")
+        fi
+        if [ -f "$temp_output" ]; then
+            response_body=$(cat "$temp_output" || echo "")
+        fi
+        
+        # 清理临时文件
+        rm -f "$temp_http_code_file"
+        
+        # 如果有错误信息，也记录下来
+        if [ -f "$temp_stderr" ] && [ -s "$temp_stderr" ]; then
+            local error_info=$(cat "$temp_stderr" 2>/dev/null || echo "")
+            if [ -n "$error_info" ] && [ -z "$response_body" ]; then
+                response_body="$error_info"
+            fi
+        fi
+        
+        # 清理临时文件
+        rm -f "$temp_output" "$temp_stderr"
+        
+        # 检查是否成功（curl退出码为0且HTTP状态码为2xx）
+        if [ $curl_exit -eq 0 ] && [[ "$http_code" =~ ^2[0-9][0-9]$ ]]; then
+            # 检查响应内容，确认业务逻辑是否成功
+            if echo "$response_body" | grep -q '"code":200'; then
+                log_info "✅ 部署记录已保存到数据库 (HTTP $http_code)"
+                return 0
+            elif echo "$response_body" | grep -q '"code":500'; then
+                # HTTP 200但业务逻辑失败（如唯一约束冲突），不重试
+                local error_msg=$(echo "$response_body" | grep -o '"message":"[^"]*' | sed 's/"message":"//' | head -c 150)
+                log_warn "⚠️  部署记录创建失败: $error_msg"
+                log_warn "   响应内容: $(echo "$response_body" | head -c 200)"
+                return 1
+            else
+                # HTTP 200但无法确定业务状态，认为成功
+                log_info "✅ 部署记录已保存到数据库 (HTTP $http_code)"
+                return 0
+            fi
+        else
+            retry_count=$((retry_count + 1))
+            if [ $retry_count -lt $max_retries ]; then
+                log_warn "部署记录API调用失败 (退出码: $curl_exit, HTTP: ${http_code:-N/A})，${retry_count}/${max_retries}，${retry_delay}秒后重试..."
+                if [ -n "$response_body" ]; then
+                    log_warn "响应内容: $(echo "$response_body" | head -c 200)"
+                fi
+                sleep $retry_delay
+            else
+                # 最后一次重试失败，记录详细错误
+                log_warn "⚠️  部署记录API调用失败，已重试${max_retries}次，跳过记录"
+                log_warn "   最后错误: 退出码=$curl_exit, HTTP=${http_code:-N/A}"
+                if [ -n "$response_body" ]; then
+                    log_warn "   响应内容: $(echo "$response_body" | head -c 200)"
+                fi
+            fi
+        fi
+    done
+    
+    log_warn "⚠️  部署记录API调用失败，已重试${max_retries}次，跳过记录"
+    log_warn "   最后错误: 退出码=$curl_exit, HTTP=${http_code:-N/A}"
+    if [ -n "${response_body:-}" ]; then
+        log_warn "   响应内容: $(echo "$response_body" | head -c 200)"
+    fi
+    return 1
+}
+
 # 主函数
 main() {
     # 检查是否有回滚参数
     if [[ "${1:-}" == "rollback" ]]; then
+        ROLLBACK_START_TIME=$(date +%s)
         rollback
+        ROLLBACK_END_TIME=$(date +%s)
+        ROLLBACK_DURATION=$((ROLLBACK_END_TIME - ROLLBACK_START_TIME))
+        
+        # 记录回滚信息
+        DEPLOY_VERSION="rollback-$(date +%Y%m%d%H%M%S)"
+        BUILD_NUMBER="rollback"
+        GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+        GIT_BRANCH=$(git branch --show-current 2>/dev/null || echo "unknown")
+        DEPLOY_START_TIME=$ROLLBACK_START_TIME
+        VERIFY_STATUS="SUCCESS"
+        record_deploy_info "ROLLBACK" "前端回滚操作"
         return
     fi
     
     # 记录开始时间
-    DEPLOY_START=$(date +%s)
+    DEPLOY_START_TIME=$(date +%s)
+    DEPLOY_START=$DEPLOY_START_TIME
+    
+    # 初始化部署信息
+    init_deploy_info
     
     # 执行部署流程
-    check_local_env
-    install_dependencies
-    build_project
-    check_remote_env
-    deploy_to_server
-    configure_nginx
-    verify_deployment
+    local deploy_failed=false
+    local error_message=""
+    
+    # 使用set -e捕获错误，但通过||处理每个步骤
+    set +e  # 暂时禁用自动退出
+    
+    check_local_env || { deploy_failed=true; error_message="本地环境检查失败"; }
+    install_dependencies || { deploy_failed=true; error_message="依赖安装失败"; }
+    build_project || { deploy_failed=true; error_message="项目构建失败"; }
+    check_remote_env || { deploy_failed=true; error_message="远程环境检查失败"; }
+    deploy_to_server || { deploy_failed=true; error_message="服务器部署失败"; }
+    configure_nginx || { deploy_failed=true; error_message="Nginx配置失败"; }
+    verify_deployment || { deploy_failed=true; error_message="部署验证失败"; }
+    
+    set -e  # 恢复自动退出
     
     # 计算部署耗时
     DEPLOY_END=$(date +%s)
     DEPLOY_DURATION=$((DEPLOY_END - DEPLOY_START))
     
-    log_info ""
-    log_info "=========================================="
-    log_info "🎉 部署完成！"
-    log_info "=========================================="
-    log_info "访问地址: http://$HOST"
-    log_info "后端API: $BACKEND_URL"
-    log_info "部署目录: $REMOTE_DIR/current"
-    log_info "部署耗时: ${DEPLOY_DURATION}秒"
-    log_info ""
-    log_info "📋 后续操作:"
-    log_info "  1. 检查网站是否正常访问"
-    log_info "  2. 检查浏览器控制台是否有错误"
-    log_info "  3. 查看Nginx日志: tail -f /var/log/nginx/hgt-web-error.log"
-    log_info ""
-    log_info "🔄 回滚操作:"
-    log_info "  bash $0 --host $HOST rollback"
-    log_info "  或: ssh $USER@$HOST 'cd $REMOTE_DIR && ls -dt backup-* | head -1'"
+    # 记录部署信息
+    if [[ "$deploy_failed" == "true" ]]; then
+        record_deploy_info "FAILED" "$error_message"
+        log_error ""
+        log_error "=========================================="
+        log_error "❌ 部署失败！"
+        log_error "=========================================="
+        log_error "错误信息: $error_message"
+        exit 1
+    else
+        record_deploy_info "SUCCESS" ""
+        log_info ""
+        log_info "=========================================="
+        log_info "🎉 部署完成！"
+        log_info "=========================================="
+        log_info "访问地址: http://$HOST"
+        log_info "后端API: $BACKEND_URL"
+        log_info "部署目录: $REMOTE_DIR/current"
+        log_info "部署耗时: ${DEPLOY_DURATION}秒"
+        log_info ""
+        log_info "📋 后续操作:"
+        log_info "  1. 检查网站是否正常访问"
+        log_info "  2. 检查浏览器控制台是否有错误"
+        log_info "  3. 查看Nginx日志: tail -f /var/log/nginx/hgt-web-error.log"
+        log_info ""
+        log_info "🔄 回滚操作:"
+        log_info "  bash $0 --host $HOST rollback"
+        log_info "  或: ssh $USER@$HOST 'cd $REMOTE_DIR && ls -dt backup-* | head -1'"
+    fi
 }
 
 # 执行主函数（传递所有参数）

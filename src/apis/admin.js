@@ -2023,6 +2023,46 @@ export const adminAPI = {
    */
   updateWechatMappingStatus: (id, status) => {
     return http.put(`/admin/wechat-mapping/${id}/status`, null, { params: { status } })
+  },
+  
+  // ========== 部署记录管理 ==========
+  
+  /**
+   * 获取部署记录列表
+   * @param {Object} params - 查询参数
+   * @param {number} params.page - 页码
+   * @param {number} params.size - 每页数量
+   * @param {string} params.deployStatus - 部署状态：SUCCESS, FAILED, ROLLBACK
+   * @param {string} params.gitBranch - Git分支
+   * @param {string} params.deployHost - 部署服务器
+   * @param {string} params.startTime - 开始时间（YYYY-MM-DD）
+   * @param {string} params.endTime - 结束时间（YYYY-MM-DD）
+   */
+  getDeployRecords: (params) => {
+    return http.get('/admin/deploy/records', params)
+  },
+  
+  /**
+   * 根据ID获取部署记录
+   * @param {number} id - 部署记录ID
+   */
+  getDeployRecordById: (id) => {
+    return http.get(`/admin/deploy/record/${id}`)
+  },
+  
+  /**
+   * 获取当前部署版本
+   */
+  getCurrentDeployRecord: () => {
+    return http.get('/admin/deploy/current')
+  },
+  
+  /**
+   * 根据版本号获取部署记录
+   * @param {string} version - 部署版本号
+   */
+  getDeployRecordByVersion: (version) => {
+    return http.get(`/admin/deploy/version/${version}`)
   }
 }
 
