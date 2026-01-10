@@ -1171,10 +1171,12 @@ EOF
     # 获取本机主机名
     local_machine_hostname=$(hostname 2>/dev/null || echo "unknown")
     
-    # 获取时间字符串（后端期望格式：yyyy-MM-dd HH:mm:ss，使用UTC时间）
-    local deploy_start_time_str=$(date -u -r $DEPLOY_START_TIME +"%Y-%m-%d %H:%M:%S" 2>/dev/null || date -u -d @$DEPLOY_START_TIME +"%Y-%m-%d %H:%M:%S" 2>/dev/null || date -u +"%Y-%m-%d %H:%M:%S")
-    local deploy_end_time_str=$(date -u +"%Y-%m-%d %H:%M:%S")
-    local health_check_time_str=$(date -u +"%Y-%m-%d %H:%M:%S")
+    # 获取时间字符串（后端期望格式：yyyy-MM-dd HH:mm:ss，使用服务器本地时间）
+    # 注意：使用服务器本地时间而不是UTC时间，避免时区转换问题
+    # Unix时间戳是UTC的，在服务器上格式化会使用服务器时区
+    local deploy_start_time_str=$(ssh -o StrictHostKeyChecking=no "$USER@$HOST" "date -d @$DEPLOY_START_TIME '+%Y-%m-%d %H:%M:%S' 2>/dev/null" || ssh -o StrictHostKeyChecking=no "$USER@$HOST" "date '+%Y-%m-%d %H:%M:%S'")
+    local deploy_end_time_str=$(ssh -o StrictHostKeyChecking=no "$USER@$HOST" "date '+%Y-%m-%d %H:%M:%S'")
+    local health_check_time_str=$(ssh -o StrictHostKeyChecking=no "$USER@$HOST" "date '+%Y-%m-%d %H:%M:%S'")
     
     # 转义所有字符串变量
     local escaped_deploy_version=$(escape_json_string "$DEPLOY_VERSION")
