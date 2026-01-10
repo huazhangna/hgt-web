@@ -1,4 +1,5 @@
 <template>
+  
     <el-date-picker
       v-model="innerValue"
       type="month"
@@ -8,10 +9,11 @@
       value-format="YYYY-MM-DD"
       placement="bottom-start"
       :teleported="true" 
+
       popper-class="custom-month-picker" 
       :class="{'utilActive':isUntilNow==true}"
-      :placeholder="isUntilNow ? '至今' : placeholder"
-      :format="isUntilNow ? '至今' : 'YYYY-MM'"
+      :placeholder=" isUntilNow ? '至今' : '请选择离职日期'"
+      :format="displayFormat"
       :shortcuts="shortcuts"
       ref="pickerRef"
       @change="onChange"
@@ -19,7 +21,7 @@
   </template>
   
   <script setup>
-  import { ref, watch } from 'vue'
+  import { ref, watch, computed, nextTick  } from 'vue'
   
   const props = defineProps({
     modelValue: String,
@@ -38,28 +40,23 @@
   // 初始化检查
   if (props.modelValue === '至今') {
       isUntilNow.value = true
+      innerValue.value = null // 关键修改：直接设为null
   }
+
+  
+
+    // 计算显示格式
+    const displayFormat = computed(() => {
+      console.log('isUntilNow', isUntilNow)
+    return isUntilNow.value ? '至今' : 'YYYY-MM'
+  })
+
   
   // 禁用未来日期
   const disabledDate = (time) => {
     return time.getTime() > Date.now()
   }
   
-  // 监听外部 v-model 变化
-  watch(
-    () => props.modelValue,
-    (val) => {
-      if (val === '至今') {
-          isUntilNow.value = true
-          innerValue.value = new Date() // 或者是当前日期，看你后端需求
-      } else {
-          isUntilNow.value = false
-          innerValue.value = val
-      }
-    },
-    { immediate: true }
-  )
-  const today = new Date();
 
   
   // 普通选择月份
@@ -79,15 +76,16 @@
     const shortcuts = [
     {
       text: '至今',
-      value: new Date(), 
-      onClick: (picker) => {
+      value: null, 
+      onClick: async(picker) => {
+        console.log("isUntilNow", isUntilNow)
         // 1. 设置状态：直接把“至今”状态锁死
         isShortcut.value = true
         isUntilNow.value = true
         
         // 2. 手动更新内部值：给它一个日期，确保输入框有东西可显示（黑字）
         // 这样 input 即使有值，也会因为 :format="isUntilNow ? '至今'..." 而显示“至今”
-        innerValue.value = new Date()
+        innerValue.value = null
         
         // 3. 发送事件给父组件
         emit('update:modelValue', '至今') 
@@ -95,45 +93,19 @@
         
         // 4. 关键修改：直接调用组件实例的关闭方法，而不是触发 'pick'
         // 这样可以跳过组件内部复杂的选中逻辑，避免状态被重置
-        pickerRef.value.handleClose() 
-
+     //   pickerRef.value.handleClose() 
+        picker.emit('pick', null) 
         
         // 6. 关键修复：延迟 50ms 再解锁
         // 这样可以防住 handleClose 可能引发的多次事件涟漪
         setTimeout(() => {
             isShortcut.value = false
         }, 50)
+
       },
     },
   ]
 
-//   const shortcuts = [
-//     {
-//       text: '至今',
-//       value: new Date(), // 点击时获取当前时间，但我们会拦截它
-//       onClick: (picker) => {
-//         // 1. 设置状态
-//         isShortcut.value = true
-//         isUntilNow.value = true
-        
-//         // 2. 生成当前日期数据（如果后端需要存具体日期）
-//         const today = new Date()
-//         const y = today.getFullYear()
-//         const m = String(today.getMonth() + 1).padStart(2, '0')
-//         const d = String(today.getDate()).padStart(2, '0')
-//         const realDate = `${y}-${m}-${d}`
-      
-//         // 3. 发送事件
-//         // 注意：这里传 '至今' 字符串还是 realDate 取决于你后端要什么
-//         // 如果要显示 '至今' 但存日期，就传 realDate，并在上层处理显示逻辑
-//         emit('update:modelValue', '至今') 
-//         emit('change', '至今')
-        
-//         // 4. 关闭弹窗
-//         picker.emit('pick', new Date()) 
-//       },
-//     },
-//   ]
   </script>
 
 <style lang="scss">
@@ -187,22 +159,10 @@
             color: #409EFF;
         }
     }
-    .utilActive {
-        --el-input-text-color: #000 !important;
-      }
- /*   :deep(.el-input.dark.utilActive .el-input__inner) {
-        &::placeholder {
-            color:#000 !important;
-        }
-        &::-webkit-input-placeholder {
-            color: #000 !important;
-        }
-        &::-moz-placeholder {
-            color: #000 !important;
-            opacity: 1;
-        }
-        &:-ms-input-placeholder {
-            color: #000 !important;
-        }
-    }*/
+
+    .el-form-item__content .el-input.dark.utilActive .el-input__wrapper .el-input__inner {
+      color: #000 !important;
+      -webkit-text-fill-color: #000 !important;
+    }
+ 
     </style>

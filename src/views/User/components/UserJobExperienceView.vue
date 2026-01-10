@@ -19,7 +19,8 @@
                     </div>
                     <div class="time">
                         <span v-if="item.startDate">{{ item.startDate.substring(0,7) }}</span>至 
-                        <span v-if="item.endDate">{{ item.endDate.substring(0,7) }}</span> </div>
+                        <span v-if="item.endDate">{{ item.endDate.substring(0,7) }}</span> 
+                        <span v-else>至今</span></div>
                 </div>
                 <div class="detail">
                     {{ item.description || '工作描述尚未填写' }}
@@ -168,7 +169,7 @@ const confirmModel1 =ref(false)
 const beforForm = ref({})
 const isHidden = ref(false)
 const idd = ref(0)
-
+console.log("工历", props)
 // 使用 computed 确保响应式更新
 const jobExperienceList = computed(() => {
     return props.jobExperienceList || []
@@ -291,6 +292,9 @@ const addJobExperience = () => {
 const changeJobExperience = (item) => {
     beforForm.value = item
     currentForm.value = JSON.parse(JSON.stringify(item))
+    if(currentForm.value.endDate==''){
+        currentForm.value.isUntilNow = true
+    }
     startEdit.value = true
     // 滚动到编辑框位置，确保编辑框可见
     setTimeout(() => {
@@ -336,9 +340,8 @@ const changeLastTime = (e) =>{
     currentForm.value.endDate = formattedDate
 }
 const submit = () => {
-    if(currentForm.value.endDate==null && currentForm.value.endDates){
-        currentForm.value.endDate = currentForm.value.endDates
-    }
+    console.log('currentForm', currentForm)
+
     emit("currentForm", currentForm)
     startEdit.value = false
 
