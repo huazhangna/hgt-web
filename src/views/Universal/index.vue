@@ -7,7 +7,7 @@
                     <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/home')" alt="和光通" class="logo">
                 </div>
             
-                    <div  v-if="timer=='true'">
+                    <div  v-if="timmer=='true'">
                         <ReLogin v-model="promptModel"></ReLogin>
                     </div> 
                 <div class="nav-links">
@@ -188,9 +188,9 @@ const userStore = useUserStore()
 
 const router = useRouter()
 const route = useRoute()
-const timer = ref('')
-timer.value = localStorage.getItem('timer') 
-if(timer.value=='true'){
+const timmer = ref('')
+timmer.value = localStorage.getItem('timer') 
+if(timmer.value=='true'){
     userStore.userInfo=null;
     router.push({ path: '/home' })
     promptModel.value = true
