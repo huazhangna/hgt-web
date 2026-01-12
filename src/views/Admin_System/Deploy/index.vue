@@ -44,6 +44,9 @@
           <el-descriptions-item label="部署用户">{{ currentDeploy.deployUser || '--' }}</el-descriptions-item>
           <el-descriptions-item label="本机IP">{{ currentDeploy.localMachineIp || '--' }}</el-descriptions-item>
           <el-descriptions-item label="本机主机名">{{ currentDeploy.localMachineHostname || '--' }}</el-descriptions-item>
+          <el-descriptions-item label="本机操作系统" :span="2">
+            <el-tag type="info" size="small">{{ currentDeploy.localMachineOs || '--' }}</el-tag>
+          </el-descriptions-item>
           <el-descriptions-item label="部署时间" :span="2">
             {{ formatDateTime(currentDeploy.deployStartTime) }}
           </el-descriptions-item>
@@ -75,6 +78,9 @@
         </el-form-item>
         <el-form-item label="本机IP">
           <el-input v-model="searchForm.localMachineIp" placeholder="请输入本机IP" clearable style="width: 200px" />
+        </el-form-item>
+        <el-form-item label="操作系统">
+          <el-input v-model="searchForm.localMachineOs" placeholder="请输入操作系统" clearable style="width: 200px" />
         </el-form-item>
         <el-form-item label="时间范围">
           <el-date-picker
@@ -140,10 +146,19 @@
         <el-table-column prop="deployUser" label="部署用户" width="120" />
         <el-table-column prop="localMachineIp" label="本机IP" width="150" show-overflow-tooltip>
           <template #default="{ row }">
-            <el-tooltip v-if="row.localMachineHostname" :content="`主机名: ${row.localMachineHostname}`" placement="top">
+            <el-tooltip 
+              v-if="row.localMachineHostname || row.localMachineOs" 
+              :content="`主机名: ${row.localMachineHostname || '--'}\n操作系统: ${row.localMachineOs || '--'}`" 
+              placement="top"
+            >
               <span>{{ row.localMachineIp || '--' }}</span>
             </el-tooltip>
             <span v-else>{{ row.localMachineIp || '--' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="localMachineOs" label="操作系统" width="200" show-overflow-tooltip>
+          <template #default="{ row }">
+            <el-tag type="info" size="small">{{ row.localMachineOs || '--' }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="deployDuration" label="耗时" width="100">
@@ -242,6 +257,9 @@
         <el-descriptions-item label="部署服务器">{{ currentDetail.deployHost || '--' }}</el-descriptions-item>
         <el-descriptions-item label="本机IP">{{ currentDetail.localMachineIp || '--' }}</el-descriptions-item>
         <el-descriptions-item label="本机主机名">{{ currentDetail.localMachineHostname || '--' }}</el-descriptions-item>
+        <el-descriptions-item label="本机操作系统" :span="2">
+          <el-tag type="info" size="small">{{ currentDetail.localMachineOs || '--' }}</el-tag>
+        </el-descriptions-item>
         <el-descriptions-item label="部署开始时间">
           {{ formatDateTime(currentDetail.deployStartTime) }}
         </el-descriptions-item>
@@ -300,6 +318,7 @@ const searchForm = reactive({
   gitBranch: '',
   deployHost: '',
   localMachineIp: '',
+  localMachineOs: '',
   startTime: '',
   endTime: ''
 })
@@ -337,6 +356,7 @@ const fetchList = async () => {
     if (searchForm.gitBranch) params.gitBranch = searchForm.gitBranch
     if (searchForm.deployHost) params.deployHost = searchForm.deployHost
     if (searchForm.localMachineIp) params.localMachineIp = searchForm.localMachineIp
+    if (searchForm.localMachineOs) params.localMachineOs = searchForm.localMachineOs
     if (searchForm.startTime) params.startTime = searchForm.startTime
     if (searchForm.endTime) params.endTime = searchForm.endTime
     
@@ -401,6 +421,7 @@ const handleReset = () => {
   searchForm.gitBranch = ''
   searchForm.deployHost = ''
   searchForm.localMachineIp = ''
+  searchForm.localMachineOs = ''
   searchForm.startTime = ''
   searchForm.endTime = ''
   dateRange.value = []

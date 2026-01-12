@@ -3,6 +3,11 @@
 # 快速部署脚本 - hgt-web 前端项目
 # 使用方法: ./deploy.sh [服务器IP] [选项]
 #
+# 开发环境信息:
+#   本机IP: 171.223.116.135
+#   本机主机名: Elijah-M.local
+#   操作系统: macOS 15.7.3 (Darwin)
+#
 # 示例:
 #   ./deploy.sh 124.71.237.232
 #   ./deploy.sh 124.71.237.232 --skip-build

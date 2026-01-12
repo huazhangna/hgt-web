@@ -1171,6 +1171,47 @@ EOF
     # 获取本机主机名
     local_machine_hostname=$(hostname 2>/dev/null || echo "unknown")
     
+    # 获取本机操作系统信息
+    local local_machine_os="unknown"
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        # macOS系统
+        local os_name=$(sw_vers -productName 2>/dev/null || echo "macOS")
+        local os_version=$(sw_vers -productVersion 2>/dev/null || echo "")
+        local kernel_name=$(uname -s 2>/dev/null || echo "Darwin")
+        if [ -n "$os_version" ]; then
+            local_machine_os="$os_name $os_version ($kernel_name)"
+        else
+            local_machine_os="$os_name ($kernel_name)"
+        fi
+    elif [[ "$OSTYPE" == "linux-gnu"* ]] || [[ "$OSTYPE" == "linux"* ]]; then
+        # Linux系统
+        if [ -f /etc/os-release ]; then
+            local os_pretty_name=$(grep PRETTY_NAME /etc/os-release 2>/dev/null | cut -d'"' -f2 || echo "")
+            local kernel_name=$(uname -s 2>/dev/null || echo "Linux")
+            if [ -n "$os_pretty_name" ]; then
+                local_machine_os="$os_pretty_name ($kernel_name)"
+            else
+                local_machine_os="Linux ($kernel_name)"
+            fi
+        else
+            local kernel_name=$(uname -s 2>/dev/null || echo "Linux")
+            local kernel_release=$(uname -r 2>/dev/null || echo "")
+            if [ -n "$kernel_release" ]; then
+                local_machine_os="Linux $kernel_release ($kernel_name)"
+            else
+                local_machine_os="Linux ($kernel_name)"
+            fi
+        fi
+    elif [[ "$OSTYPE" == "msys" ]] || [[ "$OSTYPE" == "win32" ]]; then
+        # Windows系统（Git Bash）
+        local_machine_os="Windows ($(uname -s 2>/dev/null || echo "Windows"))"
+    else
+        # 其他系统
+        local_machine_os="$(uname -s 2>/dev/null || echo "Unknown") $(uname -r 2>/dev/null || echo "")"
+    fi
+    
+    log_info "✅ 获取到操作系统信息: $local_machine_os"
+    
     # 获取时间字符串（后端期望格式：yyyy-MM-dd HH:mm:ss，使用服务器本地时间）
     # 注意：使用服务器本地时间而不是UTC时间，避免时区转换问题
     # Unix时间戳是UTC的，在服务器上格式化会使用服务器时区
@@ -1190,6 +1231,7 @@ EOF
     local escaped_deploy_host=$(escape_json_string "$HOST")
     local escaped_local_machine_ip=$(escape_json_string "$local_machine_ip")
     local escaped_local_machine_hostname=$(escape_json_string "$local_machine_hostname")
+    local escaped_local_machine_os=$(escape_json_string "$local_machine_os")
     local escaped_deploy_type=$(escape_json_string "FRONTEND")
     local escaped_deploy_status=$(escape_json_string "$status")
     local escaped_health_check_status=$(escape_json_string "${VERIFY_STATUS:-UNKNOWN}")
@@ -1211,6 +1253,7 @@ EOF
   "deployHost": "$escaped_deploy_host",
   "localMachineIp": "$escaped_local_machine_ip",
   "localMachineHostname": "$escaped_local_machine_hostname",
+  "localMachineOs": "$escaped_local_machine_os",
   "deployType": "$escaped_deploy_type",
   "deployStatus": "$escaped_deploy_status",
   "deployStartTime": "$deploy_start_time_str",
