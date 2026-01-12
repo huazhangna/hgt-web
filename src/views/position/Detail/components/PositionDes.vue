@@ -14,10 +14,12 @@
         
         <div class="description">
           
-          {{ form.description }}<br />
-            任职要求：{{ form.requirement }}<br /><br />
+          <span v-if="form.description" v-html="formattedText(form.description)"></span><br />
+            任职要求：<span v-if="form.requirement" v-html="formattedText(form.requirement)"></span><br /><br />
             薪资详情<br />
-            薪资范围：{{ form.salaryDown }}-{{ form.salaryUp }}k{{form.salaryUnit}}<br />
+            薪资范围：<span v-if="form.salaryDown">{{ form.salaryDown }}</span>-
+            <span v-if="form.salaryUp">{{ form.salaryUp }}</span>k
+            <span v-if="form.salaryUnit">{{form.salaryUnit}}</span><br />
             学历要求：
             <span v-if="form.education=='HIGH_SCHOOL'">高中以下</span>  
             <span v-if="form.education=='JUNIOR_COLLEGE'">大专</span>  
@@ -61,6 +63,11 @@ import { useRouter } from 'vue-router';
 onMounted(() => {
   //  getHrInfos()
 })
+
+const formattedText = (text) => {
+  if (!text) return ''
+  return text.replace(/\n{2,}/g, '<br />')
+}
 
 // const getHrInfos = async() =>{
 //     const res = await getHrInfo(form.userId)
@@ -113,8 +120,9 @@ const gotoComp = () => {
     }
 
     .description {
-        font-size: 20px;
-        padding: 32px 32px;
+        font-size: 16px;
+        padding: 12px 32px;
+        line-height: 28px;
     }
 
     .sourceBox {

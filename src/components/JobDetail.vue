@@ -73,18 +73,14 @@
             </div>
 
             
-            <div class="introduction" style="border-bottom: none;">
-                {{ positionItem.description || '无职位描述' }}
-            </div>
+            <div class="introduction" v-html="formattedText(positionItem.description) || '无职位描述'" style="border-bottom: none;"></div>
 
             <div class="nav-title">
                 任职要求
             </div>
 
             
-            <div class="introduction">
-                {{ positionItem.requirement || '无任职要求' }}
-            </div>
+            <div class="introduction" v-html="formattedText(positionItem.requirement) || '无任职要求'"></div>
             
             <div class="sourceBox">
                 <div class="user">
@@ -151,7 +147,7 @@
 
 <script setup>
 import { useRouter } from 'vue-router';
-import { ref, onMounted, inject } from 'vue';
+import { ref, onMounted,  inject } from 'vue';
 import JobInfo from '@/views/position/Detail/components/JobInfo.vue'
 import { ElMessage } from 'element-plus';
 import ReaumeDrawer from '@/views/Other/Resume/ReaumeDrawer.vue';
@@ -179,7 +175,10 @@ const openReaume = ref(false)
 //    business.value = await getCompanyBusinessInfo(props.positionItem.companyId)
 //   console.log('工商', business)
 // }
-
+const formattedText = (text) => {
+  if (!text) return ''
+  return text.replace(/\n{2,}/g, '<br />')
+}
 const success = (e) => {
     userStore.userInfo.hasResume = 1;
 }
@@ -581,9 +580,11 @@ function getDateDistanceInfoSimple(dateString) {
         }
 
         .introduction {
-            padding: 32px 32px;
-            font-size: 20px;
+            padding: 12px 32px;
+            font-size: 16px;
+            line-height:28px;
             border-bottom: 1px solid #e0e0e0;
+           
         }
     }
 
