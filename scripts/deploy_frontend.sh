@@ -1316,27 +1316,35 @@ EOF
           2>"$temp_stderr"
         curl_exit=$?
         
-        # 读取HTTP状态码和响应体
+        # 读取HTTP状态码和响应体（在清理前）
         if [ -f "$temp_http_code_file" ]; then
-            http_code=$(cat "$temp_http_code_file" | tr -d '\r\n' || echo "")
+            http_code=$(cat "$temp_http_code_file" 2>/dev/null | tr -d '\r\n' || echo "")
         fi
         if [ -f "$temp_output" ]; then
-            response_body=$(cat "$temp_output" || echo "")
+            response_body=$(cat "$temp_output" 2>/dev/null || echo "")
         fi
-        
-        # 清理临时文件
-        rm -f "$temp_http_code_file"
         
         # 如果有错误信息，也记录下来
         if [ -f "$temp_stderr" ] && [ -s "$temp_stderr" ]; then
             local error_info=$(cat "$temp_stderr" 2>/dev/null || echo "")
-            if [ -n "$error_info" ] && [ -z "$response_body" ]; then
-                response_body="$error_info"
+            if [ -n "$error_info" ]; then
+                log_warn "curl错误信息: $error_info"
+                if [ -z "$response_body" ]; then
+                    response_body="$error_info"
+                fi
+            fi
+        fi
+        
+        # 调试：输出详细信息（仅在第一次尝试时）
+        if [ $retry_count -eq 0 ]; then
+            log_info "API调用详情: curl_exit=$curl_exit, http_code=${http_code:-N/A}"
+            if [ -n "$response_body" ]; then
+                log_info "响应内容: $(echo "$response_body" | head -c 500)"
             fi
         fi
         
         # 清理临时文件
-        rm -f "$temp_output" "$temp_stderr"
+        rm -f "$temp_output" "$temp_http_code_file" "$temp_stderr"
         
         # 检查是否成功（curl退出码为0且HTTP状态码为2xx）
         if [ $curl_exit -eq 0 ] && [[ "$http_code" =~ ^2[0-9][0-9]$ ]]; then
