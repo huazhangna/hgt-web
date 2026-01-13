@@ -7,12 +7,16 @@
             <div class="experience-item" v-for="(item, index) in form" :key="index">
                 <div class="title">
                     <div class="project-name">
-                        <span>{{ item.projectName }}</span>·<span>{{ item.role }}</span>
+                        <span>{{ item.projectName || '项目名称尚未填写' }}</span>·<span>{{ item.role || '角色尚未填写' }}</span>
                     </div>
-                    <div class="time">{{ item.startDate }}至{{ item.endDate }}</div>
+                    <div class="time">
+                        <span v-if="item.startDate">{{ item.startDate }}至</span>
+                        <span v-if="item.endDate != null && item.endDate != ''">{{ item.endDate }}</span>
+                        <span v-else>至今</span>
+                    </div>
                 </div>
                 <div class="detail">
-                    {{ item.projectDescription }}
+                    {{ item.projectDescription || '项目描述尚未填写' }}
                 </div>
 
             </div>

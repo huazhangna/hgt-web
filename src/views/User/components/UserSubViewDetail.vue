@@ -1,25 +1,26 @@
 <template>
     <div class="user-sub" v-if="form != null">
-        
+        <img class="avatar" :src="form.avatar || defaultAvatar" />
         <div class="username" :id="id">
+            
             <h3>{{ form.name }}</h3>
 
         </div>
         <div class="infoTag-box">
-            <div class="item" v-if="form.workYears">
+            <div class="item"  v-if="form.workYears">
                 <img src="@/assets/images/工作经验 icon@2x.png">
                 <span v-if="form.workYears=='LT_1_YEAR'">不足1年 |</span>
-                <span v-if="form.workYears=='ONE_TO_THREE'">1-3年 |</span>
-                <span v-if="form.workYears=='THREE_TO_FIVE'">3-5年 |</span>
-                <span v-if="form.workYears=='FIVE_TO_EIGHT'">5-8年 |</span>
-                <span v-if="form.workYears=='EIGHT_TO_TEN'">8-10年 |</span>
-                <span v-if="form.workYears=='GT_TEN'">10年以上 |</span>
+                <span v-else-if="form.workYears=='ONE_TO_THREE'">1-3年 |</span>
+                <span v-else-if="form.workYears=='THREE_TO_FIVE'">3-5年 |</span>
+                <span v-else-if="form.workYears=='FIVE_TO_EIGHT'">5-8年 |</span>
+                <span v-else-if="form.workYears=='EIGHT_TO_TEN'">8-10年 |</span>
+                <span v-else-if="form.workYears=='GT_TEN'">10年以上 |</span>
             </div>
-            <div class="item">
+            <div class="item" v-if="form.highestEducation">
                 <img src="@/assets/images/学历 icon@2x.png">
                 <span>{{ form.highestEducation }}</span>
             </div>
-            <div class="item">
+            <div class="item" v-if="form.jobStatusOptions">
                 <img src="@/assets/images/当前状态@2x.png">
                 <span>
                     <span v-if="form.jobStatusOptions=== 'immediately'">离职-随时到岗</span>
@@ -36,11 +37,11 @@
                 <img src="@/assets/images/性别@2x.png">
                 <span>未知</span>
             </div>
-            <div class="item">
+            <div class="item" v-if="form.phone">
                 <img src="@/assets/images/电话 icon@2x.png">
                 <span>{{ hidePhoneNumber(form.phone) }}</span>
             </div>
-            <div class="item">
+            <div class="item" v-if="form.email">
                 <img src="@/assets/images/邮箱 icon@2x.png">
                 <span>{{ form.email }}</span>
             </div>
@@ -127,6 +128,7 @@
 import { ref, reactive } from 'vue'
 import SecondConfirm from './SecondConfirm.vue'
 import deepEqual from './general/deepequal'
+import defaultAvatar from '@/assets/images/头像7_1@2x.png'
 
 const props = defineProps(['id'])
 const startEdit = ref(false)
@@ -278,7 +280,12 @@ function getYearsFromNow(dateStr) {
     display: flex;
     flex-direction: column;
     gap: 13px;
-
+    img.avatar{
+        width:120px;
+        height:120px;
+        padding: 0 16px;
+        border-radius: 50%;
+    }
     &:hover {
         .username {
             .edit {

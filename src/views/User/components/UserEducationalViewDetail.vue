@@ -2,16 +2,20 @@
     <div class="user-column-box" v-show="!startEdit">
         <div class="nav-title" :id="id">
             <h3>教育经历</h3>
-        
+       
         </div>
-        <div class="item" v-if="form && form.length>0">
+        <div class="item" v-if="form">
             <div class="school-item" v-for="(item, index) in form" :key="index">
                 <div class="school-info">
                     <!-- <img src="@/assets/images/学校 logo@2x.png" class="avatar"> -->
+                    <img :src="item.universityLogoUrl" class="avatar" 
+                    @error="handleImageError">
                     <div class="info-box">
                         <div class="top">
-                            <h3>{{ item.university }}</h3>
-                            <span>{{ item.enrollmentDate.substring(0,7) }}至{{ item.graduationDate.substring(0,7) }}</span>
+                            <h3>{{ item.university || '学校名称尚未填写' }}</h3>
+                            <span>
+                                <span v-if="item.enrollmentDate">{{ item.enrollmentDate.substring(0,7) }}至</span>
+                                <span v-if="item.graduationDate">{{ item.graduationDate.substring(0,7) }}</span></span>
                         </div>
                         <div class="sub">
                             <span>{{ item.major }}</span>
@@ -26,12 +30,18 @@
 
             </div>
         </div>
-        <div class="item" v-else>待完善</div>
+      
     </div>
 </template>
 
 <script setup>
 const form = defineModel()
+// 图片加载失败处理
+const handleImageError = (event) => {
+    // 如果图片加载失败，使用默认图片
+   // event.target.src = defaultLogoUrl
+    event.target.onerror = null // 防止无限循环
+}
 </script>
 
 <style lang="scss" scoped>
