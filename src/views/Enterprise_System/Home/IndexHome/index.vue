@@ -733,17 +733,20 @@ const getHomeInfo = async() => {
                     display: flex;
                     flex-direction: column;
                     align-items: center;
+                    padding: 6px 0;
                     gap: 14px;
-
+                    &:active, &:hover{
+                        cursor: pointer;
+                        box-shadow: 4px 2px 6px 2px rgba(126, 126, 126, 0.171);
+                        box-sizing: border-box;
+                       
+                    }
+                    
                     img.menu-icon {
                         height: 50px;
                         width: 50px;
 
-                        &:active, &:hover{
-                            box-shadow: 4px 2px 3px 2px rgba(126, 126, 126, 0.171);
-                           
-                        }
-                        
+
 
                     }
 
@@ -761,10 +764,7 @@ const getHomeInfo = async() => {
                             height: 50px;
 
                             
-                        &:active, &:hover{
-                            box-shadow: 4px 2px 3px 2px rgba(126, 126, 126, 0.171);
-                           
-                        }
+             
                         }
                     }
 
