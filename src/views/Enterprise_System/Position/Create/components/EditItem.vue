@@ -354,7 +354,7 @@ const getRequirement = async() => {
             }) 
             loading1.value = false             
         }else{
-            ElMessage.error('职位名称、任职要求不能为空')
+            ElMessage.error('职位名称、职位详情不能为空')
         }
        
     // }, 1500)
@@ -394,6 +394,10 @@ const workExperienceList = ref([
         label:"10年以上",
         value:"GT_TEN"
     },
+    {
+        label:"经验不限",
+        value:"ANY"
+    }
 ])
 //学历
 const educationLevel = ref([
@@ -719,12 +723,13 @@ const validateForm = () => {
         })
     })
 }
-const subb = () => {
-    validateForm()
+const subb = async() => {
+    
     if(form.value.requirement==''){
         ElMessage.error('任职要求不能为空') 
         return
     }
+    await validateForm()
     addPositionItemAPI(form).then((res) => {
         ElMessage({
             message: res.message,

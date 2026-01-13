@@ -123,7 +123,7 @@
                         工资
                     </div>
                     <div class="ctxBox than">
-                        <el-select popper-class="select-item" placeholder="请选择最低工资" v-model="form.salaryDown">
+                        <el-select popper-class="select-item" class="dark" placeholder="请选择最低工资" v-model="form.salaryDown">
                             <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
                                 :value="item.value" />
                         </el-select>
@@ -210,6 +210,7 @@
                         </div>
                         <el-input-tag
                         v-model="form.positionArr"
+                        class="dark"
                         multiple
                         placeholder="请填写岗位关键词"
                         popper-class="select-item"
@@ -238,13 +239,13 @@
 
 <script setup>
 import { computed, ref, onBeforeMount, onMounted, watch, provide } from 'vue';
-import { getEnterprisePositionItemAPI, updEnterprisePositionItemAPI } from '@/apis/enterprisePosition';
+import { getEnterprisePositionItemAPI } from '@/apis/enterprisePosition';
 import PositionInput from '@/components/PositionInput.vue';
 import { getWorkCitiesAPI } from '@/apis/common';
 import cityList from '@/assets/address.json'
 // const cityList = ref([])
 const flag = ref(1)
-const emit = defineEmits(['flag'])
+const emit = defineEmits(['flag','form'])
 const props = defineProps({
     // id: { type: Number, default: null }
     everyId: {
@@ -427,6 +428,10 @@ const workExperienceList = ref([
         label:"10年以上",
         value:"GT_TEN"
     },
+    {
+        label:"经验不限",
+        value:"ANY"
+    }
 ])
 //学历
 const educationLevel = ref([
@@ -560,15 +565,8 @@ watch(
 // }
 // provide("getPositionTags", getPositionTags)
 const subb = () => {
-    updEnterprisePositionItemAPI(form).then((res) => {
-        ElMessage({
-            message: res.message,
-            type: 'success',
-        })
-        console.log("发布", res)
-    }).catch((err) => {
+    emit('form', form)
 
-    })
 }
 </script>
 
