@@ -450,6 +450,7 @@ const next = async () => {
         justify-content: space-between;
 
         .beforBtn {
+            cursor: pointer;
             display: flex;
             justify-content: center;
             align-items: center;

@@ -198,6 +198,7 @@ const validateForm = () => {
             font-size: 16px;
             width: 143px;
             height: 46px;
+            cursor: pointer;
             border-radius: 8px;
 
             span {
