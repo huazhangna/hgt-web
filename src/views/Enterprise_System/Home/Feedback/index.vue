@@ -40,6 +40,7 @@ const close = () => {
 }
 
 const forms = () => {
+  try{
     console.log('fe', form)
     
     if(form.imgUrl.length > 0){
@@ -71,7 +72,27 @@ const forms = () => {
       console.log('frrm', e)
     })
       
-    }
+    }else{
+      subFeedbackAPI(form).then((res)=>{
+        console.log('11',res)
+        ElMessage({
+                message: res.message,
+                type: 'success',
+            })
+            if(res.code==200){
+              openDrawer.value = false
+              refresh()
+            }
+
+      }).catch((err)=>{
+        
+      })
+      console.log('frrm', e)
+    }    
+  }catch(error){
+    console.log(error)
+  }
+
 }
 </script>
 

@@ -1,14 +1,15 @@
 <template>
   <div class="feedBody">
     <div>
-        <h4>描述内容</h4>
+        
+        <h4><span class="label-required">*</span>描述内容</h4>
         <div class="descriptionTabs">
             <div class="tab" v-for="(item, index) in tabs" :key="index" :class="{'active':currentIndex==item.val}" @click="choseTab(item.val)">{{item.label}}</div>  
         </div>
         <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
-            <el-form-item prop="feedbackContent">
+            <el-form-item prop="feedbackContent" ref="contentItem">
                     <TextareaBox style="height: 156px;background-color: #fff;" v-model="form.feedbackContent"
-                        :max-len="500"  placeholder="请描述遇到的问题，并写出您的诉求或需要什么帮助（必填）" :error="isDetailError" @blur="validateForm">
+                        :max-len="500"  placeholder="请描述遇到的问题，并写出您的诉求或需要什么帮助（必填）" :error="hasError" @blur="validateForm">
                     </TextareaBox>                  
             </el-form-item>
           
@@ -28,7 +29,7 @@
                 <div>上传图片</div>
             </el-upload>                
             </div> -->
-            <el-form-item prop="imgUrl">
+            <el-form-item>
                 <UploadPic v-model="form.imgUrl" />
             </el-form-item>
             
@@ -42,14 +43,16 @@
 </template>
 
 <script setup>
-import { ref, onMounted, reactive } from 'vue'
+import { ref, onMounted, computed, reactive } from 'vue'
 import TextareaBox from '@/components/TextareaBox.vue'
 import UploadPic from './UploadPic.vue';
 const emit = defineEmits(['form', 'close'])
 const form = defineModel()
 const currentIndex = ref('')
+const isDetailError = ref('111')
 const description = ref('')
 const formRef = ref()
+const contentItem = ref()  // 获取el-form-item的引用
 
 const tabs = ref([
     {
@@ -74,17 +77,17 @@ onMounted(()=>{
     choseTab('function_suggestion')
 })
 
-const rules = {
+const rules = reactive({
   feedbackContent: [
     { required: true, message: '反馈内容不能为空', trigger: 'blur' }
   ],
   feedbackType: [
     { required: true, message: '反馈类型不能为空', trigger: 'change' }
-  ],
-  imgUrl: [
-    { required: true, message: '图片不能为空', trigger: 'change' }
   ]
-}
+//   imgUrl: [
+//     { required: true, message: '图片不能为空', trigger: 'change' }
+//   ]
+})
 
 const validateForm = () => {
     return new Promise((resolve, reject) => {
@@ -102,10 +105,25 @@ const validateForm = () => {
     })
 }
 
+// 计算是否有错误
+const hasError = computed(() => {
+    if (!contentItem.value) return false
+    // 获取Element Form Item的验证状态
+    return contentItem.value.validateState === 'error'
+})
+
 
 const choseTab = (val) => {
-    currentIndex.value = val
-    form.value.feedbackType = val
+    try{
+        currentIndex.value = val
+        if(form.value){
+           form.value.feedbackType = val  
+        }
+         
+    }catch(e){
+        console.log(e)
+    }
+
  
 }
 
@@ -113,13 +131,21 @@ const cancel = () =>{
     emit('close')
 }
 const submit = async() => {
-    await validateForm()
-    if(form.value.imgUrl==''){
-        ElMessage.error('图片不能为空')
-        return
+    try{
+        await validateForm()
+        // if(form.value.imgUrl==''){
+        //     ElMessage.error('图片不能为空')
+        //     return
+        // }
+        console.log('意见', form)
+        if(form.value){
+           emit('form', form)   
+        }
+              
+    }catch(e){
+        console.log(e)
     }
-    console.log('意见', form)
-    emit('form', form)
+
 
 }
 
@@ -130,7 +156,9 @@ const submit = async() => {
     padding: 22px 25px;
     background-color: #f5f6fa;
     min-height: 100%;
-
+    .label-required {
+        color: #f56c6c;
+      }
     .descriptionTabs{
         width: 100%;
         height: 28px;
