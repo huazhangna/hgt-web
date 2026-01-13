@@ -51,8 +51,13 @@ const handleInput = (event) => {
 }
 
 const handleBlur = () => {
-    if (props.disabled) return; // 禁用状态下不触发 blur 事件
-    emit('blur')
+    try{
+        if (props.disabled) return; // 禁用状态下不触发 blur 事件
+        emit('blur')        
+    }catch(e){
+        console.log(e)
+    }
+
 }
 </script>
 
