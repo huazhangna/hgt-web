@@ -30,7 +30,7 @@
                 </div>
                 <div class="column-item">
                     <div class="title">出生年月(选填)</div>
-                    <div class="option-item">
+                    <div class="option-item" v-if="form">
                         <el-form-item class="item" prop="birthDate">
                             <el-date-picker v-model="form.birthDate" @change="birth" class="dark" style="width: 100%;height: 52px;"
                                 type="month" placeholder="请选择出生年月日" value-format="YYYY=MM-DD" />
@@ -62,7 +62,7 @@
                 </div>
                 <div class="column-item">
                     <div class="title">常用邮箱</div>
-                    <div class="option-item" >
+                    <div class="option-item" v-if="form">
                         <el-form-item class="item" prop="email">
                             <el-input class="dark" v-model="form.email" type="email" placeholder="请输入邮箱地址"></el-input>
                         </el-form-item>
