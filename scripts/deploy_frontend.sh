@@ -1219,6 +1219,12 @@ EOF
     local deploy_end_time_str=$(ssh -o StrictHostKeyChecking=no "$USER@$HOST" "date '+%Y-%m-%d %H:%M:%S'")
     local health_check_time_str=$(ssh -o StrictHostKeyChecking=no "$USER@$HOST" "date '+%Y-%m-%d %H:%M:%S'")
     
+    # 清理时间字符串（移除可能的换行符和特殊字符）
+    # 注意：在字符类中，- 必须放在开头或结尾以避免被解释为范围操作符
+    deploy_start_time_str=$(echo "$deploy_start_time_str" | tr -d '\r\n' | sed 's/[^-0-9: ]//g')
+    deploy_end_time_str=$(echo "$deploy_end_time_str" | tr -d '\r\n' | sed 's/[^-0-9: ]//g')
+    health_check_time_str=$(echo "$health_check_time_str" | tr -d '\r\n' | sed 's/[^-0-9: ]//g')
+    
     # 转义所有字符串变量
     local escaped_deploy_version=$(escape_json_string "$DEPLOY_VERSION")
     local escaped_build_number=$(escape_json_string "$BUILD_NUMBER")
@@ -1235,7 +1241,24 @@ EOF
     local escaped_deploy_type=$(escape_json_string "FRONTEND")
     local escaped_deploy_status=$(escape_json_string "$status")
     local escaped_health_check_status=$(escape_json_string "${VERIFY_STATUS:-UNKNOWN}")
+    local escaped_deploy_start_time=$(escape_json_string "$deploy_start_time_str")
+    local escaped_deploy_end_time=$(escape_json_string "$deploy_end_time_str")
+    local escaped_health_check_time=$(escape_json_string "$health_check_time_str")
     local escaped_error_msg=$(echo "$error_msg" | sed 's/\\/\\\\/g' | sed 's/"/\\"/g' | tr '\n' ' ' | head -c 1000)
+    
+    # 验证并清理 deploy_log_json（确保是有效的JSON）
+    if command -v jq >/dev/null 2>&1; then
+        if ! echo "$deploy_log_json" | jq . >/dev/null 2>&1; then
+            log_warn "⚠️  deploy_log_json 不是有效的JSON，使用默认值"
+            deploy_log_json='{"steps":[]}'
+        else
+            # 使用jq压缩JSON，移除多余空格和换行
+            deploy_log_json=$(echo "$deploy_log_json" | jq -c . 2>/dev/null || echo "$deploy_log_json")
+        fi
+    else
+        # 如果没有jq，至少移除多余的空白字符
+        deploy_log_json=$(echo "$deploy_log_json" | tr -d '\n\r' | sed 's/[[:space:]]\+/ /g')
+    fi
     
     # 构建请求体（前端部署类型，使用已转义的变量）
     local request_body=$(cat <<EOF
@@ -1256,17 +1279,28 @@ EOF
   "localMachineOs": "$escaped_local_machine_os",
   "deployType": "$escaped_deploy_type",
   "deployStatus": "$escaped_deploy_status",
-  "deployStartTime": "$deploy_start_time_str",
-  "deployEndTime": "$deploy_end_time_str",
+  "deployStartTime": "$escaped_deploy_start_time",
+  "deployEndTime": "$escaped_deploy_end_time",
   "deployDuration": $deploy_duration,
   "healthCheckStatus": "$escaped_health_check_status",
-  "healthCheckTime": "$health_check_time_str",
+  "healthCheckTime": "$escaped_health_check_time",
   "deployLog": $deploy_log_json,
   "errorMessage": "$escaped_error_msg",
   "remark": "前端自动部署记录"
 }
 EOF
 )
+    
+    # 验证最终JSON格式（如果系统有jq工具）
+    if command -v jq >/dev/null 2>&1; then
+        if ! echo "$request_body" | jq . >/dev/null 2>&1; then
+            log_error "❌ 构建的JSON格式无效，无法发送部署记录"
+            log_error "JSON内容预览: $(echo "$request_body" | head -c 500)"
+            return 1
+        fi
+        # 使用jq重新格式化JSON，确保格式正确
+        request_body=$(echo "$request_body" | jq -c . 2>/dev/null || echo "$request_body")
+    fi
     
     # 调用API记录部署信息
     # 使用服务器IP地址访问后端API（不能使用127.0.0.1，因为是从本地机器调用）
@@ -1316,27 +1350,35 @@ EOF
           2>"$temp_stderr"
         curl_exit=$?
         
-        # 读取HTTP状态码和响应体
+        # 读取HTTP状态码和响应体（在清理前）
         if [ -f "$temp_http_code_file" ]; then
-            http_code=$(cat "$temp_http_code_file" | tr -d '\r\n' || echo "")
+            http_code=$(cat "$temp_http_code_file" 2>/dev/null | tr -d '\r\n' || echo "")
         fi
         if [ -f "$temp_output" ]; then
-            response_body=$(cat "$temp_output" || echo "")
+            response_body=$(cat "$temp_output" 2>/dev/null || echo "")
         fi
-        
-        # 清理临时文件
-        rm -f "$temp_http_code_file"
         
         # 如果有错误信息，也记录下来
         if [ -f "$temp_stderr" ] && [ -s "$temp_stderr" ]; then
             local error_info=$(cat "$temp_stderr" 2>/dev/null || echo "")
-            if [ -n "$error_info" ] && [ -z "$response_body" ]; then
-                response_body="$error_info"
+            if [ -n "$error_info" ]; then
+                log_warn "curl错误信息: $error_info"
+                if [ -z "$response_body" ]; then
+                    response_body="$error_info"
+                fi
+            fi
+        fi
+        
+        # 调试：输出详细信息（仅在第一次尝试时）
+        if [ $retry_count -eq 0 ]; then
+            log_info "API调用详情: curl_exit=$curl_exit, http_code=${http_code:-N/A}"
+            if [ -n "$response_body" ]; then
+                log_info "响应内容: $(echo "$response_body" | head -c 500)"
             fi
         fi
         
         # 清理临时文件
-        rm -f "$temp_output" "$temp_stderr"
+        rm -f "$temp_output" "$temp_http_code_file" "$temp_stderr"
         
         # 检查是否成功（curl退出码为0且HTTP状态码为2xx）
         if [ $curl_exit -eq 0 ] && [[ "$http_code" =~ ^2[0-9][0-9]$ ]]; then
