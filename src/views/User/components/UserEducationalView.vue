@@ -11,8 +11,8 @@
         <div class="item" v-if="educationalLists.length>0">
             <div class="school-item" v-for="(item, index) in educationalLists" :key="index">
                 <div class="school-info">
-                    <!-- <img :src="item.universityLogoUrl || defaultLogoUrl" class="avatar" 
-                         @error="handleImageError"> -->
+                    <img :src="item.universityLogoUrl" class="avatar" 
+                         @error="handleImageError">
                     <div class="info-box">
                         <div class="top">
                             <h3>{{ item.university }}</h3>
@@ -97,42 +97,12 @@
                     <div class="title">时间段</div>
                     <div class="item">
                         <el-date-picker class="white" v-model="currentForm.enrollmentDate" @change="changeStartTime" style="width: 100%;height: 52px;"
-                        type="month" :disabled-date="disabledDate" value-format="YYYY-MM-DD" placeholder="选择年月" />
+                        type="month" :disabled-date="disabledDate" value-format="YYYY-MM" placeholder="选择年月" />
                         <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择年份"></el-select> -->
                         <span>至</span>
-        <!--                <el-date-picker 
-                        :popper-options="{
-                            placement: 'bottom',
-                            modifiers: [
-                                {
-                                    name: 'offset',
-                                    options: {
-                                        offset: [0, 0] // [水平, 垂直]
-                                    }
-                                }
-                            ]
-                        }"
-                    v-model="currentForm.graduationDate" 
-                    class="white" 
-                    :disabled-date="disabledDate"
-                    style="width: 100%; height: 52px;"
-                    type="month"
-                    popper-class="my-date-picker"
-                    :placeholder="currentForm.isUntilNow ? '至今' : '选择年月'"
-                    :class="{'utilActive':currentForm.isUntilNow==true}"
-                    :format="form?.isUntilNow ? '至今' : 'YYYY-MM'"
-                    value-format="YYYY-MM-DD"
-                    :teleported="false"
-                    :shortcuts="dateShortcuts" 
-                    @change="handleEndDateChange"
-                    ref="endDatePickerRef"
-                />
-                    
-                    <div v-if="form.isUntilNow" class="mask-layer" @click="resetEndDate">
-                   
-                    </div>-->
+
                         <el-date-picker class="white" v-model="currentForm.graduationDate" @change="changeLastTime" style="width: 100%;height: 52px;"
-                        type="month" value-format="YYYY-MM-DD" placeholder="选择年月" />
+                        type="month" :disabled-date="disabledDate" value-format="YYYY-MM" placeholder="选择年月" />
                         <!-- <el-select class="white" v-model="currentForm.lastTime" placeholder="选择年份"></el-select> -->
                     </div>
                 </div>
@@ -356,8 +326,13 @@ const changeLastTime = (e) =>{
     currentForm.value.graduationDate = formattedDate
 }
 const submit = async() => {
-    if(currentForm.value.graduationDate==null && currentForm.value.graduationDates){
-        currentForm.value.graduationDate = currentForm.value.graduationDates
+    if(currentForm.value.graduationDate  !="" && currentForm.value.enrollmentDate==""){
+            ElMessage.error("入校时间不能为空")
+            return
+    }    
+    if(currentForm.value.graduationDate < currentForm.value.enrollmentDate){
+            ElMessage.error("毕业时间不能小于入校时间")
+            return
     }
     await validateForm()
     emit("currentForm", currentForm)
@@ -413,7 +388,7 @@ const handleUniversitySelect = (item) => {
 // 图片加载失败处理
 const handleImageError = (event) => {
     // 如果图片加载失败，使用默认图片
-    event.target.src = defaultLogoUrl
+    //event.target.src = defaultLogoUrl
     event.target.onerror = null // 防止无限循环
 }
 

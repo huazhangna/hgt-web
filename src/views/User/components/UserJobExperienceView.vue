@@ -18,9 +18,17 @@
                         <span>{{ item.position }}</span>
                     </div>
                     <div class="time">
-                        <span v-if="item.startDate">{{ item.startDate.substring(0,7) }}</span>至 
-                        <span v-if="item.endDate">{{ item.endDate.substring(0,7) }}</span> 
-                        <span v-else>至今</span></div>
+                       
+                        <span v-if="item.startDate">{{ formatMonth(item.startDate) }}</span>至 
+                        <!-- <span v-if="item.endDate">{{ item.endDate.substring(0,7) }}</span> 
+                     
+                        <span v-else>至今</span>-->
+  
+                  
+                        <span v-if="item.endDate">{{ formatMonth(item.endDate) }}</span> 
+                        <!-- 兜底：没有结束日期也没有status → 显示【至今】 -->
+                        <span v-else-if="item.endDate==null || item.endDate==''">至今</span>
+                    </div> 
                 </div>
                 <div class="detail">
                     {{ item.description || '工作描述尚未填写' }}
@@ -51,6 +59,7 @@
     <div v-show="startEdit" class="editBox">
         <h3 v-if="currentForm.id>0">修改工作经历</h3>
         <h3 v-else>添加工作经历</h3>
+        <el-form class="column-box" :model="currentForm" :rules="rules" ref="formRef">
         <div class="column-box">
             <div class="column-item">
                 <div class="title">公司名称</div>
@@ -74,44 +83,50 @@
             <div class="column-item">
                 <div class="title">在职时间</div>
                 <div class="item">
-                  <el-date-picker :disabled-date="disabledDate" class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
-                            type="month" value-format="YYYY-MM-DD" placeholder="选择入职时间" />
+                    <el-form-item prop="startDate">
+                        <el-date-picker :disabled-date="disabledDate" class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
+                                    type="month" value-format="YYYY-MM" placeholder="选择入职时间" />                        
+                    </el-form-item>
+
                    
                     <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择入职时间">
                         <el-option></el-option>
                     </el-select> -->
                     <span>至</span>
-                    <el-date-picker 
-                    :popper-options="{
-                        placement: 'bottom',
-                        modifiers: [
-                            {
-                                name: 'offset',
-                                options: {
-                                    offset: [0, 0] // [水平, 垂直]
-                                }
-                            }
-                        ]
-                    }"
-                v-model="currentForm.endDate" 
-                class="white" 
-                :disabled-date="disabledDate"
-                style="width: 100%; height: 52px;"
-                type="month"
-                popper-class="my-date-picker"
-                :placeholder="currentForm.isUntilNow ? '至今' : '请选择离职日期'"
-                :class="{'utilActive':currentForm.isUntilNow==true}"
-                :format="currentForm?.isUntilNow ? '至今' : 'YYYY-MM'"
-                value-format="YYYY-MM-DD"
-                :teleported="false"
-                :shortcuts="dateShortcuts" 
-                @change="handleEndDateChange"
-                ref="endDatePickerRef"
-            />
-                
-                <div v-if="currentForm.isUntilNow" class="mask-layer" @click="resetEndDate">
-               
-                </div>
+                    <el-form-item >
+                            <el-date-picker 
+                            :popper-options="{
+                                placement: 'bottom',
+                                modifiers: [
+                                    {
+                                        name: 'offset',
+                                        options: {
+                                            offset: [0, 0] // [水平, 垂直]
+                                        }
+                                    }
+                                ]
+                            }"
+                        v-model="currentForm.endDate" 
+                        class="white" 
+                        :disabled-date="disabledDate"
+                        style="width: 100%; height: 52px;"
+                        type="month"
+                        popper-class="my-date-picker"
+                        :placeholder="currentForm.isUntilNow ? '至今' : '请选择离职日期'"
+                        :class="{'utilActive':currentForm.isUntilNow==true}"
+                        :format="currentForm?.isUntilNow ? '至今' : 'YYYY-MM'"
+                        value-format="YYYY-MM"
+                        :teleported="false"
+                        :shortcuts="dateShortcuts" 
+                        @change="handleEndDateChange"
+                        ref="endDatePickerRef"
+                    />
+                        
+                        <div v-if="currentForm.isUntilNow" class="mask-layer" @click="resetEndDate">
+                    
+                        </div>                        
+                    </el-form-item>
+
                     <!-- <el-date-picker class="white" v-model="currentForm.endDate" @change="changeLastTime" style="width: 100%;height: 52px;"
                     type="date" value-format="YYYY-MM-DD" placeholder="选择离职时间" /> -->
                     <!-- <el-select class="white" v-model="currentForm.lastTime" placeholder="选择离职时间">
@@ -135,6 +150,7 @@
                 </div>
             </div>
         </div>
+    </el-form>
         <div class="sub-box">
             <div class="noneMe">
                 <input v-model="isHidden" type="checkbox" @change="changeBox" class="golden">
@@ -153,11 +169,12 @@
 
 <script setup>
 import TextareaBox from '@/components/TextareaBox.vue'
-import { ref, computed, watch, toRefs } from 'vue'
+import { ref, computed, reactive, watch, toRefs } from 'vue'
 import deepEqual from './general/deepequal'
 import SecondConfirm from './SecondConfirm.vue'
 import SecondConfirmDel from './SecondConfirmDel.vue'
 import { addPositionItemAPI } from '@/apis/position';
+import axios from 'axios';
 import { delProjectExperiences } from '@/apis/user';
 const emit = defineEmits(['currentForm', 'idd', 'status'])
 const formRef = ref()
@@ -168,8 +185,9 @@ const confirmModel =ref(false)
 const confirmModel1 =ref(false)
 const beforForm = ref({})
 const isHidden = ref(false)
+const status = ref([])
 const idd = ref(0)
-console.log("工历", props)
+
 // 使用 computed 确保响应式更新
 const jobExperienceList = computed(() => {
     return props.jobExperienceList || []
@@ -227,6 +245,30 @@ const clear = () => {
     }
 }
 
+const rules = reactive({
+    startDate: [
+        { required: true, message: '请输入项目开始时间', trigger: 'change' }
+    ],
+
+})
+
+const validateForm = () => {
+    return new Promise((resolve, reject) => {
+        if (!formRef.value) {
+            reject(new Error('表单引用未找到'))
+            return
+        }
+
+        formRef.value.validate((valid) => {
+            if (valid) {
+                resolve(true)
+            } else {
+                reject(new Error('请完善表单信息'))
+            }
+        })
+    })
+}
+
 const dateShortcuts = [
   {
     text: '至今',
@@ -256,6 +298,12 @@ const handleEndDateChange = (val) => {
   if (val) {
     currentForm.value.isUntilNow = false
   }
+}
+
+// ✅ 新增：通用日期格式化方法，防止null报错，统一处理年月显示
+const formatMonth = (dateStr) => {
+  if (!dateStr) return ''
+  return dateStr.substring(0,7)
 }
 
 // 获取显示的文本
@@ -313,7 +361,7 @@ const submitDel = () => {
 }
 //是否对公司隐藏我的信息
 const changeBox = (e) => {
-    if(isHidden==true){
+    if(isHidden.value==true){
         currentForm.value.isHideCurrentCompany = 1
     }else{
         currentForm.value.isHideCurrentCompany = 0
@@ -339,10 +387,23 @@ const changeLastTime = (e) =>{
     const formattedDate = e.replace(/=/g, '-');
     currentForm.value.endDate = formattedDate
 }
-const submit = () => {
-    console.log('currentForm', currentForm)
 
+const submit = async() => {
+    currentForm.value.endDate==null ? currentForm.value.endDate='':currentForm.value.endDate
+    console.log('currentForm', currentForm)
+    
+    // if(currentForm.value.endDate !="" && currentForm.value.startDate==""){
+    //         ElMessage.error("入职日期不能为空")
+    //         return
+    // }    
+    if(currentForm.value.endDate !='' && currentForm.value.endDate < currentForm.value.startDate){
+            ElMessage.error("离职日期不能早于入职日期")
+            return
+    }
+   // getMockJobList()
+   await validateForm()
     emit("currentForm", currentForm)
+    clear()
     startEdit.value = false
 
 }
@@ -492,7 +553,7 @@ const submit = () => {
     .item {
         display: flex;
         flex-direction: column;
-        gap: 0px;
+      
         font-size: 16px;
         white-space: pre-wrap;
         word-wrap: break-word;
@@ -618,7 +679,7 @@ const submit = () => {
 
     .column-box {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+     /*   grid-template-columns: 1fr 1fr;*/
         gap: 23px;
         padding: 24px 0;
 
