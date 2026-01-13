@@ -132,11 +132,11 @@
                         </template>
                         <el-menu-item index="/admin/users">
                             <el-icon><User /></el-icon>
-                            <span>用户管理</span>
+                            <span>用户查看</span>
                         </el-menu-item>
                         <el-menu-item index="/admin/users/all">
                             <el-icon><UserFilled /></el-icon>
-                            <span>所有用户管理</span>
+                            <span>用户管理</span>
                         </el-menu-item>
                         <el-menu-item index="/admin/users/companies">
                             <el-icon><OfficeBuilding /></el-icon>
@@ -344,6 +344,14 @@
                             <el-icon><Setting /></el-icon>
                             <span>配置管理</span>
                         </el-menu-item>
+                        <el-menu-item index="/admin/deploy">
+                            <el-icon><Upload /></el-icon>
+                            <span>部署记录管理</span>
+                        </el-menu-item>
+                        <el-menu-item index="/admin/wechat-mapping">
+                            <el-icon><Connection /></el-icon>
+                            <span>企微映射管理</span>
+                        </el-menu-item>
                         <el-menu-item index="/admin/sql">
                             <el-icon><Document /></el-icon>
                             <span>SQL执行</span>
@@ -539,6 +547,7 @@ import {
     Bell,
     Promotion,
     Setting,
+    Upload,
     Files,
     Grid,
     Picture,

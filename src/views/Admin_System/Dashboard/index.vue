@@ -849,9 +849,6 @@ const renderJobseekerChart = () => {
   const dates = trend.map(item => item.date)
   const counts = trend.map(item => item.count || 0)
   
-  console.log('图表数据 - dates:', dates)
-  console.log('图表数据 - counts:', counts)
-  
   const option = {
     tooltip: {
       trigger: 'axis',
@@ -1342,9 +1339,6 @@ const renderApplicationChart = () => {
   const dates = trend.map(item => item.date)
   const counts = trend.map(item => item.count || 0)
   
-  console.log('图表数据 - dates:', dates)
-  console.log('图表数据 - counts:', counts)
-  
   const option = {
     tooltip: {
       trigger: 'axis',
@@ -1431,9 +1425,6 @@ const renderIntentionChart = () => {
   const trend = intentionData.value.trend || []
   const dates = trend.map(item => item.date)
   const counts = trend.map(item => item.count || 0)
-  
-  console.log('图表数据 - dates:', dates)
-  console.log('图表数据 - counts:', counts)
   
   const option = {
     tooltip: {

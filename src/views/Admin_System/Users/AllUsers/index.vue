@@ -3,7 +3,7 @@
     <el-card>
       <template #header>
         <div class="card-header">
-          <span>所有用户管理</span>
+          <span>用户管理</span>
           <div class="header-actions">
             <el-button type="success" @click="handleExport">导出</el-button>
             <el-button type="primary" @click="handleRefresh">刷新</el-button>
@@ -43,30 +43,14 @@
         </el-form-item>
       </el-form>
 
-      <!-- 批量操作栏 -->
-      <transition name="fade">
-        <div v-if="selectedRows.length > 0" class="batch-actions">
-          <span class="selected-count">已选择 <strong>{{ selectedRows.length }}</strong> 项</span>
-          <el-button type="success" size="small" @click="handleBatchEnable(true)" :loading="batchLoading">
-            批量启用
-          </el-button>
-          <el-button type="warning" size="small" @click="handleBatchEnable(false)" :loading="batchLoading">
-            批量禁用
-          </el-button>
-          <el-button type="info" size="small" @click="handleClearSelection">取消选择</el-button>
-        </div>
-      </transition>
-
       <!-- 数据表格 -->
       <el-table 
         v-loading="loading" 
         :data="tableData" 
         border 
         style="width: 100%"
-        @selection-change="handleSelectionChange"
         empty-text="暂无数据"
       >
-        <el-table-column type="selection" width="55" align="center" />
         <el-table-column type="index" label="序号" width="60" align="center" :index="indexMethod" />
         <el-table-column prop="userId" label="ID" width="80" />
         <el-table-column prop="username" label="用户名" width="150" show-overflow-tooltip />
@@ -85,22 +69,8 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="客服信息" width="150">
-          <template #default="{ row }">
-            <div v-if="row.isCustomerService" class="customer-service-info">
-              <el-tag type="success" size="small" style="margin-bottom: 4px;">
-                <el-icon><User /></el-icon>
-                客服
-              </el-tag>
-              <div v-if="row.staffCode" class="staff-code" style="font-size: 12px; color: #909399;">
-                工号: {{ row.staffCode }}
-              </div>
-            </div>
-            <span v-else style="color: #c0c4cc;">-</span>
-          </template>
-        </el-table-column>
         <el-table-column prop="createTime" label="注册时间" width="180" />
-        <el-table-column label="操作" width="320" fixed="right">
+        <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" link @click="handleView(row)">查看</el-button>
             <el-button 
@@ -111,22 +81,6 @@
               {{ row.status === 1 ? '禁用' : '启用' }}
             </el-button>
             <el-button type="danger" link @click="handleResetPassword(row)">重置密码</el-button>
-            <el-button 
-              v-if="!row.isCustomerService"
-              type="success" 
-              link 
-              @click="handleSetAsCustomerService(row)"
-            >
-              设为客服
-            </el-button>
-            <el-button 
-              v-else
-              type="warning" 
-              link 
-              @click="handleRemoveCustomerService(row)"
-            >
-              取消客服
-            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -168,15 +122,14 @@
         <el-descriptions-item label="更新时间">{{ formatDateTime(currentRow.updateTime) }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
+
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { adminAPI } from '@/apis/admin'
-import { customerServiceAPI } from '@/apis/customerService'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { User } from '@element-plus/icons-vue'
 import { handleApiError, showSuccess } from '@/utils/errorHandler'
 
 const loading = ref(false)
@@ -251,9 +204,21 @@ const fetchList = async () => {
     const res = await adminAPI.getUserList(params)
     if (res.code === 200 && res.data) {
       const users = res.data.items || res.data.records || []
-      // 为每个用户获取客服信息
+      // AdminUserVO 返回的是 userId，需要映射为 id 以兼容现有代码
+      // 为每个用户处理字段兼容
       for (const user of users) {
-        await enrichUserWithCustomerServiceInfo(user)
+        // 确保有 id 字段（兼容 userId 和 id）
+        if (!user.id && user.userId) {
+          user.id = user.userId
+        }
+        // 兼容字段名：status 和 enabled
+        if (user.enabled === undefined && user.status !== undefined) {
+          user.enabled = user.status === 1 || user.status === '1'
+        }
+        // 兼容字段名：createTime 和 registerTime
+        if (!user.registerTime && user.createTime) {
+          user.registerTime = user.createTime
+        }
       }
       tableData.value = users
       pagination.value.total = res.data.total || 0
@@ -327,106 +292,6 @@ const getUserId = (row) => {
   return row.userId || row.id
 }
 
-// 为用户添加客服信息
-const enrichUserWithCustomerServiceInfo = async (user) => {
-  try {
-    const userId = getUserId(user)
-    if (!userId) return
-    
-    // 根据用户ID获取客服信息
-    const staffRes = await customerServiceAPI.getStaffByUserId(userId)
-    if (staffRes.code === 200 && staffRes.data) {
-      const staff = staffRes.data
-      user.isCustomerService = true
-      user.staffId = staff.id || staff.staffId
-      user.staffCode = staff.staffCode
-      user.staffName = staff.staffName
-      user.staffStatus = staff.status
-    } else {
-      user.isCustomerService = false
-    }
-  } catch (error) {
-    // 静默失败，不影响用户列表显示
-    console.warn('获取用户客服信息失败:', error)
-    user.isCustomerService = false
-  }
-}
-
-// 设为客服
-const handleSetAsCustomerService = async (row) => {
-  try {
-    const userId = getUserId(row)
-    if (!userId) {
-      ElMessage.error('用户ID不存在')
-      return
-    }
-    
-    await ElMessageBox.prompt('请输入客服姓名和工号（工号留空将自动生成）', '设为客服', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputPlaceholder: '客服姓名',
-      inputValidator: (value) => {
-        if (!value || value.trim() === '') {
-          return '请输入客服姓名'
-        }
-        return true
-      }
-    }).then(async ({ value: staffName }) => {
-      // 创建客服人员
-      const createData = {
-        userId: userId,
-        staffName: staffName.trim(),
-        staffCode: '', // 留空让后端自动生成
-        status: 'ACTIVE'
-      }
-      
-      const res = await adminAPI.createCustomerServiceStaff(createData)
-      if (res.code === 200) {
-        showSuccess('设为客服成功')
-        // 刷新列表
-        await fetchList()
-      }
-    }).catch(() => {
-      // 用户取消
-    })
-  } catch (error) {
-    if (error !== 'cancel') {
-      handleApiError(error, { defaultMessage: '设为客服失败' })
-    }
-  }
-}
-
-// 取消客服
-const handleRemoveCustomerService = async (row) => {
-  try {
-    const staffId = row.staffId
-    if (!staffId) {
-      ElMessage.error('客服ID不存在')
-      return
-    }
-    
-    await ElMessageBox.confirm(
-      `确定要取消用户"${row.nickname || row.username}"的客服身份吗？`,
-      '取消客服',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    const res = await adminAPI.deleteCustomerServiceStaff(staffId)
-    if (res.code === 200) {
-      showSuccess('取消客服成功')
-      // 刷新列表
-      await fetchList()
-    }
-  } catch (error) {
-    if (error !== 'cancel') {
-      handleApiError(error, { defaultMessage: '取消客服失败' })
-    }
-  }
-}
 
 // 查看详情
 const handleView = async (row) => {
@@ -476,8 +341,19 @@ const handleResetPassword = (row) => {
     ElMessage.error('用户ID不存在')
     return
   }
+  
+  // 构建用户信息提示
+  const userInfo = []
+  if (row.nickname) {
+    userInfo.push(`昵称：${row.nickname}`)
+  }
+  if (row.phone) {
+    userInfo.push(`手机号：${row.phone}`)
+  }
+  const userInfoText = userInfo.length > 0 ? `\n用户信息：${userInfo.join('，')}` : ''
+  
   ElMessageBox.confirm(
-    `确定要重置用户"${row.username || row.nickname}"的密码吗？\n重置后将生成随机密码，请妥善保存。`,
+    `确定要重置用户"${row.username || row.nickname}"的密码吗？${userInfoText}\n重置后将生成随机密码，请妥善保存。`,
     '重置密码',
     {
       confirmButtonText: '确定',
@@ -486,8 +362,17 @@ const handleResetPassword = (row) => {
     }
   ).then(async () => {
     try {
-      const { data } = await adminAPI.resetUserPassword(userId)
-      ElMessage.success(data || '重置密码成功')
+      const res = await adminAPI.resetUserPassword(userId)
+      // 后端返回格式：{"code":200,"message":"重置密码成功，随机密码为：hOpV0zuE"}
+      // 密码在message字段中
+      if (res.message) {
+        ElMessage.success(res.message)
+      } else if (res.data) {
+        // 兼容处理：如果data字段存在，也尝试使用
+        ElMessage.success(`重置密码成功，随机密码为：${res.data}`)
+      } else {
+        ElMessage.success('重置密码成功')
+      }
     } catch (error) {
       handleApiError(error, { defaultMessage: '重置密码失败' })
     }
