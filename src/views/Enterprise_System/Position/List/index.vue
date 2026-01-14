@@ -70,7 +70,7 @@
             <div class="drawerTitle" v-if="drawerType == 'detail'">预览</div>
         </template>
         <template #default>
-            <EditItem :every-id="currentId1" :visible="drawerModel" v-if="drawerType == 'edit'" />
+            <EditItem :every-id="currentId1" @form="forms" :visible="drawerModel" v-if="drawerType == 'edit'" />
             <DetailItem :every-id="currentId" :visible="drawerModel" v-if="drawerType == 'detail'"  />
         </template>
     </el-drawer>
@@ -84,7 +84,7 @@ import PromptModel from '@/components/PromptModel_white.vue';
 import { ElMessage } from 'element-plus';
 import EditItem from './components/EditItem.vue';
 import DetailItem from './components/DetailItem.vue';
-import { getEnterprisePositionListAPI, delEnterprisePositionItemAPI } from '@/apis/enterprisePosition';
+import { getEnterprisePositionListAPI, updEnterprisePositionItemAPI, delEnterprisePositionItemAPI } from '@/apis/enterprisePosition';
 import { getWorkCitiesAPI } from '@/apis/common';
 import { openPositionItemAPI } from '@/apis/position';
 const cityList = ref([])
@@ -156,7 +156,21 @@ const handleDrawerClose = () => {
   // 清空ID，避免下次打开时保留旧值
    currentId.value = 0;
 };
+//修改职位信息
+const forms = (e)=>{
+    console.log('修改', e)
+    updEnterprisePositionItemAPI(e).then((res) => {
+        ElMessage({
+            message: res.message,
+            type: 'success',
+        })
+        getPositionListData()
+        drawerModel.value = false;
+        console.log("发布", res)
+    }).catch((err) => {
 
+    })
+}
 // 弹出删除提示框
 const openPrompt = ref(false)
 const currentDel_id = ref(null) // 记录当前待删除 id

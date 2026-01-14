@@ -3,7 +3,7 @@
         <div class="title">
             <div class="top">
                 <div class="left">
-                    
+            
                     <h3 v-if="positionItem.name">{{ positionItem.title ? positionItem.title : positionItem.name }}</h3>
                     <h3 class="salary" v-if="positionItem.salaryDown && positionItem.salaryUp">{{ salaryFormat(positionItem.salaryDown) }}-{{
                         salaryFormat(positionItem.salaryUp)}}k</h3>
@@ -29,14 +29,21 @@
                 </div> -->
                 <div class="jobTime" v-if="positionItem.workExperience">
                     <span v-if="positionItem.workExperience =='LT_1_YEAR'" class="tag">1年以下</span>
-                    <span v-if="positionItem.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
-                    <span v-if="positionItem.workExperience =='THREE_TO_FIVE'" class="tag">3~5年</span>
-                    <span v-if="positionItem.workExperience =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
-                    <span v-if="positionItem.workExperience =='EIGHT_TO_TEN'" class="tag">8~10年</span>
-                    <span v-if="positionItem.workExperience =='GT_TEN'" class="tag">10年以上</span>
+                    <span v-else-if="positionItem.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
+                    <span v-else-if="positionItem.workExperience =='THREE_TO_FIVE'" class="tag">3~5年</span>
+                    <span v-else-if="positionItem.workExperience =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
+                    <span v-else-if="positionItem.workExperience =='EIGHT_TO_TEN'" class="tag">8~10年</span>
+                    <span v-else-if="positionItem.workExperience =='GT_TEN'" class="tag">10年以上</span>
+                    <span v-else-if="positionItem.workExperience =='ANY'" class="tag">经验不限</span>
                 </div>
-                <div class="academic">
-                    {{ positionItem.educationLabel || '学历要求暂无' }}
+                <div class="academic" v-if="positionItem.education">
+                    <span v-if="positionItem.education=='DOCTOR'">博士</span>
+                    <span v-else-if="positionItem.education=='MASTER'">硕士</span>
+                    <span v-else-if="positionItem.education=='BACHELOR'">本科</span>
+                    <span v-else-if="positionItem.education=='JUNIOR_COLLEGE'">大专</span>
+                    <span v-else-if="positionItem.education=='HIGH_SCHOOL'">高中</span>
+                    <span v-else-if="positionItem.education=='ANY'">学历不限</span>
+                  
                 </div>
                 <div class="createTime">
                     {{ getDateDistanceInfoSimple(positionItem.releaseDate) || '发布日期暂无' }}
@@ -48,17 +55,14 @@
                 <div>
                    <h3>职位描述</h3> 
                     <div class="tagbox">
-                        <span v-if="positionItem.workExperience"  class="tag">
-                            <span v-if="positionItem.workExperience =='LT_1_YEAR'" class="tag">1年以下</span>
-                            <span v-if="positionItem.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
-                            <span v-if="positionItem.workExperience =='THREE_TO_FIVE'" class="tag">3~5年</span>
-                            <span v-if="positionItem.workExperience =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
-                            <span v-if="positionItem.workExperience =='EIGHT_TO_TEN'" class="tag">8~10年</span>
-                            <span v-if="positionItem.workExperience =='GT_TEN'" class="tag">10年以上</span>
+                        <span v-if="positionItem.benefits!=''">
+                            <span v-for="(item, index) in positionItem.benefitTags" :key="index" class="tag" style="margin-right:10px">{{item}}</span>
+
                         </span>
-                        <span v-else class="tag">工作经验暂无</span>
-                        <span v-if="positionItem.eduBack" class="tag">
-                            {{ positionItem.eduBack || '学历要求暂无' }}
+                    
+                        <span v-if="positionItem.positionTags!=''">
+                            <span v-for="(item, index) in positionItem.positionTagList" :key="index"  class="tag" style="margin-right:10px">{{ item }}</span>
+   
                         </span>
                         <span v-if="positionItem.type" class="tag">
                             {{ positionItem.type }}
@@ -73,18 +77,14 @@
             </div>
 
             
-            <div class="introduction" style="border-bottom: none;">
-                {{ positionItem.description || '无职位描述' }}
-            </div>
+            <div class="introduction" v-html="formattedText(positionItem.description) || '无职位描述'" style="border-bottom: none;"></div>
 
             <div class="nav-title">
                 任职要求
             </div>
 
             
-            <div class="introduction">
-                {{ positionItem.requirement || '无任职要求' }}
-            </div>
+            <div class="introduction" v-html="formattedText(positionItem.requirement) || '无任职要求'"></div>
             
             <div class="sourceBox">
                 <div class="user">
@@ -107,19 +107,19 @@
                 </div> -->
             </div>
         </div>
-        <div class="mapBox">
+        <div class="mapBox" v-if="positionItem.cityArr">
             <div class="nav-title">
                 <h3>工作地址</h3>
             </div>
             <div class="address" style="margin-top: 16px;">
                 <img class="icon" src="@/assets/images/定位icon@2x.png">
              
-                <p v-if="positionItem.cityArr">
+                <p>
                     <span v-if="positionItem.cityArr[1] !='市辖区'">
-                        {{positionItem.cityArr[1]}}·{{positionItem.cityArr[2]}}·{{positionItem.cityArr[3]}}·{{ positionItem.location }} 
+                        {{positionItem.cityArr[1]}}·{{positionItem.cityArr[2]}}·{{positionItem.cityArr[3]}}<span v-if="positionItem.location"> ·{{ positionItem.location }} </span>
                     </span>
                     <span v-if="positionItem.cityArr[1] =='市辖区'">
-                        {{positionItem.cityArr[0]}}·{{positionItem.cityArr[2]}}·{{positionItem.cityArr[3]}}·{{ positionItem.location }}
+                        {{positionItem.cityArr[0]}}·{{positionItem.cityArr[2]}}·{{positionItem.cityArr[3]}}<span v-if="positionItem.location">·{{ positionItem.location }}</span>
                     </span>
                 </p>
             </div>
@@ -151,7 +151,7 @@
 
 <script setup>
 import { useRouter } from 'vue-router';
-import { ref, onMounted, inject } from 'vue';
+import { ref, onMounted,  inject } from 'vue';
 import JobInfo from '@/views/position/Detail/components/JobInfo.vue'
 import { ElMessage } from 'element-plus';
 import ReaumeDrawer from '@/views/Other/Resume/ReaumeDrawer.vue';
@@ -168,7 +168,7 @@ const props = defineProps({
     positionItem: { default: {}, type: Object }
 })
 positions.value = props.positionItem
-//console.log('职详', positions)
+console.log('职详', positions)
 const openReaume = ref(false)
 // onMounted(()=>{
 //     getCompanyBusinessInfos()
@@ -179,7 +179,10 @@ const openReaume = ref(false)
 //    business.value = await getCompanyBusinessInfo(props.positionItem.companyId)
 //   console.log('工商', business)
 // }
-
+const formattedText = (text) => {
+  if (!text) return ''
+  return text.replace(/\n{2,}/g, '<br />')
+}
 const success = (e) => {
     userStore.userInfo.hasResume = 1;
 }
@@ -566,9 +569,9 @@ function getDateDistanceInfoSimple(dateString) {
         .tagbox {
           /*  padding: 0 32px;*/
             margin: 16px 0;
-            display: flex;
+      //      display: flex;
             column-gap: 17px;
-            flex-wrap: wrap;
+        //    flex-wrap: wrap;
 
             span.tag {
                 display: inline-block;
@@ -581,9 +584,11 @@ function getDateDistanceInfoSimple(dateString) {
         }
 
         .introduction {
-            padding: 32px 32px;
-            font-size: 20px;
+            padding: 12px 32px;
+            font-size: 16px;
+            line-height:28px;
             border-bottom: 1px solid #e0e0e0;
+           
         }
     }
 

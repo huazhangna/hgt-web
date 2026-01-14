@@ -18,7 +18,10 @@
             
         </template>
     </PromptModel>
-    <LoginModel @getInfo="getInfo" :status="status" v-model="modelRef"></LoginModel>
+    <div v-if="modelRef==true">
+      <LoginModel @getInfo="getInfo" :status="status" v-model="modelRef"></LoginModel>  
+    </div>
+    
 </template>
 
 <script setup>
@@ -33,6 +36,9 @@ const submit = () => {
     modelRef.value = true
     promptModel.value = false
     emit("status", status)
+}
+const getInfo = (e) => {
+    console.log(e)
 }
 </script>
 

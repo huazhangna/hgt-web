@@ -23,15 +23,14 @@
             <div class="column one">
                 <div class="item">
                     <div class="item-title">职位详情</div>
-                    <div class="item-text">
-                        {{ userInfo.description }}
+                    <div class="item-text"  v-html="formattedText(userInfo.description) || '无职位描述'" >
                     </div>
                 </div>
             </div>
              <div class="column one">
                 <div class="item">                         <!-- 1.负责物业客户的日常沟通与服务管理；<br />2.处理客户咨询，解决客户在物业管理服务中遇到的问题；<br />3.监督服务质量，确保客户满意度；<br />4.协调内部资源，提高服务效率。<br /><br /> -->
                     <div class="item-title"> 任职要求：</div>
-                     <div class="item-text">{{userInfo.requirement}}</div>
+                     <div class="item-text"  v-html="formattedText(userInfo.requirement) || '无任职要求'"></div>
                         <!-- 1.具备良好的沟通能力和服务意识；<br />2.能够处理客户投诉和问题；<br />3.具有团队合作精神，能与团队成员有效沟通；<br />4.具备基本的物业管理和服务知识。 -->
                     </div>
                     </div>
@@ -39,7 +38,9 @@
             <div class="column">
                 <div class="item">
                     <div class="item-title">工作地址</div>
-                    <div class="item-text">{{userInfo.city}}-{{userInfo.location}}</div>
+                    <div class="item-text1">
+                        <span v-if="userInfo.city">{{userInfo.city}}</span>
+                        <span v-if="userInfo.location">-{{userInfo.location}}</span></div>
                 </div>
             </div>
         </div>
@@ -56,7 +57,7 @@
             <div class="column one">
                 <div class="item">
                     <div class="item-title center">岗位关键词</div>
-                    <div class="item-text">
+                    <div class="item-text" v-if="userInfo.positionTags != ''">
                         <span class="tag" v-for="(item, index) in userInfo.positionArr" :key="index">{{item}}</span>
                         <!-- <span class="tag">客服经理</span>
                          <span class="tag">5-10年</span>
@@ -109,6 +110,12 @@ const getEveryId = (id)=>{
     })
     
 }
+
+const formattedText = (text) => {
+  if (!text) return ''
+  return text.replace(/\n{2,}/g, '<br />')
+}
+
 // 监听ID变化，重新加载数据
 watch(
   [() => props.everyId, () => props.visible],
@@ -188,6 +195,12 @@ watch(
                         background: #e0e0e0;
                         border-radius: 4px;
                     }
+                }
+                .item-text1 {
+                    display: flex;
+                    align-items: center;
+                  
+                    font-weight: 800;
                 }
             }
 

@@ -6,22 +6,26 @@
 
         </div>
        
-        <div class="item" v-if="form != null &&  form.workExperienceVOs &&  form.workExperienceVOs.length>0">
+        <div class="item" v-if="form.workExperienceVOs">
           
             <div class="experience-item" v-for="(item, index) in form.workExperienceVOs" :key="index">
                 <div class="title">
                     <div class="job-name">
-                        <span>{{ item.company }}</span>
-                        <span>{{ item.position }}</span>
+                        <span>{{ item.company || '公司名称尚未填写' }}</span>
+                        <span>{{ item.position || '职位名称尚未填写' }}</span>
                     </div>
-                    <div class="time">{{ item.startDate.substring(0,7) }}至{{ item.endDate.substring(0,7) }}</div>
+                    <div class="time">
+                        <span v-if="item.startDate">{{ item.startDate.substring(0,7) }}至</span>
+                        <span v-if="item.endDate != null && item.endDate != ''">{{ item.endDate.substring(0,7) }}</span>
+                        <span v-else>至今</span>
+                    </div>
                 </div>
                 <div class="detail">
                     {{ item.description }}
                 </div>
             </div>
         </div>
-        <div v-else>待完善</div>
+      
     </div>
 </template>
 

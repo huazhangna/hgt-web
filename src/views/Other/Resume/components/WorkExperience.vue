@@ -29,7 +29,7 @@
                     <div class="option-item" style="gap: 8px;">
                         <el-form-item class="item" prop="workExperiences.startDate">
                             <el-date-picker :disabled-date="disabledDate" v-model="form.workExperiences.startDate" class="dark" style="width: 100%;height: 52px;"
-                                type="month" placeholder="请选择入职日期"  value-format="YYYY-MM-DD"  @change="changeStartDate" />
+                                type="month" placeholder="请选择入职日期"  value-format="YYYY-MM"  @change="changeStartDate" />
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
                         <el-form-item class="item">
@@ -38,8 +38,6 @@
                           
                             placeholder="请选择离职日期"
                           /> 
-    
-                        
                             <div v-if="form.isUntilNow" class="mask-layer" @click="resetEndDate">
                            
                             </div>
@@ -230,6 +228,14 @@ const changeEndDate = (e)=>{
     form.value.workExperiences.endDate = formattedDate1
 }
 const next = async () => {
+    if(form.value.workExperiences.endDate !="" && form.value.workExperiences.startDate==""){
+            ElMessage.error("入职日期不能为空")
+            return
+    }    
+    if(form.value.workExperiences.endDate < form.value.workExperiences.startDate){
+            ElMessage.error("离职日期不能早于入职日期")
+            return
+    }
     if(form.value.workExperiences.endDate == '至今'){
        form.value.workExperiences.endDate = null
     }

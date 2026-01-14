@@ -53,12 +53,17 @@
                     <div class="experience-item" v-for="(item, index) in detail.workExperienceVOs" :key="index">
                         <div class="title">
                             <div class="job-name">
-                                <span>{{item.company}}</span>
-                                <span>{{item.position}}</span>
+                                <span>{{item.company || '公司名称尚未填写'}}</span>
+                                <span>{{item.position || '职位尚未填写' }}</span>
                             </div>
                             <div class="time">
                              <span v-if="item.startDate">{{item.startDate.substring(0,7)}}</span>    至 
-                             <span v-if="item.endDate"> {{item.endDate.substring(0,7)}}</span></div>
+                 
+                              <span v-if="item.endDate != null && item.endDate != ''"> {{item.endDate.substring(0,7)}}</span>
+                              <span v-else>至今</span>                               
+                       
+
+                            </div>
                         </div>
                         <div class="detail">
                             {{item.description}}
@@ -87,11 +92,16 @@
                     <div class="experience-item" v-for="(item, index) in detail.projectExperienceVOs" :key="index">
                         <div class="title">
                             <div class="job-name">
-                                <span>{{ item.projectName }}·{{item.role}}</span>
+                                <span>{{ item.projectName || '项目名称尚未填写' }}·{{item.role || '角色尚未填写' }}</span>
                             </div>
                             <div class="time">
                                 <span v-if="item.startDate">{{item.startDate.substring(0,7)}} </span>至 
-                                <span v-if="item.endDate">{{item.endDate.substring(0,7)}}</span></div>
+                             
+                                    <span v-if="item.endDate != null && item.endDate != ''">{{item.endDate}}</span>
+                                    <span v-else>至今</span>                                    
+                               
+
+                            </div>
                         </div>
                         <div class="detail">
                            {{ item.projectDescription }}
@@ -111,22 +121,23 @@
                     </div> -->
                 </div>
             </div>
+         
             <div class="column-box" v-if="detail.educationInfoVOs!=undefined && detail.educationInfoVOs.length>0">
                 <div class="nav-title">教育经历</div>
                 <div class="item">
                     <div class="education-item" v-for="(item, index) in detail.educationInfoVOs" :key="index">
                         <div class="education-item-top">
-                            <!-- <img src="@/assets/images/学校 logo@2x.png" class="logo"> -->
+                            <img :src="item.universityLogoUrl" class="logo">
                             <div class="school-info">
                                 <div class="school-info-top">
-                                    <h3>{{item.university}}</h3>
+                                    <h3>{{item.university || '学校名称尚未填写'}}</h3>
                                     <span>
                                         <span v-if="item.enrollmentDate">{{item.enrollmentDate.substring(0,7)}}</span>
                                         至
                                         <span v-if="item.graduationDate">{{item.graduationDate.substring(0,7)}}</span></span>
                                 </div>
                                 <div class="school-info-bottom">
-                                    <span class="item">{{item.major}}</span>
+                                    <span class="item">{{item.major || '专业尚未填写' }}</span>
                                     <span class="item">{{item.educationLevel}}</span>
                                 </div>
                             </div>

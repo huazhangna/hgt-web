@@ -6,7 +6,7 @@
       class="dark"
       style="width: 100%; height: 52px;"
       :disabled-date="disabledDate"
-      value-format="YYYY-MM-DD"
+      value-format="YYYY-MM"
       placement="bottom-start"
       :teleported="true" 
 

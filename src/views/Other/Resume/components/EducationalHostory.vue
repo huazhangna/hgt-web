@@ -44,41 +44,12 @@
                     <div class="option-item" style="gap: 8px;">
                         <el-form-item class="item" prop="">
                             <el-date-picker :disabled-date="disabledDate" v-model="form.educationInfoDTOs.enrollmentDate" class="dark" style="width: 100%;height: 52px;"
-                                type="month" placeholder="选择入校时间"  value-format="YYYY-MM-DD" @change="changeEnrollmentDate"  />
+                                type="month" placeholder="选择入校时间"  value-format="YYYY-MM" @change="changeEnrollmentDate"  />
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
-                        <el-form-item class="item"  prop="">
-                            <!-- <el-date-picker 
-                            :popper-options="{
-                                placement: 'bottom',
-                                modifiers: [
-                                    {
-                                        name: 'offset',
-                                        options: {
-                                            offset: [182, -316] // [水平, 垂直]
-                                        }
-                                    }
-                                ]
-                            }"
-                        v-model="form.educationInfoDTOs.graduationDate" 
-                        class="dark" 
-                        style="width: 100%; height: 52px;"
-                        type="month"
-                        popper-class="my-date-picker"
-                        :placeholder="form.isUntilNow ? '至今' : '选择离校时间'"
-                        :disabled-date="disabledDate"
-                        :class="{'utilActive':form.isUntilNow==true}"
-                        :format="form?.isUntilNow ? '至今' : 'YYYY-MM'"
-                        value-format="YYYY-MM-DD"
-                        :teleported="false"
-                        :shortcuts="dateShortcuts" 
-                        @change="handleEndDateChange"
-                        ref="endDatePickerRef"
-                    />
-                        
-                        <div v-if="form.isUntilNow" class="mask-layer" @click="resetEndDate"></div> -->
+                        <el-form-item class="item"  prop="educationInfoDTOs.graduationDate">
                             <el-date-picker v-model="form.educationInfoDTOs.graduationDate" class="dark" style="width: 100%;height: 52px;"
-                                type="month" placeholder="选择毕业时间" value-format="YYYY-MM-DD" @change="changeGraduationDate" />
+                                type="month" placeholder="选择毕业时间" value-format="YYYY-MM" @change="changeGraduationDate" />
                         </el-form-item>
                     </div>
                 </div>
@@ -136,94 +107,12 @@ watch(() => {
         }
     }
 })
-onMounted(() => {
-    getUnitiesList()
-})
+
 
 //学历
 const changeEdu = (e) => {
     edu.value = e
     console.log('学历', e)
-}
-
-const getUnitiesList = async() => {
-
-}
-
-const endDatePickerRef = ref(null)
-
-// 在 script setup 中添加这个常量
-// const dateShortcuts = [
-//   {
-//     text: '至今', // 按钮显示的文字
-//     onClick: (picker) => {
-//       // 1. 执行你原有的逻辑
-//     //  setUntilNow();
-//             // 获取当前日期
-//             const today = new Date();
-//       const year = today.getFullYear();
-//       const month = String(today.getMonth() + 1).padStart(2, '0');
-
-    
-//       // 格式化为 YYYY-MM
-//       const todayStr = `${year}-${month}`;
-//           // 设置日期值
-//           form.value.workExperiences.endDate = todayStr;
-
-//       // 2. 关键：通知组件“选择”已完成，从而关闭弹窗
-//       picker.emit('pick', null); 
-//     },
-//   },
-// ]
-
-const dateShortcuts = [
-  {
-    text: '至今',
-    onClick: (picker) => {
-      // 获取当前日期
-      const today = new Date()
-      const year = today.getFullYear()
-      const month = String(today.getMonth() + 1).padStart(2, '0')
-      const date = String(today.getDate()).padStart(2, '0')
-      const todayStr = `${year}-${month}-${date}`
-      
-      // 设置实际值
-      form.value.educationInfoDTOs.graduationDate = '至今'
-      form.value.educationInfoDTOs.graduationDates = todayStr
-      form.value.isUntilNow = true
-      
-      // 通知选择器
-      picker.emit('pick', null)
-      
-      // 清除校验
-      formRef.value?.clearValidate('educationInfoDTOs.graduationDate')
-    },
-  },
-]
-
-const handleEndDateChange = (val) => {
-
-  if (val) {
-    form.value.isUntilNow = false
-  }
-}
-
-// 获取显示的文本
-const getDisplayText = () => {
-  if (form.value.isUntilNow) {
-    return '至今'
-  }
-  return form.value.workExperiences.endDate || ''
-}
-
-const formatDate = (date) => {
-    return form.value.isUntilNow ? '至今' : (date || '')
-}
-
-const resetEndDate = () => {
-    form.value.isUntilNow = false;
-    // 自动打开面板让用户重新选
-    endDatePickerRef.value?.focus();
 }
 
 const handleFilter = async(e) => {
@@ -317,10 +206,14 @@ const changeGraduationDate = (e)=>{
 }
 
 const next = async () => {
-
-    if(form.value.educationInfoDTOs.graduationDate== null && form.value.educationInfoDTOs.graduationDates){
-       form.value.educationInfoDTOs.graduationDate = form.value.educationInfoDTOs.graduationDates
+    if(form.value.educationInfoDTOs.graduationDate  !="" && form.value.educationInfoDTOs.enrollmentDate==""){
+            ElMessage.error("入校时间不能为空")
+            return
     }    
+    if(form.value.educationInfoDTOs.graduationDate < form.value.educationInfoDTOs.enrollmentDate){
+            ElMessage.error("毕业时间不能小于入校时间")
+            return
+    }
     console.log('至今', form)
     // await validateForm()
     step.value = 5

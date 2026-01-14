@@ -159,10 +159,10 @@ httpInstance.interceptors.response.use(
             
             const userStore = useUserStore()
             const refreshToken = userStore.getRefreshToken()
-            console.log('401错误')
+           userStore.userInfo = null
             userStore.clearInfo()
           //  userStore.setRefreshToken('')
-            userStore.userInfo = null
+            
             
             setTimeout(() => {
                 window.location.href = '/home'
@@ -244,39 +244,47 @@ httpInstance.interceptors.response.use(
             
             switch (status) {
                 case 400:
-                    errorMessage = message || '请求参数错误'
+                    // errorMessage = message || '请求参数错误'
+                    errorMessage =  message || '请求参数错误'
                     break
                 case 401:
-                    errorMessage = message || '登录已过期，请重新登录'
+                    // errorMessage = message || '登录已过期，请重新登录'
+                    errorMessage = '登录已过期，请重新登录'
                     // 401错误已经在上面统一处理了（尝试刷新token，失败后清空）
                     // 这里不需要再次清空，避免重复处理
                     break
                 case 403:
-                    errorMessage = message || '没有权限访问该资源'
+                    // errorMessage = message || '没有权限访问该资源'
+                    errorMessage = '没有权限访问该资源'
                     break
                 case 404:
-                    errorMessage = message || '请求的资源不存在'
+                    errorMessage ='请求的资源不存在'
                     break
                 case 405:
-                    errorMessage = message || '请求方法不被允许'
+                    // errorMessage = message || '请求方法不被允许'
+                    errorMessage = '请求方法不被允许'
                     break
                 case 408:
-                    errorMessage = message || '请求超时，请检查网络连接'
+                    // errorMessage = message || '请求超时，请检查网络连接'
+                    errorMessage = '请求超时，请检查网络连接'
                     break
                 case 500:
-                    errorMessage = message || '服务器内部错误'
+                    errorMessage = '服务器内部错误，请稍后重试'
                     break
                 case 502:
-                    errorMessage = message || '网关错误'
+                    // errorMessage = message || '网关错误'
+                    errorMessage = '网关错误，请稍后重试'
                     break
                 case 503:
-                    errorMessage = message || '服务不可用'
+                    // errorMessage = message || '服务不可用'
+                    errorMessage = '服务不可用，请稍后重试'
                     break
                 case 504:
-                    errorMessage = message || '网关超时'
+                    //errorMessage = message || '网关超时'
+                    errorMessage = '网关超时，请稍后重试'
                     break
                 default:
-                    errorMessage = message || `服务器错误 (${status})`
+                    // errorMessage = message || `服务器错误 (${status})`
                     break
             }
         } else if (error.request) {
@@ -322,11 +330,13 @@ httpInstance.interceptors.response.use(
             // 确保所有错误都能显示，包括业务码错误（如400）
             // errorMessage 已经包含了从 data.message 提取的错误信息
             // 对于业务码错误（如400），errorMessage 应该包含后端返回的具体错误信息
-            ElMessage.error(errorMessage || '请求失败，请稍后重试')
+
+            ElMessage.error({message:errorMessage || '请求失败，请稍后重试'})
         }
 
         // 创建一个包含完整错误信息的 Error 对象
-        const errorObj = new Error(errorMessage)
+         const errorObj = new Error(errorMessage)
+    
         errorObj.response = error.response
         errorObj.config = error.config
         

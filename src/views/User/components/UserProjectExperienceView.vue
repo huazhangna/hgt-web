@@ -20,7 +20,10 @@
                         </div>
                         <div class="time">
                             <span v-if="item.startDate">{{ item.startDate.substring(0,7) }}</span>  至
-                            <span v-if="item.endDate">{{ item.endDate.substring(0,7) }}</span> </div>
+                            <span v-if="item.endDate">{{ item.endDate.substring(0,7) }}</span> 
+                            <span v-else-if="item.endDate == null || item.endDate == ''">至今</span> 
+                        
+                        </div>
                     </div>
                     <div class="detail">
                         {{ item.projectDescription || '项目描述尚未填写' }}
@@ -69,7 +72,7 @@
                 <div class="item">
                     <el-form-item prop="startDate">
                         <el-date-picker :disabled-date="disabledDate" class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
-                        type="month" value-format="YYYY-MM-DD" placeholder="选择年月" />                        
+                        type="month" value-format="YYYY-MM" placeholder="选择年月" />                        
                     </el-form-item>
 
                     <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择年月">
@@ -98,7 +101,7 @@
                     :placeholder="currentForm.isUntilNow ? '至今' : '选择年月'"
                     :class="{'utilActive':currentForm.isUntilNow==true}"
                     :format="currentForm?.isUntilNow ? '至今' : 'YYYY-MM'"
-                    value-format="YYYY-MM-DD"
+                    value-format="YYYY-MM"
                     :teleported="false"
                     :shortcuts="dateShortcuts" 
                     @change="handleEndDateChange"
@@ -245,7 +248,6 @@ const dateShortcuts = [
       
       // 设置实际值
       currentForm.value.endDate = '至今'
-      currentForm.value.endDates = todayStr
       currentForm.value.isUntilNow = true
       
       // 通知选择器
@@ -314,21 +316,12 @@ const changeLastTime = (e) =>{
 }
 
 const submit = async() => {
-    if(currentForm.value.endDate==null && currentForm.value.endDates){
-        currentForm.value.endDate = currentForm.value.endDates
+    if(currentForm.value.endDate < currentForm.value.startDate){
+            ElMessage.error("项目结束时间不能早于项目开始时间")
+            return
     }
     await validateForm()
     emit("currentForm", currentForm)
-    // if (currentForm.value.id) {
-    //     const index = form.value.findIndex(item => item.id == currentForm.value.id)
-    //     if (index == -1) return startEdit.value = false
-    //     form.value[index] = currentForm.value
-    // } else {
-    //     const ids = form.value.map((item) => item.id)
-    //     const maxid = Math.max(...ids)
-    //     currentForm.value.id = maxid + 1
-    //     form.value.push(currentForm.value)
-    // }
     clear()
     startEdit.value = false
 }

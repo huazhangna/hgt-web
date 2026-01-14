@@ -115,12 +115,12 @@ const props = defineProps({
     }
 })
 
-// const handleDrawerOpen = async()  =>{
-//  //   const res = await openDetailFn()
-//     detail.value = props.detail
-//   console.log("抽屉", detail)  
-//   emit('detail', detail)
-// }
+const handleDrawerOpen = async()  =>{
+ //   const res = await openDetailFn()
+    detail.value = props.detail
+  console.log("抽屉", detail)  
+  emit('detail', detail)
+}
 const closeFn = (e)=>{
     console.log(e)
 }

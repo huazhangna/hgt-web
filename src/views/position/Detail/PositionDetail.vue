@@ -1,5 +1,6 @@
 <template>
     <div class="flexd-nav">
+     
         <div class="titleBox">
             <div class="w">
                 <div class="top">
@@ -14,33 +15,35 @@
                     </div>
                 </div>
                 <div class="bottom" >
-                    <div class="address" v-if="detail.cityArr">
+              
+                    <div class="address" v-if="detail.city != '' && detail.cityArr">
                       <span v-if="detail.cityArr[1] != '市辖区'">
                         {{detail.cityArr[1]}}·{{detail.cityArr[2]}}·{{detail.cityArr[3]}}
                       </span>
                       <span v-if="detail.cityArr[1] == '市辖区'">
                         {{detail.cityArr[0]}}·{{detail.cityArr[2]}}·{{detail.cityArr[3]}}
                       </span>
-                    </div>
-                    <div class="address" v-else>
-                      未选择城市
+                                    
                   </div>
-                    <div class="jobTime">
+
+
+                    <div class="jobTime" v-if="detail.workExperience">
                         <span v-if="detail.workExperience =='LT_1_YEAR'" class="tag">1年以下</span>
                         <span v-else-if="detail.workExperience =='ONE_TO_THREE'" class="tag">1~3年</span>
                         <span v-else-if="detail.workExperience =='THREE_TO_FIVE'" class="tag">3~5年</span>
                         <span v-else-if="detail.workExperience =='FIVE_TO_EIGHT'" class="tag">5~8年</span>
                         <span v-else-if="detail.workExperience =='EIGHT_TO_TEN'" class="tag">8~10年</span>
                         <span v-else-if="detail.workExperience =='GT_TEN'" class="tag">10年以上</span>
-                        <span v-else class="tag">暂无工作经验要求</span>
+                        <span v-else-if="detail.workExperience =='ANY'" class="tag">经验不限</span>
+                      
                     </div>
-                    <div class="academic">
+                    <div class="academic" v-if="detail.education">
                        <span v-if="detail.education=='HIGH_SCHOOL'">高中以下</span>  
                        <span v-else-if="detail.education=='JUNIOR_COLLEGE'">大专</span>  
                        <span v-else-if="detail.education=='BACHELOR'">本科</span>  
                        <span v-else-if="detail.education=='MASTER'">硕士</span>  
                        <span v-else-if="detail.education=='DOCTOR'">博士</span> 
-                       <span v-else>暂无学历要求</span>
+                     
                     </div>
                     <div class="createTime">
                        {{ isToday(detail.releaseDate) ? '今日发布' : detail.releaseDate }} 
@@ -491,11 +494,11 @@ watch(
    
         if (item.meta.title == '职位列表') {
           if(detail.value.cityArr[1] != '市辖区'){
-            item.meta.title = detail.value.cityArr[1] + '招聘·'+detail.value.title+'招聘'
+            item.meta.title = detail.value.cityArr[1] ? detail.value.cityArr[1] + '招聘·'+ detail.value.title+'招聘' : detail.value.title+'招聘'
          //   item.path += '?keyword=' +detail.value.cityArr[1]+'招聘·'+detail.value.title+'招聘'            
           }
           if(detail.value.cityArr[1] == '市辖区'){
-            item.meta.title = detail.value.cityArr[0] + '招聘·'+detail.value.title+'招聘'
+            item.meta.title = detail.value.cityArr[0] ? detail.value.cityArr[0] + '招聘·'+ detail.value.title+'招聘' : detail.value.title+'招聘'
           //  item.path += '?keyword=' +detail.value.cityArr[0]+'招聘·'+detail.value.title+'招聘'            
           }
 

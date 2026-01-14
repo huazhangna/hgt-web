@@ -81,7 +81,7 @@ const submitFn = async (e) => {
                 ElMessage.success('企业认证成功，角色和权限已更新')
             } else {
                 step.value = -1  
-            // ElMessage.error(res.data.message)
+            ElMessage.error(res.data.message)
             }            
         
 
