@@ -150,7 +150,7 @@
                 </div>
                 <div class="left" v-show="userInfoModel">
                     <div class="top inpt">
-                        <span class="sub" style="width:60px">邮  箱<br>(选填)</span>
+                        <span class="sub" style="width:60px">邮  箱</span>
                        <el-input style="height:36px" v-model="formData.email" />
                     </div>
                    <div class="bottom">
@@ -181,7 +181,7 @@
                 </div> -->
                 <div class="left" v-show="userInfoModel">
                     <div class="top inpt">
-                        <span class="sub" style="width:60px">微信号<br>(选填)</span>
+                        <span class="sub" style="width:60px">微信号</span>
                     <el-input style="height:36px" v-model="formData.wechat" />
                     </div>
                 <div class="bottom">
@@ -629,8 +629,8 @@ const isValidPhone = computed(() => {
 // 表单验证
 const validateForm = () => {
     // 验证姓名（就是昵称）
-    if (!formData.nickname || formData.nickname.trim().length < 2) {
-        ElMessage.error('姓名长度必须在2-24字符之间')
+    if (!formData.nickname || formData.nickname.trim().length < 2 || formData.nickname.trim().length > 10) {
+        ElMessage.error('姓名长度必须在2-10字符之间')
         return false
     }
     
@@ -705,6 +705,7 @@ const validateForm = () => {
 
 // 保存用户信息（使用用户信息API，用于手机号、邮箱）
 const saveUserInfo = async (data) => {
+
     try {
         const res = await updateUserInfo({
             username: data.nickname || formData.nickname, // 姓名就是昵称
@@ -742,7 +743,7 @@ const handleSave = async () => {
         const basicInfoData = {
             nickname: formData.nickname?.trim() || '',
             avatar: formData.avatar || '',
-            gender: formData.gender || '',
+            gender: formData.gender || null,
             wechat: formData.wechat?.trim() || ''
         }
         await saveBasicInfo(basicInfoData)
@@ -783,7 +784,7 @@ const handleSave = async () => {
             const userInfoData = {
                 nickname: formData.nickname.trim(), // 姓名就是昵称
                 phone: formData.phone.trim(),
-                email: formData.email?.trim() || ''
+                email: formData.email.trim() || ''
             }
             await saveUserInfo(userInfoData)
       //  }
