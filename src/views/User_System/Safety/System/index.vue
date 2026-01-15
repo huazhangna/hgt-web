@@ -743,7 +743,8 @@ const handleSave = async () => {
         const basicInfoData = {
             nickname: formData.nickname?.trim() || '',
             avatar: formData.avatar || '',
-            gender: formData.gender || null,
+            gender: formData.gender || '',
+            email: formData.email || '',
             wechat: formData.wechat?.trim() || ''
         }
         await saveBasicInfo(basicInfoData)
