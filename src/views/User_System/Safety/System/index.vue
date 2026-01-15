@@ -738,6 +738,13 @@ const handleSave = async () => {
     }
     
     saving.value = true
+    if(formData.wechat!=""){
+        if(!/^[a-zA-Z0-9_]{2,11}$/.test(formData.wechat)){
+            ElMessage.error({ message: '微信号格式有误，微信号长度应为2-11字符，支持字母、数字、下划线' })
+                    return
+        }
+    }
+
     try {
         // 保存基础信息（昵称/姓名、头像、性别、微信号）
         const basicInfoData = {
