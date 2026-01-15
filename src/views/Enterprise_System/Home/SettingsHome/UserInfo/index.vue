@@ -113,7 +113,7 @@
                 </div>
                 <div class="left" v-show="userInfoModel">
                     <div class="top inpt">
-                        <span class="label-required">*</span>
+                      
                         <span class="sub" style="width:60px">邮箱</span>
                        <el-input v-model="userInfos.newEmail" />
                     </div>
@@ -337,15 +337,15 @@ onMounted(() => {
 })
 
 const getUserInfos = async() => {
-    const res = await getUserInfo()
-    userInfos.avatar = res.avatar
-    userInfos.email = res.email
-    userInfos.newEmail = res.email
-    userInfos.nickname = res.nickname
-    userInfos.phone = res.phone
-    userInfos.wechat = res.wechat
-    userInfos.newWechat = res.wechat
-    userInfos.username = res.username
+    const res = await GetUserDetailAPI()
+    userInfos.avatar = res.data.user.avatar || ''
+    userInfos.email = res.data.user.email || ''
+    userInfos.newEmail = res.data.user.email || ''
+    userInfos.nickname = res.data.user.nickname || ''
+    userInfos.phone = res.data.user.phone || ''
+    userInfos.wechat = res.data.user.wechat || ''
+    userInfos.newWechat = res.data.user.wechat || ''
+    userInfos.username = res.data.user.username || ''
     console.log("用息",res)
 }
 
@@ -531,12 +531,7 @@ const submit1 = async() => {
                 message: res.message,
                 type: 'success',
             })
-            userStore.clearInfo()
-            // await userStore.fetchUserInfo()
-            // await getUserInfo()
             cancelModel.value=false
-            router.push({path:'/home'})
-          
         console.log("rres", res)
     }
 }
@@ -669,7 +664,8 @@ const submit = async() => {
                 message: res.message,
                 type: 'success',
             })
-            getUserInfos()
+            await userStore.fetchUserInfo()
+            await getUserInfos()
             phoneModel.value = false
         console.log("rres", res)
     }
@@ -683,7 +679,8 @@ const updateWx = async() => {
                 message: res.message,
                 type: 'success',
             })
-            getUserInfos()
+            await userStore.fetchUserInfo()
+            await getUserInfos()
             wxModel.value = false
             userInfos.newWechat=''
             userInfos.newEmail = ''
@@ -748,14 +745,26 @@ if(userInfos.newWechat==""){
     userInfos.newWechat = userInfos.wechat
 }
 
+if(userInfos.newWechat!=""){
+   if(!/^[a-zA-Z0-9_]{2,11}$/.test(userInfos.newWechat)){
+    ElMessage.error({ message: '微信号格式有误，微信号长度应为2-11字符，支持字母、数字、下划线' })
+            return
+   }
+}
+
+
 if(userInfos.newEmail==""){
     userInfos.newEmail = userInfos.email
 }
 
-   if(!/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/.test(userInfos.newEmail)){
+if(userInfos.newEmail != ""){
+    if(!/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/.test(userInfos.newEmail)){
     ElMessage.error({ message: '邮箱格式有误' })
             return
    }
+}
+
+
   const res = await updateUserInfo(userInfos)
   
 
@@ -763,7 +772,8 @@ if(userInfos.newEmail==""){
                 message: res.message,
                 type: 'success',
             })
-            getUserInfos()
+            await userStore.fetchUserInfo()
+            await getUserInfos()
             userInfoModel.value = false
 
 }
