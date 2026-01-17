@@ -97,7 +97,8 @@ export const UploadAvater = (file) => {
     const formData = new FormData();
     formData.append('file', file); 
     formData.append('uploadType', 'avatar'); 
-    return http.post('/v1/file/upload', formData)
+  //  return http.post('/v1/file/upload', formData)
+    return http.post('/file/upload', formData)
 }
 
 // 用户更换头像（优化：使用通用文件上传接口）
