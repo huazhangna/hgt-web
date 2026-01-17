@@ -196,6 +196,8 @@ const keyword = async(e) =>{
 
 const success = (e) => {
     checkOpenResumePromptFn()
+
+  
 }
 
 const getPositionTags = async(newVal)=>{
@@ -256,12 +258,15 @@ const showMakeReaume = ref(false)
 
 // 是否需要弹出简历撰写提示
 const checkOpenResumePromptFn = async() => {
-    const resumeRes = await getDefaultResumeAPI();
-    if(!resumeRes.data){
-        status.value=false
-    }else{
-        status.value=true
-    }
+        const resumeRes = await getDefaultResumeAPI();
+        if(!resumeRes.data){
+            status.value=false
+        }else{
+            status.value=true
+            showMakeReaume.value = false
+        }        
+   
+
     // if(userStore.userInfo){
     //     // 安全访问 hasResume，支持两种数据结构：扁平结构和嵌套结构
     //     const hasResume = userStore.userInfo.hasResume ?? userStore.userInfo.user?.hasResume
