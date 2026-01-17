@@ -35,6 +35,8 @@ import JobExpectations from './components/JobExpectations.vue';
 import PersonalStrengths from './components/PersonalStrengths.vue';
 import UploadAvatar from './components/UploadAvatar.vue';
 import { SaveResume } from '@/apis/user'
+import { useUserStore } from '@/stores/user'
+const userStore = useUserStore()
 const userInfo=ref({})
 const openDrawer = defineModel()
 const step = ref(2)
@@ -113,8 +115,9 @@ const sumit = async(e)=>{
                 message: res.message,
                 type: 'success',
             }) 
-            setTimeout(()=>{
+            setTimeout(async()=>{
                     if(res.code == 200){
+                        await userStore.fetchUserInfo()
                     openDrawer.value = false  
                     emit('success', 1)
                     }                
