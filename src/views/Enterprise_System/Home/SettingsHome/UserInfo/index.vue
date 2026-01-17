@@ -531,6 +531,8 @@ const submit1 = async() => {
                 message: res.message,
                 type: 'success',
             })
+            await userStore.fetchUserInfo()
+            await getUserInfos()
             cancelModel.value=false
         console.log("rres", res)
     }
