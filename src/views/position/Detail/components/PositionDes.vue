@@ -38,7 +38,7 @@
                         <span>已实名</span>
                         <span>企业认证</span>
                     </div>
-                    <div class="bottom" @click="gotoComp">
+                    <div class="bottom">
                        <span class="uselink">{{form.companyName}}</span>  · CEO
                     </div>
                 </div>

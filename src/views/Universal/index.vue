@@ -7,7 +7,7 @@
                     <img src="@/assets/images/和光通35@2x.png" @click="$router.push('/home')" alt="和光通" class="logo">
                 </div>
             
-                    <div  v-if="timmer=='true'">
+                    <div  v-if="timer=='true'">
                         <ReLogin v-model="promptModel"></ReLogin>
                     </div> 
                 <div class="nav-links">
@@ -35,9 +35,9 @@
                 <template v-else>
                     <span class="notify" @click="openNotify" style="cursor: pointer;">
                         通知
-                        <a href="JavaScript:;" class="num" v-if="totalNotifyUnreadCount > 0">
+                        <span class="notify" v-if="totalNotifyUnreadCount > 0">
                             {{ totalNotifyUnreadCount > 99 ? '99+' : totalNotifyUnreadCount }}
-                        </a>
+                        </span>
                     </span>
                     <span class="msg" @click="openHelpChat" style="cursor: pointer;">
                         客服
@@ -188,9 +188,9 @@ const userStore = useUserStore()
 
 const router = useRouter()
 const route = useRoute()
-const timmer = ref('')
-timmer.value = localStorage.getItem('timer') 
-if(timmer.value=='true'){
+const timer = ref('')
+timer.value = localStorage.getItem('timer') 
+if(timer.value==='true'){
     userStore.userInfo=null;
     router.push({ path: '/home' })
     promptModel.value = true
@@ -269,7 +269,6 @@ const getInfo = (e) => {
    // userStore.value.userInfo = e.userInfo
    userInfos.value = e.userInfo
   
-    console.log(userInfos, userStore,  e.userInfo, e.userInfo.value)
 }
 
 // 打开聊天抽屉

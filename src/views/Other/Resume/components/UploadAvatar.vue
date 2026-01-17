@@ -8,7 +8,7 @@
                 </div>
             </div>
             <div class="column-box">
-                <el-upload @before-upload="beforeAvatarUpload" @change="handleAvatarChange"
+                <el-upload  @before-upload="beforeAvatarUpload" @change="handleAvatarChange"
                     class="upload-box avatar-update" :limit="1" drag action="#" :accept="acceptTypes"
                     :show-file-list="false" :auto-upload="false" ref="uploadRef">
                     <template #default>
@@ -17,7 +17,10 @@
                                 <img class="temp" src="@/assets/images/上传照片.png">
                                 <span class="none-tip">上传头像</span>
                             </div>
-                            <img v-else :src="form.avatar">
+                            <div v-else v-loading="loading">
+                                <img  :src="form.avatar">
+                            </div>
+                            
                         </div>
                     </template>
                 </el-upload>
@@ -81,7 +84,7 @@ import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
 const scrollContainer = ref(null)
 const isAtStart = ref(true)
 const isAtEnd = ref(false)
-
+const loading = ref(false)
 const form = defineModel()
 const step = defineModel('step')
 const emit = defineEmits(['sumit'])
@@ -188,10 +191,12 @@ const handleAvatarChange = (file) => {
         const reader = new FileReader()
         reader.onload = (e) => {
             form.value.avatar = e.target.result
-            
+            loading.value = true
             UploadAvater(file.raw).then((res) => {
+                
                 if(res.code == 200){
                     form.value.avatar = res.data[0].url
+                    loading.value = false
                     ElMessage({
                         message: res.message,
                         type: 'success',
@@ -228,9 +233,13 @@ const beforeAvatarUpload = (file) => {
 }
 
 const submit = async () => {
-    if(form.value.avatar == ''){
+    if(form.value.avatar == '' && loading.value == false){
         ElMessage.error('头像不能为空')
-    }
+        return
+    }else if(loading.value == true){
+        ElMessage.error('头像正在上传')
+        return
+    } 
     emit('sumit', form)
 }
 </script>

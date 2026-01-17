@@ -807,74 +807,7 @@ const goback = () => {
   open.value = false
 }
 
-// 开始轮询检查扫码状态
-// const startPolling = async () => {
-//   // 先停止旧的，防止多重开启
-//   //stopPolling()
-//   pollingActive.value = true
-  
-//   // 定义递归执行函数
-//   const pollLoop = async () => {
-//     // 每次执行前检查开关，如果已被关闭（比如用户切换了登录方式或已登录），直接退出
-//     if (!pollingActive.value || !open.value) return
-    
-//     try {
-//       // 发起请求
-//       const ress = await getCheckScanAPI(sceneId.value)
-      
-//       // 请求回来后，再次检查开关！这步至关重要，防止请求期间用户已登录或离开
-//       if (!pollingActive.value || !open.value) return
 
-//       if (ress.sceneId && ress.sceneId != '') {
-//         sceneId1.value = ress.sceneId
-//       }
-
-//       // 状态判断
-//       if (ress.status === 'EXPIRED') {
-//         // 过期逻辑：停止当前轮询，获取新码
-//         stopPolling() 
-//         await getQrcode() // getQrcode 里面会重新触发 startPolling
-//         return // 退出当前循环
-//       } else if (ress.status === 'SCANNED') {
-//         console.log('用户已扫码')
-//         // 扫码后继续轮询等待确认，安排下一次
-//         pollingTimer.value = setInterval(pollLoop, 1500)
-//       } else if (ress.status === 'LOGIN_SUCCESS') {
-//         // --- 登录成功逻辑 ---
-//         console.log('扫码成功，停止轮询')
-//         stopPolling() // 立即停止，不再安排下一次
-        
-//         // 执行登录API
-//         GetScanLoginAPI({
-//           sceneId: sceneId.value,
-//         }).then(async (res) => {
-//              // ... (这里保留你原本的登录成功处理代码，不需要变动) ...
-//              // 注意：原本代码里的 stopPolling() 可以删掉，因为上面已经停了，但留着也没事
-//         }).catch(err => {
-//              // 如果登录接口报错，可能需要恢复轮询或者提示用户
-//              console.error(err)
-//              ElMessage.error('登录失败，请重新扫码')
-//              //以此处业务逻辑为准，是否需要重启轮询
-//         })
-//       } else if (ress.status === 'NEED_BIND') {
-//         stopPolling()
-//         handleNeedBind(ress)
-//       } else {
-//         // 其他状态（如等待中），继续轮询
-//         pollingTimer.value = setTimeout(pollLoop, 1500)
-//       }
-//     } catch (error) {
-//       console.error('轮询出错', error)
-//       // 出错后通常继续轮询（网络抖动），或者你可以选择停止
-//       if (pollingActive.value) {
-//         pollingTimer.value = setTimeout(pollLoop, 1500)
-//       }
-//     }
-//   }
-
-//   // 启动第一次执行
-//   pollLoop()
-// }
 
 const startPolling = () => {
  
