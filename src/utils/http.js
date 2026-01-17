@@ -245,7 +245,7 @@ httpInstance.interceptors.response.use(
             switch (status) {
                 case 400:
                     // errorMessage = message || '请求参数错误'
-                    errorMessage =  message || '请求参数错误'
+                    errorMessage = message || '请求参数错误'
                     break
                 case 401:
                     // errorMessage = message || '登录已过期，请重新登录'

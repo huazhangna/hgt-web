@@ -346,7 +346,7 @@ const formData = reactive({
 //获取用户信息
 const getUserInfo = async() => {
     const res = await GetUserDetailAPI()
-    console.log('个人信息', res)
+   // console.log('个人信息', res)
     const user = res.data.user || res.data
     // 姓名就是昵称，优先使用 nickname，如果没有则使用 name
     formData.nickname = user.nickname || user.name || ''
@@ -534,7 +534,7 @@ const handleFileChange = (event) => {
     if (!files || files.length === 0) return
 
     const file = files[0] // 只取第一个文件
-    console.log("file", file)
+ //   console.log("file", file)
     // 检查文件类型
     if (!file.type.startsWith('image/')) {
         alert('请选择图片文件')
@@ -683,9 +683,9 @@ const validateForm = () => {
     // 保存基础信息（使用基础信息API，调用 PUT /user/basic-info 接口）
     const saveBasicInfo = async (data) => {
             try {
-                console.log('调用 updateBasicInfoAPI (PUT /user/basic-info):', data)
+                //console.log('调用 updateBasicInfoAPI (PUT /user/basic-info):', data)
                 const res = await updateBasicInfoAPI(data)
-                console.log('user/basic-info 接口响应:', res)
+                //console.log('user/basic-info 接口响应:', res)
                 
                 if (res.code === 200) {
                     // 刷新用户信息
