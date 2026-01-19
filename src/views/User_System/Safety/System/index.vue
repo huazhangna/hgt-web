@@ -791,8 +791,8 @@ const handleSave = async () => {
             // 手机号未改变，使用原来的更新接口（用于更新邮箱等）
             const userInfoData = {
                 nickname: formData.nickname.trim(), // 姓名就是昵称
-                phone: formData.phone.trim(),
-                email: formData.email.trim() || ''
+                phone: formData.phone.trim()
+              //  email: formData.email.trim() || ''
             }
             await saveUserInfo(userInfoData)
       //  }
@@ -853,7 +853,7 @@ const submit1 = async() => {
             // await getUserInfo()
             cancelModel.value=false
             router.push({path:'/home'})
-        console.log("rres", res)
+      //  console.log("rres", res)
     }
 }
 
