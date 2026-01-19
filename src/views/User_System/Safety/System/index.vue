@@ -693,12 +693,12 @@ const validateForm = () => {
                     await getUserInfo() // 重新获取最新数据
                     return true
                 } else {
-                    ElMessage.error(res.message || '更新失败')
+                   // ElMessage.error(res.message || '更新失败')
                     return false
                 }
             } catch (error) {
                 console.error('调用 user/basic-info 接口失败:', error)
-                ElMessage.error('更新失败')
+            //    ElMessage.error('更新失败')
                 return false
             }
         }
@@ -726,7 +726,7 @@ const saveUserInfo = async (data) => {
         }
     } catch (error) {
         console.error('更新用户信息失败:', error)
-        ElMessage.error('更新失败')
+     //   ElMessage.error('更新失败')
         return false
     }
 }
@@ -754,8 +754,8 @@ const handleSave = async () => {
             email: formData.email || '',
             wechat: formData.wechat?.trim() || ''
         }
-        await saveBasicInfo(basicInfoData)
-        
+     const res = await saveBasicInfo(basicInfoData)
+        if(res==false){return}
         // 如果手机号改变，使用修改手机号接口（带验证码）
         // if (isPhoneChanged.value) {
         //     try {
