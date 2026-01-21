@@ -189,9 +189,13 @@ const userStore = useUserStore()
 const router = useRouter()
 const route = useRoute()
 const timer = ref('')
-timer.value = localStorage.getItem('timer') 
+if(localStorage.getItem('timer')){
+    localStorage.removeItem('timer')
+}
+timer.value = sessionStorage.getItem('timer') 
 if(timer.value==='true'){
-    userStore.userInfo=null;
+    //userStore.userInfo=null;
+    userStore.clearInfo()
     router.push({ path: '/home' })
     promptModel.value = true
     console.log("promptModel", promptModel)
@@ -308,7 +312,7 @@ const logout = () => {
               const query = { ...route.query };
               delete query.refresh;
               router.replace({ ...route, query });
-              localStorage.removeItem('timer')
+              sessionStorage.removeItem('timer')
             }
             emit("getInfo", userStore)
           });
@@ -467,16 +471,16 @@ onUnmounted(() => {
     }
 });
 
-onMounted(() => {
-  // 直接添加 beforeunload 事件监听
-  window.addEventListener('beforeunload', () => {
-    // 清理 timer
-    if (localStorage.getItem('timer')) {
-      console.log('页面关闭：清理 timer')
-      localStorage.removeItem('timer')
-    }
-  })
-});
+// onMounted(() => {
+//   // 直接添加 beforeunload 事件监听
+//   window.addEventListener('beforeunload', () => {
+//     // 清理 timer
+//     if (localStorage.getItem('timer')) {
+//       console.log('页面关闭：清理 timer')
+//       localStorage.removeItem('timer')
+//     }
+//   })
+// });
 
 // 路由切换更新回调
 const content = ref(null)

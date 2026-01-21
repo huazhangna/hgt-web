@@ -166,7 +166,8 @@ httpInstance.interceptors.response.use(
             
             setTimeout(() => {
                 window.location.href = '/home'
-                localStorage.setItem('timer', true)
+                sessionStorage.setItem('timer', true)
+              //  localStorage.setItem('timer', true)
             }, 100)
             
             // 如果没有 refresh_token，直接清空信息并拒绝请求
