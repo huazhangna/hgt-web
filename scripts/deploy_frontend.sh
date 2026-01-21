@@ -1302,86 +1302,85 @@ EOF
         request_body=$(echo "$request_body" | jq -c . 2>/dev/null || echo "$request_body")
     fi
     
-    # 调用API记录部署信息
-    # 使用服务器IP地址访问后端API（不能使用127.0.0.1，因为是从本地机器调用）
-    local api_url="http://$HOST:8080/api/v1/admin/deploy/record/internal"
-    
-    # 如果后端URL不是默认值且不是127.0.0.1，使用后端URL
-    if [[ -n "${BACKEND_URL:-}" ]] && [[ "$BACKEND_URL" != "http://127.0.0.1:8080" ]]; then
-        # 从BACKEND_URL提取主机和端口
-        local backend_host=$(echo "$BACKEND_URL" | sed -E 's|https?://([^:/]+).*|\1|')
-        # 如果后端主机是127.0.0.1或localhost，使用服务器IP
-        if [[ "$backend_host" == "127.0.0.1" ]] || [[ "$backend_host" == "localhost" ]]; then
-            backend_host="$HOST"
-        fi
-        local backend_port=$(echo "$BACKEND_URL" | sed -E 's|https?://[^:]+:([0-9]+).*|\1|' || echo "8080")
-        api_url="http://$backend_host:$backend_port/api/v1/admin/deploy/record/internal"
-    fi
-    
-    log_info "尝试记录部署信息到数据库: $api_url"
+    # ✅ 使用127.0.0.1:8080调用API记录部署信息（在远程服务器上执行，避免301重定向）
+    local api_url="http://127.0.0.1:8080/api/v1/admin/deploy/record/internal"
     
     # 尝试调用API（最多重试5次，每次间隔10秒，因为服务可能还在启动中）
     local retry_count=0
     local max_retries=5
     local retry_delay=10
     
+    log_info "尝试记录部署信息到数据库: $api_url (在远程服务器上执行)"
+    
     # 调试：输出请求体（仅在第一次尝试时）
     if [ $retry_count -eq 0 ]; then
         log_info "请求体预览（前500字符）: $(echo "$request_body" | head -c 500)"
+        # 验证JSON格式（如果有jq工具）
+        if command -v jq >/dev/null 2>&1; then
+            if ! echo "$request_body" | jq . >/dev/null 2>&1; then
+                log_warn "⚠️  请求体JSON格式验证失败"
+                log_warn "JSON验证错误: $(echo "$request_body" | jq . 2>&1 | head -5)"
+            else
+                log_info "✅ 请求体JSON格式验证通过"
+            fi
+        fi
     fi
     
     while [ $retry_count -lt $max_retries ]; do
-        # 使用临时文件存储响应和HTTP状态码
-        local temp_output=$(mktemp)
-        local temp_http_code=$(mktemp)
-        local temp_stderr=$(mktemp)
-        local curl_exit=0
-        local http_code=""
-        local response_body=""
+        # ✅ 在远程服务器上执行curl命令（通过SSH），使用127.0.0.1避免301重定向
+        # 使用base64编码传递JSON请求体，避免bash解析问题
+        local request_body_encoded=$(echo -n "$request_body" | base64 -w 0 2>/dev/null || echo -n "$request_body" | base64 | tr -d '\n')
         
-        # 执行curl：使用临时文件分别存储响应体和HTTP状态码
-        local temp_http_code_file=$(mktemp)
-        curl -s -X POST "$api_url" \
-          -H "Content-Type: application/json" \
-          -d "$request_body" \
-          -w "%{http_code}" \
-          -o "$temp_output" \
-          > "$temp_http_code_file" \
-          2>"$temp_stderr"
-        curl_exit=$?
+        local curl_result=$(ssh -o StrictHostKeyChecking=no "$USER@$HOST" bash -se <<'EOS' "$api_url" "$request_body_encoded"
+set -euo pipefail
+api_url="$1"
+request_body_encoded="$2"
+
+# 解码JSON请求体（兼容Linux和macOS的base64命令）
+request_body=$(echo -n "$request_body_encoded" | base64 -d 2>/dev/null || echo -n "$request_body_encoded" | base64 -D 2>/dev/null || echo "$request_body_encoded")
+
+# 使用临时文件分别存储响应体和HTTP状态码
+temp_output=$(mktemp)
+temp_http_code_file=$(mktemp)
+temp_stderr=$(mktemp)
+
+# 执行curl：响应体写入文件，HTTP状态码写入另一个文件
+curl -s -X POST "$api_url" \
+  -H "Content-Type: application/json" \
+  -d "$request_body" \
+  -w "%{http_code}" \
+  -o "$temp_output" \
+  > "$temp_http_code_file" \
+  2>"$temp_stderr"
+curl_exit=$?
+
+# 读取HTTP状态码和响应体
+if [ -f "$temp_http_code_file" ]; then
+  http_code=$(cat "$temp_http_code_file" | tr -d '\r\n' || echo "")
+else
+  http_code=""
+fi
+if [ -f "$temp_output" ]; then
+  response_body=$(cat "$temp_output" || echo "")
+else
+  response_body=""
+fi
+
+# 清理临时文件
+rm -f "$temp_output" "$temp_http_code_file" "$temp_stderr"
+
+# 输出结果（格式：curl_exit|http_code|response_body）
+echo "${curl_exit}|${http_code}|${response_body}"
+EOS
+)
         
-        # 读取HTTP状态码和响应体（在清理前）
-        if [ -f "$temp_http_code_file" ]; then
-            http_code=$(cat "$temp_http_code_file" 2>/dev/null | tr -d '\r\n' || echo "")
-        fi
-        if [ -f "$temp_output" ]; then
-            response_body=$(cat "$temp_output" 2>/dev/null || echo "")
-        fi
-        
-        # 如果有错误信息，也记录下来
-        if [ -f "$temp_stderr" ] && [ -s "$temp_stderr" ]; then
-            local error_info=$(cat "$temp_stderr" 2>/dev/null || echo "")
-            if [ -n "$error_info" ]; then
-                log_warn "curl错误信息: $error_info"
-                if [ -z "$response_body" ]; then
-                    response_body="$error_info"
-                fi
-            fi
-        fi
-        
-        # 调试：输出详细信息（仅在第一次尝试时）
-        if [ $retry_count -eq 0 ]; then
-            log_info "API调用详情: curl_exit=$curl_exit, http_code=${http_code:-N/A}"
-            if [ -n "$response_body" ]; then
-                log_info "响应内容: $(echo "$response_body" | head -c 500)"
-            fi
-        fi
-        
-        # 清理临时文件
-        rm -f "$temp_output" "$temp_http_code_file" "$temp_stderr"
+        # 解析SSH执行结果
+        local curl_exit=$(echo "$curl_result" | cut -d'|' -f1)
+        local http_code=$(echo "$curl_result" | cut -d'|' -f2)
+        local response_body=$(echo "$curl_result" | cut -d'|' -f3-)
         
         # 检查是否成功（curl退出码为0且HTTP状态码为2xx）
-        if [ $curl_exit -eq 0 ] && [[ "$http_code" =~ ^2[0-9][0-9]$ ]]; then
+        if [ "$curl_exit" = "0" ] && [[ "$http_code" =~ ^2[0-9][0-9]$ ]]; then
             # 检查响应内容，确认业务逻辑是否成功
             if echo "$response_body" | grep -q '"code":200'; then
                 log_info "✅ 部署记录已保存到数据库 (HTTP $http_code)"
@@ -1400,7 +1399,7 @@ EOF
         else
             retry_count=$((retry_count + 1))
             if [ $retry_count -lt $max_retries ]; then
-                log_warn "部署记录API调用失败 (退出码: $curl_exit, HTTP: ${http_code:-N/A})，${retry_count}/${max_retries}，${retry_delay}秒后重试..."
+                log_warn "部署记录API调用失败 (退出码: ${curl_exit:-N/A}, HTTP: ${http_code:-N/A})，${retry_count}/${max_retries}，${retry_delay}秒后重试..."
                 if [ -n "$response_body" ]; then
                     log_warn "响应内容: $(echo "$response_body" | head -c 200)"
                 fi
@@ -1408,7 +1407,7 @@ EOF
             else
                 # 最后一次重试失败，记录详细错误
                 log_warn "⚠️  部署记录API调用失败，已重试${max_retries}次，跳过记录"
-                log_warn "   最后错误: 退出码=$curl_exit, HTTP=${http_code:-N/A}"
+                log_warn "   最后错误: 退出码=${curl_exit:-N/A}, HTTP=${http_code:-N/A}"
                 if [ -n "$response_body" ]; then
                     log_warn "   响应内容: $(echo "$response_body" | head -c 200)"
                 fi

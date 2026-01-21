@@ -189,6 +189,11 @@ const userStore = useUserStore()
 const router = useRouter()
 const route = useRoute()
 const timer = ref('')
+const sessionFirstOpen = !sessionStorage.getItem('sessionOpened')
+          console.log('sessionFirstOpen', sessionFirstOpen)
+          if(sessionFirstOpen && sessionStorage.getItem('timer')){
+            sessionStorage.removeItem('timer')
+          }
 if(localStorage.getItem('timer')){
     localStorage.removeItem('timer')
 }
@@ -470,7 +475,10 @@ onUnmounted(() => {
         notifyInterval = null;
     }
 });
-
+//onMounted(()=>{
+//     const isFirstVisit = !localStorage.getItem('hasVisited')
+//     console.log("isFirstVisit", isFirstVisit)
+// })
 // onMounted(() => {
 //   // 直接添加 beforeunload 事件监听
 //   window.addEventListener('beforeunload', () => {
