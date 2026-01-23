@@ -49,8 +49,25 @@ httpInstance.interceptors.request.use(
     (config) => {
         const userStore = useUserStore()
         const token = userStore.getToken()
+        
+        // 调试日志：检查Token是否存在
+        if (import.meta.env.DEV) {
+            console.log('[HTTP请求拦截器]', {
+                url: config.url,
+                hasToken: !!token,
+                tokenLength: token ? token.length : 0,
+                userInfo: !!userStore.userInfo,
+                tokenPreview: token ? token.substring(0, 20) + '...' : 'null'
+            })
+        }
+        
         if (token) {
             config.headers.Authorization = `Bearer ${token}`
+        } else {
+            // 如果没有Token，记录警告（可能是新标签页persist还未恢复）
+            if (import.meta.env.DEV) {
+                console.warn('[HTTP请求拦截器] 没有Token，请求可能失败:', config.url)
+            }
         }
         
         // 如果是初次加载页面，添加标志
@@ -77,6 +94,11 @@ httpInstance.interceptors.request.use(
 // 响应拦截器
 httpInstance.interceptors.response.use(
     (response) => {
+        // 如果响应类型是blob，直接返回（不进行JSON解析）
+        if (response.config.responseType === 'blob' || response.data instanceof Blob) {
+            return response
+        }
+        
         // 判断是否是初次加载的请求
         const isFirstLoadRequest = response.config._isFirstLoad === true
         

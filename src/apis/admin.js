@@ -543,6 +543,27 @@ export const adminAPI = {
   },
   
   /**
+   * 获取用户附件简历列表（新接口）
+   * @param {number} userId - 用户ID
+   */
+  getUserResumeAttachments: (userId) => {
+    return http.get(`/admin/account/users/${userId}/resume-attachments`)
+  },
+  
+  /**
+   * 下载附件简历（新接口）
+   * @param {number} userId - 用户ID
+   * @param {number} attachmentId - 附件ID
+   * @returns {Promise} 返回文件流
+   */
+  downloadResumeAttachment: (userId, attachmentId) => {
+    return http.get(`/admin/account/users/${userId}/resume-attachments/${attachmentId}/download`, {}, {
+      responseType: 'blob',
+      maxRedirects: 0 // 不跟随重定向，后端直接返回文件流
+    })
+  },
+  
+  /**
    * 更新用户信息（新接口）
    * @param {number} userId - 用户ID
    * @param {Object} data - 用户数据

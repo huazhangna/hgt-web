@@ -13,7 +13,11 @@
         <div v-if="!resumeLoading && !resumeDetail" class="empty-state">
           <el-empty description="该用户尚未创建简历" />
         </div>
-        <ResumeDetailContent v-else-if="resumeDetail" :resume="resumeDetail" />
+        <ResumeDetailContent 
+          v-else-if="resumeDetail" 
+          :resume="resumeDetail" 
+          :userId="currentUserId"
+        />
       </div>
     </el-drawer>
   </div>
@@ -41,6 +45,7 @@ const resumeDrawerVisible = ref(false)
 const resumeLoading = ref(false)
 const resumeDetail = ref(null)
 const resumeDrawerTitle = ref('简历详情')
+const currentUserId = ref(null)
 
 // 查看简历详情
 const handleViewResume = async (row) => {
@@ -50,6 +55,9 @@ const handleViewResume = async (row) => {
       ElMessage.error('用户ID不存在')
       return
     }
+    
+    // 保存当前用户ID
+    currentUserId.value = userId
     
     // 如果是无简历的求职者，显示空状态
     if (!row.hasResume) {
@@ -86,6 +94,7 @@ const handleViewResume = async (row) => {
 // 关闭简历抽屉
 const handleResumeDrawerClose = () => {
   resumeDetail.value = null
+  currentUserId.value = null
   resumeDrawerVisible.value = false
 }
 </script>
