@@ -2,8 +2,6 @@ import axios from 'axios'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
 import { RefreshTokenAPI } from '@/apis/user'
-import router from '@/router'
-
 
 // 创建axios实例
 const httpInstance = axios.create({
@@ -29,6 +27,21 @@ const processQueue = (error, token = null) => {
         }
     })
     failedQueue = []
+}
+
+// 添加页面加载状态标志
+let isFirstLoad = true
+
+// 判断当前页面是否是首页
+const isHomePage = () => {
+    // 获取当前URL路径
+    const currentPath = window.location.pathname
+    // 判断是否是首页路径，根据你的路由配置调整
+    return currentPath === '/' || 
+           currentPath === '/home' || 
+           currentPath.includes('/home') ||
+           currentPath === '/index' ||
+           currentPath === '/index.html'
 }
 
 // 请求拦截器
@@ -57,6 +70,12 @@ httpInstance.interceptors.request.use(
             }
         }
         
+        // 如果是初次加载页面，添加标志
+        if (isFirstLoad) {
+            config._isFirstLoad = true
+            isFirstLoad = false // 设置为false，后续请求不再标记
+        }
+        
         // 如果数据是 FormData，移除手动设置的 Content-Type
         // 让浏览器自动设置正确的 Content-Type（包括 boundary）
         if (config.data instanceof FormData) {
@@ -80,6 +99,9 @@ httpInstance.interceptors.response.use(
             return response
         }
         
+        // 判断是否是初次加载的请求
+        const isFirstLoadRequest = response.config._isFirstLoad === true
+        
         // 如果HTTP状态码是200，处理响应数据
         if (response.status === 200) {
             // 如果响应数据是数组（如字典接口直接返回数组），直接返回
@@ -97,7 +119,10 @@ httpInstance.interceptors.response.use(
                 const businessCode = response.data?.code || 500
                 const errorMessage = response.data?.message || '请求失败'
                 if(response.data?.code==400){
-                    ElMessage.error(errorMessage)
+                    // 如果是初次加载且遇到400错误，可以选择不显示消息
+                    if (!isFirstLoadRequest) {
+                        ElMessage.error(errorMessage)
+                    }
                     return
                 }
                 
@@ -129,12 +154,17 @@ httpInstance.interceptors.response.use(
                     errorMessage = data?.message || '请求参数错误'
                     break
                 case 401:
-                    errorMessage = data?.message || '登录已过期，请重新登录'
-                    // 401错误应该在错误处理流程中统一处理，这里不清空用户信息
+                    // 如果是初次加载，特殊处理
+                    if (isFirstLoadRequest) {
+                        errorMessage = data?.message || '登录已过期，请重新登录'
+                        // 初次加载遇到401，可以选择不显示错误消息，或者显示更友好的提示
+                        console.log('初次加载页面发现token过期')
+                    } else {
+                        errorMessage = data?.message || '登录已过期，请重新登录'
+                    }
                     break
                 case 403:
                     errorMessage = data?.message || '没有权限访问该资源'
-                    // 403错误不应该清空用户信息，用户已登录，只是没有权限
                     break
                 case 404:
                     errorMessage = data?.message || '请求的资源不存在'
@@ -162,14 +192,15 @@ httpInstance.interceptors.response.use(
                     break
             }
 
-            // 显示错误提示
-         //   ElMessage.error(errorMessage)
             // 抛出错误，可以在具体的请求中捕获处理
             return Promise.reject(new Error(errorMessage))
         }
     },
     async (error) => {
         const originalRequest = error.config
+        
+        // 判断是否是初次加载的请求
+        const isFirstLoadRequest = originalRequest?._isFirstLoad === true
         
         // 检查是否是401错误（可能是HTTP状态码401，也可能是业务码401）
         const is401Error = error.response?.status === 401 || 
@@ -181,22 +212,40 @@ httpInstance.interceptors.response.use(
             
             const userStore = useUserStore()
             const refreshToken = userStore.getRefreshToken()
-           userStore.userInfo = null
+            
+            // 清空用户信息
+            userStore.userInfo = null
             userStore.clearInfo()
-          //  userStore.setRefreshToken('')
             
+            // 判断当前是否是首页
+            const currentIsHomePage = isHomePage()
             
-            setTimeout(() => {
-                window.location.href = '/home'
-                sessionStorage.setItem('timer', true)
-              //  localStorage.setItem('timer', true)
-            }, 100)
+            // 如果是初次加载且不是首页，才需要跳转到首页
+            if (isFirstLoadRequest && !currentIsHomePage) {
+                console.log('初次打开页面发现token过期，当前不是首页，跳转到首页')
+                setTimeout(() => {
+                    window.location.href = '/home'
+                    sessionStorage.setItem('timer', true)
+                }, 100)
+            } else if (!isFirstLoadRequest) {
+                // 非初次加载的正常流程，需要跳转
+                setTimeout(() => {
+                    window.location.href = '/home'
+                    sessionStorage.setItem('timer', true)
+                }, 100)
+            } else {
+                // 初次加载且已经是首页，不需要跳转
+                console.log('初次打开页面发现token过期，当前已经是首页，不跳转')
+            }
             
             // 如果没有 refresh_token，直接清空信息并拒绝请求
             if (!refreshToken) {
                 const errorMessage = error.response?.data?.message || '登录已过期，请重新登录'
                 userStore.clearInfo()
-                ElMessage.error(errorMessage)
+                // 如果是初次加载，可以选择不显示错误消息
+                if (!isFirstLoadRequest) {
+                    ElMessage.error(errorMessage)
+                }
                 return Promise.reject(new Error(errorMessage))
             }
             
@@ -254,7 +303,10 @@ httpInstance.interceptors.response.use(
                 const errorMessage = refreshError.response?.data?.message || 
                                     refreshError.message || 
                                     'Token刷新失败，请重新登录'
-                ElMessage.error(errorMessage)
+                // 如果是初次加载，可以选择不显示错误消息
+                if (!isFirstLoadRequest) {
+                    ElMessage.error(errorMessage)
+                }
                 return Promise.reject(refreshError)
             }
         }
@@ -267,47 +319,43 @@ httpInstance.interceptors.response.use(
             
             switch (status) {
                 case 400:
-                    // errorMessage = message || '请求参数错误'
                     errorMessage = message || '请求参数错误'
                     break
                 case 401:
-                    // errorMessage = message || '登录已过期，请重新登录'
-                    errorMessage = '登录已过期，请重新登录'
+                    // 初次加载的特殊处理
+                    if (isFirstLoadRequest) {
+                        errorMessage = '登录已过期，请重新登录'
+                    } else {
+                        errorMessage = message || '登录已过期，请重新登录'
+                    }
                     // 401错误已经在上面统一处理了（尝试刷新token，失败后清空）
                     // 这里不需要再次清空，避免重复处理
                     break
                 case 403:
-                    // errorMessage = message || '没有权限访问该资源'
                     errorMessage = '没有权限访问该资源'
                     break
                 case 404:
                     errorMessage ='请求的资源不存在'
                     break
                 case 405:
-                    // errorMessage = message || '请求方法不被允许'
                     errorMessage = '请求方法不被允许'
                     break
                 case 408:
-                    // errorMessage = message || '请求超时，请检查网络连接'
                     errorMessage = '请求超时，请检查网络连接'
                     break
                 case 500:
                     errorMessage = '服务器内部错误，请稍后重试'
                     break
                 case 502:
-                    // errorMessage = message || '网关错误'
                     errorMessage = '网关错误，请稍后重试'
                     break
                 case 503:
-                    // errorMessage = message || '服务不可用'
                     errorMessage = '服务不可用，请稍后重试'
                     break
                 case 504:
-                    //errorMessage = message || '网关超时'
                     errorMessage = '网关超时，请稍后重试'
                     break
                 default:
-                    // errorMessage = message || `服务器错误 (${status})`
                     break
             }
         } else if (error.request) {
@@ -325,11 +373,9 @@ httpInstance.interceptors.response.use(
         }
         
         // 只有在401（未授权/登录过期）时才清空用户信息
-        // 403（没有权限）不应该清空，因为用户已经登录，只是没有权限访问该资源
-        // 网络错误、配置错误等也不应该清空用户信息
         const userStore = useUserStore()
         const is401Error2 = error.response?.status === 401 || error.response?.data?.code === 401
-        console.log('is401Error2', is401Error2)
+        
         if (is401Error2) {
             // 401错误已经在上面处理过了（尝试刷新token），这里不需要再次清空
             // 但如果走到这里说明token刷新失败或没有refresh_token，需要清空
@@ -342,24 +388,18 @@ httpInstance.interceptors.response.use(
         }
         
         // 显示错误提示
-        // 403错误不应该显示"登录过期"，应该显示"没有权限"
-        if (error.response?.status === 403) {
-          //  ElMessage.error(errorMessage || '没有权限访问该资源')
-        } else if (error.response?.status === 401) {
-            ElMessage.error(errorMessage || '登录已过期，请重新登录')
-            
-            
-        } else {
-            // 确保所有错误都能显示，包括业务码错误（如400）
-            // errorMessage 已经包含了从 data.message 提取的错误信息
-            // 对于业务码错误（如400），errorMessage 应该包含后端返回的具体错误信息
-
-            ElMessage.error({message:errorMessage || '请求失败，请稍后重试'})
+        // 如果是初次加载，可以静默处理或不显示错误消息
+        if (!isFirstLoadRequest) {
+            if (error.response?.status === 401) {
+                ElMessage.error(errorMessage || '登录已过期，请重新登录')
+            } else if (error.response?.status !== 403) {
+                // 403错误不显示，其他错误显示
+                ElMessage.error({message: errorMessage || '请求失败，请稍后重试'})
+            }
         }
 
         // 创建一个包含完整错误信息的 Error 对象
-         const errorObj = new Error(errorMessage)
-    
+        const errorObj = new Error(errorMessage)
         errorObj.response = error.response
         errorObj.config = error.config
         

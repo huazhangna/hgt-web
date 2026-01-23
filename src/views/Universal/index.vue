@@ -171,7 +171,9 @@ import { switchUserTypeAndRedirect } from '@/utils/userTypeSwitch';
 import { notifyAPI } from '@/apis/notify';
 // 导入默认头像图片
 import defaultAvatar from '@/assets/images/头像7_1@2x.png';
+import { useFirstLoad } from '@/composables/useFirstLoad'
 
+const { isFirstLoad, loadType } = useFirstLoad()
 const modelRef = ref(false) // 登录
 const promptModel = ref(false)
 const chatRef = ref(false) // 聊天
@@ -470,17 +472,22 @@ onUnmounted(() => {
         notifyInterval = null;
     }
 });
-
-// onMounted(() => {
-//   // 直接添加 beforeunload 事件监听
+//onMounted(()=>{
+//     const isFirstVisit = !localStorage.getItem('hasVisited')
+//     console.log("isFirstVisit", isFirstVisit)
+// })
+onMounted(() => {
+    console.log('sessionStarted',sessionStorage.getItem('sessionStarted'))
+    if(sessionStorage.getItem('sessionStarted') && !sessionStorage.getItem('pageClosed')){
+        if(sessionStorage.getItem('timer')){
+            sessionStorage.removeItem('timer')
+        }
+    }
+  // 直接添加 beforeunload 事件监听
 //   window.addEventListener('beforeunload', () => {
-//     // 清理 timer
-//     if (localStorage.getItem('timer')) {
-//       console.log('页面关闭：清理 timer')
-//       localStorage.removeItem('timer')
-//     }
+//     sessionStorage.setItem('websiteWasClosed', 'true')
 //   })
-// });
+});
 
 // 路由切换更新回调
 const content = ref(null)
