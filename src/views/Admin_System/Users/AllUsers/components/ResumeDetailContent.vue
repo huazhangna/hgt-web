@@ -130,19 +130,52 @@
     </el-card>
 
     <!-- 附件列表 -->
-    <el-card title="简历附件" style="margin-bottom: 20px;" v-if="resume.attachments && resume.attachments.length > 0">
-      <div class="attachments-list">
-        <el-button
+    <el-card title="简历附件" style="margin-bottom: 20px;">
+      <div v-if="resume.attachments && resume.attachments.length > 0" class="attachments-list">
+        <div 
           v-for="(attachment, index) in resume.attachments"
-          :key="index"
-          type="primary"
-          link
-          @click="handleDownloadAttachment(attachment)"
+          :key="attachment.id || index"
+          class="attachment-item"
         >
-          <el-icon><Document /></el-icon>
-          {{ attachment.fileName || `附件 ${index + 1}` }}
-        </el-button>
+          <div class="attachment-info">
+            <el-icon class="attachment-icon" :class="getFileTypeClass(attachment.fileExtension)">
+              <Document v-if="!isImage(attachment.fileExtension)" />
+              <Picture v-else />
+            </el-icon>
+            <div class="attachment-details">
+              <div class="attachment-name">{{ attachment.fileName || `附件 ${index + 1}` }}</div>
+              <div class="attachment-meta">
+                <span class="file-size">{{ formatFileSize(attachment.fileSize) }}</span>
+                <span class="file-type">{{ attachment.fileExtension?.toUpperCase() || '未知' }}</span>
+                <span class="upload-time" v-if="attachment.uploadTime">
+                  {{ formatDateTime(attachment.uploadTime) }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="attachment-actions">
+            <el-button 
+              type="primary" 
+              size="small" 
+              @click="handleDownloadAttachment(attachment)"
+              :loading="downloadingAttachments.includes(attachment.id)"
+            >
+              <el-icon><Download /></el-icon>
+              下载
+            </el-button>
+            <el-button 
+              v-if="canPreview(attachment.fileExtension)"
+              type="info" 
+              size="small" 
+              @click="handlePreviewAttachment(attachment)"
+            >
+              <el-icon><View /></el-icon>
+              预览
+            </el-button>
+          </div>
+        </div>
       </div>
+      <el-empty v-else description="该用户暂无附件简历" :image-size="100" />
     </el-card>
 
     <!-- 隐私设置 -->
@@ -170,15 +203,24 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Phone, Message, Document } from '@element-plus/icons-vue'
+import { Phone, Message, Document, Download, View, Picture } from '@element-plus/icons-vue'
+import { adminAPI } from '@/apis/admin'
+import { handleApiError } from '@/utils/errorHandler'
 
 const props = defineProps({
   resume: {
     type: Object,
     required: true
+  },
+  userId: {
+    type: Number,
+    default: null
   }
 })
+
+const downloadingAttachments = ref([])
 
 // 格式化日期
 const formatDate = (date) => {
@@ -222,12 +264,170 @@ const formatJobStatus = (jobStatus) => {
   return statusMap[jobStatus] || jobStatus
 }
 
+// 格式化文件大小
+const formatFileSize = (bytes) => {
+  if (!bytes || bytes === 0) return '0 B'
+  const k = 1024
+  const sizes = ['B', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i]
+}
+
+// 格式化日期时间
+const formatDateTime = (dateTime) => {
+  if (!dateTime) return '-'
+  const date = new Date(dateTime)
+  return date.toLocaleString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
+
+// 获取文件类型样式类
+const getFileTypeClass = (extension) => {
+  const ext = extension?.toLowerCase() || ''
+  if (['pdf'].includes(ext)) return 'file-pdf'
+  if (['doc', 'docx'].includes(ext)) return 'file-word'
+  if (['xls', 'xlsx'].includes(ext)) return 'file-excel'
+  if (['jpg', 'jpeg', 'png', 'gif', 'bmp'].includes(ext)) return 'file-image'
+  return 'file-other'
+}
+
+// 判断是否为图片
+const isImage = (extension) => {
+  const ext = extension?.toLowerCase() || ''
+  return ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(ext)
+}
+
+// 判断是否可以预览
+const canPreview = (extension) => {
+  const ext = extension?.toLowerCase() || ''
+  return ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(ext)
+}
+
 // 下载附件
-const handleDownloadAttachment = (attachment) => {
-  if (attachment.fileUrl) {
-    window.open(attachment.fileUrl, '_blank')
-  } else {
-    ElMessage.warning('附件链接不存在')
+const handleDownloadAttachment = async (attachment) => {
+  try {
+    // 如果没有userId，尝试从resume中获取
+    const userId = props.userId || props.resume.userId
+    if (!userId) {
+      ElMessage.error('用户ID不存在，无法下载附件')
+      return
+    }
+    
+    if (!attachment.id) {
+      ElMessage.error('附件ID不存在')
+      return
+    }
+    
+    downloadingAttachments.value.push(attachment.id)
+    
+    try {
+      // 使用API下载文件流（会自动携带token）
+      const res = await adminAPI.downloadResumeAttachment(userId, attachment.id)
+      
+      // 检查响应类型
+      if (res.data instanceof Blob) {
+        // 如果是Blob，创建blob URL下载
+        const url = window.URL.createObjectURL(res.data)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = attachment.fileName || `附件_${attachment.id}`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+        ElMessage.success('下载成功')
+      } else {
+        // 如果不是Blob，可能是重定向响应
+        ElMessage.warning('下载响应格式异常，请重试')
+      }
+    } catch (downloadError) {
+      // 如果API下载失败，显示错误信息
+      console.error('下载附件失败:', downloadError)
+      if (downloadError.response?.status === 404) {
+        ElMessage.error('附件不存在或已被删除')
+      } else if (downloadError.response?.status === 401) {
+        ElMessage.error('未授权，请重新登录')
+      } else if (downloadError.response?.status === 403) {
+        ElMessage.error('没有权限下载该附件')
+      } else {
+        ElMessage.error('下载失败：' + (downloadError.message || '未知错误'))
+      }
+    }
+  } catch (error) {
+    handleApiError(error, { defaultMessage: '下载附件失败' })
+  } finally {
+    // 延迟移除loading状态
+    setTimeout(() => {
+      const index = downloadingAttachments.value.indexOf(attachment.id)
+      if (index > -1) {
+        downloadingAttachments.value.splice(index, 1)
+      }
+    }, 1000)
+  }
+}
+
+// 预览附件
+const handlePreviewAttachment = async (attachment) => {
+  try {
+    const userId = props.userId || props.resume.userId
+    if (!userId) {
+      ElMessage.error('用户ID不存在，无法预览附件')
+      return
+    }
+    
+    if (!attachment.id) {
+      ElMessage.error('附件ID不存在')
+      return
+    }
+    
+    const ext = attachment.fileExtension?.toLowerCase() || ''
+    
+    if (['pdf'].includes(ext) || isImage(ext)) {
+      // PDF和图片文件，使用API获取文件流后预览
+      try {
+        const res = await adminAPI.downloadResumeAttachment(userId, attachment.id)
+        
+        if (res.data instanceof Blob) {
+          // 创建blob URL
+          const url = window.URL.createObjectURL(res.data)
+          
+          // 在新窗口打开预览
+          const previewWindow = window.open(url, '_blank')
+          
+          // 如果新窗口被阻止，使用当前窗口打开
+          if (!previewWindow) {
+            window.location.href = url
+          }
+          
+          // 延迟释放URL
+          setTimeout(() => {
+            window.URL.revokeObjectURL(url)
+          }, 60000) // 60秒后释放
+        } else {
+          ElMessage.warning('预览响应格式异常，请重试')
+        }
+      } catch (previewError) {
+        console.error('预览附件失败:', previewError)
+        if (previewError.response?.status === 404) {
+          ElMessage.error('附件不存在或已被删除')
+        } else if (previewError.response?.status === 401) {
+          ElMessage.error('未授权，请重新登录')
+        } else if (previewError.response?.status === 403) {
+          ElMessage.error('没有权限预览该附件')
+        } else {
+          ElMessage.error('预览失败：' + (previewError.message || '未知错误'))
+        }
+      }
+    } else {
+      ElMessage.info('该文件类型不支持预览，请下载后查看')
+    }
+  } catch (error) {
+    handleApiError(error, { defaultMessage: '预览附件失败' })
   }
 }
 </script>
@@ -325,8 +525,87 @@ const handleDownloadAttachment = (attachment) => {
 
 .attachments-list {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 12px;
+}
+
+.attachment-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  background: #fafafa;
+  transition: all 0.3s;
+}
+
+.attachment-item:hover {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  border-color: #409eff;
+  background: #fff;
+}
+
+.attachment-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.attachment-icon {
+  font-size: 32px;
+  color: #409eff;
+}
+
+.attachment-icon.file-pdf {
+  color: #f56c6c;
+}
+
+.attachment-icon.file-word {
+  color: #409eff;
+}
+
+.attachment-icon.file-excel {
+  color: #67c23a;
+}
+
+.attachment-icon.file-image {
+  color: #e6a23c;
+}
+
+.attachment-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.attachment-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #303133;
+  margin-bottom: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #909399;
+}
+
+.file-size,
+.file-type,
+.upload-time {
+  display: inline-block;
+}
+
+.attachment-actions {
+  display: flex;
+  gap: 8px;
 }
 </style>
 

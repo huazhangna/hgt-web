@@ -152,57 +152,111 @@
     </el-dialog>
 
     <!-- 查看详情对话框 -->
-    <el-dialog v-model="viewDialogVisible" title="简历详情" width="800px">
-      <el-descriptions v-if="currentRow" :column="2" border>
-        <el-descriptions-item label="简历ID">{{ currentRow.id }}</el-descriptions-item>
-        <el-descriptions-item label="用户ID">{{ currentRow.userId }}</el-descriptions-item>
-        <el-descriptions-item label="姓名">{{ currentRow.userName || currentRow.name }}</el-descriptions-item>
-        <el-descriptions-item label="性别">{{ currentRow.sex || '未填写' }}</el-descriptions-item>
-        <el-descriptions-item label="手机号">{{ currentRow.phone || '未填写' }}</el-descriptions-item>
-        <el-descriptions-item label="邮箱">{{ currentRow.email || '未填写' }}</el-descriptions-item>
-        <el-descriptions-item label="简历标题">{{ currentRow.title }}</el-descriptions-item>
-        <el-descriptions-item label="最高学历">{{ currentRow.highestEducation || '未填写' }}</el-descriptions-item>
-        <el-descriptions-item label="审核状态">
-          <el-tag :type="getStatusTag(currentRow.status)">
-            {{ getStatusText(currentRow.status) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ formatDate(currentRow.createTime) }}</el-descriptions-item>
-        <el-descriptions-item label="个人优势" :span="2" v-if="currentRow.personalAdvantage">
-          <div class="content-preview">{{ currentRow.personalAdvantage }}</div>
-        </el-descriptions-item>
-        <el-descriptions-item label="简历内容" :span="2" v-if="currentRow.content">
-          <div class="content-preview">{{ currentRow.content }}</div>
-        </el-descriptions-item>
-        <el-descriptions-item label="专业技能" :span="2" v-if="currentRow.ability">
-          <div class="content-preview">{{ currentRow.ability }}</div>
-        </el-descriptions-item>
-        <el-descriptions-item label="工作经历" :span="2" v-if="currentRow.workExperience">
-          <div class="content-preview">{{ currentRow.workExperience }}</div>
-        </el-descriptions-item>
-        <el-descriptions-item label="教育经历" :span="2" v-if="currentRow.education">
-          <div class="content-preview">{{ currentRow.education }}</div>
-        </el-descriptions-item>
-        <el-descriptions-item label="审核时间" v-if="currentRow.auditTime">
-          {{ formatDate(currentRow.auditTime) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="审核人" v-if="currentRow.auditorName">
-          {{ currentRow.auditorName }}
-        </el-descriptions-item>
-        <el-descriptions-item label="审核备注" :span="2" v-if="currentRow.auditRemark">
-          <div class="content-preview">{{ currentRow.auditRemark }}</div>
-        </el-descriptions-item>
-      </el-descriptions>
+    <el-dialog v-model="viewDialogVisible" title="简历详情" width="900px">
+      <div v-loading="resumeDetailLoading">
+        <el-descriptions v-if="currentRow" :column="2" border>
+          <el-descriptions-item label="简历ID">{{ currentRow.id }}</el-descriptions-item>
+          <el-descriptions-item label="用户ID">{{ currentRow.userId }}</el-descriptions-item>
+          <el-descriptions-item label="姓名">{{ currentRow.userName || currentRow.name }}</el-descriptions-item>
+          <el-descriptions-item label="性别">{{ currentRow.sex || '未填写' }}</el-descriptions-item>
+          <el-descriptions-item label="手机号">{{ currentRow.phone || '未填写' }}</el-descriptions-item>
+          <el-descriptions-item label="邮箱">{{ currentRow.email || '未填写' }}</el-descriptions-item>
+          <el-descriptions-item label="简历标题">{{ currentRow.title }}</el-descriptions-item>
+          <el-descriptions-item label="最高学历">{{ currentRow.highestEducation || '未填写' }}</el-descriptions-item>
+          <el-descriptions-item label="审核状态">
+            <el-tag :type="getStatusTag(currentRow.status)">
+              {{ getStatusText(currentRow.status) }}
+            </el-tag>
+          </el-descriptions-item>
+          <el-descriptions-item label="创建时间">{{ formatDate(currentRow.createTime) }}</el-descriptions-item>
+          <el-descriptions-item label="个人优势" :span="2" v-if="currentRow.personalAdvantage">
+            <div class="content-preview">{{ currentRow.personalAdvantage }}</div>
+          </el-descriptions-item>
+          <el-descriptions-item label="简历内容" :span="2" v-if="currentRow.content">
+            <div class="content-preview">{{ currentRow.content }}</div>
+          </el-descriptions-item>
+          <el-descriptions-item label="专业技能" :span="2" v-if="currentRow.ability">
+            <div class="content-preview">{{ currentRow.ability }}</div>
+          </el-descriptions-item>
+          <el-descriptions-item label="工作经历" :span="2" v-if="currentRow.workExperience">
+            <div class="content-preview">{{ currentRow.workExperience }}</div>
+          </el-descriptions-item>
+          <el-descriptions-item label="教育经历" :span="2" v-if="currentRow.education">
+            <div class="content-preview">{{ currentRow.education }}</div>
+          </el-descriptions-item>
+          <el-descriptions-item label="审核时间" v-if="currentRow.auditTime">
+            {{ formatDate(currentRow.auditTime) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="审核人" v-if="currentRow.auditorName">
+            {{ currentRow.auditorName }}
+          </el-descriptions-item>
+          <el-descriptions-item label="审核备注" :span="2" v-if="currentRow.auditRemark">
+            <div class="content-preview">{{ currentRow.auditRemark }}</div>
+          </el-descriptions-item>
+        </el-descriptions>
+        
+        <!-- 附件简历列表 -->
+        <el-card title="简历附件" style="margin-top: 20px;" v-if="resumeAttachments && resumeAttachments.length > 0">
+          <div class="attachments-list">
+            <div 
+              v-for="(attachment, index) in resumeAttachments"
+              :key="attachment.id || index"
+              class="attachment-item"
+            >
+              <div class="attachment-info">
+                <el-icon class="attachment-icon" :class="getFileTypeClass(attachment.fileExtension)">
+                  <Document v-if="!isImage(attachment.fileExtension)" />
+                  <Picture v-else />
+                </el-icon>
+                <div class="attachment-details">
+                  <div class="attachment-name">{{ attachment.fileName || `附件 ${index + 1}` }}</div>
+                  <div class="attachment-meta">
+                    <span class="file-size">{{ formatFileSize(attachment.fileSize) }}</span>
+                    <span class="file-type">{{ attachment.fileExtension?.toUpperCase() || '未知' }}</span>
+                    <span class="upload-time" v-if="attachment.uploadTime">
+                      {{ formatDateTime(attachment.uploadTime) }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="attachment-actions">
+                <el-button 
+                  type="primary" 
+                  size="small" 
+                  @click="handleDownloadAttachment(attachment, currentRow.userId)"
+                  :loading="downloadingAttachments.includes(attachment.id)"
+                >
+                  <el-icon><Download /></el-icon>
+                  下载
+                </el-button>
+                <el-button 
+                  v-if="canPreview(attachment.fileExtension)"
+                  type="info" 
+                  size="small" 
+                  @click="handlePreviewAttachment(attachment, currentRow.userId)"
+                >
+                  <el-icon><View /></el-icon>
+                  预览
+                </el-button>
+              </div>
+            </div>
+          </div>
+        </el-card>
+        <el-card title="简历附件" style="margin-top: 20px;" v-else-if="!resumeDetailLoading">
+          <el-empty description="该简历暂无附件" :image-size="80" />
+        </el-card>
+      </div>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, watch } from 'vue'
 import { adminAPI } from '@/apis/admin'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { handleApiError, showSuccess } from '@/utils/errorHandler'
 import { formatDate } from '@/utils/export'
+import { Document, Download, View, Picture } from '@element-plus/icons-vue'
 
 const loading = ref(false)
 const batchLoading = ref(false)
@@ -221,6 +275,9 @@ const pagination = ref({
 
 const auditDialogVisible = ref(false)
 const viewDialogVisible = ref(false)
+const resumeDetailLoading = ref(false)
+const resumeAttachments = ref([])
+const downloadingAttachments = ref([])
 const auditForm = reactive({
   resumeId: null,
   status: '',
@@ -228,6 +285,15 @@ const auditForm = reactive({
   currentStatus: '' // 当前审核状态
 })
 const currentRow = ref(null)
+
+// 监听查看对话框打开，加载附件列表
+watch(viewDialogVisible, async (visible) => {
+  if (visible && currentRow.value && currentRow.value.userId) {
+    await loadResumeAttachments(currentRow.value.userId)
+  } else if (!visible) {
+    resumeAttachments.value = []
+  }
+})
 
 // 序号计算
 const indexMethod = (index) => {
@@ -292,9 +358,197 @@ const handleClearSelection = () => {
 }
 
 // 查看详情
-const handleView = (row) => {
+const handleView = async (row) => {
   currentRow.value = row
   viewDialogVisible.value = true
+  // 加载附件列表
+  if (row.userId) {
+    await loadResumeAttachments(row.userId)
+  }
+}
+
+// 加载简历附件列表
+const loadResumeAttachments = async (userId) => {
+  try {
+    resumeDetailLoading.value = true
+    const res = await adminAPI.getUserResumeAttachments(userId)
+    if (res.code === 200 && res.data) {
+      resumeAttachments.value = res.data || []
+    } else {
+      resumeAttachments.value = []
+    }
+  } catch (error) {
+    handleApiError(error, { defaultMessage: '获取附件列表失败' })
+    resumeAttachments.value = []
+  } finally {
+    resumeDetailLoading.value = false
+  }
+}
+
+// 格式化文件大小
+const formatFileSize = (bytes) => {
+  if (!bytes || bytes === 0) return '0 B'
+  const k = 1024
+  const sizes = ['B', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i]
+}
+
+// 格式化日期时间
+const formatDateTime = (dateTime) => {
+  if (!dateTime) return '-'
+  const date = new Date(dateTime)
+  return date.toLocaleString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
+
+// 获取文件类型样式类
+const getFileTypeClass = (extension) => {
+  const ext = extension?.toLowerCase() || ''
+  if (['pdf'].includes(ext)) return 'file-pdf'
+  if (['doc', 'docx'].includes(ext)) return 'file-word'
+  if (['xls', 'xlsx'].includes(ext)) return 'file-excel'
+  if (['jpg', 'jpeg', 'png', 'gif', 'bmp'].includes(ext)) return 'file-image'
+  return 'file-other'
+}
+
+// 判断是否为图片
+const isImage = (extension) => {
+  const ext = extension?.toLowerCase() || ''
+  return ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(ext)
+}
+
+// 判断是否可以预览
+const canPreview = (extension) => {
+  const ext = extension?.toLowerCase() || ''
+  return ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(ext)
+}
+
+// 下载附件
+const handleDownloadAttachment = async (attachment, userId) => {
+  try {
+    if (!userId) {
+      ElMessage.error('用户ID不存在，无法下载附件')
+      return
+    }
+    
+    if (!attachment.id) {
+      ElMessage.error('附件ID不存在')
+      return
+    }
+    
+    downloadingAttachments.value.push(attachment.id)
+    
+    try {
+      // 使用API下载文件流（会自动携带token）
+      const res = await adminAPI.downloadResumeAttachment(userId, attachment.id)
+      
+      // 检查响应类型
+      if (res.data instanceof Blob) {
+        // 如果是Blob，创建blob URL下载
+        const url = window.URL.createObjectURL(res.data)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = attachment.fileName || `附件_${attachment.id}`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+        ElMessage.success('下载成功')
+      } else {
+        // 如果不是Blob，可能是重定向响应，直接使用URL下载（需要携带token）
+        // 注意：直接使用URL下载时，浏览器不会自动携带Authorization header
+        // 所以这里应该使用API方式，或者使用iframe方式
+        ElMessage.warning('下载响应格式异常，请重试')
+      }
+    } catch (downloadError) {
+      // 如果API下载失败，显示错误信息
+      console.error('下载附件失败:', downloadError)
+      if (downloadError.response?.status === 404) {
+        ElMessage.error('附件不存在或已被删除')
+      } else if (downloadError.response?.status === 401) {
+        ElMessage.error('未授权，请重新登录')
+      } else if (downloadError.response?.status === 403) {
+        ElMessage.error('没有权限下载该附件')
+      } else {
+        ElMessage.error('下载失败：' + (downloadError.message || '未知错误'))
+      }
+    }
+  } catch (error) {
+    handleApiError(error, { defaultMessage: '下载附件失败' })
+  } finally {
+    // 延迟移除loading状态
+    setTimeout(() => {
+      const index = downloadingAttachments.value.indexOf(attachment.id)
+      if (index > -1) {
+        downloadingAttachments.value.splice(index, 1)
+      }
+    }, 1000)
+  }
+}
+
+// 预览附件
+const handlePreviewAttachment = async (attachment, userId) => {
+  try {
+    if (!userId) {
+      ElMessage.error('用户ID不存在，无法预览附件')
+      return
+    }
+    
+    if (!attachment.id) {
+      ElMessage.error('附件ID不存在')
+      return
+    }
+    
+    const ext = attachment.fileExtension?.toLowerCase() || ''
+    
+    if (['pdf'].includes(ext) || isImage(ext)) {
+      // PDF和图片文件，使用API获取文件流后预览
+      try {
+        const res = await adminAPI.downloadResumeAttachment(userId, attachment.id)
+        
+        if (res.data instanceof Blob) {
+          // 创建blob URL
+          const url = window.URL.createObjectURL(res.data)
+          
+          // 在新窗口打开预览
+          const previewWindow = window.open(url, '_blank')
+          
+          // 如果新窗口被阻止，使用当前窗口打开
+          if (!previewWindow) {
+            window.location.href = url
+          }
+          
+          // 延迟释放URL
+          setTimeout(() => {
+            window.URL.revokeObjectURL(url)
+          }, 60000) // 60秒后释放
+        } else {
+          ElMessage.warning('预览响应格式异常，请重试')
+        }
+      } catch (previewError) {
+        console.error('预览附件失败:', previewError)
+        if (previewError.response?.status === 404) {
+          ElMessage.error('附件不存在或已被删除')
+        } else if (previewError.response?.status === 401) {
+          ElMessage.error('未授权，请重新登录')
+        } else if (previewError.response?.status === 403) {
+          ElMessage.error('没有权限预览该附件')
+        } else {
+          ElMessage.error('预览失败：' + (previewError.message || '未知错误'))
+        }
+      }
+    } else {
+      ElMessage.info('该文件类型不支持预览，请下载后查看')
+    }
+  } catch (error) {
+    handleApiError(error, { defaultMessage: '预览附件失败' })
+  }
 }
 
 // 审核
@@ -495,6 +749,91 @@ onMounted(() => {
     line-height: 1.6;
     max-height: 300px;
     overflow-y: auto;
+  }
+  
+  .attachments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .attachment-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border: 1px solid #ebeef5;
+    border-radius: 8px;
+    background: #fafafa;
+    transition: all 0.3s;
+  }
+
+  .attachment-item:hover {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    border-color: #409eff;
+    background: #fff;
+  }
+
+  .attachment-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .attachment-icon {
+    font-size: 32px;
+    color: #409eff;
+  }
+
+  .attachment-icon.file-pdf {
+    color: #f56c6c;
+  }
+
+  .attachment-icon.file-word {
+    color: #409eff;
+  }
+
+  .attachment-icon.file-excel {
+    color: #67c23a;
+  }
+
+  .attachment-icon.file-image {
+    color: #e6a23c;
+  }
+
+  .attachment-details {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .attachment-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #303133;
+    margin-bottom: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .attachment-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: #909399;
+  }
+
+  .file-size,
+  .file-type,
+  .upload-time {
+    display: inline-block;
+  }
+
+  .attachment-actions {
+    display: flex;
+    gap: 8px;
   }
   
   .fade-enter-active,

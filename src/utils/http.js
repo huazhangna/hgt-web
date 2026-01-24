@@ -107,6 +107,18 @@ httpInstance.interceptors.request.use(
         const userStore = useUserStore()
         const token = userStore.getToken()
         
+        // 调试日志：检查Token是否存在
+        if (import.meta.env.DEV) {
+            console.log('[HTTP请求拦截器]', {
+                url: config.url,
+                hasToken: !!token,
+                tokenLength: token ? token.length : 0,
+                userInfo: !!userStore.userInfo,
+                tokenPreview: token ? token.substring(0, 20) + '...' : 'null'
+            })
+        }
+        
+        
         // 添加页面加载类型标记
         if (!config._pageLoadTypeSet) {
             config._isFirstLoadAfterClose = isFirstLoadAfterClose()
@@ -116,6 +128,11 @@ httpInstance.interceptors.request.use(
         
         if (token) {
             config.headers.Authorization = `Bearer ${token}`
+        } else {
+            // 如果没有Token，记录警告（可能是新标签页persist还未恢复）
+            if (import.meta.env.DEV) {
+                console.warn('[HTTP请求拦截器] 没有Token，请求可能失败:', config.url)
+            }
         }
         
         if (config.data instanceof FormData) {
@@ -132,6 +149,11 @@ httpInstance.interceptors.request.use(
 // 响应拦截器
 httpInstance.interceptors.response.use(
     (response) => {
+        // 如果响应类型是blob，直接返回（不进行JSON解析）
+        if (response.config.responseType === 'blob' || response.data instanceof Blob) {
+            return response
+        }
+        
         const isFirstLoad = response.config._isFirstLoadAfterClose === true
         const isRefresh = response.config._isPageRefresh === true
         
