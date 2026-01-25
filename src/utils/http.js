@@ -78,8 +78,9 @@ const isPageRefresh = () => {
 const isHomePage = () => {
     const currentPath = window.location.pathname
     const homePaths = ['/', '/home', '/index', '/index.html', '/login']
-    return homePaths.some(path => currentPath === path || currentPath.includes('/home')) ||
-           currentPath.includes('/login')
+    // return homePaths.some(path => currentPath === path || currentPath.includes('/home')) ||
+    //        currentPath.includes('/login')
+     return homePaths.some(path => currentPath === path)
 }
 
 // 静默处理401错误（不显示消息，不跳转）
@@ -87,23 +88,25 @@ const handleSilent401 = (originalRequest = null) => {
     const userStore = useUserStore()
     
     // 保存一些状态信息，用于后续判断
-    const wasLoggedIn = !!userStore.getToken()
+ //   const wasLoggedIn = !!userStore.getToken()
     
     // 静默清除用户信息，不显示任何消息
     userStore.clearInfo()
+    //设置timer为true
+    sessionStorage.setItem('timer', 'true')
     
     // 将timer存储到sessionStorage中
-    if (wasLoggedIn) {
-        sessionStorage.setItem('timer', 'true')
+    // if (wasLoggedIn) {
+    //     sessionStorage.setItem('timer', 'true')
         
-        // 记录更多信息
-        const timerInfo = {
-            timestamp: new Date().getTime(),
-            path: window.location.pathname,
-            reason: 'token_expired_on_first_load'
-        }
-        sessionStorage.setItem('timer_info', JSON.stringify(timerInfo))
-    }
+    //     // 记录更多信息
+    //     const timerInfo = {
+    //         timestamp: new Date().getTime(),
+    //         path: window.location.pathname,
+    //         reason: 'token_expired_on_first_load'
+    //     }
+    //     sessionStorage.setItem('timer_info', JSON.stringify(timerInfo))
+    // }
     
     // 只有在非首页且非刷新操作的情况下才跳转
     if (!isHomePage() && !isPageRefresh()) {
@@ -302,21 +305,23 @@ httpInstance.interceptors.response.use(
             
             // 设置timer标记到sessionStorage
             sessionStorage.setItem('timer', 'true')
-            
+          
+                // 立即跳转到首页，不延迟
+                window.location.replace('/home')
             // 判断当前是否是首页
-            const currentIsHomePage = isHomePage()
+        //    const currentIsHomePage = isHomePage()
             
             // 如果不是首页，跳转到首页
-            if (!currentIsHomePage) {
-                console.log('非首次加载发现token过期，跳转到首页')
-                // 避免循环重定向
-                if (!sessionStorage.getItem('redirectedFromTokenExpired')) {
-                    sessionStorage.setItem('redirectedFromTokenExpired', 'true')
-                    setTimeout(() => {
-                        window.location.href = '/home'
-                    }, 100)
-                }
-            }
+            // if (!currentIsHomePage) {
+            //     console.log('非首次加载发现token过期，跳转到首页')
+            //     // 避免循环重定向
+            //     if (!sessionStorage.getItem('redirectedFromTokenExpired')) {
+            //         sessionStorage.setItem('redirectedFromTokenExpired', 'true')
+            //         setTimeout(() => {
+            //             window.location.href = '/home'
+            //         }, 100)
+            //     }
+            // }
             
             // 如果没有 refresh_token，直接清空信息并拒绝请求
             if (!refreshToken) {
