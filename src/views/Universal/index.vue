@@ -195,7 +195,9 @@ if(localStorage.getItem('timer')){
     localStorage.removeItem('timer')
 }
 timer.value = sessionStorage.getItem('timer') 
-if(timer.value==='true'){
+console.log('timerr', timer)
+if(timer.value==='true' && sessionStorage.getItem('pageClosed')){
+    console.log('timer1', timer)
     //userStore.userInfo=null;
     userStore.clearInfo()
     router.push({ path: '/home' })
@@ -234,6 +236,9 @@ const openHelpChat = () => {
 const login = () => {
     status.value = 0
     modelRef.value = true
+    if(sessionStorage.getItem('timer')){
+        sessionStorage.removeItem('timer')
+    }
     emit("status", status)
 }
 
@@ -241,6 +246,9 @@ const login = () => {
 const resume = () => {
     status.value = 2
     modelRef.value = true
+    if(sessionStorage.getItem('timer')){
+        sessionStorage.removeItem('timer')
+    }
     emit("status", status)
 }
 //广场登录
@@ -253,6 +261,9 @@ const square = () => {
 const hire = () => {
     status.value = 1
     modelRef.value = true
+    if(sessionStorage.getItem('timer')){
+        sessionStorage.removeItem('timer')
+    }
     emit("status", status)
 }
 
@@ -260,6 +271,9 @@ const hire = () => {
 const goToEnterpriseLogin = () => {
     status.value = 1  // 设置status为1，登录弹窗会自动选择"我要招人"
     modelRef.value = true  // 打开登录弹窗
+    if(sessionStorage.getItem('timer')){
+        sessionStorage.removeItem('timer')
+    }
     emit("status", status)
 }
 // 注意：未读消息数量通过WebSocket推送更新，不再主动调用API
