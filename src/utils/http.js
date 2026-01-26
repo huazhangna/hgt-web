@@ -125,6 +125,7 @@ const handleSilent401 = (originalRequest = null) => {
     // 如果有原始请求，创建一个静默拒绝的错误
     if (originalRequest) {
         const silentError = new Error('登录已过期')
+        window.location.replace('/home')
         silentError.silent = true
         silentError.silent401 = true
         return Promise.reject(silentError)
