@@ -147,109 +147,135 @@
             <!-- 编辑表单（只包含可编辑字段：工作年限、最高学历、求职状态、微信号） -->
             <div class="editBox" v-show="startEdit" v-if="form">
                 <h3>编辑个人信息</h3>
-                <div class="column-box">
+                <el-form class="column-box"  :model="form_temp" :rules="rules" ref="formRef">
                     <!-- 姓名（只读，需在基础信息设置中编辑） -->
-                    <div class="column-item">
-                        <div class="title">姓名</div>
-                        <div class="item">
-                            <el-input 
-                                class="white" 
-                                :model-value="userBasicInfo.name || '尚未填写'" 
-                                disabled
-                                placeholder="姓名">
-                            </el-input>
-                            <span class="edit-hint" @click="goToBasicInfoSettings">去设置</span>
+                    <el-form-item class="column-item">
+                        <div>
+                            <div class="title">姓名</div>
+                            <div class="item">
+                                <el-input 
+                                    class="white" 
+                                    :model-value="userBasicInfo.name || '尚未填写'" 
+                                    disabled
+                                    placeholder="姓名">
+                                </el-input>
+                                <span class="edit-hint" @click="goToBasicInfoSettings">去设置</span>
+                            </div>                            
                         </div>
-                    </div>
+
+                    </el-form-item>
                     <!-- 性别（只读，需在基础信息设置中编辑） -->
-                    <div class="column-item">
-                        <div class="title">性别</div>
-                        <div class="item">
-                            <el-input 
-                                class="white" 
-                                :model-value="userBasicInfo.gender === 'MALE' ? '男' : userBasicInfo.gender === 'FEMALE' ? '女' : '尚未填写'" 
-                                disabled
-                                placeholder="性别">
-                            </el-input>
-                            <span class="edit-hint" @click="goToBasicInfoSettings">去设置</span>
+                    <el-form-item class="column-item">
+                        <div>
+                            <div class="title">性别</div>
+                            <div class="item">
+                                <el-input 
+                                    class="white" 
+                                    :model-value="userBasicInfo.gender === 'MALE' ? '男' : userBasicInfo.gender === 'FEMALE' ? '女' : '尚未填写'" 
+                                    disabled
+                                    placeholder="性别">
+                                </el-input>
+                                <span class="edit-hint" @click="goToBasicInfoSettings">去设置</span>
+                            </div>                            
                         </div>
-                    </div>
+
+                    </el-form-item>
                     <!-- 手机号（只读，需在基础信息设置中编辑） -->
-                    <div class="column-item">
-                        <div class="title">手机号</div>
-                        <div class="item">
-                            <el-input 
-                                class="white" 
-                                :model-value="userBasicInfo.phone ? hidePhoneNumber(userBasicInfo.phone) : '尚未填写'" 
-                                disabled
-                                placeholder="手机号">
-                            </el-input>
-                            <span class="edit-hint" @click="goToBasicInfoSettings">去设置</span>
+                    <el-form-item class="column-item">
+                        <div>
+                            <div class="title">手机号</div>
+                            <div class="item">
+                                <el-input 
+                                    class="white" 
+                                    :model-value="userBasicInfo.phone ? hidePhoneNumber(userBasicInfo.phone) : '尚未填写'" 
+                                    disabled
+                                    placeholder="手机号">
+                                </el-input>
+                                <span class="edit-hint" @click="goToBasicInfoSettings">去设置</span>
+                            </div>                            
                         </div>
-                    </div>
+
+                    </el-form-item>
                     <!-- 邮箱（只读，需在基础信息设置中编辑） -->
-                    <div class="column-item">
-                        <div class="title">邮箱</div>
-                        <div class="item">
-                            <el-input 
-                                class="white" 
-                                :model-value="userBasicInfo.email || '尚未填写'" 
-                                disabled
-                                placeholder="邮箱">
-                            </el-input>
-                            <span class="edit-hint" @click="goToBasicInfoSettings">去设置</span>
+                    <el-form-item class="column-item">
+                        <div>
+                            <div class="title">邮箱</div>
+                            <div class="item">
+                                <el-input 
+                                    class="white" 
+                                    :model-value="userBasicInfo.email || '尚未填写'" 
+                                    disabled
+                                    placeholder="邮箱">
+                                </el-input>
+                                <span class="edit-hint" @click="goToBasicInfoSettings">去设置</span>
+                            </div>                            
                         </div>
-                    </div>
+
+                    </el-form-item>
                     <!-- 工作年限 -->
-                    <div class="column-item">
-                        <div class="title">工作年限</div>
-                        <div class="item">
-                            <el-select class="white" v-model="form_temp.workYears" placeholder="请选择工作年限">
-                                <el-option 
-                                    v-for="(label, value) in workYearsOptions" 
-                                    :key="value" 
-                                    :value="value" 
-                                    :label="label">
-                                </el-option>
-                            </el-select>
+                    <el-form-item class="column-item" prop="workYears">
+                        <div>
+                            
+                            <div class="title"><span class="label-required">*</span> 工作年限</div>
+                            <div class="item">
+                                <el-select class="white" v-model="form_temp.workYears" placeholder="请选择工作年限">
+                                    <el-option 
+                                        v-for="(label, value) in workYearsOptions" 
+                                        :key="value" 
+                                        :value="value" 
+                                        :label="label">
+                                    </el-option>
+                                </el-select>
+                            </div>                            
                         </div>
-                    </div>
+
+                    </el-form-item>
                     <!-- 最高学历 -->
-                    <div class="column-item">
-                        <div class="title">最高学历</div>
-                        <div class="item">
-                            <el-select class="white" v-model="form_temp.highestEducation" placeholder="请选择最高学历">
-                                <el-option 
-                                    v-for="(item, index) in educationLevel" 
-                                    :key="index" 
-                                    :value="item.value" 
-                                    :label="item.value">
-                                </el-option>
-                            </el-select>
+                    <el-form-item class="column-item">
+                        <div>
+                            <div class="title">最高学历</div>
+                            <div class="item">
+                                <el-select class="white" v-model="form_temp.highestEducation" placeholder="请选择最高学历">
+                                    <el-option 
+                                        v-for="(item, index) in educationLevel" 
+                                        :key="index" 
+                                        :value="item.value" 
+                                        :label="item.value">
+                                    </el-option>
+                                </el-select>
+                            </div>                            
                         </div>
-                    </div>
+
+                    </el-form-item>
                     <!-- 求职状态 -->
-                    <div class="column-item">
-                        <div class="title">当前求职状态</div>
-                        <div class="item">
-                            <el-select class="white" v-model="form_temp.jobStatusOptions" placeholder="请选择求职状态">
-                                <el-option 
-                                    v-for="(item, index) in jobStatusOptions" 
-                                    :key="index" 
-                                    :value="item.value" 
-                                    :label="item.label">
-                                </el-option>
-                            </el-select>
+                    <el-form-item class="column-item" prop="jobStatusOptions">
+                        <div>
+                            
+                            <div class="title"><span class="label-required">*</span> 当前求职状态</div>
+                            <div class="item">
+                                <el-select class="white" v-model="form_temp.jobStatusOptions" placeholder="请选择求职状态">
+                                    <el-option 
+                                        v-for="(item, index) in jobStatusOptions" 
+                                        :key="index" 
+                                        :value="item.value" 
+                                        :label="item.label">
+                                    </el-option>
+                                </el-select>
+                            </div>                            
                         </div>
-                    </div>
+
+                    </el-form-item>
                     <!-- 微信号 -->
-                    <div class="column-item">
-                        <div class="title">微信号(选填)</div>
-                        <div class="item">
-                            <el-input class="white" v-model="form_temp.wechat" placeholder="请输入微信号"></el-input>
+                    <el-form-item class="column-item">
+                        <div>
+                            <div class="title">微信号(选填)</div>
+                            <div class="item">
+                                <el-input class="white" v-model="form_temp.wechat" placeholder="请输入微信号"></el-input>
+                            </div>
                         </div>
-                    </div>
-                </div>
+
+                    </el-form-item>
+                </el-form>
                 <div class="sub-box">
                     <div class="btn" @click="cancel">取消</div>
                     <div class="btn sub" @click="save">保存</div>
@@ -310,6 +336,7 @@ const form_temp = ref({})
 // startEdit1, fileInput, currentImage, uploading 已移除（头像不可在简历中编辑）
 // 组件挂载标志，用于防止卸载后的更新
 const isMounted = ref(false)
+const formRef = ref()
 // 延迟加载的定时器引用
 let loadTimer = null
 // 用户基础信息（只读，从用户基础信息中读取）
@@ -335,6 +362,33 @@ const form = defineModel({
     wechat: ''
   })
 })
+
+// 表单校验
+const rules = reactive({
+    "workYears":[
+        { required: true, message: '请选择工作年限', trigger: 'change' },
+    ],
+    "jobStatusOptions":[
+        { required: true, message: '请选择求职状态', trigger: 'change' },
+    ]
+})
+
+const validateForm = () => {
+    return new Promise((resolve, reject) => {
+        if (!formRef.value) {
+            reject(new Error('表单引用未找到'))
+            return
+        }
+
+        formRef.value.validate((valid) => {
+            if (valid) {
+                resolve(true)
+            } else {
+                reject(new Error('请完善表单信息'))
+            }
+        })
+    })
+}
 
 // 计算显示的头像（只从用户基础信息中读取）
 const displayAvatar = computed(() => {
@@ -646,7 +700,7 @@ const save = async () => {
         if (!isMounted.value) {
             return
         }
-        
+     await validateForm()
         // 准备更新数据（只包含可编辑字段）
         const updateData = {
             userId: form.value.userId,
@@ -919,6 +973,9 @@ function getYearsFromNow(dateStr) {
     flex-direction: column;
     gap: 24px;
 
+    .label-required {
+        color: #f56c6c;
+      }
     // 头像和昵称头部区域
     .profile-header {
         display: flex;
@@ -1121,7 +1178,9 @@ function getYearsFromNow(dateStr) {
         }
     }
 }
-
+:deep(.el-form-item__content){
+    display: block !important;
+}
 // 自定义tooltip样式（使用:deep()语法，Vue 3兼容）
 :deep(.info-tooltip) {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;

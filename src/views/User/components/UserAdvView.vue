@@ -15,9 +15,13 @@
         <div class="column-box">
             <div class="column-item">
                 <!-- <div class="title">求职类型</div> -->
-                <div class="item">
-                    <TextareaBox v-model="form.content"></TextareaBox>
+                <el-form ref="formRef" :model="form" :rules="rules">
+                <div class="item">                  
+                    <el-form-item style="width:100%" prop="content">
+                        <TextareaBox v-model="form.content"></TextareaBox>
+                    </el-form-item>                          
                 </div>
+                </el-form>
             </div>
         </div>
         <div class="sub-box">
@@ -37,9 +41,11 @@ import deepEqual from './general/deepequal';
 
 const props = defineProps(['id'])
 const form = defineModel()
+const formRef = ref()
 const form_temp = ref(JSON.parse(JSON.stringify(form.value)))
 
 const emit = defineEmits(['update'])
+const minLength = 10  // 最少字符数
 const cancel = () => {
     // 是否有未提交的数据
     if (!deepEqual(form.value, form_temp.value)) {
@@ -49,7 +55,46 @@ const cancel = () => {
     form_temp.value = JSON.parse(JSON.stringify(form.value))
     startEdit.value = false
 }
-const submit = () => {
+
+// 校验规则
+const rules = {
+    content: [
+        { 
+            required: true, 
+            message: '个人优势不能为空', 
+            trigger: 'blur' 
+        },
+        {
+            min: minLength,
+            message: `个人优势至少需要${minLength}个字符`,
+            trigger: 'blur'
+        },
+
+        {
+            trigger: 'blur'
+        }
+    ]
+}
+
+const validateForm = () => {
+    return new Promise((resolve, reject) => {
+        if (!formRef.value) {
+            reject(new Error('表单引用未找到'))
+            return
+        }
+
+        formRef.value.validate((valid) => {
+            if (valid) {
+                resolve(true)
+            } else {
+                reject(new Error('请完善表单信息'))
+            }
+        })
+    })
+}
+
+const submit = async() => {
+    await validateForm()
     form.value = JSON.parse(JSON.stringify(form_temp.value))
     console.log(form.value)
     emit('update', form.value)
