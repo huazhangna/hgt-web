@@ -5,21 +5,26 @@
             <h3>职位基本信息</h3>
             <span>为了帮助您更快找到匹配的人才，请详细填写职位基本信息</span>
         </div>
+        <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
         <div class="recruitmentType-box">
             <div class="menuText">
-                招聘类型
+                <span class="label-required">*</span> 招聘类型
             </div>
-            <div class="btnBox">
-                <div :class="{ btn: true, select: form.type == '全职' }" @click="choseType">社招全职</div>
-                <div :class="{ btn: true, select: form.type == '兼职' }" @click="choseType1">兼职招聘</div>
+            <el-form-item prop="type">
+            <div class="btnBox">               
+                    <div :class="{ btn: true, select: form.type == '全职' }" @click="choseType">社招全职</div>
+                    <div :class="{ btn: true, select: form.type == '兼职' }" @click="choseType1">兼职招聘</div>                    
             </div>
+            </el-form-item>
         </div>
-        <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
+        
         <div class="job-box">
+
             <div class="ctxBox" >
+                
                 <div>
                     <div class="menuText">
-                        职位名称
+                        <span class="label-required">*</span> 职位名称
                     </div>
                     <el-form-item prop="name">
                         <PositionInput @positionModel="handleOpen"  v-model="form.name"></PositionInput>  
@@ -29,7 +34,7 @@
                 </div>
                 <div>
                     <div class="menuText">
-                        工作地址
+                        <span class="label-required">*</span> 工作地址
                     </div>
                     <el-form-item prop="city">
                         <el-cascader style="width: 100%;" v-model="form.city" :options="cityList" @change="handleChange"
@@ -67,9 +72,11 @@
             <div class="ctxBox one">
                 <div>
                     <div class="menuText">
-                        职位标题
+                        <span class="label-required">*</span> 职位标题
                     </div>
-                    <el-input popper-class="select-item"  placeholder="请填写职位标题" v-model="form.title" />
+                    <el-form-item prop="title">
+                        <el-input popper-class="select-item"  placeholder="请填写职位标题" v-model="form.title" />
+                    </el-form-item>
               <!--       <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.title">
                         <el-option v-for="(item, index) in jobTitleList" :key="index" :label="item.label"
                             :value="item.value" />
@@ -79,8 +86,9 @@
             <div class="ctxBox one">
                 <div>
                     <div class="menuText">
-                        职位详情
+                        <span class="label-required">*</span> 职位详情
                     </div>
+                    <el-form-item prop="description">
                     <div class="textBox" v-loading='loading'>
                         <div class="tip">
                             <div class="len">
@@ -88,19 +96,21 @@
                             </div>
                             <div class="useAi uselink" @click="getDescription">Ai帮填</div>
                         </div>
-                        <textarea  placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
-                            v-model="form.description" class="textCtx"></textarea>
-                    </div>
+                        
+                            <textarea  placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
+                                v-model="form.description" class="textCtx"></textarea>
+                            </div>
+                        </el-form-item>
                 </div>
             </div>
             <div class="ctxBox one">
                 <div>
                     <div class="menuText" >
-                        任职要求
+                        <span class="label-required">*</span> 任职要求
                     </div>
                     
                     <div v-loading='loading1'>
-   
+                        <el-form-item style="position:relative;" prop="requirement"> 
                         <div class="textBox">
                             <div class="tip">
                                 <div class="len">
@@ -108,11 +118,11 @@
                                 </div>
                                 <div class="useAi uselink" @click="getRequirement">Ai帮填</div>
                             </div>
-                        <el-form-item style="position:relative; height:200px" prop="requirement">    
+                           
                         <textarea   placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
                             v-model="form.requirement" class="textCtx"></textarea>
-                        </el-form-item>     
-                    </div>
+                        </div>
+                    </el-form-item>     
                 </div>
                 </div>
             </div>
@@ -126,7 +136,7 @@
             <div class="ctxBox">
                 <div>
                     <div class="menuText">
-                        工资
+                        <span class="label-required">*</span> 工资
                     </div>
                     <div class="ctxBox than">
                         <el-form-item prop="salaryDown">
@@ -165,17 +175,23 @@
                         <div class="menuText">
                             学历要求
                         </div>
-                        <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
-                            <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
-                        </el-select>
+                        <el-form-item >
+                            <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
+                                <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
+                            </el-select>                            
+                        </el-form-item>
+
                     </div>
                     <div>
                         <div class="menuText">
-                            工作年限
+                            <span class="label-required">*</span> 工作年限
                         </div>
-                        <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
-                            <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
-                        </el-select>
+                        <el-form-item prop="workExperience">
+                            <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
+                                <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
+                            </el-select>             
+                        </el-form-item>
+              
                     </div>
                 </div>
             </template>
@@ -185,7 +201,9 @@
                         <div class="menuText">
                             人数
                         </div>
-                        <el-input v-model="form.quantity" popper-class="select-item" placeholder="职位招聘人数" />
+                        <el-form-item prop="quantity">
+                            <el-input v-model="form.quantity" popper-class="select-item" placeholder="职位招聘人数" />
+                        </el-form-item>
                         <!-- <el-select popper-class="select-item" placeholder="职位招聘人数">
                         </el-select> -->
                     </div>
@@ -205,19 +223,25 @@
                 <div class="ctxBox">
                     <div>
                         <div class="menuText">
-                            学历要求
+                             学历要求
                         </div>
-                        <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
-                            <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
-                        </el-select>
+                        <el-form-item prop="education">
+                            <el-select popper-class="select-item" v-model="form.education" placeholder="请选择学历">
+                                <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
+                            </el-select>                            
+                        </el-form-item>
+
                     </div>
                     <div>
                         <div class="menuText">
-                            工作年限
+                            <span class="label-required">*</span> 工作年限
                         </div>
-                        <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
-                            <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
-                        </el-select>
+                        <el-form-item prop="workExperience">
+                            <el-select popper-class="select-item"  v-model="form.workExperience" placeholder="请选择工作年限要求">
+                                <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
+                            </el-select>                            
+                        </el-form-item>
+
                     </div>
                 </div>
             </template>
@@ -295,6 +319,13 @@ const rules = reactive({
     name:[
         { required: true, message: '职位名称不能为空', trigger: 'blur' },
     ],
+    title:[
+        { required: true, message: '职位标题不能为空', trigger: 'blur' },
+    ],
+    description:[
+        { required: true, message: '职位详情不能为空', trigger: 'blur' },
+    ],
+
     city:[
         { required: true, message: '请选择工作地址', trigger: 'blur' },
     ],
@@ -306,6 +337,9 @@ const rules = reactive({
     ],
     requirement:[
         { required: true, message: '任职要求不能为空', trigger: 'blur' },
+    ],
+    workExperience:[
+        { required: true, message: '工作年限不能为空', trigger: 'change' },
     ]
 })
 
@@ -354,7 +388,7 @@ const getRequirement = async() => {
             }) 
             loading1.value = false             
         }else{
-            ElMessage.error('职位名称、职位详情不能为空')
+          //  ElMessage.error('职位名称、职位详情不能为空')
         }
        
     // }, 1500)
@@ -637,6 +671,7 @@ const choseType = () => {
 const choseType1 = () => {
     form.value.type = '兼职',
     form.value.name = '',
+    form.value.title = '',
     form.value.city = '',
     form.value.location = '',
     form.value.description = '',
@@ -725,10 +760,10 @@ const validateForm = () => {
 }
 const subb = async() => {
     
-    if(form.value.requirement==''){
-        ElMessage.error('任职要求不能为空') 
-        return
-    }
+    // if(form.value.requirement==''){
+    //     ElMessage.error('任职要求不能为空') 
+    //     return
+    // }
     await validateForm()
     addPositionItemAPI(form).then((res) => {
         ElMessage({
@@ -749,14 +784,20 @@ const subb = async() => {
     color: #666666;
     margin: 8px 0;
 }
+.label-required {
+    color: #f56c6c;
+  }
 .el-input-tag{
     height: 50px;
     font-size: 20px;
     border-radius: 10px;
 }
-::deep .drawer-content .job-box .ctxBox .el-form-item__content {
-    display: block !important;
+/*:deep(.drawer-content .job-box .ctxBox .el-form-item__content){
+    display: flex !important;
     width:100%
+}*/
+:deep(.one .el-form-item__content){
+    display: block;
 }
 .drawer-content {
     padding: 0 32px;

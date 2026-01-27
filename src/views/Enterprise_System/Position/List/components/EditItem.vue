@@ -5,22 +5,29 @@
             <h3>职位基本信息</h3>
             <span>为了帮助您更快找到匹配的人才，请详细填写职位基本信息</span>
         </div>
+        <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
         <div class="recruitmentType-box">
             <div class="menuText">
-                招聘类型
+                <span class="label-required">*</span> 招聘类型
             </div>
-            <div class="btnBox">
-                <div :class="{ btn: true, select: form.type == '全职' }" @click="form.type = '全职'">社招全职</div>
-                <div :class="{ btn: true, select: form.type == '兼职' }" @click="form.type = '兼职'">兼职招聘</div>
-            </div>
+            <el-form-item prop="type">
+                <div class="btnBox">
+                    <div :class="{ btn: true, select: form.type == '全职' }" @click="form.type = '全职'">社招全职</div>
+                    <div :class="{ btn: true, select: form.type == '兼职' }" @click="form.type = '兼职'">兼职招聘</div>
+                </div>
+            </el-form-item>
         </div>
         <div class="job-box">
             <div class="ctxBox">
+                
                 <div>
                     <div class="menuText">
+                        <span class="label-required">*</span> 
                         职位名称
                     </div>
-                    <PositionInput @positionModel="handleOpen" :flag="flag" v-model="form.name"></PositionInput>  
+               
+                        <PositionInput @positionModel="handleOpen" :flag="flag" v-model="form.name"></PositionInput>  
+               
                     <!-- <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.name" @change="changeAddress">
                         <el-option v-for="(item, index) in jobNameList" :key="index" :label="item.label"
                             :value="item.value" />
@@ -28,14 +35,17 @@
                 </div>
                 <div>
                     <div class="menuText">
-                        工作地址
+                        <span class="label-required">*</span> 工作地址
                     </div>
-                    <el-cascader style="width: 100%;" v-model="form.cityArr" :options="cityList" @change="handleChange"
-                    :props="{
-                        value: 'name',    // 根据实际字段名调整
-                        label: 'name',  // 根据实际字段名调整
-                        children: 'children'  // 根据实际字段名调整 
-                    }" />
+                    <el-form-item style="margin-bottom: 0;" prop="cityArr">
+                        <el-cascader style="width: 100%;" v-model="form.cityArr" :options="cityList" @change="handleChange"
+                        :props="{
+                            value: 'name',    // 根据实际字段名调整
+                            label: 'name',  // 根据实际字段名调整
+                            children: 'children'  // 根据实际字段名调整 
+                        }" />                        
+                    </el-form-item>
+
                     <!-- <el-select popper-class="select-item" placeholder="请选择工作地址" v-model="form.city" >
                         <el-option v-for="(item, index) in cityList" :key="index" :label="item.itemLabel
                         " 
@@ -48,24 +58,27 @@
                     <div class="menuText">
                         楼栋/单元/室/门牌号
                     </div>
-                    <div class="textBox" v-if="form.location != undefined && form.location != null">
+                    <div  v-if="form.location != undefined && form.location != null">
                         <div class="tip">
                             <!-- <div class="len">
                                 <span>{{ form.location.length }}</span><span class="max">{{ maxLen }}</span>
                             </div> -->
                             <!-- <div class="useAi uselink">Ai帮填</div> -->
                         </div>
-                        <textarea placeholder="请输入楼栋/单元/室/门牌号"
-                            v-model="form.location" class="textCtx"></textarea>
+                        <el-input style="outline:none" placeholder="请输入楼栋/单元/室/门牌号" v-model="form.location" />
+                        <!-- <textarea placeholder="请输入楼栋/单元/室/门牌号"
+                            v-model="form.location" class="textCtx"></textarea> -->
                     </div>
                 </div>
             </div>
             <div class="ctxBox one">
                 <div>
                     <div class="menuText">
-                        职位标题
+                        <span class="label-required">*</span> 职位标题
                     </div>
-                    <el-input popper-class="select-item"  placeholder="请填写职位标题" v-model="form.title" />
+                    <el-form-item prop="title">
+                        <el-input popper-class="select-item"  placeholder="请填写职位标题" v-model="form.title" />
+                    </el-form-item>
             <!--         <el-select popper-class="select-item" placeholder="请选择职位名称" v-model="form.title">
                         <el-option v-for="(item, index) in jobTitleList" :key="index" :label="item.label"
                             :value="item.value" />
@@ -75,8 +88,9 @@
             <div class="ctxBox one">
                 <div>
                     <div class="menuText">
-                        职位详情
+                        <span class="label-required">*</span> 职位详情
                     </div>
+
                     <div class="textBox">
                         <div class="tip">
                             <div class="len">
@@ -86,15 +100,18 @@
                             </div>
                             <!-- <div class="useAi uselink">Ai帮填</div> -->
                         </div>
-                        <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
-                            v-model="form.description" class="textCtx"></textarea>
+                        <el-form-item style="height:208px"  prop="description">
+                            <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
+                                v-model="form.description" class="textCtx"></textarea>                            
+                        </el-form-item>
+
                     </div>
                 </div>
             </div>
             <div class="ctxBox one">
                 <div>
                     <div class="menuText">
-                        任职要求
+                        <span class="label-required">*</span> 任职要求
                     </div>
                     <div class="textBox">
                         <div class="tip">
@@ -105,8 +122,10 @@
                             </div>
                             <!-- <div class="useAi uselink">Ai帮填</div> -->
                         </div>
-                        <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
-                            v-model="form.requirement" class="textCtx"></textarea>
+                        <el-form-item style="position:relative; height:200px" prop="requirement">
+                            <textarea placeholder="请填写岗位详情，请勿填写电话、QQ、微信等联系方式、性别歧视、地域歧视、海外招工、违反法律法规的相关内容"
+                                v-model="form.requirement" class="textCtx"></textarea>
+                        </el-form-item>
                     </div>
                 </div>
             </div>
@@ -120,28 +139,37 @@
             <div class="ctxBox">
                 <div>
                     <div class="menuText">
-                        工资
+                        <span class="label-required">*</span> 工资
                     </div>
                     <div class="ctxBox than">
-                        <el-select popper-class="select-item" class="dark" placeholder="请选择最低工资" v-model="form.salaryDown">
-                            <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
-                                :value="item.value" />
-                        </el-select>
+                        <el-form-item prop="salaryDown">
+                            <el-select popper-class="select-item" class="dark" placeholder="请选择最低工资" v-model="form.salaryDown">
+                                <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
+                                    :value="item.value" />
+                            </el-select>
+                        </el-form-item>
+
                         <span>~</span>
-                        <el-select popper-class="select-item" class="dark" placeholder="请选择最高工资" v-model="form.salaryUp">
-                            <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
-                                :value="item.value" />
-                        </el-select>
+                        <el-form-item prop="salaryUp">
+                            <el-select popper-class="select-item" class="dark" placeholder="请选择最高工资" v-model="form.salaryUp">
+                                <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
+                                    :value="item.value" />
+                            </el-select>                            
+                        </el-form-item>
+
                     </div>
                 </div>
                 <div>
                     <div class="menuText">
                         单位
                     </div>
-                    <el-select popper-class="select-item" class="dark" placeholder="请选择结算时长" v-model="form.salaryUnit">
-                        <el-option v-for="(item, index) in settlementList" :key="index" :label="item.label"
-                            :value="item.value" />
-                    </el-select>
+                    <el-form-item>
+                        <el-select popper-class="select-item" class="dark" placeholder="请选择结算时长" v-model="form.salaryUnit">
+                            <el-option v-for="(item, index) in settlementList" :key="index" :label="item.label"
+                                :value="item.value" />
+                        </el-select>                        
+                    </el-form-item>
+
                 </div>
             </div>
             <template v-if="form.type == '全职'">
@@ -150,17 +178,22 @@
                         <div class="menuText">
                             学历要求
                         </div>
+                    <el-form-item>
                         <el-select popper-class="select-item" class="dark" v-model="form.education" placeholder="请选择学历">
                             <el-option v-for="(item, index) in educationLevel" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
                         </el-select>
+                    </el-form-item>
                     </div>
                     <div>
                         <div class="menuText">
-                            工作年限
+                            <span class="label-required">*</span> 工作年限
                         </div>
-                        <el-select popper-class="select-item" class="dark" v-model="form.workExperience" placeholder="请选择工作年限要求">
-                            <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
-                        </el-select>
+                        <el-form-item prop="workExperience">
+                            <el-select popper-class="select-item" class="dark" v-model="form.workExperience" placeholder="请选择工作年限要求">
+                                <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label" :value="item.value">{{item.label}}</el-option>
+                            </el-select>                            
+                        </el-form-item>
+
                     </div>
                 </div>
             </template>
@@ -194,7 +227,7 @@
                     </div>
                     <div>
                         <div class="menuText">
-                            工作年限
+                            <span class="label-required">*</span> 工作年限
                         </div>
                         <el-select popper-class="select-item" class="dark" v-model="form.workExperience" placeholder="请选择工作年限要求">
                             <el-option v-for="(item, index) in workExperienceList" :key="index" :label="item.label"  :value="item.value">{{item.label}}</el-option>
@@ -229,6 +262,7 @@
 
             </div>
         </div>
+    </el-form>
         <div class="subBtn">
             <span>发布信息即表示遵守《和光通职位信息发布规则》，如果违反规则则可能导致您的账号异常</span>
             <!-- <div class="btn del">删除</div> -->
@@ -238,13 +272,14 @@
 </template>
 
 <script setup>
-import { computed, ref, onBeforeMount, onMounted, watch, provide } from 'vue';
+import { computed, ref, onBeforeMount, onMounted, reactive, watch, provide } from 'vue';
 import { getEnterprisePositionItemAPI } from '@/apis/enterprisePosition';
 import PositionInput from '@/components/PositionInput.vue';
 import { getWorkCitiesAPI } from '@/apis/common';
 import cityList from '@/assets/address.json'
 // const cityList = ref([])
 const flag = ref(1)
+const formRef = ref()
 const emit = defineEmits(['flag','form'])
 const props = defineProps({
     // id: { type: Number, default: null }
@@ -265,6 +300,51 @@ const props = defineProps({
 onMounted(()=>{
    // getCityList()
 })
+
+const rules = reactive({
+    name:[
+        { required: true, message: '职位名称不能为空', trigger: 'blur' },
+    ],
+    title:[
+        { required: true, message: '职位标题不能为空', trigger: 'blur' },
+    ],
+    description:[
+        { required: true, message: '职位详情不能为空', trigger: 'blur' },
+    ],
+
+    city:[
+        { required: true, message: '请选择工作地址', trigger: 'blur' },
+    ],
+    salaryDown:[
+        { required: true, message: '请选择最低工资', trigger: 'change' },
+    ],
+    salaryUp:[
+        { required: true, message: '请选择最高工资', trigger: 'change' },
+    ],
+    requirement:[
+        { required: true, message: '任职要求不能为空', trigger: 'blur' },
+    ],
+    workExperience:[
+        { required: true, message: '工作年限不能为空', trigger: 'change' },
+    ]
+})
+
+const validateForm = () => {
+    return new Promise((resolve, reject) => {
+        if (!formRef.value) {
+            reject(new Error('表单引用未找到'))
+            return
+        }
+
+        formRef.value.validate((valid) => {
+            if (valid) {
+                resolve(true)
+            } else {
+                reject(new Error('请完善表单信息'))
+            }
+        })
+    })
+}
 
 //打开弹窗
 const handleOpen = (e) =>{
@@ -564,7 +644,12 @@ watch(
 //   form.value.positionArr = uniqueNames;
 // }
 // provide("getPositionTags", getPositionTags)
-const subb = () => {
+const subb = async() => {
+    if(form.value.requirement==''){
+        ElMessage.error('任职要求不能为空') 
+        return
+    }
+    await validateForm()
     emit('form', form)
 
 }
@@ -576,7 +661,9 @@ const subb = () => {
     color: #666666;
     margin: 8px 0;
 }
-
+.label-required {
+    color: #f56c6c;
+  }
 .el-input-tag{
     height: 50px;
     font-size: 20px;
