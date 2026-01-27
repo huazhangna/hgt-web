@@ -33,24 +33,25 @@ export const aiAPI = {
 
 //职位详情ai帮填
 export const aiDescriptionAPI = (positionTitle, positionType) => {
-  let url = '/content/ai/position/description?positionTitle=' + positionTitle;
+  const params = { positionTitle }
   if (positionType) {
-    url += '&positionType=' + positionType;
+    params.positionType = positionType
   }
-  return http.post(url);
+  return http.post('/content/ai/position/description', null, { params })
 }
 
 //任职要求ai帮填
 export const aiRequirementAPI = (positionTitle, positionDescription, positionType) => {
   const params = new URLSearchParams()
-    params.append('positionTitle', positionTitle)
+  params.append('positionTitle', positionTitle)
   params.append('positionDescription', positionDescription)
-  params.append('positionType', positionType)
- return http.post('/content/ai/position/requirement', params.toString())
-  // return http.post('/content/ai/position/requirement', {
-  //   positionTitle: positionTitle,
-  //   positionDescription: positionDescription,
-  //   positionType: positionType
-  // })
+  if (positionType) {
+    params.append('positionType', positionType)
+  }
+  return http.post('/content/ai/position/requirement', params.toString(), {
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded'
+    }
+  })
 }
 
