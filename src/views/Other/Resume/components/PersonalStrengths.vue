@@ -12,16 +12,32 @@
                     <!-- <div class="title">在校经历（选填）</div> -->
                     <div class="option-item">
                         <div class="item">
-                            <div class="textBox" v-if="form">
-                                <div class="tip">
-                                    <div class="len" >
-                                        <span>{{ form.personalAdvantage.length }}</span><span class="max">{{ maxLen }}</span>
-                                    </div>
-                                    <!-- <div class="useAi uselink">Ai帮填</div> -->
-                                </div>
-                                <textarea placeholder="用1-2句话向老板快速介绍一下自己，请至少输入3个字也可以总结一下之前的工作成果，也可以向老板展示您的工作技能和经验"
-                                    v-model="form.personalAdvantage" class="textCtx"></textarea>
-                            </div>
+                  
+                                <el-form-item prop="personalAdvantage">
+                                    <div class="textBox" v-if="form">
+                                        <div class="tip">
+                                            <div class="len" >
+                                                <span>{{ form.personalAdvantage.length }}</span><span class="max">{{ maxLen }}</span>
+                                            </div>
+                                            <!-- <div class="useAi uselink">Ai帮填</div> -->
+                                        </div>
+                                        <div class="textarea-wrapper">
+                                        <textarea 
+                                            v-model="form.personalAdvantage"
+                                             class="textCtx"></textarea>
+                                            <div class="placeholder-text" v-if="!form.personalAdvantage">
+                                                示例： 10 年互联网运营专家，擅长从 0 到 1 搭建用户体系。<br>
+                                                【管理经验】：曾带领 15 人团队，建立标准化运营SOP，提升团队效率 40%。<br>
+                                                【项目业绩】：在 XX 项目中，通过裂变营销在 3 个月内实现用户增长 200%，创收 500 万。<br>
+                                                【核心能力】：精通私域流量运营、数据分析及团队建设，拥有丰富的 K12 教育行业资源。<br>
+                                                请参考以上格式，输入您的专属优势
+                                            </div>
+                                        </div>
+                                    </div>                                      
+                                </el-form-item>
+                              
+                            
+
                         </div>
                     </div>
                 </div>
@@ -40,6 +56,7 @@ import { ref, reactive, watch } from 'vue'
 const form = defineModel()
 const step = defineModel('step')
 const formRef = ref()
+const minLength = 10  // 最少字符数
 
 // 限制工作内容最大输入长度
 const maxLen = ref(5000)
@@ -50,7 +67,24 @@ watch(() => form.value?.personalAdvantage, (newVal) => {
 })
 
 // 表单校验
-const rules = reactive({})
+const rules = reactive({
+    personalAdvantage: [
+        { 
+            required: true, 
+            message: '个人优势不能为空', 
+            trigger: 'blur' 
+        },
+        {
+            min: minLength,
+            message: `个人优势至少需要${minLength}个字符`,
+            trigger: 'blur'
+        },
+
+        {
+            trigger: 'blur'
+        }
+    ]
+})
 
 const validateForm = () => {
     return new Promise((resolve, reject) => {
@@ -70,7 +104,7 @@ const validateForm = () => {
 }
 
 const next = async () => {
-    // await validateForm()
+    await validateForm()
     step.value = 7
 }
 </script>
@@ -82,7 +116,9 @@ const next = async () => {
     padding-top: 12%;
     flex-direction: column;
     align-items: center;
-
+:deep(.el-form-item__content){
+    display: block;
+}
     .content {
         display: flex;
         flex-direction: column;
@@ -169,7 +205,10 @@ const next = async () => {
                                     }
                                 }
                             }
-
+                            .textarea-wrapper {
+                                position: relative;
+                                width: 100%;
+                            }
                             .textCtx {
                                 box-sizing: border-box;
                                 font-size: 20px;
@@ -183,6 +222,14 @@ const next = async () => {
                                 resize: none;
                                 font-family: 'PingFang SC', 'PingFang SC-400';
 
+                                width: 100%;              
+                                resize: vertical;
+                                white-space: pre-wrap;
+                                word-wrap: break-word;
+                                background: transparent;
+                                position: relative;
+                                z-index: 2;
+
                                 &::-webkit-scrollbar {
                                     display: none !important;
                                 }
@@ -193,7 +240,18 @@ const next = async () => {
                                 }
                             }
                         }
-
+                        .placeholder-text {
+                            position: absolute;
+                            top: 24px;
+                            left: 24px;
+                            right: 24px;
+                            color: #c0c4cc;
+                            font-size: 20px;
+                            line-height: 1.6;
+                            pointer-events: none; /* 允许点击穿透到 textarea */
+                            z-index: 1;
+                            white-space: pre-line; /* 关键：允许换行 */
+                        }
                         .btn {
                             display: flex;
                             justify-content: center;

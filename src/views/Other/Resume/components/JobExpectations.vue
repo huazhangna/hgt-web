@@ -9,7 +9,7 @@
             </div>
             <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
                 <div class="column-item">
-                    <div class="title">你理想的工作城市是</div>
+                    <div class="title"><span class="label-required">*</span> 你理想的工作城市是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="expectedWorkCity">
                             <el-select class="dark"  @input="handleInput" @focus="onFocus" filterable remote v-model="form.expectedWorkCity"  placeholder="请输入城市名称">
@@ -19,7 +19,7 @@
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">你的期望职位是</div>
+                    <div class="title"><span class="label-required">*</span> 你的期望职位是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="expectedPositionCode">
                             <el-select class="search dark" @input="handleInput1" @focus="onFocus1" 
@@ -48,7 +48,7 @@
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">你的期望月薪是</div>
+                    <div class="title"><span class="label-required">*</span> 你的期望月薪是</div>
                     <div class="option-item" style="gap: 8px;">
                         <el-form-item class="item" prop="expectedSalaryMin">
                             <el-select popper-class="select-item" class="dark" placeholder="请选择最低工资" v-model="form.expectedSalaryMin" @change="changeMin">
@@ -393,6 +393,9 @@ const handleInput = () => {
     flex-direction: column;
     align-items: center;
 
+        .label-required {
+        color: #f56c6c;
+      }
   /*  :deep(.el-input.dark .el-input__inner), :deep(.el-select.dark .el-input__inner) {
         &::placeholder {
            color: #a8abb2 !important;
