@@ -27,12 +27,30 @@ export const aiAPI = {
 }
 
 //职位详情ai帮填
+// export const aiDescriptionAPI = (positionTitle, positionType) => {
+//   return http.post('/content/ai/position/description?positionTitle='+positionTitle+'&positionType='+positionType)
+// }
+
+//职位详情ai帮填
 export const aiDescriptionAPI = (positionTitle, positionType) => {
-  return http.post('/content/ai/position/description?positionTitle='+positionTitle+'&positionType='+positionType)
+  let url = '/content/ai/position/description?positionTitle=' + positionTitle;
+  if (positionType) {
+    url += '&positionType=' + positionType;
+  }
+  return http.post(url);
 }
 
 //任职要求ai帮填
 export const aiRequirementAPI = (positionTitle, positionDescription, positionType) => {
-  return http.post('/content/ai/position/requirement?positionTitle=' + positionTitle + '&positionDescription=' + positionDescription +'&positionType='+positionType)
+  const params = new URLSearchParams()
+    params.append('positionTitle', positionTitle)
+  params.append('positionDescription', positionDescription)
+  params.append('positionType', positionType)
+ return http.post('/content/ai/position/requirement', params.toString())
+  // return http.post('/content/ai/position/requirement', {
+  //   positionTitle: positionTitle,
+  //   positionDescription: positionDescription,
+  //   positionType: positionType
+  // })
 }
 
