@@ -62,15 +62,21 @@
         <el-form class="column-box" :model="currentForm" :rules="rules" ref="formRef">
         <div class="column-box">
             <div class="column-item">
-                <div class="title">公司名称</div>
+                <div class="title"><span class="label-required">*</span> 公司名称</div>
                 <div class="item">
-                    <el-input class="white" v-model="currentForm.company" placeholder="您入职公司的名称"></el-input>
+                    <el-form-item prop="company">
+                        <el-input class="white" v-model="currentForm.company" placeholder="您入职公司的名称"></el-input>
+                    </el-form-item>
+                    
                 </div>
             </div>
             <div class="column-item">
-                <div class="title">职位名称</div>
-                <div class="item">
-                    <el-input class="white" v-model="currentForm.position" placeholder="您的职位名称"></el-input>
+                <div class="title"><span class="label-required">*</span> 职位名称</div>
+                <div>
+                    <el-form-item prop="position">
+                        <el-input class="white" v-model="currentForm.position" placeholder="您的职位名称"></el-input>
+                    </el-form-item>
+                    
                     <!-- <el-select class="white" v-model="currentForm.job" placeholder="您入职公司的名称"></el-select> -->
                 </div>
             </div>
@@ -81,7 +87,7 @@
                 </div>
             </div>
             <div class="column-item">
-                <div class="title">在职时间</div>
+                <div class="title"><span class="label-required">*</span> 在职时间</div>
                 <div class="item">
                     <el-form-item prop="startDate">
                         <el-date-picker :disabled-date="disabledDate" class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
@@ -135,11 +141,14 @@
                 </div>
             </div>
             <div class="column-item" style="grid-column: 3 / 1;">
-                <div class="title">工作内容</div>
+                <div class="title"><span class="label-required">*</span> 工作内容</div>
                 <div class="item">
-                    <TextareaBox v-model="currentForm.description" :max-len="3000"
-                        :placeholder="'1.为老客户在线解决异议问题，维护更新客户信息\n2.通知高客参加活动及活动礼品领取登记\n3.为公司养老、医养业务板块发展新客户'">
-                    </TextareaBox>
+                    <el-form-item style="width:100%" prop="description">
+                        <TextareaBox v-model="currentForm.description" :max-len="3000"
+                            :placeholder="'1.为老客户在线解决异议问题，维护更新客户信息\n2.通知高客参加活动及活动礼品领取登记\n3.为公司养老、医养业务板块发展新客户'">
+                        </TextareaBox>                        
+                    </el-form-item>
+
                 </div>
             </div>
             <div class="column-item" style="grid-column: 3 / 1;">
@@ -246,10 +255,18 @@ const clear = () => {
 }
 
 const rules = reactive({
+    company: [
+        { required: true, message: '请输入公司名称', trigger: 'blur' }
+    ],
+    position: [
+        { required: true, message: '请输入职位名称', trigger: 'blur' }
+    ],
     startDate: [
         { required: true, message: '请输入项目开始时间', trigger: 'change' }
     ],
-
+    description: [
+        { required: true, message: '请输入工作内容', trigger: 'blur' }
+    ]
 })
 
 const validateForm = () => {
@@ -480,6 +497,10 @@ const submit = async() => {
 
 }
 
+.label-required {
+    color: #f56c6c;
+  }
+  
 .custom-footer {
     width: 100%;
     .until-now-btn {

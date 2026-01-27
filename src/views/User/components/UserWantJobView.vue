@@ -35,47 +35,59 @@
         <div v-show="startEdit" class="editBox">
            
             <h3>{{ isEditMode ? '修改' : '添加' }}求职期望</h3>
-           
-            <div class="column-box">
+         
+            <el-form class="column-box" :model="currentForm" :rules="rules" ref="formRef">
                 <div class="column-item">
-                    <div class="title">求职类型</div>
+                    <div class="title"><span class="label-required">*</span> 求职类型</div>
                     <div class="item">
-                        <div :class="{ btn: true, select: currentForm.workType == 'FULL_TIME' }" @click="currentForm.workType = 'FULL_TIME'">
+                      <el-form-item prop="workType">
+                        <div :class="{ btn: true, select: currentForm.workType == 'FULL_TIME' }" :model="currentForm.workType" @click="currentForm.workType = 'FULL_TIME'">
                             <span>全职</span>
                         </div>
-                        <div :class="{ btn: true, select: currentForm.workType == 'PART_TIME' }" @click="currentForm.workType = 'PART_TIME'">
+                        <div :class="{ btn: true, select: currentForm.workType == 'PART_TIME' }" :model="currentForm.workType" @click="currentForm.workType = 'PART_TIME'">
                             <span>兼职</span>
-                        </div>
+                        </div> 
+                       </el-form-item> 
+
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">期望岗位</div>
+                    <div class="title"><span class="label-required">*</span> 期望岗位</div>
                     <div class="item">
-                        <PositionInput class="white" v-model="currentForm.positionTags"></PositionInput>
+                        <el-form-item prop="positionTags">
+                            <PositionInput class="white" v-model="currentForm.positionTags"></PositionInput>
+                        </el-form-item>
+                        
                         <!-- <el-input class="white" v-model="currentForm.job" placeholder="选择期望职业" /> -->
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">薪资要求</div>
+                    <div class="title"><span class="label-required">*</span> 薪资要求</div>
                     <div class="item">
                         <!-- <el-input type="number" class="white" v-model="currentForm.expectedSalaryMin" placeholder="选择薪资范围"></el-input> -->
-                        <el-select class="white" v-model="currentForm.expectedSalaryMin" placeholder="选择薪资范围">
-                            <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
-                            :value="item.value" />
-                        </el-select>
+                        <el-form-item prop="expectedSalaryMin">
+                            <el-select class="white" v-model="currentForm.expectedSalaryMin" placeholder="选择薪资范围">
+                                <el-option v-for="(item, index) in salaryMinList" :key="index" :label="item.label"
+                                :value="item.value" />
+                            </el-select>                            
+                        </el-form-item>
+
                         <span>至</span>
                         <!-- <el-input type="number" class="white" v-model="currentForm.expectedSalaryMax"  placeholder="选择薪资范围"></el-input> -->
-                        <el-select class="white" v-model="currentForm.expectedSalaryMax" placeholder="选择薪资范围">
+                        <el-form-item prop="expectedSalaryMax">
+                          <el-select class="white" v-model="currentForm.expectedSalaryMax" placeholder="选择薪资范围">
                             <el-option v-for="(item, index) in salaryMaxList" :key="index" :label="item.label"
                             :value="item.value" />
-                        </el-select>
+                          </el-select>                          
+                        </el-form-item>
+
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">工作城市</div>
+                    <div class="title"><span class="label-required">*</span> 工作城市</div>
                     <div class="item">
-                      
-                        <el-select 
+                      <el-form-item prop="expectedWorkCity">
+                              <el-select 
                             class="white" 
                             v-model="currentForm.expectedWorkCity" 
                             placeholder="选择或输入工作城市"
@@ -85,17 +97,20 @@
                             clearable
                         >
                             <el-option v-for="(item, index) in cityList" :key="index" :value="item.itemLabel" :label="item.itemLabel"></el-option>
-                        </el-select>
+                        </el-select>                  
+                      </el-form-item>
+
                         <!-- <el-select class="white" v-model="currentForm.city" placeholder="选择工作城市">
                             <el-option></el-option>
                         </el-select> -->
                     </div>
                 </div>
-            </div>
+            </el-form>
             <div class="sub-box">
                 <div class="btn" @click="cancel">取消</div>
                 <div class="btn sub" @click="submit">保存</div>
             </div>
+        
         </div>
         <!-- 二次确认弹窗 -->
         <SecondConfirm v-model="confirmModel" @success="startEdit = false"></SecondConfirm>
@@ -109,7 +124,7 @@ import deepEqual from './general/deepequal'
 import PositionInput from '@/components/PositionInput2.vue';
 import { getWorkCitiesAPI } from '@/apis/common';
 import { ElMessage } from 'element-plus'
-
+const formRef = ref()
 const props = defineProps(['id'])
 const form = defineModel()
 const startEdit = ref(false)
@@ -226,6 +241,80 @@ const salaryMinList = ref([
    
 ])
 
+const rules = {
+  workType: [
+    { required: true, message: '请选择求职类型', trigger: 'blur' }
+  ],
+  positionTags: [
+    { 
+      required: true,
+      message: '请选择期望职位',
+      trigger: 'blur'
+    }
+  ],
+  expectedSalaryMin: [
+    { 
+      required: true,
+      validator: (rule, value, callback) => {
+        if (!value && value !== 0) {
+          callback(new Error('请选择最低薪资'))
+        } else if (value < 0) {
+          callback(new Error('薪资不能为负数'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
+  ],
+  expectedSalaryMax: [
+    { 
+      required: true,
+      validator: (rule, value, callback) => {
+        if (!value && value !== 0) {
+          callback(new Error('请选择最高薪资'))
+          return
+        }
+        
+        const minValue = currentForm.value.expectedSalaryMin
+        if (minValue !== undefined && minValue !== '' && value !== undefined && value !== '') {
+          if (parseFloat(value) <= parseFloat(minValue)) {
+            callback(new Error('最高薪资必须大于最低薪资'))
+            return
+          }
+        }
+        
+        callback()
+      },
+      trigger: 'blur'
+    }
+  ],
+  expectedWorkCity: [
+    { 
+      required: true, 
+      message: '请选择或输入工作城市', 
+      trigger: 'blur' 
+    }
+  ]
+}
+
+const validateForm = () => {
+    return new Promise((resolve, reject) => {
+        if (!formRef.value) {
+            reject(new Error('表单引用未找到'))
+            return
+        }
+
+        formRef.value.validate((valid) => {
+            if (valid) {
+                resolve(true)
+            } else {
+                reject(new Error('请完善表单信息'))
+            }
+        })
+    })
+}
+
 // 右侧薪资列表：只显示比左侧选中值大的选项，且包含260k
 const salaryMaxList = computed(() => {
     const minValue = currentForm.value.expectedSalaryMin;
@@ -313,7 +402,8 @@ const cancel = () => {
     clear()
     startEdit.value = false
 }
-const submit = () => {
+const submit = async() => {
+    await validateForm()
     // 确保包含必要的ID字段（从form中获取）
     if (form.value && form.value.resumeId) {
         currentForm.value.resumeId = form.value.resumeId
@@ -330,6 +420,10 @@ const submit = () => {
 </script>
 
 <style lang="scss" scoped>
+    .label-required {
+        color: #f56c6c;
+      }
+    
 .user-column-box {
     border-radius: 6px;
 
@@ -340,6 +434,7 @@ const submit = () => {
             }
         }
     }
+
 
     .nav-title {
         display: flex;
@@ -425,6 +520,7 @@ const submit = () => {
                     padding: 4px 16px;
                     background-image: var(--background-lightGolden2);
                     border-radius: 28px;
+                  
 
                     span {
                         background-image: var(--background-golden);
@@ -467,7 +563,9 @@ const submit = () => {
         }
     }
 }
-
+:deep(.el-form-item){
+    width:100%
+}
 .editBox {
     border-radius: 20px;
     padding: 16px;
@@ -505,6 +603,7 @@ const submit = () => {
                     background: #fff;
                     border: 1px solid #e0e0e0;
                     border-radius: 8px;
+                    margin-right:12px;
 
 
 

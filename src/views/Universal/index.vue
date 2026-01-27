@@ -10,6 +10,9 @@
                     <div  v-if="timer=='true'">
                         <ReLogin v-model="promptModel"></ReLogin>
                     </div> 
+                    <div  v-if="isOtherDeviceLogin=='true'">
+                        <Offline v-model="promptModel1"></Offline>
+                    </div> 
                 <div class="nav-links">
                     <RouterLink to="/home">首页</RouterLink>
                   
@@ -156,7 +159,7 @@
 </template>
 
 <script setup>
-import { nextTick, provide, ref, onMounted, onUnmounted, watch, inject } from 'vue';
+import { nextTick, provide, ref, onMounted, onUnmounted, onBeforeUnmount, watch, inject } from 'vue';
 import LoginModel from '@/components/LoginModel.vue';
 import { useUserStore } from '@/stores/user';
 import GeneralModel from '@/components/GeneralModel.vue';
@@ -164,6 +167,7 @@ import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import ChatDrawer from '../Other/Chat/ChatDrawer.vue';
 import NotifyDrawer from '../Other/Notify/NotifyDrawer.vue';
 import ReLogin from '@/components/ReLogin.vue'
+import Offline from '@/components/Offline.vue'
 import { ElMessage } from 'element-plus';
 // chatAPI 已移除，未读消息数量通过WebSocket推送更新
 import { GetUserDetailAPI } from '@/apis/user';
@@ -176,6 +180,7 @@ import { useFirstLoad } from '@/composables/useFirstLoad'
 const { isFirstLoad, loadType } = useFirstLoad()
 const modelRef = ref(false) // 登录
 const promptModel = ref(false)
+const promptModel1 = ref(false)
 const chatRef = ref(false) // 聊天
 const notifyRef = ref(false) // 通知
 const totalUnreadCount = ref(0) // 总未读消息数量
@@ -191,15 +196,26 @@ const userStore = useUserStore()
 const router = useRouter()
 const route = useRoute()
 const timer = ref('')
+const isOtherDeviceLogin = ref('')
 if(localStorage.getItem('timer')){
     localStorage.removeItem('timer')
 }
 timer.value = sessionStorage.getItem('timer') 
-if(timer.value==='true'){
+isOtherDeviceLogin.value = sessionStorage.getItem('isOtherDeviceLogin') 
+console.log('timerr', timer)
+if(timer.value==='true' && sessionStorage.getItem('pageClosed')){
+    console.log('timer1', timer)
     //userStore.userInfo=null;
     userStore.clearInfo()
-    router.push({ path: '/home' })
+  //  router.push({ path: '/home' })
     promptModel.value = true
+    console.log("promptModel", promptModel)
+}
+if(isOtherDeviceLogin.value==='true' && sessionStorage.getItem('pageClosed')){
+    console.log('isOtherDeviceLogin', isOtherDeviceLogin)
+    //userStore.userInfo=null;
+    userStore.clearInfo()
+    promptModel1.value = true
     console.log("promptModel", promptModel)
 }
 
@@ -222,6 +238,33 @@ if(timer.value==='true'){
    
 //     promptModel.value = false
 // }
+// 页面关闭前的处理函数
+const handleBeforeUnload = (event) => {
+  // 执行一些同步操作，如保存数据
+ alert('页面即将关闭');
+  
+  // 如果需要显示确认对话框，取消注释下面的代码
+  // event.preventDefault();
+  // event.returnValue = ''; // 浏览器需要这个设置才能显示确认框
+};
+
+// 页面关闭时的处理函数
+const handleUnload = () => {
+  // 执行一些清理操作
+  alert('页面已经关闭');
+};
+
+// 组件挂载时添加事件监听
+onMounted(() => {
+  window.addEventListener('beforeunload', handleBeforeUnload);
+  window.addEventListener('unload', handleUnload);
+});
+
+// 组件卸载时移除事件监听，避免内存泄漏
+onBeforeUnmount(() => {
+  window.removeEventListener('beforeunload', handleBeforeUnload);
+  window.removeEventListener('unload', handleUnload);
+});
 
 const { CustormerCtx, openCustormer } = inject('custormer')
 
@@ -234,6 +277,9 @@ const openHelpChat = () => {
 const login = () => {
     status.value = 0
     modelRef.value = true
+    if(sessionStorage.getItem('timer')){
+        sessionStorage.removeItem('timer')
+    }
     emit("status", status)
 }
 
@@ -241,6 +287,9 @@ const login = () => {
 const resume = () => {
     status.value = 2
     modelRef.value = true
+    if(sessionStorage.getItem('timer')){
+        sessionStorage.removeItem('timer')
+    }
     emit("status", status)
 }
 //广场登录
@@ -253,6 +302,9 @@ const square = () => {
 const hire = () => {
     status.value = 1
     modelRef.value = true
+    if(sessionStorage.getItem('timer')){
+        sessionStorage.removeItem('timer')
+    }
     emit("status", status)
 }
 
@@ -260,6 +312,9 @@ const hire = () => {
 const goToEnterpriseLogin = () => {
     status.value = 1  // 设置status为1，登录弹窗会自动选择"我要招人"
     modelRef.value = true  // 打开登录弹窗
+    if(sessionStorage.getItem('timer')){
+        sessionStorage.removeItem('timer')
+    }
     emit("status", status)
 }
 // 注意：未读消息数量通过WebSocket推送更新，不再主动调用API
