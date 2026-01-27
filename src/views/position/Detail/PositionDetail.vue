@@ -38,12 +38,7 @@
                       
                     </div>
                     <div class="academic" v-if="detail.education">
-                       <span v-if="detail.education=='HIGH_SCHOOL'">高中以下</span>  
-                       <span v-else-if="detail.education=='JUNIOR_COLLEGE'">大专</span>  
-                       <span v-else-if="detail.education=='BACHELOR'">本科</span>  
-                       <span v-else-if="detail.education=='MASTER'">硕士</span>  
-                       <span v-else-if="detail.education=='DOCTOR'">博士</span> 
-                     
+                       <span>{{ educationMap[detail.education] || detail.education }}</span>
                     </div>
                     <div class="createTime">
                        {{ isToday(detail.releaseDate) ? '今日发布' : detail.releaseDate }} 
@@ -118,7 +113,7 @@
 import { useRoute, useRouter } from 'vue-router';
 import FooterView from '@/components/FooterView.vue';
 import TimeOrAdv from '@/components/TimeOrAdv.vue'
-import { ref, onMounted, toRaw, watch, inject } from 'vue';
+import { ref, onMounted, watch, inject } from 'vue';
 import { getPositionItemAPI } from '@/apis/position'
 import { getCompanyInfo } from '@/apis/company'
 import ReaumeDrawer from '@/views/Other/Resume/ReaumeDrawer.vue';
@@ -133,6 +128,27 @@ import Breadcrumb from '@/components/Breadcrumb.vue';
 import { applyPositionAPI } from '@/apis/application';
 import { getDefaultResumeAPI } from '@/apis/user';
 import { useUserStore } from '@/stores/user';
+import { ElMessage } from 'element-plus';
+
+// 工作经验映射表
+const workExperienceMap = {
+  'LT_1_YEAR': '1年以下',
+  'ONE_TO_THREE': '1~3年',
+  'THREE_TO_FIVE': '3~5年',
+  'FIVE_TO_EIGHT': '5~8年',
+  'EIGHT_TO_TEN': '8~10年',
+  'GT_TEN': '10年以上',
+  'ANY': '经验不限'
+};
+
+// 学历映射表
+const educationMap = {
+  'HIGH_SCHOOL': '高中以下',
+  'JUNIOR_COLLEGE': '大专',
+  'BACHELOR': '本科',
+  'MASTER': '硕士',
+  'DOCTOR': '博士'
+};
 
 const route = useRoute()
 const userStore = useUserStore();
@@ -140,30 +156,12 @@ const openReaume = ref(false)
 const prompModel = ref(false)
 //公司信息
 const compInfo = ref({})
-// 初始化目标日期（空值，后续动态赋值）
-const targetDate = ref('');
 
 const success = (e) => {
     userStore.userInfo.hasResume = 1;
 }
 
-
-// 随机生成一个日期（示例逻辑）
-const setRandomDate = () => {
-  const today = new Date();
-  // 随机生成未来 30 天内的一个日期
-  const randomDays = Math.floor(Math.random() * 30);
-  const randomDate = new Date(today);
-  randomDate.setDate(today.getDate() + randomDays);
-
-  // 格式化为 'YYYY-MM-DD'
-  const year = randomDate.getFullYear();
-  const month = String(randomDate.getMonth() + 1).padStart(2, '0');
-  const day = String(randomDate.getDate()).padStart(2, '0');
-  targetDate.value = `${year}-${month}-${day}`;
-};
-
-// 判断函数（不变）
+// 判断日期是否为今天
 const isToday = (date) => {
   const target = new Date(date);
   const today = new Date();
@@ -173,24 +171,6 @@ const isToday = (date) => {
     target.getDate() === today.getDate()
   );
 };
-const detail = ref({})
-const idd = ref(0)
-
- idd.value = route.params.id
- onMounted(()=>{
-    getPositionInfo(idd.value)
- })
- const getPositionInfo = async(id) => {
-    const res = await getPositionItemAPI(id)
-    console.log('详', res)
-    detail.value = res.data
-    detail.value.releaseDate = (detail.value.releaseDate).substring(0,10)
-    detail.value['benefitsArr'] = detail.value.benefits.split(',')
-    detail.value['cityArr'] = detail.value.city.split(',')
-    detail.value['positionTagsArr'] = detail.value.positionTags.split(',')
-    getCompanyInfos(detail.value.companyId)
-  
- }
 
 const router = useRouter()
 const gotoComp = () => {
@@ -198,8 +178,8 @@ const gotoComp = () => {
     window.open(route.href, '_blank')
 }
 
- //根据id 获取公司信息
- const getCompanyInfos = async(companyId) =>{
+// 根据id 获取公司信息
+const getCompanyInfos = async(companyId) =>{
     compInfo.value = await getCompanyInfo(companyId)
     if(compInfo.value.companyAlbum){
       compInfo.value['companyAlbumArr'] = compInfo.value.companyAlbum.split(',')
@@ -208,29 +188,37 @@ const gotoComp = () => {
     if(compInfo.value.companyBenefits){
       compInfo.value['companyBenefitsArr'] = compInfo.value.companyBenefits.split(',')
     }
-
- }
-
-
-
-// 注入聊天功能
-const globalChat = inject('chat');
-
-
-if (!globalChat) {
-  console.error('❌ [聊天注入] globalChat 注入失败！');
-} else {
-  console.log('✅ [聊天注入] globalChat 注入成功');
 }
 
-const { chatWithHr } = globalChat || {};
+// 职位详情数据
+const detail = ref({})
+const loading = ref(false);
 
-if (!chatWithHr) {
-  console.error('❌ [聊天注入] chatWithHr 函数不存在！');
-} else {
-  console.log('✅ [聊天注入] chatWithHr 函数存在');
+// 获取职位详情
+const getPositionInfo = async(id) => {
+  if (!id) {
+    ElMessage.error('职位ID不存在');
+    return;
+  }
+  
+  try {
+    loading.value = true;
+    const res = await getPositionItemAPI(id)
+    detail.value = res.data
+    detail.value.releaseDate = (detail.value.releaseDate).substring(0,10)
+    detail.value['benefitsArr'] = detail.value.benefits.split(',')
+    detail.value['cityArr'] = detail.value.city.split(',')
+    detail.value['positionTagsArr'] = detail.value.positionTags.split(',')
+    getCompanyInfos(detail.value.companyId)
+  } catch (error) {
+    ElMessage.error('获取职位详情失败');
+    console.error('获取职位详情失败:', error);
+  } finally {
+    loading.value = false;
+  }
 }
 
+// 立即沟通功能
 const chat = async () => {
     console.log('========================================');
     console.log('💬 [JobDetail-立即沟通] 点击立即沟通按钮');
@@ -287,22 +275,9 @@ const chat = async () => {
         
         const applyRes = await applyPositionAPI(applyData);
         console.log('💬 [JobDetail-立即沟通] 申请职位成功:', applyRes);
-        // ElMessage.success('申请成功，正在为您打开聊天窗口...');
         if(applyRes?.code==200){
           ElMessage.success('申请已送达，可联系顾问跟踪最新进展！');
         }
-        
-        
-        // 第三步：发起聊天
-        console.log('💬 [JobDetail-立即沟通] 步骤3：发起与HR的聊天');
-        
-        // if (chatWithHr) {
-        //     await chatWithHr(hrUserId);
-        //     console.log('💬 [JobDetail-立即沟通] 聊天窗口已打开');
-        // } else {
-        //     // 兼容旧方式，触发 emit
-        //     emit("chat", detail);
-        // }
         
     } catch (error) {
         console.error('💬 [JobDetail-立即沟通] 操作失败:', error);
@@ -349,136 +324,9 @@ const submit = () => {
     openReaume.value = true
 }
 
-// 职位详情数据
-const positionDetail = ref(null);
-const loading = ref(false);
-
-const getPositionDetail = async () => {
-  if (!route.params.id) {
-    ElMessage.error('职位ID不存在');
-    return;
-  }
-  
-  try {
-    loading.value = true;
-    const res = await getPositionItemAPI(route.params.id);
-    positionDetail.value = res.data;
-
-  } catch (error) {
-
-    ElMessage.error('获取职位详情失败');
-  } finally {
-    loading.value = false;
-  }
-};
-
-// 立即沟通功能（申请职位 + 发起聊天）
-const handleChatClick = async () => {
-  alert('点击了立即沟通按钮'); // 测试按钮是否被点击
-
-  
-  // 检查是否登录
-  if (!userStore.userInfo || !userStore.userInfo.id) {
-    ElMessage.warning('请先登录');
-
-    return;
-  }
-  
-  if (!positionDetail.value) {
-    ElMessage.warning('请先加载职位详情');
-    return;
-  }
-  
-  
-  // 从职位详情中获取HR的userId
-  const hrUserId = positionDetail.value.userId || positionDetail.value.hrId || positionDetail.value.hrUserId;
-  const positionId = positionDetail.value.id;
-  
-  
-  if (!hrUserId) {
-    ElMessage.error('无法获取HR信息，请联系客服');
-    console.error('💬 [立即沟通] 职位详情中没有HR用户ID');
-    return;
-  }
-  
-  try {
-    // 第一步：获取默认简历ID
-    console.log('💬 [立即沟通] 步骤1：获取默认简历');
-    let resumeId = 0;
-    
-    try {
-      const resumeRes = await getDefaultResumeAPI();
-      console.log('💬 [立即沟通] 获取默认简历成功:', resumeRes);
-      resumeId = resumeRes.data?.id || resumeRes.data?.resumeId || 0;
-      console.log('💬 [立即沟通] 简历ID:', resumeId);
-    } catch (resumeError) {
-      console.warn('💬 [立即沟通] 获取默认简历失败，使用0作为简历ID:', resumeError);
-      // 如果获取失败，继续使用0
-    }
-    
-    // 第二步：申请职位
-    console.log('💬 [立即沟通] 步骤2：开始申请职位');
-    
-    const applyData = {
-      positionId: positionId,
-      resumeId: resumeId,
-      coverLetter: '你好' // 默认求职信
-    };
-    
-    console.log('💬 [立即沟通] 申请数据:', applyData);
-    
-    const applyRes = await applyPositionAPI(applyData);
-    console.log('💬 [立即沟通] 申请职位成功:', applyRes);
-    ElMessage.success('申请成功，正在为您打开聊天窗口...');
-    
-
-    
-    // await chatWithHr(hrUserId);
-  
-    
-  } catch (error) {
-    console.error('💬 [立即沟通] 操作失败:', error);
-    console.error('💬 [立即沟通] 错误详情:', error.response?.data);
-    
-    // 提取错误信息，优先使用后端返回的具体错误信息
-    let errorMessage = '申请失败，请稍后重试';
-    
-    // 优先从错误响应中提取错误信息
-    if (error.response?.data?.message) {
-      // 后端返回的具体错误信息（如："一周内已申请过该职位，请勿重复申请"）
-      errorMessage = error.response.data.message;
-    } else if (error.message && error.message !== 'Request failed with status code 400') {
-      // 如果错误对象本身有 message，且不是通用的 HTTP 错误信息，使用它
-      errorMessage = error.message;
-    }
-    
-    // 根据错误类型给出提示
-    if (error.response?.status === 400) {
-      // 检查是否是重复申请的错误
-      if (errorMessage.includes('已申请') || errorMessage.includes('重复') || errorMessage.includes('一周内')) {
-        // 显示后端返回的具体错误信息
-        ElMessage.warning(errorMessage);
-        // 即使申请失败（已申请过），仍然可以发起聊天
-        /* try {
-          // await chatWithHr(hrUserId);
-        } catch (chatError) {
-          ElMessage.error('打开聊天失败，请稍后重试');
-        } */
-      } else {
-        ElMessage.error(errorMessage);
-      }
-    } else if (error.response?.status === 401) {
-      ElMessage.error('请先登录');
-    } else {
-      ElMessage.error(errorMessage);
-    }
-  }
-
-};
-
 // 组件挂载时获取职位详情
-onMounted(() => {
-  getPositionDetail();
+onMounted(()=>{
+    getPositionInfo(route.params.id)
 });
  
 // 面包屑自动生成导航

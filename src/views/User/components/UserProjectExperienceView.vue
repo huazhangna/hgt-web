@@ -50,15 +50,22 @@
         <h3 v-else>添加项目经历</h3>
         <el-form class="column-box" :model="currentForm" :rules="rules" ref="formRef">
             <div class="column-item">
-                <div class="title">项目名称</div>
+                <div class="title"><span class="label-required">*</span> 项目名称</div>
                 <div class="item">
-                    <el-input class="white" v-model="currentForm.projectName" placeholder="您开发的项目名称"></el-input>
+                    <el-form-item style="width:100%" prop="projectName">
+                        <el-input class="white" v-model="currentForm.projectName" placeholder="您开发的项目名称"></el-input>
+                    </el-form-item>
+                    
                 </div>
             </div>
             <div class="column-item">
-                <div class="title">项目角色</div>
+
+                <div class="title"><span class="label-required">*</span> 项目角色</div>
                 <div class="item">
-                    <el-input class="white" v-model="currentForm.role" placeholder="您入职的项目角色"></el-input>
+                    <el-form-item style="width:100%" prop="role">
+                        <el-input class="white" v-model="currentForm.role" placeholder="您入职的项目角色"></el-input>
+                    </el-form-item>                    
+                    
                 </div>
             </div>
             <div class="column-item">
@@ -68,7 +75,7 @@
                 </div>
             </div>
             <div class="column-item">
-                <div class="title">项目开始时间</div>
+                <div class="title"><span class="label-required">*</span> 项目开始时间</div>
                 <div class="item">
                     <el-form-item prop="startDate">
                         <el-date-picker :disabled-date="disabledDate" class="white" v-model="currentForm.startDate" @change="changeStartTime" style="width: 100%;height: 52px;"
@@ -79,7 +86,7 @@
                         <el-option></el-option>
                     </el-select> -->
                     <span>至</span>
-                    <el-form-item >
+                    <el-form-item>
                         <el-date-picker 
                         :popper-options="{
                             placement: 'bottom',
@@ -120,11 +127,14 @@
                 </div>
             </div>
             <div class="column-item" style="grid-column: 3 / 1;">
-                <div class="title">项目描述</div>
+                <div class="title"><span class="label-required">*</span> 项目描述</div>
                 <div class="item">
-                    <TextareaBox v-model="currentForm.projectDescription" :max-len="3000"
-                        :placeholder="'介绍该项目，向面试官展示您的项目经验\n例如：\n1.项目描述...\n2.人员分工...\n3.我的分工...'">
-                    </TextareaBox>
+                    <el-form-item style="width:100%" prop="projectDescription">
+                        <TextareaBox v-model="currentForm.projectDescription" :max-len="3000"
+                            :placeholder="'介绍该项目，向面试官展示您的项目经验\n例如：\n1.项目描述...\n2.人员分工...\n3.我的分工...'">
+                        </TextareaBox>          
+                    </el-form-item>
+       
                 </div>
             </div>
             <div class="column-item" style="grid-column: 3 / 1;">
@@ -212,8 +222,17 @@ const disabledDate = (time) => {
 
 
 const rules = reactive({
+    projectName: [
+        { required: true, message: '请输入项目名称', trigger: 'change' }
+    ],
+    role: [
+        { required: true, message: '请输入项目角色', trigger: 'change' }
+    ],
     startDate: [
         { required: true, message: '请输入项目开始时间', trigger: 'change' }
+    ],
+    projectDescription: [
+        { required: true, message: '请输入项目描述', trigger: 'change' }
     ],
 
 })
@@ -316,7 +335,7 @@ const changeLastTime = (e) =>{
 }
 
 const submit = async() => {
-    if(currentForm.value.endDate < currentForm.value.startDate){
+    if(currentForm.value.endDate && currentForm.value.endDate < currentForm.value.startDate){
             ElMessage.error("项目结束时间不能早于项目开始时间")
             return
     }
@@ -559,6 +578,10 @@ const submitDel = () => {
         }
     }
 }
+
+.label-required {
+    color: #f56c6c;
+  }
 
 .editBox {
     border-radius: 20px;

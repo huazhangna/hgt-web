@@ -29,20 +29,172 @@ const processQueue = (error, token = null) => {
     failedQueue = []
 }
 
-// 添加页面加载状态标志
-let isFirstLoad = true
+// 增强的页面刷新检测
+let _isFirstLoad = true
+let _isPageRefresh = false
+
+// 页面加载检测函数
+const detectPageLoadType = () => {
+    console.log('开始检测页面加载类型...')
+    
+    // 方法1: 使用性能API
+    if (window.performance && window.performance.navigation) {
+        const nav = window.performance.navigation
+        _isFirstLoad = nav.type === 0
+        _isPageRefresh = nav.type === 1
+        
+        console.log('performance.navigation检测结果:', {
+            type: nav.type,
+            isFirstLoad: _isFirstLoad,
+            isPageRefresh: _isPageRefresh
+        })
+    }
+    
+    // 方法2: 使用sessionStorage检测
+    const pageLoadDetected = sessionStorage.getItem('pageLoadDetected')
+    
+    if (!pageLoadDetected) {
+        // 第一次进入页面
+        _isFirstLoad = true
+        _isPageRefresh = false
+        sessionStorage.setItem('pageLoadDetected', 'true')
+        console.log('sessionStorage检测: 初次加载')
+    } else {
+        // 不是第一次进入，判断是否是刷新
+        const lastLoadTime = sessionStorage.getItem('lastLoadTime')
+        const currentTime = new Date().getTime()
+        
+        if (lastLoadTime) {
+            const timeDiff = currentTime - parseInt(lastLoadTime)
+            // 如果时间差小于5秒，很可能是刷新操作
+            _isPageRefresh = timeDiff < 5000
+            _isFirstLoad = false
+            
+            console.log('sessionStorage检测: 可能是刷新操作', {
+                timeDiff: timeDiff + 'ms',
+                isPageRefresh: _isPageRefresh
+            })
+        } else {
+            _isFirstLoad = false
+            _isPageRefresh = true
+            console.log('sessionStorage检测: 刷新操作 (无上次加载时间)')
+        }
+        
+        // 更新最后加载时间
+        sessionStorage.setItem('lastLoadTime', currentTime.toString())
+    }
+}
+
+
+
+
+// 判断页面是否是初次加载
+const isFirstLoad = () => {
+    return _isFirstLoad
+}
+
+// 判断页面是否是刷新操作
+const isPageRefresh = () => {
+    return _isPageRefresh
+}
+
+// 初始化页面加载时间记录
+const initPageLoadTime = () => {
+    // 只有在初次加载时记录时间
+    if (isFirstLoad()) {
+        const currentTime = new Date().getTime()
+        localStorage.setItem('pageFirstLoadTime', currentTime.toString())
+        console.log('初次加载，记录时间:', new Date(currentTime).toLocaleString())
+        return currentTime
+    }
+    return null
+}
+
+// 检查是否需要因长时间未关闭而跳转
+const checkLongTimeNoCloseAndRefresh = () => {
+    console.log('开始检查长时间未关闭...')
+    
+    // 只有在刷新操作时才检查
+    if(!sessionStorage.getItem('pageRefresh')){
+        if (!isPageRefresh()) {
+            console.log('不是刷新操作，跳过检查')
+            sessionStorage.setItem('pageRefresh', true)
+            return false
+        }        
+    }
+
+    
+    // 获取首次加载时间
+    const firstLoadTimeStr = localStorage.getItem('pageFirstLoadTime')
+
+    
+    // 如果没有首次加载时间，说明是新标签页，初始化时间
+    if (!firstLoadTimeStr) {
+        const currentTime = new Date().getTime()
+        localStorage.setItem('pageFirstLoadTime', currentTime.toString())
+        console.log('新标签页，初始化时间:', new Date(currentTime).toLocaleString())
+        return false
+    }
+    
+    const firstLoadTime = parseInt(firstLoadTimeStr)
+    const currentTime = new Date().getTime()
+    const timeDiff = currentTime - firstLoadTime
+    
+    console.log('时间检查详情:', {
+        firstLoadTime: new Date(firstLoadTime).toLocaleString(),
+        currentTime: new Date(currentTime).toLocaleString(),
+        timeDiff: timeDiff + 'ms',
+        timeDiffMinutes: Math.floor(timeDiff / 60000) + '分' + Math.floor((timeDiff % 60000) / 1000) + '秒'
+    })
+    
+    // 检查是否超过2分钟
+    const EXPIRY_TIME =  4 * 60 * 60 * 1000 // 2分钟
+    
+    if (timeDiff > EXPIRY_TIME) {
+        console.log('页面打开超过2分钟，刷新时跳转到首页')
+        console.log('触发条件：timeDiff=' + timeDiff + 'ms > ' + EXPIRY_TIME + 'ms')
+        
+        // 清除时间记录，避免重复触发
+        localStorage.removeItem('pageFirstLoadTime')
+        sessionStorage.setItem('timer', 'true')
+        
+        // 跳转到首页
+        setTimeout(() => {
+            window.location.replace('/')
+        }, 100)
+        
+        return true
+    } else {
+        console.log('页面打开未超过2分钟，不跳转')
+        return false
+    }
+}
+// 执行初始化检测
+detectPageLoadType()
+// 页面加载时检查长时间未关闭
+checkLongTimeNoCloseAndRefresh()
+
+
 
 // 判断当前页面是否是首页
 const isHomePage = () => {
-    // 获取当前URL路径
     const currentPath = window.location.pathname
-    // 判断是否是首页路径，根据你的路由配置调整
-    return currentPath === '/' || 
-           currentPath === '/home' || 
-           currentPath.includes('/home') ||
-           currentPath === '/index' ||
-           currentPath === '/index.html'
+    const homePaths = ['/', '/home', '/index', '/index.html', '/login']
+    return homePaths.some(path => currentPath === path)
+    // const result = homePaths.some(path => {
+    //     return currentPath === path || 
+    //            (path === '/home' && currentPath.startsWith('/home')) ||
+    //            (path === '/login' && currentPath.startsWith('/login'))
+    // })
+    console.log('首页检查:', { 
+        currentPath: currentPath, 
+        result: result
+    })
+    return result
 }
+
+// 初始化页面加载时间
+initPageLoadTime()
 
 // 请求拦截器
 httpInstance.interceptors.request.use(
@@ -50,34 +202,35 @@ httpInstance.interceptors.request.use(
         const userStore = useUserStore()
         const token = userStore.getToken()
         
-        // 调试日志：检查Token是否存在
-        if (import.meta.env.DEV) {
-            console.log('[HTTP请求拦截器]', {
-                url: config.url,
-                hasToken: !!token,
-                tokenLength: token ? token.length : 0,
-                userInfo: !!userStore.userInfo,
-                tokenPreview: token ? token.substring(0, 20) + '...' : 'null'
-            })
+        // 检查是否需要因长时间未关闭而跳转
+        const shouldRedirect = checkLongTimeNoCloseAndRefresh()
+        console.log('请求拦截器 - 是否需要跳转:', shouldRedirect, {
+            url: config.url,
+            isHomePage: isHomePage()
+        })
+        
+        if (shouldRedirect && !isHomePage()) {
+            console.log('请求前检查：需要跳转到首页（长时间未关闭后刷新）')
+            
+            // 设置一个标记，防止重复跳转
+            if (!sessionStorage.getItem('longTimeRedirectDone')) {
+                sessionStorage.setItem('longTimeRedirectDone', 'true')
+                
+                // 延迟跳转，确保日志能打印出来
+                setTimeout(() => {
+                    console.log('执行跳转到首页')
+                    window.location.replace('/')
+                }, 100)
+                
+                // 返回一个被拒绝的promise，阻止原始请求
+                return Promise.reject(new Error('长时间未操作，需要重新登录'))
+            }
         }
         
         if (token) {
             config.headers.Authorization = `Bearer ${token}`
-        } else {
-            // 如果没有Token，记录警告（可能是新标签页persist还未恢复）
-            if (import.meta.env.DEV) {
-                console.warn('[HTTP请求拦截器] 没有Token，请求可能失败:', config.url)
-            }
         }
         
-        // 如果是初次加载页面，添加标志
-        if (isFirstLoad) {
-            config._isFirstLoad = true
-            isFirstLoad = false // 设置为false，后续请求不再标记
-        }
-        
-        // 如果数据是 FormData，移除手动设置的 Content-Type
-        // 让浏览器自动设置正确的 Content-Type（包括 boundary）
         if (config.data instanceof FormData) {
             delete config.headers['Content-Type']
         }
@@ -85,8 +238,6 @@ httpInstance.interceptors.request.use(
         return config
     },
     (error) => {
-        // 请求发送失败
-        ElMessage.error('网络请求失败，请检查网络连接')
         return Promise.reject(error)
     }
 )
@@ -94,73 +245,115 @@ httpInstance.interceptors.request.use(
 // 响应拦截器
 httpInstance.interceptors.response.use(
     (response) => {
-        // 如果响应类型是blob，直接返回（不进行JSON解析）
+        // 处理blob响应
         if (response.config.responseType === 'blob' || response.data instanceof Blob) {
             return response
         }
         
-        // 判断是否是初次加载的请求
-        const isFirstLoadRequest = response.config._isFirstLoad === true
+        // 在响应中也检查一次，确保不会错过
+        const shouldRedirect = checkLongTimeNoCloseAndRefresh()
+        console.log('响应拦截器 - 是否需要跳转:', shouldRedirect)
         
-        // 如果HTTP状态码是200，处理响应数据
+        if (shouldRedirect && !isHomePage()) {
+            console.log('响应拦截器：需要跳转到首页')
+            
+            if (!sessionStorage.getItem('longTimeRedirectDone')) {
+                sessionStorage.setItem('longTimeRedirectDone', 'true')
+                
+                setTimeout(() => {
+                    window.location.replace('/')
+                }, 100)
+            }
+        }
+        
+        // 原有的响应处理逻辑
         if (response.status === 200) {
-            // 如果响应数据是数组（如字典接口直接返回数组），直接返回
             if (Array.isArray(response.data)) {
                 return response.data
             }
-            // 如果返回的是标准格式 { code: 200, data: [...] }
             if (response.data?.code === 200) {
                 return response.data
             }
-            // 如果返回的是错误格式 { code: xxx, message: '...' }
             if (response.data?.code !== undefined && response.data?.code !== 200) {
-                // HTTP状态码是200，但业务码不是200，应该作为错误抛出
-                // 这样会进入错误处理流程，可以统一处理401等错误
                 const businessCode = response.data?.code || 500
-                const errorMessage = response.data?.message || '请求失败'
-                if(response.data?.code==400){
-                    // 如果是初次加载且遇到400错误，可以选择不显示消息
-                    if (!isFirstLoadRequest) {
-                        ElMessage.error(errorMessage)
+               // const errorMessage = response.data?.message || '请求失败'
+                let errorMessage = '请求失败';
+                
+                // if (response.data?.code == 400) {
+                //     ElMessage.error(errorMessage)
+                //     return
+                // }
+                    switch (businessCode) {
+                        case 400:
+                            errorMessage = '请求参数错误';
+                            break;
+                        case 401:
+                            errorMessage = '登录已过期，请重新登录';
+                            break;
+                        case 403:
+                            errorMessage = '没有权限访问该资源';
+                            break;
+                        case 404:
+                            errorMessage = '请求的资源不存在';
+                            break;
+                        case 500:
+                            errorMessage = '服务器内部错误';
+                            break;
+                        default:
+                            errorMessage = '请求失败';
+                            break;
                     }
-                    return
-                }
                 
                 const error = new Error(errorMessage)
-                // 创建完整的错误响应对象，确保错误拦截器能正确处理
-                // 注意：这里将业务码设置为 status，这样错误拦截器可以根据 status 判断错误类型
-                error.response = {
-                    status: businessCode,  // 使用业务码作为 status，这样错误拦截器可以根据它判断错误类型
-                    statusText: response.statusText || 'Error',
-                    data: response.data,  // 包含完整的响应数据 { code, message, timestamp }
-                    headers: response.headers || {},
-                    config: response.config
-                }
-                error.config = response.config
-                // 确保错误对象能被错误拦截器正确识别
-                error.isAxiosError = true
-                // 确保错误对象能被正确处理
-                error.request = response.request || null
+                // error.response = {
+                //     status: businessCode,
+                //     statusText: response.statusText || 'Error',
+                //     data: response.data,
+                //     headers: response.headers || {},
+                //     config: response.config
+                // }
+               
+                // error.config = response.config
+                // error.isAxiosError = true
+                // error.request = response.request || null
                 return Promise.reject(error)
             }
-            // 其他情况，直接返回原始数据
             return response.data
         } else {
-            // HTTP状态码不是200，直接作为错误处理
             let errorMessage = '网络错误，请稍后重试'
             const { data } = response?.data || {}
+            
             switch (response.status) {
-                case 400:
-                    errorMessage = data?.message || '请求参数错误'
-                    break
                 case 401:
-                    // 如果是初次加载，特殊处理
-                    if (isFirstLoadRequest) {
-                        errorMessage = data?.message || '登录已过期，请重新登录'
-                        // 初次加载遇到401，可以选择不显示错误消息，或者显示更友好的提示
-                        console.log('初次加载页面发现token过期')
+                    // 检查是否是初次加载
+                    if (isFirstLoad()) {
+                        // 初次加载token过期，静默处理
+                        const userStore = useUserStore()
+                        userStore.clearInfo()
+                        console.log('初次加载发现token过期，静默处理')
+                        
+                        // 如果不是首页，跳转到首页
+                        if (!isHomePage()) {
+                            setTimeout(() => {
+                                window.location.replace('/')
+                            }, 300)
+                        }
+                        
+                        const silentError = new Error('登录已过期')
+                        silentError.silent = true
+                        return Promise.reject(silentError)
                     } else {
-                        errorMessage = data?.message || '登录已过期，请重新登录'
+                        errorMessage = '登录已过期，请重新登录'
+                        
+                        // 非初次加载的401，直接跳转到首页
+                        const userStore = useUserStore()
+                        userStore.clearInfo()
+                        
+                        if (!isHomePage()) {
+                            setTimeout(() => {
+                                window.location.replace('/')
+                            }, 100)
+                        }
                     }
                     break
                 case 403:
@@ -188,154 +381,134 @@ httpInstance.interceptors.response.use(
                     errorMessage = '网关超时'
                     break
                 default:
-                    errorMessage = data?.message || `服务器错误 (${status})`
+                    errorMessage = data?.message || '服务器错误 (' + response.status + ')'
                     break
             }
 
-            // 抛出错误，可以在具体的请求中捕获处理
-            return Promise.reject(new Error(errorMessage))
+            // 显示错误消息（401除外，因为已经处理了跳转）
+            if (response.status !== 401) {
+                ElMessage.error(errorMessage)
+            }
+            
+            const error = new Error(errorMessage)
+            error.response = response
+            return Promise.reject(error)
         }
     },
     async (error) => {
         const originalRequest = error.config
         
-        // 判断是否是初次加载的请求
-        const isFirstLoadRequest = originalRequest?._isFirstLoad === true
+        // 如果没有原始请求配置，直接拒绝
+        if (!originalRequest) {
+            return Promise.reject(error)
+        }
         
-        // 检查是否是401错误（可能是HTTP状态码401，也可能是业务码401）
+        // 检查是否是401错误
         const is401Error = error.response?.status === 401 || 
                           error.response?.data?.code === 401 ||
                           (error.response?.data && !error.response?.data?.code && error.response?.status === 401)
         
-        // 如果是 401 错误，尝试刷新 token
         if (is401Error && !originalRequest?._retry) {
-            
             const userStore = useUserStore()
             const refreshToken = userStore.getRefreshToken()
+           // console.log('refreshToken',refreshToken, isFirstLoad())
+  
+               // 获取后端返回的详细错误信息
+            const errorMessage = error.response?.data?.message || '登录已过期';
+            const errorCode = error.response?.data?.code;
             
-            // 清空用户信息
-            userStore.userInfo = null
-            userStore.clearInfo()
+            // 区分401原因
+            let isOtherDeviceLogin = false;
+            let displayMessage = '登录已过期，请重新登录';
             
-            // 判断当前是否是首页
-            const currentIsHomePage = isHomePage()
-            
-            // 如果是初次加载且不是首页，才需要跳转到首页
-            if (isFirstLoadRequest && !currentIsHomePage) {
-                console.log('初次打开页面发现token过期，当前不是首页，跳转到首页')
-                setTimeout(() => {
-                    window.location.href = '/home'
-                    sessionStorage.setItem('timer', true)
-                }, 100)
-            } else if (!isFirstLoadRequest) {
-                // 非初次加载的正常流程，需要跳转
-                setTimeout(() => {
-                    window.location.href = '/home'
-                    sessionStorage.setItem('timer', true)
-                }, 100)
-            } else {
-                // 初次加载且已经是首页，不需要跳转
-                console.log('初次打开页面发现token过期，当前已经是首页，不跳转')
+            // 根据错误信息判断是否为其他设备登录
+            if (errorMessage.includes('其他设备') || errorMessage.includes('被撤销') || 
+                errorMessage.includes('重复登录') || errorCode === 40102) {
+                isOtherDeviceLogin = true;
+                displayMessage = '您已在其他设备登录，当前会话已失效';
+                window.location.replace('/')
+                sessionStorage.setItem('isOtherDeviceLogin', 'true')
             }
-            
-            // 如果没有 refresh_token，直接清空信息并拒绝请求
-            if (!refreshToken) {
-                const errorMessage = error.response?.data?.message || '登录已过期，请重新登录'
-                userStore.clearInfo()
-                // 如果是初次加载，可以选择不显示错误消息
-                if (!isFirstLoadRequest) {
-                    ElMessage.error(errorMessage)
+            console.log('isOtherDeviceLogin', isOtherDeviceLogin, displayMessage)
+            // 如果有refreshToken，尝试刷新
+            if (refreshToken && !isFirstLoad()) {
+                originalRequest._retry = true
+                
+                // 防止并发刷新
+                if (isRefreshing) {
+                    return new Promise((resolve, reject) => {
+                        failedQueue.push({ resolve, reject })
+                    }).then(token => {
+                        originalRequest.headers.Authorization = `Bearer ${token}`
+                        return httpInstance(originalRequest)
+                    }).catch(err => {
+                        return Promise.reject(err)
+                    })
                 }
-                return Promise.reject(new Error(errorMessage))
-            }
-            
-            // 如果正在刷新，将请求加入队列
-            if (isRefreshing) {
-                return new Promise((resolve, reject) => {
-                    failedQueue.push({ resolve, reject })
-                }).then(token => {
-                    originalRequest.headers.Authorization = `Bearer ${token}`
-                    return httpInstance(originalRequest)
-                }).catch(err => {
-                    return Promise.reject(err)
-                })
-            }
-            
-            // 标记正在刷新
-            originalRequest._retry = true
-            isRefreshing = true
-            
-            try {
-                // 尝试刷新 token
-                const response = await RefreshTokenAPI(refreshToken)
-                if (response.code === 200 && response.data) {
-                    const { access_token, refresh_token } = response.data
+                
+                isRefreshing = true
+                
+                try {
+                    const response = await RefreshTokenAPI(refreshToken)
+                    if (response.code === 200 && response.data) {
+                        const { access_token, refresh_token } = response.data
+                        
+                        // 更新token
+                        userStore.setTokens(access_token, refresh_token || refreshToken)
+                        
+                        // 更新请求头
+                        originalRequest.headers.Authorization = `Bearer ${access_token}`
+                        
+                        // 处理队列中的请求
+                        processQueue(null, access_token)
+                        isRefreshing = false
+                        
+                        return httpInstance(originalRequest)
+                    } else {
+                        throw new Error('Token刷新失败')
+                    }
+                } catch (refreshError) {
+                    processQueue(refreshError, null)
+                    isRefreshing = false
+                    userStore.clearInfo()
                     
-                    // 保留当前的loginEntryType（如果存在）
-                    const currentLoginEntryType = userStore.getLoginEntryType()
-                    
-                    // 更新 tokens
-                    userStore.setTokens(access_token, refresh_token || refreshToken)
-                    
-                    // 如果之前有loginEntryType，保留它（作为fallback）
-                    if (currentLoginEntryType) {
-                        userStore.setLoginEntryType(currentLoginEntryType)
+                    // 跳转到首页
+                    if (!isHomePage()) {
+                        setTimeout(() => {
+                            window.location.replace('/')
+                        }, 100)
                     }
                     
-                    // 更新原请求的 token
-                    originalRequest.headers.Authorization = `Bearer ${access_token}`
-                    
-                    // 处理队列中的请求
-                    processQueue(null, access_token)
-                    isRefreshing = false
-                    
-                    // 重试原请求
-                    return httpInstance(originalRequest)
-                } else {
-                    throw new Error(response.message || 'Token刷新失败')
+                    return Promise.reject(refreshError)
                 }
-            } catch (refreshError) {
-                // 刷新失败，清空用户信息
-                processQueue(refreshError, null)
-                isRefreshing = false
+            } else {
+                // 没有refreshToken或初次加载，清除用户信息并跳转
                 userStore.clearInfo()
                 
-                const errorMessage = refreshError.response?.data?.message || 
-                                    refreshError.message || 
-                                    'Token刷新失败，请重新登录'
-                // 如果是初次加载，可以选择不显示错误消息
-                if (!isFirstLoadRequest) {
-                    ElMessage.error(errorMessage)
+                if (!isHomePage()) {
+                    setTimeout(() => {
+                        window.location.replace('/')
+                    }, 100)
                 }
-                return Promise.reject(refreshError)
+                
+                return Promise.reject(error)
             }
         }
         
+        // 其他错误处理
         let errorMessage = '网络错误，请稍后重试'
         if (error.response) {
             const { status, data } = error.response
-            // 优先使用 data.message，如果没有则使用 data.msg，最后使用默认消息
-            const message = data?.message || data?.msg || error.message || null
             
             switch (status) {
-                case 400:
-                    errorMessage = message || '请求参数错误'
-                    break
                 case 401:
-                    // 初次加载的特殊处理
-                    if (isFirstLoadRequest) {
-                        errorMessage = '登录已过期，请重新登录'
-                    } else {
-                        errorMessage = message || '登录已过期，请重新登录'
-                    }
-                    // 401错误已经在上面统一处理了（尝试刷新token，失败后清空）
-                    // 这里不需要再次清空，避免重复处理
+                    errorMessage = '登录已过期，请重新登录'
                     break
                 case 403:
                     errorMessage = '没有权限访问该资源'
                     break
                 case 404:
-                    errorMessage ='请求的资源不存在'
+                    errorMessage = '请求的资源不存在'
                     break
                 case 405:
                     errorMessage = '请求方法不被允许'
@@ -356,57 +529,72 @@ httpInstance.interceptors.response.use(
                     errorMessage = '网关超时，请稍后重试'
                     break
                 default:
+                    errorMessage = data?.message || error.message || '请求失败'
                     break
             }
-        } else if (error.request) {
-            // 请求已发出但没有收到响应（网络错误）
-            // 网络错误不应该清空用户信息，用户可能只是网络暂时断开
-            if (error.code === 'ECONNABORTED') {
-                errorMessage = '请求超时，请稍后重试'
-            } else {
-                errorMessage = '网络连接失败，请检查网络设置'
-            }
-        } else {
-            // 请求配置错误，优先使用 error.message
-            // 配置错误不应该清空用户信息
-            errorMessage = error.message || '请求配置错误'
         }
         
-        // 只有在401（未授权/登录过期）时才清空用户信息
-        const userStore = useUserStore()
-        const is401Error2 = error.response?.status === 401 || error.response?.data?.code === 401
-        
-        if (is401Error2) {
-            // 401错误已经在上面处理过了（尝试刷新token），这里不需要再次清空
-            // 但如果走到这里说明token刷新失败或没有refresh_token，需要清空
-            // 检查是否已经尝试过刷新（通过_retry标志）
-            if (!originalRequest?._retry) {
-                userStore.clearInfo()
-                localStorage.setItem('timer', true)
-                return
-            }
+        // 显示错误提示（401错误已经在上面的拦截器中处理了跳转）
+        if (error.response?.status !== 401) {
+            ElMessage.error(errorMessage)
         }
         
-        // 显示错误提示
-        // 如果是初次加载，可以静默处理或不显示错误消息
-        if (!isFirstLoadRequest) {
-            if (error.response?.status === 401) {
-                ElMessage.error(errorMessage || '登录已过期，请重新登录')
-            } else if (error.response?.status !== 403) {
-                // 403错误不显示，其他错误显示
-                ElMessage.error({message: errorMessage || '请求失败，请稍后重试'})
-            }
-        }
-
-        // 创建一个包含完整错误信息的 Error 对象
-        const errorObj = new Error(errorMessage)
-        errorObj.response = error.response
-        errorObj.config = error.config
-        
-        // 抛出错误，可以在具体的请求中捕获处理
-        return Promise.reject(errorObj)
+        return Promise.reject(error)
     }
 )
+
+// 工具函数：重置页面加载时间（可用于用户登录后重置计时）
+export const resetPageLoadTime = () => {
+    const currentTime = new Date().getTime()
+    localStorage.setItem('pageFirstLoadTime', currentTime.toString())
+    console.log('重置页面加载时间:', new Date(currentTime).toLocaleString())
+}
+
+// 工具函数：清理所有存储标记
+export const clearStorageMarks = () => {
+    localStorage.removeItem('pageFirstLoadTime')
+    sessionStorage.removeItem('pageLoadDetected')
+    sessionStorage.removeItem('lastLoadTime')
+    sessionStorage.removeItem('longTimeRedirectDone')
+    sessionStorage.removeItem('timer')
+    sessionStorage.removeItem('isOtherDeviceLogin')
+}
+
+// 导出调试函数
+export const debugPageStatus = () => {
+    const firstLoadTimeStr = localStorage.getItem('pageFirstLoadTime')
+    const firstLoadTime = firstLoadTimeStr ? parseInt(firstLoadTimeStr) : null
+    
+    return {
+        isFirstLoad: isFirstLoad(),
+        isPageRefresh: isPageRefresh(),
+        firstLoadTime: firstLoadTime ? new Date(firstLoadTime).toLocaleString() : null,
+        currentTime: new Date().toLocaleString(),
+        timeDiff: firstLoadTime ? new Date().getTime() - firstLoadTime : null,
+        timeDiffMinutes: firstLoadTime ? Math.floor((new Date().getTime() - firstLoadTime) / 60000) : null,
+        shouldRedirect: checkLongTimeNoCloseAndRefresh(),
+        isHomePage: isHomePage(),
+        pageLoadDetected: sessionStorage.getItem('pageLoadDetected'),
+        lastLoadTime: sessionStorage.getItem('lastLoadTime')
+    }
+}
+
+// 手动测试函数
+export const testLongTimeRefresh = () => {
+    // 模拟10分钟前的时间
+    const tenMinutesAgo = new Date().getTime() - 10 * 60 * 1000
+    localStorage.setItem('pageFirstLoadTime', tenMinutesAgo.toString())
+    
+    // 标记为刷新操作
+    sessionStorage.setItem('pageLoadDetected', 'true')
+    sessionStorage.setItem('lastLoadTime', new Date().getTime().toString())
+    
+    console.log('测试设置完成，请刷新页面查看效果')
+    console.log('设置的时间:', new Date(tenMinutesAgo).toLocaleString())
+    
+    // 刷新页面
+    location.reload()
+}
 
 const http = {
     get(url, params = {}, config = {}) {
