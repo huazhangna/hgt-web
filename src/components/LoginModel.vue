@@ -1474,16 +1474,11 @@ const userStore = useUserStore()
 
 const router = useRouter()
 const route = useRoute()
-const subLogin = async() => {
+const subLogin = async() => { 
   if(form.code==''){
     form.code='123456'
   }
-  if(password.value==""){
-    if(agreed.value==true){
-      ElMessage.error('请求参数错误')
-    }
-    
-  }
+
   await validateForm()
   stopPolling()
   console.log("st", props.status)
@@ -1493,7 +1488,7 @@ const subLogin = async() => {
   }
 
   if (usePassword.value) {
-    if (!form.phone || !password.value) return
+    if (!form.phone) return
   } else {
     if (!form.phone || !form.code) return
   }
@@ -1512,7 +1507,7 @@ const subLogin = async() => {
       code: form.code, 
       userType: activeTab.value  // 传递用户选择的登录入口类型
     }).then(async (res) => {
-      ElMessage.success({ message: res.message })
+   //   ElMessage.success({ message: res.message })
       
       // 注意：手机验证码登录接口返回 UnifyResponseVO，结构是 { code: 200, data: { access_token: "...", refresh_token: "..." } }
       const token = res.data?.access_token || res.data?.token || res.token
@@ -1709,7 +1704,10 @@ const subLogin = async() => {
       })
     }).catch((error) => {
       console.error('LoginModel - 手机验证码登录失败:', error)
-      ElMessage.error({ message: error.message || '登录失败，请重试', duration: 3000 })
+      if(form.code){
+        ElMessage.error({ message: error.message || '登录失败，请重试', duration: 3000 })
+      }
+      
  }) 
   } else {
     form.code = '123456'
@@ -1720,7 +1718,7 @@ const subLogin = async() => {
       userType: activeTab.value  // 传递用户选择的登录入口类型
     }).then(async (res) => {
       stopPolling()
-      ElMessage.success({ message: res.message })
+   //   ElMessage.success({ message: res.message })
      localStorage.setItem("timers", true)
       // 注意：密码登录接口返回 UnifyResponseVO，结构是 { code: 200, data: { access_token: "...", refresh_token: "..." } }
       const token = res.data?.access_token || res.data?.token || res.token
@@ -1919,7 +1917,10 @@ const subLogin = async() => {
       })
     }).catch((error) => {
       console.error('LoginModel - 密码登录失败:', error)
-      ElMessage.error({ message: error.message || '登录失败，请重试', duration: 3000 })
+      if(password.value != ''){
+        ElMessage.error({ message: error.message || '登录失败，请重试', duration: 3000 })
+      }
+      
     })
   }
 }
