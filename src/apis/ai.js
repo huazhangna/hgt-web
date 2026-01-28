@@ -27,6 +27,11 @@ export const aiAPI = {
 }
 
 //职位详情ai帮填
+// export const aiDescriptionAPI = (positionTitle, positionType) => {
+//   return http.post('/content/ai/position/description?positionTitle='+positionTitle+'&positionType='+positionType)
+// }
+
+//职位详情ai帮填
 export const aiDescriptionAPI = (positionTitle, positionType) => {
   const params = { positionTitle }
   if (positionType) {

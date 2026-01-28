@@ -384,7 +384,7 @@ const handleLoginTypeChange = async(newType) => {
 }
 
 const subLogin1 = async() => {
-
+  
   await validateForm()
   if(agreed.value==false){
     openModel.value = true

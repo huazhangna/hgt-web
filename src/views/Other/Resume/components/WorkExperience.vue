@@ -9,7 +9,7 @@
             </div>
             <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
                 <div class="column-item">
-                    <div class="title">你最近工作的职位是</div>
+                    <div class="title"><span class="label-required">*</span> 你最近工作的职位是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="workExperiences.position">
                             <el-input class="dark" v-model="form.workExperiences.position" placeholder="请选择工作职位"></el-input>
@@ -17,7 +17,7 @@
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">你最近就职的公司是</div>
+                    <div class="title"><span class="label-required">*</span> 你最近就职的公司是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="workExperiences.company">
                             <el-input class="dark" v-model="form.workExperiences.company" placeholder="请输入公司名称"></el-input>
@@ -25,7 +25,7 @@
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">在职时间</div>
+                    <div class="title"><span class="label-required">*</span> 在职时间</div>
                     <div class="option-item" style="gap: 8px;">
                         <el-form-item class="item" prop="workExperiences.startDate">
                             <el-date-picker :disabled-date="disabledDate" v-model="form.workExperiences.startDate" class="dark" style="width: 100%;height: 52px;"
@@ -45,9 +45,9 @@
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">工作内容</div>
+                    <div class="title"><span class="label-required">*</span> 工作内容</div>
                     <div class="option-item">
-                        <div class="item">
+                        <el-form-item class="item"  prop="workExperiences.description">
                             <div class="textBox">
                                 <div class="tip">
                                     <div class="len">
@@ -67,10 +67,13 @@
 
                                 <!-- 提交按钮 -->
                                <!-- <button @click="submitArticle" class="submit-btn">提交文章</button> -->
-                                <textarea v-if="form" placeholder="请描述你最近参加工作的工作内容..." v-model="form.workExperiences.description"
-                                    class="textCtx"></textarea> 
+                       
+                                    <textarea v-if="form" placeholder="请描述你最近参加工作的工作内容..." v-model="form.workExperiences.description"
+                                        class="textCtx"></textarea>                                 
+                          
+
                             </div>
-                        </div>
+                        </el-form-item>
                     </div>
                 </div>
             </el-form>
@@ -191,14 +194,22 @@ const rules = reactive({
             trigger: 'blur'
         }
     ],
-    // "workExperiences.endDate": [
-    //     { required: true, message: '请选择离职日期', trigger: 'blur' },
+     "workExperiences.endDate": [
+         { required: true, message: '请选择离职日期', trigger: 'blur' },
     //     {
     //         // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
     //         // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
     //         trigger: 'blur'
     //     }
-    // ],
+     ],
+     "workExperiences.description": [
+        { required: true, message: '请输入工作内容', trigger: 'blur' },
+        {
+            // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
+            // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
+            trigger: 'blur'
+        }
+    ],
 })
 
 const validateForm = () => {
@@ -241,7 +252,7 @@ const next = async () => {
     }
     
     console.log('至今', form)
-    // await validateForm()
+     await validateForm()
     step.value = 4
 }
 </script>
@@ -429,6 +440,7 @@ const next = async () => {
                         min-height: 52px;
 
                         .textBox {
+                            width:100%;
                             position: relative;
                             background: #e0e0e0;
                             border-radius: 8px;
@@ -540,6 +552,10 @@ const next = async () => {
         }
     }
 }
+
+.label-required {
+    color: #f56c6c;
+  }
 
 // 添加错误样式
 :deep(.el-form-item__error) {

@@ -9,7 +9,7 @@
             </div>
             <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
                 <div class="column-item">
-                    <div class="title">姓名</div>
+                    <div class="title"><span class="label-required">*</span> 姓名</div>
                     <div class="option-item" v-if="form">
                         <el-form-item class="item" prop="name">
                             <el-input class="dark" v-model="form.name" placeholder="请输入姓名"></el-input>
@@ -17,7 +17,7 @@
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">性别</div>
+                    <div class="title"><span class="label-required">*</span> 性别</div>
                     <div class="option-item" v-if="form">
                         <div class="item">
                             <div class="btn" :class="{ select: form.sex === 'MALE' }" @click="form.sex = 'MALE'">男
@@ -29,7 +29,7 @@
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">出生年月(选填)</div>
+                    <div class="title">出生年月</div>
                     <div class="option-item" v-if="form">
                         <el-form-item class="item" prop="birthDate">
                             <el-date-picker v-model="form.birthDate" @change="birth" class="dark" style="width: 100%;height: 52px;"
@@ -38,7 +38,7 @@
                     </div>
                 </div>
                 <div class="column-item" v-if="form">
-                    <div class="title">求职状态</div>
+                    <div class="title"><span class="label-required">*</span> 求职状态</div>
                     <div class="option-item">
                         <div class="item">
                             <div class="btn" :class="{ select: form.jobStatusOptions === 'immediately' }"
@@ -61,7 +61,7 @@
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">常用邮箱</div>
+                    <div class="title"><span class="label-required">*</span> 常用邮箱</div>
                     <div class="option-item" v-if="form">
                         <el-form-item class="item" prop="email">
                             <el-input class="dark" v-model="form.email" type="email" placeholder="请输入邮箱地址"></el-input>
@@ -171,6 +171,10 @@ const next = async () => {
     flex-direction: column;
     align-items: center;
 
+    .label-required {
+        color: #f56c6c;
+      }
+      
     .content {
         display: flex;
         flex-direction: column;

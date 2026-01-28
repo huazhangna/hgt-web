@@ -40,7 +40,7 @@
                 </div>
            
                 <div class="column-item">
-                    <div class="title">学习时间(选填)</div>
+                    <div class="title">学习时间</div>
                     <div class="option-item" style="gap: 8px;">
                         <el-form-item class="item" prop="">
                             <el-date-picker :disabled-date="disabledDate" v-model="form.educationInfoDTOs.enrollmentDate" class="dark" style="width: 100%;height: 52px;"
@@ -54,7 +54,7 @@
                     </div>
                 </div>
                 <div class="column-item">
-                    <div class="title">培训与核心经验（选填）</div>
+                    <div class="title">培训与核心经验</div>
                     <div class="option-item">
                         <div class="item">
                             <div class="textBox" v-if="form">

@@ -233,10 +233,11 @@ const beforeAvatarUpload = (file) => {
 }
 
 const submit = async () => {
-    if(form.value.avatar == '' && loading.value == false){
-        ElMessage.error('头像不能为空')
-        return
-    }else if(loading.value == true){
+    // if(form.value.avatar == '' && loading.value == false){
+    //     ElMessage.error('头像不能为空')
+    //     return
+    // }else 
+    if(loading.value == true){
         ElMessage.error('头像正在上传')
         return
     } 
