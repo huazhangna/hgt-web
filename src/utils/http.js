@@ -412,6 +412,42 @@ httpInstance.interceptors.response.use(
             const userStore = useUserStore()
             const refreshToken = userStore.getRefreshToken()
            // console.log('refreshToken',refreshToken, isFirstLoad())
+               // 检查是否是首次加载
+    if (isFirstLoad()) {
+        console.log('首次登录发现token过期，静默退出')
+        
+        // 静默清除用户信息
+        userStore.clearInfo()
+        
+        // 设置静默退出标记
+        sessionStorage.setItem('silentLogout', 'true')
+        
+        // 关键修改：不使用setTimeout，直接执行跳转
+        // 使用replace方法，不会触发页面刷新，也不会在历史记录中留下当前页面
+        
+        // 如果当前不是首页，跳转到首页
+        if (window.location.pathname !== '/' || window.location.pathname !== '/home') {
+            console.log('非首页，跳转到首页')
+            window.location.replace('/')
+        } else {
+            console.log('已在首页，只清除用户信息',)
+            // 已在首页，只清除用户信息，不执行任何跳转或刷新
+        }
+        
+        // 创建静默错误，避免后续错误处理
+        const silentError = new Error('登录已过期')
+        silentError.silent = true
+        return Promise.reject(silentError)
+    } else {
+        // 非首次登录的401，正常处理
+        userStore.clearInfo()
+     //   ElMessage.error('登录已过期，请重新登录')
+         console.log('111')
+        if (window.location.pathname !== '/' || window.location.pathname !== '/home') {
+            console.log('非首页，跳转到首页111')
+            window.location.replace('/')
+        }
+    }
   
                // 获取后端返回的详细错误信息
             const errorMessage = error.response?.data?.message || '登录已过期';
