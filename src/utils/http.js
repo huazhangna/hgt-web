@@ -288,7 +288,7 @@ httpInstance.interceptors.response.use(
                             errorMessage = '请求参数错误';
                             break;
                         case 401:
-                            errorMessage = '登录已过期，请重新登录';
+                            errorMessage = response.data?.message || '登录已过期，请重新登录';
                             break;
                         case 403:
                             errorMessage = '没有权限访问该资源';
@@ -538,7 +538,7 @@ httpInstance.interceptors.response.use(
             
             switch (status) {
                 case 401:
-                    errorMessage = '登录已过期，请重新登录'
+                    errorMessage = data?.message || '登录已过期，请重新登录'
                     break
                 case 403:
                     errorMessage = '没有权限访问该资源'
