@@ -69,6 +69,12 @@ const detectPageLoadType = () => {
             // 如果时间差小于5秒，很可能是刷新操作
             _isPageRefresh = timeDiff < 5000
             _isFirstLoad = false
+            if(sessionStorage.getItem('timer')){
+                sessionStorage.removeItem('timer')
+            }
+            if(sessionStorage.getItem('isOtherDeviceLogin')){
+                sessionStorage.removeItem('isOtherDeviceLogin')
+            }
             
             console.log('sessionStorage检测: 可能是刷新操作', {
                 timeDiff: timeDiff + 'ms',
