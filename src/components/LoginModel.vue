@@ -224,7 +224,7 @@ const props = defineProps({
 
 const form = reactive({
   phone:'',
-  code:''
+  code:'',
 })
 
 // 表单校验
@@ -1477,6 +1477,12 @@ const route = useRoute()
 const subLogin = async() => {
   if(form.code==''){
     form.code='123456'
+  }
+  if(password.value==""){
+    if(agreed.value==true){
+      ElMessage.error('请求参数错误')
+    }
+    
   }
   await validateForm()
   stopPolling()
