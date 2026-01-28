@@ -201,16 +201,20 @@ if(localStorage.getItem('timer')){
     localStorage.removeItem('timer')
 }
 timer.value = sessionStorage.getItem('timer') 
-isOtherDeviceLogin.value = sessionStorage.getItem('isOtherDeviceLogin') 
+
 console.log('timerr', timer)
 if(timer.value==='true' && sessionStorage.getItem('pageClosed')){
     console.log('timer1', timer)
     //userStore.userInfo=null;
     userStore.clearInfo()
+    if(sessionStorage.getItem('isOtherDeviceLogin')){
+        sessionStorage.removeItem('isOtherDeviceLogin')
+    }
   //  router.push({ path: '/home' })
     promptModel.value = true
     console.log("promptModel", promptModel)
 }
+isOtherDeviceLogin.value = sessionStorage.getItem('isOtherDeviceLogin') 
 if(isOtherDeviceLogin.value==='true' && sessionStorage.getItem('pageClosed')){
     console.log('isOtherDeviceLogin', isOtherDeviceLogin)
     //userStore.userInfo=null;
