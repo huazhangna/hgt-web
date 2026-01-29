@@ -430,6 +430,7 @@ httpInstance.interceptors.response.use(
             // 根据错误信息判断是否为其他设备登录
             if (errorMessage.includes('其他设备') || errorMessage.includes('被撤销') || 
                 errorMessage.includes('重复登录') || errorCode === 40102) {
+                userStore.clearInfo()
                 isOtherDeviceLogin = true;
                 displayMessage = '您已在其他设备登录，当前会话已失效';
                 window.location.replace('/')
