@@ -48,6 +48,7 @@ const detectPageLoadType = () => {
             isFirstLoad: _isFirstLoad,
             isPageRefresh: _isPageRefresh
         })
+        return
     }
     
     // 方法2: 使用sessionStorage检测
@@ -433,7 +434,7 @@ httpInstance.interceptors.response.use(
                 userStore.clearInfo()
                 isOtherDeviceLogin = true;
                 displayMessage = '您已在其他设备登录，当前会话已失效';
-                window.location.replace('/')
+             //  window.location.replace('/')
                 sessionStorage.setItem('isOtherDeviceLogin', 'true')
             }
             console.log('isOtherDeviceLogin', isOtherDeviceLogin, displayMessage)
