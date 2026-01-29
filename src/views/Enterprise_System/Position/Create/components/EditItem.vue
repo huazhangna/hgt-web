@@ -388,7 +388,7 @@ const getRequirement = async() => {
             }) 
             loading1.value = false             
         }else{
-          //  ElMessage.error('职位名称、职位详情不能为空')
+            ElMessage.error('职位名称、职位详情不能为空')
         }
        
     // }, 1500)
