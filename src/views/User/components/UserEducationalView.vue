@@ -202,6 +202,12 @@ const rules = reactive({
     ],
     major: [
         { required: true, message: '请输入专业名称', trigger: 'blur' }
+    ],
+    enrollmentDate: [
+        { required: true, message: '请输入学时间', trigger: 'blur' }
+    ],
+    graduationDate: [
+        { required: true, message: '请输入毕业时间', trigger: 'blur' }
     ]
 })
 
