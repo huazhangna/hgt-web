@@ -1,5 +1,5 @@
 <template>
-    <div class="infomation-box">
+    <div class="infomation-box" v-if="form">
         <div class="content">
             <div class="step-box">
                 <h3>工作经历 2/6</h3>
@@ -7,10 +7,10 @@
                     <span style="width: calc(16.6% * 2)"></span>
                 </div>
             </div>
-            <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
+            <el-form :model="form" :rules="rules" class="column-box"  ref="formRef">
                 <div class="column-item">
                     <div class="title"><span class="label-required">*</span> 你最近工作的职位是</div>
-                    <div class="option-item">
+                    <div class="option-item" v-if="form.workExperiences">
                         <el-form-item class="item" prop="workExperiences.position">
                             <el-input class="dark" v-model="form.workExperiences.position" placeholder="请选择工作职位"></el-input>
                         </el-form-item>
@@ -18,7 +18,7 @@
                 </div>
                 <div class="column-item">
                     <div class="title"><span class="label-required">*</span> 你最近就职的公司是</div>
-                    <div class="option-item">
+                    <div class="option-item" v-if="form.workExperiences">
                         <el-form-item class="item" prop="workExperiences.company">
                             <el-input class="dark" v-model="form.workExperiences.company" placeholder="请输入公司名称"></el-input>
                         </el-form-item>
@@ -26,13 +26,13 @@
                 </div>
                 <div class="column-item">
                     <div class="title"><span class="label-required">*</span> 在职时间</div>
-                    <div class="option-item" style="gap: 8px;">
+                    <div class="option-item" style="gap: 8px;" v-if="form.workExperiences">
                         <el-form-item class="item" prop="workExperiences.startDate">
                             <el-date-picker :disabled-date="disabledDate" v-model="form.workExperiences.startDate" class="dark" style="width: 100%;height: 52px;"
                                 type="month" placeholder="请选择入职日期"  value-format="YYYY-MM"  @change="changeStartDate" />
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
-                        <el-form-item class="item">
+                        <el-form-item class="item" prop="workExperiences.endDate">
                             <UntilNowMonthPicker
                             v-model="form.workExperiences.endDate"
                           
@@ -46,7 +46,7 @@
                 </div>
                 <div class="column-item">
                     <div class="title"><span class="label-required">*</span> 工作内容</div>
-                    <div class="option-item">
+                    <div class="option-item" v-if="form.workExperiences">
                         <el-form-item class="item"  prop="workExperiences.description">
                             <div class="textBox">
                                 <div class="tip">
@@ -168,6 +168,45 @@ watch(() => form.value?.workExperiences?.description || '', (newVal) => {
     }
 })
 
+// 自定义验证函数
+const validateEndDate = (rule, value, callback) => {
+    // 如果值是 null，直接通过验证（不验证）
+    if (value === null) {
+        callback()
+        return
+    }
+    
+    // 1. 如果是"至今"的情况，直接通过验证
+    if (form.value?.isUntilNow) {
+        callback()
+        return
+    }
+    
+    // 2. 如果值是空字符串（用户清空选择），显示错误
+    if (value === '') {
+        callback(new Error('请选择离职日期'))
+        return
+    }
+
+    if (value === '至今' || form.value.isUntilNow) {
+        callback()
+        return
+    }
+    
+    if (form.value.workExperiences.startDate && value) {
+        const startDate = new Date(form.value.workExperiences.startDate)
+        const endDate = new Date(value)
+        
+        if (endDate < startDate) {
+            callback(new Error('离职日期不能早于入职日期'))
+        } else {
+            callback()
+        }
+    } else {
+        callback()
+    }
+}
+
 // 表单校验
 const rules = reactive({
     "workExperiences.position": [
@@ -195,7 +234,7 @@ const rules = reactive({
         }
     ],
      "workExperiences.endDate": [
-         { required: true, message: '请选择离职日期', trigger: 'blur' },
+         { required: true,validator: validateEndDate, trigger: 'blur' },
     //     {
     //         // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
     //         // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
@@ -211,6 +250,8 @@ const rules = reactive({
         }
     ],
 })
+
+
 
 const validateForm = () => {
     return new Promise((resolve, reject) => {
@@ -239,14 +280,14 @@ const changeEndDate = (e)=>{
     form.value.workExperiences.endDate = formattedDate1
 }
 const next = async () => {
-    if(form.value.workExperiences.endDate !="" && form.value.workExperiences.startDate==""){
-            ElMessage.error("入职日期不能为空")
-            return
-    }    
-    if(form.value.workExperiences.endDate < form.value.workExperiences.startDate){
-            ElMessage.error("离职日期不能早于入职日期")
-            return
-    }
+    // if(form.value.workExperiences.endDate !="" && form.value.workExperiences.startDate==""){
+    //         ElMessage.error("入职日期不能为空")
+    //         return
+    // }    
+    // if(form.value.workExperiences.endDate < form.value.workExperiences.startDate){
+    //         ElMessage.error("离职日期不能早于入职日期")
+    //         return
+    // }
     if(form.value.workExperiences.endDate == '至今'){
        form.value.workExperiences.endDate = null
     }
