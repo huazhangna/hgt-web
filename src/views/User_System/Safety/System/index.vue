@@ -849,6 +849,8 @@ const submit1 = async() => {
                 type: 'success',
             })
             userStore.clearInfo()
+            localStorage.clear()
+            sessionStorage.clear()
             // await userStore.fetchUserInfo()
             // await getUserInfo()
             cancelModel.value=false
