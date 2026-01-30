@@ -96,13 +96,17 @@
                 <div class="column-item">
                     <div class="title">时间段</div>
                     <div class="item">
+                        <el-form-item prop="enrollmentDate">
                         <el-date-picker class="white" v-model="currentForm.enrollmentDate" @change="changeStartTime" style="width: 100%;height: 52px;"
                         type="month" :disabled-date="disabledDate" value-format="YYYY-MM" placeholder="选择年月" />
+                        </el-form-item>
                         <!-- <el-select class="white" v-model="currentForm.startTime" placeholder="选择年份"></el-select> -->
                         <span>至</span>
+                        <el-form-item prop="graduationDate">
+                            <el-date-picker class="white" v-model="currentForm.graduationDate" @change="changeLastTime" style="width: 100%;height: 52px;"
+                            type="month" :disabled-date="disabledDate" value-format="YYYY-MM" placeholder="选择年月" />                           
+                        </el-form-item>
 
-                        <el-date-picker class="white" v-model="currentForm.graduationDate" @change="changeLastTime" style="width: 100%;height: 52px;"
-                        type="month" :disabled-date="disabledDate" value-format="YYYY-MM" placeholder="选择年月" />
                         <!-- <el-select class="white" v-model="currentForm.lastTime" placeholder="选择年份"></el-select> -->
                     </div>
                 </div>
