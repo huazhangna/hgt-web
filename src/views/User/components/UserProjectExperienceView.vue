@@ -232,7 +232,17 @@ const rules = reactive({
         { required: true, message: '请输入项目开始时间', trigger: 'change' }
     ],
     projectDescription: [
-        { required: true, message: '请输入项目描述', trigger: 'change' }
+        { required: true, message: '请输入项目描述', trigger: 'change' },
+        { 
+            min: 20, 
+            message: '项目描述长度不能少于20个字符', 
+            trigger: 'blur' 
+        },
+        { 
+            max: 2000, 
+            message: '项目描述长度不能超过2000个字符', 
+            trigger: 'blur' 
+        },
     ],
 
 })
