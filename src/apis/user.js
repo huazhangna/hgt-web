@@ -187,6 +187,8 @@ export const SaveResume = (form) => {
     const formData = {
         name:rawData.name,
         sex:rawData.sex,
+        workYears:rawData.workYears,
+        jobType:rawData.jobType,
         birthDate:rawData.birthDate,
         jobStatusOptions:rawData.jobStatusOptions,
         email:rawData.email,

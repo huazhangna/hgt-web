@@ -48,7 +48,8 @@ const detectPageLoadType = () => {
             isFirstLoad: _isFirstLoad,
             isPageRefresh: _isPageRefresh
         })
-        return
+
+       
     }
     
     // 方法2: 使用sessionStorage检测
@@ -60,6 +61,12 @@ const detectPageLoadType = () => {
         _isPageRefresh = false
         sessionStorage.setItem('pageLoadDetected', 'true')
         console.log('sessionStorage检测: 初次加载')
+        if(sessionStorage.getItem('isOtherDeviceLogin')){
+            sessionStorage.removeItem('isOtherDeviceLogin')
+        }
+        if(sessionStorage.getItem('timer')){
+            sessionStorage.removeItem('timer')
+        }
     } else {
         // 不是第一次进入，判断是否是刷新
         const lastLoadTime = sessionStorage.getItem('lastLoadTime')
@@ -70,12 +77,12 @@ const detectPageLoadType = () => {
             // 如果时间差小于5秒，很可能是刷新操作
             _isPageRefresh = timeDiff < 5000
             _isFirstLoad = false
-            if(sessionStorage.getItem('timer')){
-                sessionStorage.removeItem('timer')
-            }
-            if(sessionStorage.getItem('isOtherDeviceLogin')){
-                sessionStorage.removeItem('isOtherDeviceLogin')
-            }
+            // if(sessionStorage.getItem('timer')){
+            //     sessionStorage.removeItem('timer')
+            // }
+            // if(sessionStorage.getItem('isOtherDeviceLogin')){
+            //     sessionStorage.removeItem('isOtherDeviceLogin')
+            // }
             
             console.log('sessionStorage检测: 可能是刷新操作', {
                 timeDiff: timeDiff + 'ms',
@@ -176,6 +183,7 @@ const checkLongTimeNoCloseAndRefresh = () => {
         return false
     }
 }
+
 // 执行初始化检测
 detectPageLoadType()
 // 页面加载时检查长时间未关闭
@@ -339,11 +347,20 @@ httpInstance.interceptors.response.use(
                         userStore.clearInfo()
                         console.log('初次加载发现token过期，静默处理')
                         
+                        // 设置静默退出标记
+                        sessionStorage.setItem('silentLogout', 'true')
+                        
+                        // 关键修改：不使用setTimeout，直接执行
+                        // 不刷新页面，只清除用户信息
+                        
                         // 如果不是首页，跳转到首页
                         if (!isHomePage()) {
-                            setTimeout(() => {
-                                window.location.replace('/')
-                            }, 300)
+                            console.log('非首页，跳转到首页')
+                            // 使用replace方法，不会在浏览器历史记录中留下当前页面
+                            window.location.replace('/')
+                        } else {
+                            console.log('已在首页，只清除用户信息，不刷新')
+                            // 已在首页，只清除用户信息，不执行任何跳转或刷新
                         }
                         
                         const silentError = new Error('登录已过期')
@@ -357,9 +374,7 @@ httpInstance.interceptors.response.use(
                         userStore.clearInfo()
                         
                         if (!isHomePage()) {
-                            setTimeout(() => {
-                                window.location.replace('/')
-                            }, 100)
+                            window.location.replace('/')
                         }
                     }
                     break
@@ -420,6 +435,34 @@ httpInstance.interceptors.response.use(
             const refreshToken = userStore.getRefreshToken()
            // console.log('refreshToken',refreshToken, isFirstLoad())
   
+            // 检查是否是初次加载
+            if (isFirstLoad()) {
+                // 初次加载token过期，静默处理
+                userStore.clearInfo()
+                console.log('初次加载发现token过期，静默处理')
+                
+                // 设置静默退出标记
+                sessionStorage.setItem('silentLogout', 'true')
+                
+                // 不刷新页面，只清除用户信息
+                
+                // 如果不是首页，跳转到首页
+                if (!isHomePage()) {
+                    console.log('非首页，跳转到首页')
+                    // 使用replace方法，不会在浏览器历史记录中留下当前页面
+                    window.location.replace('/')
+                } else {
+                    console.log('已在首页，只清除用户信息，不刷新')
+                    // 已在首页，只清除用户信息，不执行任何跳转或刷新
+                }
+                
+                const silentError = new Error('登录已过期')
+                silentError.silent = true
+                window.location.replace('/')
+                return Promise.reject(silentError)
+            }
+            
+            // 非初次加载，继续处理
                // 获取后端返回的详细错误信息
             const errorMessage = error.response?.data?.message || '登录已过期';
             const errorCode = error.response?.data?.code;

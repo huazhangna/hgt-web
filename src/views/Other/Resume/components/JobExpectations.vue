@@ -9,6 +9,18 @@
             </div>
             <el-form :model="form" :rules="rules" class="column-box" ref="formRef">
                 <div class="column-item">
+                    <div class="title"><span class="label-required">*</span> 求职类型</div>
+                    <div class="option-item" v-if="form">
+                        <div class="item">
+                            <div class="btn" :class="{ select: form.jobType === 'FULL_TIME' }" @click="form.jobType = 'FULL_TIME'">全职
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="btn" :class="{ select: form.jobType === 'PART_TIME' }" @click="form.jobType = 'PART_TIME'">兼职</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="column-item">
                     <div class="title"><span class="label-required">*</span> 你理想的工作城市是</div>
                     <div class="option-item">
                         <el-form-item class="item" prop="expectedWorkCity">

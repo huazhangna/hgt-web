@@ -532,6 +532,8 @@ const submit1 = async() => {
                 type: 'success',
             })
             await userStore.clearInfo()
+            localStorage.clear()
+            sessionStorage.clear()
             cancelModel.value=false
             setTimeout(()=>{
                router.push({path:'/home'}) 

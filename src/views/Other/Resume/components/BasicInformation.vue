@@ -61,6 +61,21 @@
                     </div>
                 </div>
                 <div class="column-item">
+                    <div class="title"><span class="label-required">*</span>工作年限</div>
+                    <div class="option-item" v-if="form">
+                        <el-form-item class="item" prop="workYears">
+                            <el-select class="dark" v-model="form.workYears" placeholder="请选择工作年限">
+                                <el-option 
+                                v-for="(label, value) in workYearsOptions" 
+                                :key="value" 
+                                :value="value" 
+                                :label="label">
+                            </el-option>
+                            </el-select>
+                        </el-form-item>
+                    </div>
+                </div>
+                <div class="column-item">
                     <div class="title"><span class="label-required">*</span> 常用邮箱</div>
                     <div class="option-item" v-if="form">
                         <el-form-item class="item" prop="email">
@@ -83,6 +98,17 @@ import { ref, reactive } from 'vue'
 const form = defineModel()
 const step = defineModel('step')
 const formRef = ref()
+
+// 工作年限选项
+const workYearsOptions = reactive({
+    'LT_1_YEAR': '不足一年',
+    'ONE_TO_THREE': '1-3年',
+    //'TWO_TO_THREE': '2-3年',
+    'THREE_TO_FIVE': '3-5年',
+    'FIVE_TO_EIGHT': '5-8年',
+    'EIGHT_TO_TEN': '8-10年',
+    'GT_TEN': '10年以上'
+})
 
 // 表单校验
 const rules = reactive({
@@ -124,6 +150,9 @@ const rules = reactive({
             },
             trigger: 'blur'
         }
+    ],
+    workYears:[
+        { required: true, message: '请选择工作年限', trigger: 'blur' }
     ],
     email: [
         { required: true, message: '请输入邮箱地址', trigger: 'blur' },
