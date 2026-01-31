@@ -99,7 +99,7 @@
                         <el-option></el-option>
                     </el-select> -->
                     <span>至</span>
-                    <el-form-item >
+                    <el-form-item prop="endDate">
                             <el-date-picker 
                             :popper-options="{
                                 placement: 'bottom',
@@ -262,10 +262,46 @@ const rules = reactive({
         { required: true, message: '请输入职位名称', trigger: 'blur' }
     ],
     startDate: [
-        { required: true, message: '请输入项目开始时间', trigger: 'change' }
+        { required: true, message: '请输入入职时间', trigger: 'change' }
+    ],
+    endDate: [
+        // 修改为自定义验证器，排除 null 值
+        { 
+            validator: (rule, value, callback) => {
+                // 如果是“至今”状态，跳过验证
+                if (currentForm.value.isUntilNow) {
+                    callback()
+                    return
+                }
+                
+                // 如果值是 null，也跳过验证（编辑时从后端拿的数据）
+                if (value === null) {
+                    callback()
+                    return
+                }
+                
+                // 否则需要验证：空字符串才报错
+                if (value === '') {
+                    callback(new Error('请选择离职时间'))
+                } else {
+                    callback()
+                }
+            }, 
+            trigger: 'change' 
+        }
     ],
     description: [
-        { required: true, message: '请输入工作内容', trigger: 'blur' }
+        { required: true, message: '请输入工作内容', trigger: 'blur' },
+        { 
+            min: 20, 
+            message: '工作内容长度不能少于20个字符', 
+            trigger: 'blur' 
+        },
+        { 
+            max: 2000, 
+            message: '工作内容长度不能超过2000个字符', 
+            trigger: 'blur' 
+        },
     ]
 })
 
@@ -298,8 +334,8 @@ const dateShortcuts = [
       const todayStr = `${year}-${month}-${date}`
       
       // 设置实际值
-      currentForm.value.endDate = '至今'
-      currentForm.value.endDates = todayStr
+      currentForm.value.endDate = ''
+      currentForm.value.endDates = ''
       currentForm.value.isUntilNow = true
       
       // 通知选择器
@@ -307,11 +343,17 @@ const dateShortcuts = [
       
       // 清除校验
       formRef.value?.clearValidate('endDate')
+
+    // 触发 change 事件，让验证器知道状态变了
+    setTimeout(() => {
+        formRef.value?.validateField('endDate')
+      }, 100)
     },
   },
 ]
 
 const handleEndDateChange = (val) => {
+    console.log("今天",val)
   if (val) {
     currentForm.value.isUntilNow = false
   }
