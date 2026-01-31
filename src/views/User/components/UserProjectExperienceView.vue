@@ -266,15 +266,20 @@ const rules = reactive({
     projectDescription: [
         { required: true, message: '请输入项目描述', trigger: 'change' },
         { 
-            min: 20, 
-            message: '项目描述长度不能少于20个字符', 
+            validator: (rule, value, callback) => {
+                if (!value || value.trim().length === 0) {
+                    callback(new Error('请输入项目描述'))
+                } else if (value.length < 20) {
+                    // 给出更友好的提示
+                    callback(new Error(`项目描述还需输入${20 - value.length}个字符（至少20字）`))
+                } else if (value.length > 2000) {
+                    callback(new Error('项目描述长度不能超过2000个字符'))
+                } else {
+                    callback()
+                }
+            }, 
             trigger: 'blur' 
-        },
-        { 
-            max: 2000, 
-            message: '项目描述长度不能超过2000个字符', 
-            trigger: 'blur' 
-        },
+        }
     ],
 
 })
