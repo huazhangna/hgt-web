@@ -33,6 +33,7 @@
                         </el-form-item>
                         <span style="margin-top: 10px;">至</span>
                         <el-form-item class="item" prop="workExperiences.endDate">
+                      
                             <UntilNowMonthPicker
                             v-model="form.workExperiences.endDate"
                           
@@ -234,12 +235,40 @@ const rules = reactive({
         }
     ],
      "workExperiences.endDate": [
-         { required: true,validator: validateEndDate, trigger: 'blur' },
+                 // 修改为自定义验证器，排除 null 值
+        { 
+            validator: (rule, value, callback) => {
+                // 如果是“至今”状态，跳过验证
+                if (form.value.isUntilNow) {
+                    callback()
+                    return
+                }
+                
+                // 如果值是 null，也跳过验证（编辑时从后端拿的数据）
+                if (value === null) {
+                    callback()
+                    return
+                }
+                
+                // 否则需要验证：空字符串才报错
+                if (value === '') {
+                    callback(new Error('请选择离职日期'))
+                     return
+                }
+
+           // 验证离职时间不能早于入职时间
+            const startDate = form.value.workExperiences.startDate
+            if (startDate && value < startDate) {
+                callback(new Error('离职日期不能早于入职日期'))
+                return
+            }
+            }, 
+            trigger: 'change' 
     //     {
     //         // pattern: /^[\u4e00-\u9fa5a-zA-Z\s]{2,20}$/,
     //         // message: '姓名格式不正确（2-20个字符，支持中文和英文）',
     //         trigger: 'blur'
-    //     }
+        }
      ],
      "workExperiences.description": [
         { required: true, message: '请输入工作内容', trigger: 'blur' },
