@@ -461,10 +461,10 @@ const submit = async() => {
     //         ElMessage.error("入职日期不能为空")
     //         return
     // }    
-    if(currentForm.value.endDate !='' && currentForm.value.endDate < currentForm.value.startDate){
-            ElMessage.error("离职日期不能早于入职日期")
-            return
-    }
+    // if(currentForm.value.endDate !='' && currentForm.value.endDate < currentForm.value.startDate){
+    //         ElMessage.error("离职日期不能早于入职日期")
+    //         return
+    // }
    // getMockJobList()
    await validateForm()
     emit("currentForm", currentForm)
