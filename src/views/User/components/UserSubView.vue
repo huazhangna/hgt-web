@@ -175,7 +175,7 @@
                                     disabled
                                     placeholder="性别">
                                 </el-input>
-                                <span class="edit-hint" @click="goToBasicInfoSettings">去设置</span>
+                                <!-- <span class="edit-hint" @click="goToBasicInfoSettings">去设置</span> -->
                             </div>                            
                         </div>
 

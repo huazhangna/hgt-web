@@ -3,7 +3,7 @@
       
         <div v-if="userInfo.user  && Object.keys(userInfo.user).length > 0">
 
-        
+        <el-form :model="formData" :rules="rules" ref="formRef">                                                                   
         <div class="title-box">
             <div style="display:flex; align-items: center; width:100%; justify-content: space-between;">
              <h3>账号管理</h3>
@@ -31,11 +31,16 @@
                     </div> -->
                 </div>
             </div>
+          
             <div class="item_edit" v-show="userInfoModel">
-                <div class="top inpt">
-                   <div style="width:50px"><span class="label-required">*</span>姓名</div><el-input style="margin-left: 20px;" class="" v-model="formData.nickname"></el-input>
-                   
-                </div>
+                <el-form-item class="top inpt" prop="nickname">
+                    <div style="display:flex">
+                        <div style="width:50px">
+                            <span class="label-required">*</span>姓名</div>
+                                <el-input style="margin-left: 20px;" class="" v-model="formData.nickname"></el-input>                              
+                    </div>
+             
+                </el-form-item>
                 <div>
                     <div class="immg" style="position:relative">
                         <img style="border-radius: 50%; width:80px; height:80px; position:absolute " v-if="formData.avatar != ''" :src="formData.avatar" />  
@@ -79,7 +84,7 @@
                             <div>
                                 <span v-if="formData.gender == 'MALE'">男</span>
                                 <span v-else-if="formData.gender == 'FEMALE'">女</span>
-                                <span v-else></span>
+                                <span v-else>男</span>
                             </div>
                         </div>
                         <!-- <div class="bottom">
@@ -148,7 +153,7 @@
                         <span class="sub">修改手机号后，聊天时“交换电话”的手机号码将变为新号码，同时可以使用新号码登录和光通</span>
                     </div> -->
                 </div>
-                <div class="left" v-show="userInfoModel">
+                <el-form-item class="left" v-show="userInfoModel" prop="email">
                     <div class="top inpt">
                         <span class="sub" style="width:60px">邮  箱</span>
                        <el-input style="height:36px" v-model="formData.email" />
@@ -156,7 +161,7 @@
                    <div class="bottom">
                         <!-- <span class="sub">修改手机号后，聊天时“交换电话”的手机号码将变为新号码，同时可以使用新号码登录和光通</span> -->
                     </div>
-                </div> 
+                </el-form-item> 
                 <!-- <div class="right" @click="openPhoneUpdate">
                     <div class="btn golden">
                         <span>修改</span>
@@ -180,10 +185,13 @@
                     </div>
                 </div> -->
                 <div class="left" v-show="userInfoModel">
-                    <div class="top inpt">
-                        <span class="sub" style="width:60px">微信号</span>
-                    <el-input style="height:36px" v-model="formData.wechat" />
-                    </div>
+                    <el-form-item prop="wechat">
+                        <div class="top inpt">
+                            <span class="sub" style="width:60px">微信号</span>
+                            <el-input style="height:36px" v-model="formData.wechat" />                            
+                        </div>
+
+                    </el-form-item>
                 <div class="bottom">
                         <!-- <span class="sub">修改手机号后，聊天时“交换电话”的手机号码将变为新号码，同时可以使用新号码登录和光通</span> -->
                     </div>
@@ -206,6 +214,7 @@
                 </div>
             </div>
         </div>
+    </el-form>
         <div class="item" v-if="userInfoModel==true">
             <div class="btnBox">
                 <div class="btn goldenBorder close" @click="userInfoModel = false">
@@ -320,9 +329,12 @@ const promptModel = ref(false)
 const cancelModel = ref(false)
 const fileInput = ref(null)
 const saving = ref(false)
+const formRef = ref()
 const phoneNumber = ref("")
 const phoneNumber1 = ref("")
 const wx = ref("")
+const emailError = ref('')
+const wechatError = ref('')
 const phoneCode = ref("")
 const phoneCode1 = ref("")
 const userInfo = ref({})
@@ -336,7 +348,7 @@ onMounted(() => {
 const formData = reactive({
     nickname: '', // 姓名就是昵称
     avatar: '',
-    gender: '',
+    gender: 'MALE',
     phone: '',
     phoneCode: '', // 手机号验证码
     email: '',
@@ -351,10 +363,92 @@ const getUserInfo = async() => {
     // 姓名就是昵称，优先使用 nickname，如果没有则使用 name
     formData.nickname = user.nickname || user.name || ''
     formData.avatar = user.avatar || ''
-    formData.gender = user.gender || ''
+    formData.gender = user.gender || 'MALE'
     formData.phone = user.phone || ''
     formData.email = user.email || ''
     formData.wechat = user.wechat || ''
+}
+
+// 独立的邮箱验证函数
+const validateEmail = (rule, value, callback) => {
+  // 清空错误状态
+  emailError.value = ''
+  
+  // 如果值为空，直接通过
+  if (!value || value.trim() === '') {
+    callback()
+    return
+  }
+  
+  // 如果有值，校验格式
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailRegex.test(value.trim())) {
+    // 设置错误信息，但不通过callback弹出
+    emailError.value = '请输入正确的邮箱格式'
+    // 仍然调用callback表示验证失败，但消息为空
+    callback(new Error('请输入正确的邮箱格式'))
+  } else {
+    callback()
+  }
+}
+
+// 独立的微信验证函数
+const validateWechat = (rule, value, callback) => {
+  // 清空错误状态
+  wechatError.value = ''
+  
+  // 如果值为空，直接通过
+  if (!value || value.trim() === '') {
+    callback()
+    return
+  }
+  
+  // 微信号格式校验：2-20个字符，支持字母、数字、下划线、减号
+  const wechatRegex = /^[a-zA-Z0-9_-]{2,20}$/
+  if (!wechatRegex.test(value.trim())) {
+    // 设置错误信息
+    wechatError.value = '微信号格式有误，支持2-20个字符的字母、数字、下划线、减号'
+    callback(new Error('微信号格式不正确'))
+  } else {
+    callback()
+  }
+}
+
+// 表单校验
+const rules = reactive({
+    nickname:[
+        { required: true, message: '姓名不能为空', trigger: 'blur' },
+    ],
+    email:[
+        { 
+            validator: validateEmail,
+            trigger: 'blur'
+        }
+    ],
+    wechat:[
+        { 
+            validator: validateWechat,
+            trigger: 'blur'
+        }
+    ]
+})
+
+
+
+const validateForm = () => {
+    return new Promise((resolve, reject) => {
+        if (!formRef.value) {
+            reject(new Error('表单引用未找到'))
+            return
+        }
+        formRef.value.validate((valid) => {
+            if (valid) {
+                resolve(true)
+            } else {
+                reject(new Error('请完善表单信息'))
+            }
+        })
+    })
 }
 
 //编辑用户名和头像
@@ -627,58 +721,58 @@ const isValidPhone = computed(() => {
 })
 
 // 表单验证
-const validateForm = () => {
-    // 验证姓名（就是昵称）
-    if (!formData.nickname || formData.nickname.trim().length < 2 || formData.nickname.trim().length > 10) {
-        ElMessage.error('姓名长度必须在2-10字符之间')
-        return false
-    }
+// const validateForm = () => {
+//     // 验证姓名（就是昵称）
+//     if (!formData.nickname || formData.nickname.trim().length < 2 || formData.nickname.trim().length > 10) {
+//         ElMessage.error('姓名长度必须在2-10字符之间')
+//         return false
+//     }
     
-    // 验证手机号
-    if (!formData.phone) {
-        ElMessage.error('请输入手机号')
-        return false
-    }
-    if (!/^1[3-9]\d{9}$/.test(formData.phone.trim())) {
-        ElMessage.error('请输入正确的手机号格式')
-        return false
-    }
+//     // 验证手机号
+//     if (!formData.phone) {
+//         ElMessage.error('请输入手机号')
+//         return false
+//     }
+//     if (!/^1[3-9]\d{9}$/.test(formData.phone.trim())) {
+//         ElMessage.error('请输入正确的手机号格式')
+//         return false
+//     }
 
-    // 验证性别
-    // if(formData.gender == ''){
-    //     ElMessage.error('请选择性别')
-    //     return false
-    // }
+//     // 验证性别
+//     // if(formData.gender == ''){
+//     //     ElMessage.error('请选择性别')
+//     //     return false
+//     // }
     
-    // 如果手机号改变，需要验证码
-    // if (isPhoneChanged.value) {
-    //     if (!formData.phoneCode) {
-    //         ElMessage.error('修改手机号需要输入验证码')
-    //         return false
-    //     }
-    //     if (!/^\d{6}$/.test(formData.phoneCode.trim())) {
-    //         ElMessage.error('验证码必须是6位数字')
-    //         return false
-    //     }
-    // }
+//     // 如果手机号改变，需要验证码
+//     // if (isPhoneChanged.value) {
+//     //     if (!formData.phoneCode) {
+//     //         ElMessage.error('修改手机号需要输入验证码')
+//     //         return false
+//     //     }
+//     //     if (!/^\d{6}$/.test(formData.phoneCode.trim())) {
+//     //         ElMessage.error('验证码必须是6位数字')
+//     //         return false
+//     //     }
+//     // }
     
-    // 验证邮箱（如果填写）
-    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-        ElMessage.error('请输入正确的邮箱格式')
-        return false
-    }
-    // if(formData.wechat == '' ){
-    //     ElMessage.error('请输入微信号')
-    //     return false
-    // }
-    // 验证微信号（如果填写）
-    if (formData.wechat != '' && formData.wechat.length > 20) {
-        ElMessage.error('微信号长度不能超过20字符')
-        return false
-    }
+//     // 验证邮箱（如果填写）
+//     if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+//         ElMessage.error('请输入正确的邮箱格式')
+//         return false
+//     }
+//     // if(formData.wechat == '' ){
+//     //     ElMessage.error('请输入微信号')
+//     //     return false
+//     // }
+//     // 验证微信号（如果填写）
+//     if (formData.wechat != '' && formData.wechat.length > 20) {
+//         ElMessage.error('微信号长度不能超过20字符')
+//         return false
+//     }
     
-    return true
-}
+//     return true
+// }
 
     // 保存基础信息（使用基础信息API，调用 PUT /user/basic-info 接口）
     const saveBasicInfo = async (data) => {
@@ -733,17 +827,17 @@ const saveUserInfo = async (data) => {
 
 // 保存所有修改
 const handleSave = async () => {
-    if (!validateForm()) {
-        return
-    }
-    
+    // if (!validateForm()) {
+    //     return
+    // }
+    await validateForm()
     saving.value = true
-    if(formData.wechat!=""){
-        if(!/^[a-zA-Z0-9_]{2,11}$/.test(formData.wechat)){
-            ElMessage.error({ message: '微信号格式有误，微信号长度应为2-11字符，支持字母、数字、下划线' })
-                    return
-        }
-    }
+    // if(formData.wechat!=""){
+    //     if(!/^[a-zA-Z0-9_]{2,11}$/.test(formData.wechat)){
+    //         ElMessage.error({ message: '微信号格式有误，微信号长度应为2-11字符，支持字母、数字、下划线' })
+    //                 return
+    //     }
+    // }
 
     try {
         // 保存基础信息（昵称/姓名、头像、性别、微信号）
@@ -922,6 +1016,9 @@ const maskEmail = (email) => {
         height: 36px;
         line-height: 36px;
     }
+}
+.el-form-item{
+    margin-bottom: 0;
 }
 .btnBox {
     margin-top: 32px;
