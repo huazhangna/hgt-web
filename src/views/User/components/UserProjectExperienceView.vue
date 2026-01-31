@@ -86,7 +86,7 @@
                         <el-option></el-option>
                     </el-select> -->
                     <span>至</span>
-                    <el-form-item>
+                    <el-form-item prop="endDate">
                         <el-date-picker 
                         :popper-options="{
                             placement: 'bottom',
@@ -231,6 +231,38 @@ const rules = reactive({
     startDate: [
         { required: true, message: '请输入项目开始时间', trigger: 'change' }
     ],
+    endDate: [
+        // 修改为自定义验证器，排除 null 值
+        { 
+            validator: (rule, value, callback) => {
+                // 如果是“至今”状态，跳过验证
+                if (currentForm.value.isUntilNow) {
+                    callback()
+                    return
+                }
+                
+                // 如果值是 null，也跳过验证（编辑时从后端拿的数据）
+                if (value === null) {
+                    callback()
+                    return
+                }
+                
+                // 否则需要验证：空字符串才报错
+                if (value === '') {
+                    callback(new Error('请选择项目结束时间'))
+                    return
+                }
+
+          // 验证离职时间不能早于入职时间
+            const startDate = currentForm.value.startDate
+            if (startDate && value < startDate) {
+                callback(new Error('项目结束时间不能早于项目开始时间'))
+                return
+            }
+            }, 
+            trigger: 'change' 
+        }
+    ],
     projectDescription: [
         { required: true, message: '请输入项目描述', trigger: 'change' },
         { 
@@ -345,10 +377,10 @@ const changeLastTime = (e) =>{
 }
 
 const submit = async() => {
-    if(currentForm.value.endDate && currentForm.value.endDate < currentForm.value.startDate){
-            ElMessage.error("项目结束时间不能早于项目开始时间")
-            return
-    }
+    // if(currentForm.value.endDate && currentForm.value.endDate < currentForm.value.startDate){
+    //         ElMessage.error("项目结束时间不能早于项目开始时间")
+    //         return
+    // }
     await validateForm()
     emit("currentForm", currentForm)
     clear()
