@@ -283,9 +283,15 @@ const rules = reactive({
                 // 否则需要验证：空字符串才报错
                 if (value === '') {
                     callback(new Error('请选择离职时间'))
-                } else {
-                    callback()
+                    return
                 }
+
+          // 验证离职时间不能早于入职时间
+            const startDate = currentForm.value.startDate
+            if (startDate && value < startDate) {
+                callback(new Error('离职日期不能早于入职日期'))
+                return
+            }
             }, 
             trigger: 'change' 
         }
