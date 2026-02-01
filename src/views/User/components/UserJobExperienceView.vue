@@ -201,7 +201,7 @@ const idd = ref(0)
 const jobExperienceList = computed(() => {
     return props.jobExperienceList || []
 })
-
+console.log('jobExperienceList', jobExperienceList)
 //禁用日期
 const disabledDate = (time) => {
   return time.getTime() > Date.now()
@@ -276,6 +276,12 @@ const rules = reactive({
                 
                 // 如果值是 null，也跳过验证（编辑时从后端拿的数据）
                 if (value === null) {
+                    callback()
+                    return
+                }
+
+                // 如果项目结束时间大于开始时间
+                if (value && currentForm.value.startDate && value > currentForm.value.startDate ) {
                     callback()
                     return
                 }
@@ -403,11 +409,13 @@ const addJobExperience = () => {
     }, 100)
 }
 const changeJobExperience = (item) => {
+    console.log('ittem', item)
     beforForm.value = item
     currentForm.value = JSON.parse(JSON.stringify(item))
     if(currentForm.value.endDate==''){
         currentForm.value.isUntilNow = true
     }
+    console.log('今', currentForm, currentForm.value.endDate, currentForm.value.isUntilNow)
     startEdit.value = true
     // 滚动到编辑框位置，确保编辑框可见
     setTimeout(() => {
