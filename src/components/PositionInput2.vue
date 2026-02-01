@@ -79,7 +79,7 @@ const keyword = async(e) =>{
     width: 100%;
     min-height: 52px;
     padding: 0 16px;
-    background: #e0e0e0 !important;
+    background: #fff !important;
     border-radius: 8px;
     font-size: 18px;
     color: #000;
