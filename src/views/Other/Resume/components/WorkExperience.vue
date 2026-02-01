@@ -256,6 +256,12 @@ const rules = reactive({
                      return
                 }
 
+               // 如果项目结束时间大于开始时间
+               if (value && form.value.workExperiences.startDate && value > form.value.workExperiences.startDate ) {
+                    callback()
+                    return
+                }
+
            // 验证离职时间不能早于入职时间
             const startDate = form.value.workExperiences.startDate
             if (startDate && value < startDate) {

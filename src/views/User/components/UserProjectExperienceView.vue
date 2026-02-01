@@ -116,7 +116,7 @@
                 />
                     
                     <div v-if="currentForm.isUntilNow" class="mask-layer" @click="resetEndDate">
-                   
+                        
                     </div>
                         <!-- <el-date-picker class="white" v-model="currentForm.endDate" @change="changeLastTime" style="width: 100%;height: 52px;"
                         type="date" value-format="YYYY-MM-DD" placeholder="选择年月" /> -->
@@ -165,7 +165,7 @@ import SecondConfirm from './SecondConfirm.vue'
 import SecondConfirmDel from './SecondConfirmDel.vue'
 import deepEqual from './general/deepequal'
 
-const emit = defineEmits(['update', 'ststus'])
+const emit = defineEmits(['currentForm', 'idd', 'update', 'status'])
 const props = defineProps(['id', 'projectExperienceList'])
 const form = defineModel()
 const idd = ref(0)
@@ -215,6 +215,7 @@ const clear = () => {
     }
 }
 
+
 //禁用日期
 const disabledDate = (time) => {
   return time.getTime() > Date.now()
@@ -247,15 +248,23 @@ const rules = reactive({
                     return
                 }
                 
+                // 如果项目结束时间大于开始时间
+                if (value && currentForm.value.startDate && value > currentForm.value.startDate ) {
+                    callback()
+                    return
+                }
+
                 // 否则需要验证：空字符串才报错
                 if (value === '') {
-                    callback(new Error('请选择项目结束时间'))
+                    callback(new Error('请输入项目结束时间'))
                     return
                 }
 
           // 验证离职时间不能早于入职时间
+          console.log("34567", currentForm.value.startDate)
             const startDate = currentForm.value.startDate
-            if (startDate && value < startDate) {
+            console.log('startDate', startDate, value)
+            if (startDate && value && value < startDate) {
                 callback(new Error('项目结束时间不能早于项目开始时间'))
                 return
             }
@@ -313,11 +322,11 @@ const dateShortcuts = [
       const todayStr = `${year}-${month}-${date}`
       
       // 设置实际值
-      currentForm.value.endDate = '至今'
+      currentForm.value.endDate = ''
       currentForm.value.isUntilNow = true
       
       // 通知选择器
-      picker.emit('pick', null)
+      picker.emit('pick', '至今')
       
       // 清除校验
       formRef.value?.clearValidate('endDate')
@@ -352,6 +361,15 @@ const addProjectExperience = () => {
 const changeProjectExperience = (item) => {
     beforForm.value = item
     currentForm.value = JSON.parse(JSON.stringify(item))
+    if(currentForm.value.endDate==''  || 
+        currentForm.value.endDate === null || 
+        currentForm.value.endDate === '至今'){
+        currentForm.value.isUntilNow = true
+    }
+    if(currentForm.value.startDate && currentForm.value.endDate==undefined){
+        currentForm.value.isUntilNow = true
+    }
+    console.log('今天',currentForm, currentForm.value.endDate, currentForm.value.isUntilNow)
     startEdit.value = true
 }
 const delProjectExperience = (item) => {
@@ -386,7 +404,10 @@ const submit = async() => {
     //         ElMessage.error("项目结束时间不能早于项目开始时间")
     //         return
     // }
+    console.log("currentForm1", currentForm)
     await validateForm()
+    
+    console.log("currentForm", currentForm)
     emit("currentForm", currentForm)
     clear()
     startEdit.value = false
@@ -399,6 +420,7 @@ const submitDel = () => {
 </script>
 
 <style lang="scss" scoped>
+
     :deep(.column-item .option-item .item) {
         position: relative !important;
     }
