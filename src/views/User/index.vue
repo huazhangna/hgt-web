@@ -635,7 +635,7 @@ const GetResumeInfo = async() => {
             throw new Error('简历数据不完整')
         }
     } catch (err) {
-        error.value = err.message || '加载简历信息失败'
+        error.value =  '加载简历信息失败'
         ElMessage.error(error.value)
         console.error('获取简历信息失败:', err)
     } finally {

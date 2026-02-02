@@ -279,6 +279,8 @@ const gotoHome = async(userType) => {
 }
 provide('gotoHome', gotoHome)
 
+
+
 //职位管理
 const gotoPosition = () => {
     if(companyInfo.value.jobseekerIdentityVerified == 0){
@@ -446,6 +448,8 @@ const logoutFn = async () => {
         }
     }
 }
+//退出登录
+provide('logoutFn', logoutFn)
 </script>
 
 <style lang="scss" scoped>
