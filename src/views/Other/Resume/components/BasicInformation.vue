@@ -158,7 +158,7 @@ const rules = reactive({
         { required: true, message: '请输入邮箱地址', trigger: 'blur' },
         {
             pattern: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-            message: '请输入有效的邮箱地址',
+            message: '邮箱格式不正确',
             trigger: 'blur'
         }
     ]

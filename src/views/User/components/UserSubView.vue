@@ -151,7 +151,7 @@
                     <!-- 姓名（只读，需在基础信息设置中编辑） -->
                     <el-form-item class="column-item">
                         <div>
-                            <div class="title">姓名</div>
+                            <div class="title"><span class="label-required">*</span> 姓名</div>
                             <div class="item">
                                 <el-input 
                                     class="white" 
@@ -167,7 +167,7 @@
                     <!-- 性别（只读，需在基础信息设置中编辑） -->
                     <el-form-item class="column-item">
                         <div>
-                            <div class="title">性别</div>
+                            <div class="title"><span class="label-required">*</span> 性别</div>
                             <div class="item">
                                 <el-input 
                                     class="white" 
@@ -199,7 +199,7 @@
                     <!-- 邮箱（只读，需在基础信息设置中编辑） -->
                     <el-form-item class="column-item">
                         <div>
-                            <div class="title">邮箱</div>
+                            <div class="title"><span class="label-required">*</span> 邮箱</div>
                             <div class="item">
                                 <el-input 
                                     class="white" 
