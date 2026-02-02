@@ -205,11 +205,39 @@
            
 
         </PromptModel>
+        <PromptModel v-model="prompt1">
+           
+            <template  #title>
+                <div class="pomp">
+                    <!-- <img src="@/assets/images/联系专属顾问 icon.png" /> -->
+                    <div>
+                      <h3>提示</h3>  
+                      <p>检测到您当前处于【求职者】登录状态，无法直接访问<br />【企业端】管理页面。</p>  
+                    </div>
+                  
+                </div>               
+            </template> 
+            <template #default>
+                <div class="btnBox">
+                    <div class="btn suss" @click="logout">
+                        <span>退出当前登录，切换身份</span>
+                    </div>
+                </div>
+            <!--  <div class="propBody">
+                 <img src="@/assets/images/企业微信二维码.png" />
+                <p>微信扫码添加顾问</p>
+                <div class="part2">添加后请发送“<span style="color: #DFBD81;">公司名</span>+<span style="color: #DFBD81;">岗位</span>”</div>
+                <div class="part3">服务时间:周一至周五9:00-18:00</div>
+              </div> -->
+            </template>               
+       
+
+    </PromptModel>
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted, inject } from 'vue';
+import { ref, watch, onMounted, inject } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import TogetherProjectDrawer from '@/views/Other/TogetherProject/TogetherProjectDrawer.vue';
 import CustormerDrawer from '@/views/Other/Feedback/Custormer/CustormerDrawer.vue';
@@ -222,7 +250,9 @@ import { getHomeInfoAPI } from '@/apis/enterpriseHome';
 import PromptModel from '@/components/PromptModel_customer.vue'
 
 const prompt = ref(false)
+const prompt1 = ref(false)
 const  gotoHome  = inject('gotoHome', () => {})
+const  logoutFn  = inject('logoutFn', () => {})
 const proofDeawer = ref(false)
 const createProjectModel = ref(false)
 const openDrawer = ref(false)
@@ -232,7 +262,6 @@ const companyInfo = ref({});
 const stats = ref({});
 const route = useRoute()
 const router = useRouter()
-
 const highlightedDates = ref([
     '2025-09-15',
     '2025-09-20',
@@ -241,7 +270,20 @@ const highlightedDates = ref([
 onMounted(()=>{
     getHomeInfo()
     getCompanyId('recruiter')  // 企业端应该使用 recruiter
+    openModel()
 })
+
+const openModel = () =>{
+    if(sessionStorage.getItem('RECRUITER')){
+        prompt1.value = true
+        return
+    }
+}
+
+//退出
+const logout = async() => {
+    await logoutFn()
+}
 
 //获取公司id
 const getCompanyId = async(userType) => {
@@ -253,6 +295,7 @@ const getCompanyId = async(userType) => {
 
 //公司主页
 const gotoHomes = () => {
+    openModel()
     // 使用 recruiterCompanyVerified 检查公司认证状态
     // 0 表示未认证，需要跳转到认证页面
     if(companyInfo.value.recruiterCompanyVerified == 0 || companyInfo.value.recruiterCompanyVerified == null){
@@ -384,6 +427,7 @@ const getHomeInfo = async() => {
         }
         p{
             font-size:16px;
+          
         }
 
     }
@@ -411,6 +455,40 @@ const getHomeInfo = async() => {
             font-size: 14px;
             color:#666666;
             margin-top: 81px;
+        }
+    }
+    .btnBox {
+        margin-top: 32px;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        gap: 16px;
+    
+        .btn {
+            font-weight: 800;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            width: auto;
+            height: 46px;
+            padding: 0 20px;
+    
+            &.close {
+                background-color: #fff;
+    
+                span {
+                    color: transparent;
+                    background-clip: text;
+                    -webkit-background-clip: text;
+                    background-image: var(--background-golden);
+                }
+            }
+    
+            &.suss {
+                background-image: var(--background-golden);
+                color: #fff;
+            }
         }
     }
 .nav-bar {
