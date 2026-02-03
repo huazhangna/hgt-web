@@ -281,12 +281,6 @@ const logout = async() => {
 const openModel = () =>{
     if(sessionStorage.getItem('RECRUITER')){
         prompt1.value = true
-        setTimeout(async()=>{
-            if(prompt1.value == false){
-                await logout()
-            }
-            
-        }, 6000)
         return
     }
 }
