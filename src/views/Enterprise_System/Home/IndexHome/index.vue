@@ -273,17 +273,22 @@ onMounted(()=>{
     openModel()
 })
 
-const openModel = () =>{
-    if(sessionStorage.getItem('RECRUITER')){
-        prompt1.value = true
-        return
-    }
-}
-
 //退出
 const logout = async() => {
     await logoutFn()
 }
+
+const openModel = () =>{
+    if(sessionStorage.getItem('RECRUITER')){
+        prompt1.value = true
+        setTimeout(async()=>{
+            await logout()
+        }, 6000)
+        return
+    }
+}
+
+
 
 //获取公司id
 const getCompanyId = async(userType) => {
@@ -295,7 +300,10 @@ const getCompanyId = async(userType) => {
 
 //公司主页
 const gotoHomes = () => {
-    openModel()
+    if(sessionStorage.getItem('RECRUITER')){
+        prompt1.value = true
+        return
+    }
     // 使用 recruiterCompanyVerified 检查公司认证状态
     // 0 表示未认证，需要跳转到认证页面
     if(companyInfo.value.recruiterCompanyVerified == 0 || companyInfo.value.recruiterCompanyVerified == null){
@@ -350,6 +358,10 @@ const partTime = () => {
 
 //职位管理
 const getPositionList = () => {
+    if(sessionStorage.getItem('RECRUITER')){
+        prompt1.value = true
+        return
+    }
     // 使用 recruiterCompanyVerified 检查公司认证状态
     // 0 表示未认证，需要跳转到认证页面
     if(companyInfo.value.recruiterCompanyVerified == 0 || companyInfo.value.recruiterCompanyVerified == null){
