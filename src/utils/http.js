@@ -32,13 +32,72 @@ const processQueue = (error, token = null) => {
 // 增强的页面刷新检测
 let _isFirstLoad = true
 let _isPageRefresh = false
+let _isManualRefresh = false
+
+// 监听页面卸载事件，标记是否可能是手动刷新
+window.addEventListener('beforeunload', (event) => {
+    // 检查是否是通过链接跳转或表单提交导致的卸载
+    const activeElement = document.activeElement
+    const isLinkClick = activeElement && (activeElement.tagName === 'A' || activeElement.closest('A'))
+    const isFormSubmit = activeElement && (activeElement.tagName === 'BUTTON' && activeElement.type === 'submit' || activeElement.closest('FORM'))
+    
+    // 如果不是链接点击或表单提交，可能是手动刷新或关闭标签页
+    if (!isLinkClick && !isFormSubmit) {
+        sessionStorage.setItem('pageUnloading', 'true')
+    }
+})
 
 // 页面加载检测函数
 const detectPageLoadType = () => {
     console.log('开始检测页面加载类型...')
     
-    // 方法1: 使用性能API
-    if (window.performance && window.performance.navigation) {
+    // 检查是否是手动刷新
+    const isUnloading = sessionStorage.getItem('pageUnloading') === 'true'
+    const isRedirect = sessionStorage.getItem('isRedirect') === 'true'
+    
+    if (isUnloading && !isRedirect) {
+        _isManualRefresh = true
+        console.log('检测到可能是手动刷新操作')
+    } else {
+        _isManualRefresh = false
+        console.log('检测到可能是非手动刷新操作 (如重定向)')
+    }
+    
+    // 清除标记
+    sessionStorage.removeItem('pageUnloading')
+    sessionStorage.removeItem('isRedirect')
+    
+    // 方法1: 使用现代的performance API检测导航类型
+    if (window.performance && window.performance.getEntriesByType) {
+        const navEntries = window.performance.getEntriesByType('navigation')
+        if (navEntries && navEntries.length > 0) {
+            const navEntry = navEntries[0]
+            console.log('performance.navigation检测结果:', {
+                type: navEntry.type,
+                redirectCount: navEntry.redirectCount
+            })
+            
+            // 根据导航类型判断
+            _isFirstLoad = navEntry.type === 'navigate' && navEntry.redirectCount === 0
+            _isPageRefresh = navEntry.type === 'reload'
+            
+            // 如果是重定向，标记为非手动刷新
+            if (navEntry.redirectCount > 0) {
+                _isManualRefresh = false
+                console.log('检测到重定向操作')
+            } else if (navEntry.type === 'reload') {
+                _isManualRefresh = true
+                console.log('检测到手动刷新操作')
+                if(sessionStorage.getItem('isOtherDeviceLogin')){
+                    sessionStorage.removeItem('isOtherDeviceLogin')
+                }
+                if(sessionStorage.getItem('timer')){
+                    sessionStorage.removeItem('timer')
+                }
+            }
+        }
+    } else if (window.performance && window.performance.navigation) {
+        // 兼容旧版浏览器
         const nav = window.performance.navigation
         _isFirstLoad = nav.type === 0
         _isPageRefresh = nav.type === 1
@@ -48,8 +107,6 @@ const detectPageLoadType = () => {
             isFirstLoad: _isFirstLoad,
             isPageRefresh: _isPageRefresh
         })
-
-       
     }
     
     // 方法2: 使用sessionStorage检测
@@ -59,6 +116,7 @@ const detectPageLoadType = () => {
         // 第一次进入页面
         _isFirstLoad = true
         _isPageRefresh = false
+        _isManualRefresh = false
         sessionStorage.setItem('pageLoadDetected', 'true')
         console.log('sessionStorage检测: 初次加载')
         if(sessionStorage.getItem('isOtherDeviceLogin')){
@@ -75,18 +133,17 @@ const detectPageLoadType = () => {
         if (lastLoadTime) {
             const timeDiff = currentTime - parseInt(lastLoadTime)
             // 如果时间差小于5秒，很可能是刷新操作
-            _isPageRefresh = timeDiff < 5000
+            if (timeDiff < 5000) {
+                _isPageRefresh = true
+            } else {
+                _isPageRefresh = false
+            }
             _isFirstLoad = false
-            // if(sessionStorage.getItem('timer')){
-            //     sessionStorage.removeItem('timer')
-            // }
-            // if(sessionStorage.getItem('isOtherDeviceLogin')){
-            //     sessionStorage.removeItem('isOtherDeviceLogin')
-            // }
             
             console.log('sessionStorage检测: 可能是刷新操作', {
                 timeDiff: timeDiff + 'ms',
-                isPageRefresh: _isPageRefresh
+                isPageRefresh: _isPageRefresh,
+                isManualRefresh: _isManualRefresh
             })
         } else {
             _isFirstLoad = false
@@ -99,9 +156,6 @@ const detectPageLoadType = () => {
     }
 }
 
-
-
-
 // 判断页面是否是初次加载
 const isFirstLoad = () => {
     return _isFirstLoad
@@ -110,6 +164,11 @@ const isFirstLoad = () => {
 // 判断页面是否是刷新操作
 const isPageRefresh = () => {
     return _isPageRefresh
+}
+
+// 判断是否是手动刷新操作
+const isManualRefresh = () => {
+    return _isManualRefresh
 }
 
 // 初始化页面加载时间记录
