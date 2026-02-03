@@ -82,19 +82,19 @@ const detectPageLoadType = () => {
             _isPageRefresh = navEntry.type === 'reload'
             
             // 如果是重定向，标记为非手动刷新
-            if (navEntry.redirectCount > 0) {
-                _isManualRefresh = false
-                console.log('检测到重定向操作')
-            } else if (navEntry.type === 'reload') {
-                _isManualRefresh = true
-                console.log('检测到手动刷新操作')
-                if(sessionStorage.getItem('isOtherDeviceLogin')){
-                    sessionStorage.removeItem('isOtherDeviceLogin')
-                }
-                if(sessionStorage.getItem('timer')){
-                    sessionStorage.removeItem('timer')
-                }
-            }
+            // if (navEntry.redirectCount > 0) {
+            //     _isManualRefresh = false
+            //     console.log('检测到重定向操作')
+            // } else if (navEntry.type === 'reload') {
+            //     _isManualRefresh = true
+            //     console.log('检测到手动刷新操作')
+            //     if(sessionStorage.getItem('isOtherDeviceLogin')){
+            //         sessionStorage.removeItem('isOtherDeviceLogin')
+            //     }
+            //     if(sessionStorage.getItem('timer')){
+            //         sessionStorage.removeItem('timer')
+            //     }
+            // }
         }
     } else if (window.performance && window.performance.navigation) {
         // 兼容旧版浏览器
