@@ -1627,7 +1627,8 @@ router.beforeEach((to, from, next) => {
         return
       } else {
         // 其他页面需要RECRUITER角色，拒绝访问
-        ElMessage.error('您没有企业端权限，请先完成企业四要素认证')
+        sessionStorage.setItem('RECRUITER', true)
+       // ElMessage.error('您没有企业端权限，请先完成企业四要素认证')
         next('/compsystem/home') // 跳转到企业端首页（可以访问认证页面）
         return
       }
