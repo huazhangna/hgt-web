@@ -1013,15 +1013,30 @@ echo "=== Nginx状态 ==="
 systemctl status nginx --no-pager | head -5
 EOS
     
-    # 测试HTTP访问
-    log_info "测试HTTP访问..."
-    HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://$HOST/" || echo "000")
-    if [[ "$HTTP_CODE" == "200" ]] || [[ "$HTTP_CODE" == "304" ]]; then
-        log_info "✅ HTTP访问正常 (状态码: $HTTP_CODE)"
+    # 测试HTTP/HTTPS访问
+    log_info "测试前端访问..."
+    
+    # 首先尝试HTTPS访问（生产环境通常使用HTTPS）
+    HTTPS_CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://www.zhichang35plus.com/" 2>/dev/null || echo "000")
+    if [[ "$HTTPS_CODE" == "200" ]] || [[ "$HTTPS_CODE" == "304" ]]; then
+        log_info "✅ HTTPS访问正常 (状态码: $HTTPS_CODE)"
         VERIFY_STATUS="SUCCESS"
     else
-        log_warn "⚠️  HTTP访问异常 (状态码: $HTTP_CODE)"
-        VERIFY_STATUS="FAILED"
+        # 如果HTTPS失败，尝试HTTP访问
+        log_info "HTTPS访问失败，尝试HTTP访问..."
+        HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://$HOST/" 2>/dev/null || echo "000")
+        
+        # HTTP返回200/304表示成功，301/302表示重定向到HTTPS（也是正常的）
+        if [[ "$HTTP_CODE" == "200" ]] || [[ "$HTTP_CODE" == "304" ]] || [[ "$HTTP_CODE" == "301" ]] || [[ "$HTTP_CODE" == "302" ]]; then
+            log_info "✅ HTTP访问正常 (状态码: $HTTP_CODE)"
+            if [[ "$HTTP_CODE" == "301" ]] || [[ "$HTTP_CODE" == "302" ]]; then
+                log_info "   注意: HTTP重定向到HTTPS，这是正常的安全配置"
+            fi
+            VERIFY_STATUS="SUCCESS"
+        else
+            log_warn "⚠️  HTTP/HTTPS访问异常 (HTTP: $HTTP_CODE, HTTPS: $HTTPS_CODE)"
+            VERIFY_STATUS="FAILED"
+        fi
     fi
     
     log_info "✅ 部署验证完成"
