@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="">
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="/favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>和光通</title>
+  <!-- index.html 头部添加 -->
+  <!-- <script>
+    // 修复本地文件协议的资源加载
+    if (window.location.protocol === 'file:') {
+      document.addEventListener('DOMContentLoaded', () => {
+        // 创建样式表修复函数
+        const fixStylesheet = () => {
+          const styles = document.querySelectorAll('style[data-vite-dev-id]');
+          styles.forEach(style => {
+            style.textContent = style.textContent
+              .replace(/url\(assets\//g, 'url(./assets/')
+              .replace(/url\(\/assets\//g, 'url(./assets/');
+          });
+        };
+
+        // 创建资源加载修复函数
+        const fixResourcePaths = () => {
+          const links = document.querySelectorAll('link[rel="stylesheet"]');
+          links.forEach(link => link.remove());
+
+          const scripts = document.querySelectorAll('script[src]');
+          scripts.forEach(script => {
+            if (script.src.startsWith('file://')) {
+              script.src = '.' + script.src.split('dist')[1];
+            }
+          });
+        };
+
+        // 初始修复
+        fixResourcePaths();
+        fixStylesheet();
+
+        // 监听动态添加的样式
+        const observer = new MutationObserver(fixStylesheet);
+        observer.observe(document.head, { childList: true });
+      });
+    }
+  </script> -->
+
+  <script type="module" crossorigin src="/assets/index-PKmna5Uo.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/vendor-DAf_s7i6.js">
+  <link rel="stylesheet" crossorigin href="/assets/vendor-CQrAI1zK.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-Cb0Sawen.css">
+</head>
+
+<body>
+  <div id="app"></div>
+</body>
+
+</html>

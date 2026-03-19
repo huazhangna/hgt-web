@@ -1,0 +1,1 @@
+import{_ as o}from"./index-PKmna5Uo.js";import{b as t,B as s,R as c,e as r}from"./vendor-DAf_s7i6.js";const n={class:"customer-service-container"},_={__name:"index",setup(a){return(i,p)=>{const e=c("RouterView");return r(),t("div",n,[s(e)])}}},f=o(_,[["__scopeId","data-v-2fc9eef9"]]);export{f as default};
